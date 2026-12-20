@@ -807,7 +807,7 @@ true
 
 - `a == b` vẫn false vì đó là hai đối tượng khác nhau.
 - `equals()` giờ so sánh theo `x` và `y` nên trả về true, và hai đối tượng bằng nhau có cùng `hashCode()`.
-- Chi tiết các quy tắc viết `equals()` và `hashCode()` xem bài [Equals và HashCode](./08-equals-and-hashcode.md).
+- Chi tiết các quy tắc viết `equals()` và `hashCode()` xem bài **Equals và HashCode** (đang biên soạn).
 
 ---
 
