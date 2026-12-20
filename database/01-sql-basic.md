@@ -635,8 +635,8 @@ CREATE TABLE table_name (
 
 | Tiêu chí | `PRIMARY KEY` | `UNIQUE` |
 |---|---|---|
-| Không trùng | ✅ | ✅ |
-| Cho phép `NULL` | ❌ | ✅ |
+| Không cho trùng giá trị | Có | Có |
+| Cho phép `NULL` | Không | Có |
 | Số lượng trong một bảng | Đúng một | Nhiều |
 | Mục đích | Định danh mỗi dòng, được khóa ngoại tham chiếu tới | Đảm bảo một thông tin không trùng (email, số điện thoại) |
 
@@ -1003,10 +1003,10 @@ Khi không ghi tên cột, phải truyền giá trị cho **tất cả các cộ
 
 | Tiêu chí | Cách 1 (có tên cột) | Cách 2 (không tên cột) |
 |---|---|---|
-| Phải truyền đủ mọi cột | ❌ | ✅ |
-| Phụ thuộc thứ tự cột trong bảng | ❌ | ✅ |
-| Còn chạy đúng khi bảng thêm cột | ✅ | ❌ (báo lỗi số giá trị không khớp số cột) |
-| Nên dùng trong code thực tế | ✅ | ❌ |
+| Phải truyền đủ mọi cột | Không | Có |
+| Phụ thuộc thứ tự cột trong bảng | Không | Có |
+| Còn chạy đúng khi bảng thêm cột | Có | Không (báo lỗi số giá trị không khớp số cột) |
+| Nên dùng trong code thực tế | Có | Không |
 
 ### 6.3. Thêm nhiều dòng trong một câu lệnh
 
@@ -1926,4 +1926,4 @@ Dùng `<` để loại cặp một sinh viên với chính mình và cặp bị 
 
 ---
 
-<p align="right"><a href="#sql-cơ-bản-mysql">⬆ Về đầu trang</a></p>
+<p align="right"><a href="#sql-cơ-bản-mysql">Về đầu trang</a></p>

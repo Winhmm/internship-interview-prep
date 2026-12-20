@@ -1082,4 +1082,4 @@ Nếu lớp chưa ghi đè `equals()` thì trả về false, vì `equals()` mặ
 
 ---
 
-<p align="right"><a href="#class-và-object-trong-java">⬆ Về đầu trang</a></p>
+<p align="right"><a href="#class-và-object-trong-java">Về đầu trang</a></p>

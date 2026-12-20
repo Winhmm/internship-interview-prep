@@ -180,10 +180,10 @@ Access modifier (phạm vi truy cập) là từ khóa đặt trước lớp, thu
 
 | Access Modifier | Cùng lớp | Cùng package | Lớp con khác package | Khác package (không kế thừa) |
 | :--- | :---: | :---: | :---: | :---: |
-| `private` | ✅ | ❌ | ❌ | ❌ |
-| `default` (package-private) | ✅ | ✅ | ❌ | ❌ |
-| `protected` | ✅ | ✅ | ✅ (*) | ❌ |
-| `public` | ✅ | ✅ | ✅ | ✅ |
+| `private` | Có | Không | Không | Không |
+| `default` (package-private) | Có | Có | Không | Không |
+| `protected` | Có | Có | Có (*) | Không |
+| `public` | Có | Có | Có | Có |
 
 (*) Chỉ thông qua kế thừa, xem chi tiết ở [mục 3.3](#33-protected-khi-khác-package).
 
@@ -615,7 +615,7 @@ Not enough balance
 
 "Tell, Don't Ask" (ra lệnh, đừng hỏi): thay vì lấy dữ liệu của đối tượng ra để tự xử lý rồi gán ngược lại, **hãy yêu cầu đối tượng tự làm việc đó**.
 
-❌ **Vi phạm nguyên tắc** (giả sử lớp có `setBalance()`):
+**Cách viết sai, vi phạm nguyên tắc** (giả sử lớp có `setBalance()`):
 
 ```java
 if (acc.getBalance() >= 200) {
@@ -625,7 +625,7 @@ if (acc.getBalance() >= 200) {
 
 Logic kiểm tra nằm **bên ngoài** lớp, nơi nào cần rút tiền cũng phải viết lại, chỉ cần một chỗ quên kiểm tra là số dư bị âm.
 
-✅ **Đúng nguyên tắc:**
+**Cách viết đúng nguyên tắc:**
 
 ```java
 acc.withdraw(200);
@@ -763,12 +763,12 @@ Các cách sao chép như `clone()`, `Arrays.copyOf()`, `new ArrayList<>(...)` h
 
 | Trường hợp | Sao chép nông có đủ không? |
 | :--- | :--- |
-| Mảng kiểu nguyên thủy một chiều (`int[]`) | ✅ Đủ |
-| Danh sách phần tử bất biến (`List<String>`) | ✅ Đủ |
-| Mảng hai chiều (`int[][]`) | ❌ Các mảng con vẫn dùng chung |
-| Danh sách đối tượng có thể sửa (`List<Student>`) | ❌ Các đối tượng `Student` vẫn dùng chung |
+| Mảng kiểu nguyên thủy một chiều (`int[]`) | Đủ |
+| Danh sách phần tử bất biến (`List<String>`) | Đủ |
+| Mảng hai chiều (`int[][]`) | Không đủ, các mảng con vẫn dùng chung |
+| Danh sách đối tượng có thể sửa (`List<Student>`) | Không đủ, các đối tượng `Student` vẫn dùng chung |
 
-Với các trường hợp ❌ cần **sao chép sâu** (deep copy), tức là sao chép thêm từng phần tử bên trong.
+Với các trường hợp không đủ cần **sao chép sâu** (deep copy), tức là sao chép thêm từng phần tử bên trong.
 
 ---
 
@@ -1228,4 +1228,4 @@ Che giấu dữ liệu, đảm bảo toàn vẹn dữ liệu, kiểm soát quy�
 
 ---
 
-<p align="right"><a href="#encapsulation-tính-đóng-gói-trong-java">⬆ Về đầu trang</a></p>
+<p align="right"><a href="#encapsulation-tính-đóng-gói-trong-java">Về đầu trang</a></p>
