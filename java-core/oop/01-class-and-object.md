@@ -8,7 +8,8 @@
 
 - [x] Phân biệt lớp và đối tượng, hiểu ba đặc điểm của một đối tượng
 - [x] Khai báo lớp, tạo đối tượng và hiểu chuyện gì xảy ra khi gọi `new`
-- [x] Cách Java lưu đối tượng trong bộ nhớ (stack, heap, tham chiếu, `null`)
+- [x] Bộ nhớ JVM: stack, heap, metaspace, mỗi thứ (biến cục bộ, đối tượng, thuộc tính, mảng, `static`, chuỗi) được lưu ở đâu và sống bao lâu
+- [x] Tham chiếu, `null`, pass by value, String Pool và thu gom rác
 - [x] Constructor, `this`, thành viên `static`, giá trị mặc định
 - [x] `toString()`, `equals()` và các lỗi hay gặp khi phỏng vấn
 
@@ -19,7 +20,7 @@
 1. [Khái niệm](#1-khái-niệm)
 2. [Khai báo lớp](#2-khai-báo-lớp)
 3. [Tạo và sử dụng đối tượng](#3-tạo-và-sử-dụng-đối-tượng)
-4. [Biến tham chiếu và bộ nhớ](#4-biến-tham-chiếu-và-bộ-nhớ)
+4. [Bộ nhớ: dữ liệu được lưu ở đâu](#4-bộ-nhớ-dữ-liệu-được-lưu-ở-đâu)
 5. [Constructor](#5-constructor)
 6. [Giá trị mặc định](#6-giá-trị-mặc-định)
 7. [Thành viên instance và static](#7-thành-viên-instance-và-static)
@@ -145,9 +146,11 @@ Câu lệnh `Car car1 = new Car();` thực chất gồm **ba bước**:
 
 | Bước | Phần code | Diễn ra |
 | :---: | :--- | :--- |
-| 1. Khai báo | `Car car1` | Tạo biến tham chiếu `car1` kiểu `Car`, lúc này chưa trỏ tới đối tượng nào |
+| 1. Khai báo | `Car car1` | Tạo biến tham chiếu `car1` kiểu `Car` (một ô trên **stack** nếu là biến cục bộ), lúc này chưa trỏ tới đối tượng nào |
 | 2. Cấp phát | `new` | Xin vùng nhớ mới trên **heap**, gán giá trị mặc định cho thuộc tính (xem [mục 6](#6-giá-trị-mặc-định)) |
 | 3. Khởi tạo | `Car()` | Constructor chạy để gán giá trị ban đầu, `new` trả về tham chiếu và gán cho `car1` |
+
+Mục 4 sẽ phân tích chi tiết ba bước này ở mức bộ nhớ và bytecode.
 
 ### 3.2. Truy cập thuộc tính và gọi phương thức
 
@@ -187,20 +190,472 @@ Honda - Black - 70 km/h
 
 ---
 
-## 4. Biến tham chiếu và bộ nhớ
+## 4. Bộ nhớ: dữ liệu được lưu ở đâu
 
-### 4.1. Stack và heap
+Muốn hiểu thật sự lớp và đối tượng, cần biết khi chương trình chạy thì **từng thứ** (biến cục bộ, tham số, đối tượng, thuộc tính, mảng, biến `static`, chuỗi, code của phương thức) nằm ở vùng nhớ nào, sống bao lâu và ai được nhìn thấy nó. Phần này đi từ bức tranh tổng quan của JVM, đến từng vùng nhớ, rồi theo dõi bộ nhớ từng bước qua một chương trình cụ thể.
 
-| Vùng nhớ | Chứa gì | Vòng đời |
+> [!NOTE]
+> Các con số (kích thước đối tượng, kích thước stack, độ sâu đệ quy) trong phần này đo trên **OpenJDK 21, HotSpot JVM, Linux 64-bit**. Đặc tả JVM chỉ quy định **vai trò** của các vùng nhớ, còn cách bố trí cụ thể do từng JVM tự chọn, nên trên máy khác con số có thể chênh lệch một chút nhưng bản chất không đổi.
+
+### 4.1. Bức tranh tổng quan về bộ nhớ JVM
+
+Khi chạy lệnh `java Main`, hệ điều hành cấp cho **JVM** (Java Virtual Machine, máy ảo Java) một vùng bộ nhớ, JVM tự chia vùng nhớ đó thành các khu vực có nhiệm vụ khác nhau:
+
+```text
++--------------------------------------------------------------------------+
+|                               JVM PROCESS                                |
+|                                                                          |
+|   RIÊNG TỪNG THREAD                    DÙNG CHUNG CHO MỌI THREAD         |
+|                                                                          |
+|   Thread main      Thread khác        +------------------------------+   |
+|   +-----------+    +-----------+      |             HEAP             |   |
+|   |   STACK   |    |   STACK   |      |  mọi đối tượng, mọi mảng,    |   |
+|   | +-------+ |    | +-------+ |      |  thuộc tính instance,        |   |
+|   | | frame | |    | | frame | |      |  biến static, String Pool    |   |
+|   | +-------+ |    | +-------+ |      +------------------------------+   |
+|   | | frame | |    +-----------+      +------------------------------+   |
+|   | +-------+ |    | PC        |      |   METASPACE (METHOD AREA)    |   |
+|   +-----------+    +-----------+      |  thông tin lớp, bytecode của |   |
+|   | PC        |                       |  phương thức, constant pool  |   |
+|   +-----------+                       +------------------------------+   |
++--------------------------------------------------------------------------+
+```
+
+| Vùng nhớ | Riêng hay chung | Chứa gì | Lỗi khi đầy |
+| :--- | :--- | :--- | :--- |
+| **Stack** (Java stack) | **Riêng** từng thread | Các **khung** (frame) của phương thức đang chạy: biến cục bộ, tham số, `this`, kết quả trung gian | `StackOverflowError` |
+| **Heap** | **Chung** cho mọi thread | **Mọi đối tượng** và **mọi mảng**, bên trong là thuộc tính instance. Từ Java 7 (HotSpot) còn chứa **biến `static`** và **String Pool** | `OutOfMemoryError: Java heap space` |
+| **Metaspace** (hiện thực của Method Area) | **Chung** | **Thông tin về lớp**: tên lớp, danh sách thuộc tính, phương thức, **bytecode** của phương thức, constant pool | `OutOfMemoryError: Metaspace` |
+| **PC Register** | **Riêng** từng thread | Vị trí lệnh bytecode đang chạy của thread đó | Không |
+| **Native Method Stack** | **Riêng** từng thread | Dùng khi gọi phương thức viết bằng C/C++ (phương thức `native`) | `StackOverflowError` |
+
+Với lập trình hằng ngày và phỏng vấn, cần nắm chắc ba vùng: **stack**, **heap** và **metaspace**.
+
+### 4.2. Stack: nơi các phương thức chạy
+
+**Stack** (ngăn xếp) hoạt động theo nguyên tắc **LIFO** (Last In First Out, vào sau ra trước), giống một chồng đĩa: đĩa đặt vào sau cùng được lấy ra đầu tiên.
+
+**Mỗi lần gọi một phương thức**, JVM đẩy (push) lên đỉnh stack một **khung** (stack frame) dành riêng cho lần gọi đó. **Khi phương thức kết thúc** (chạy hết, gặp `return` hoặc ném ngoại lệ), khung đó bị lấy ra (pop) và **toàn bộ biến trong khung biến mất ngay lập tức**, không cần bộ thu gom rác.
+
+Một khung gồm ba phần chính:
+
+| Thành phần | Chứa gì |
+| :--- | :--- |
+| **Mảng biến cục bộ** (local variable array) | Các ô đánh số 0, 1, 2, ... chứa **tham số** và **biến cục bộ**. Với phương thức instance và constructor, ô số 0 luôn là **`this`** |
+| **Ngăn xếp toán hạng** (operand stack) | Chỗ tạm để tính toán, ví dụ tính `speed + amount` thì đẩy hai giá trị vào, cộng, rồi lấy kết quả ra |
+| **Dữ liệu khung** (frame data) | Thông tin để quay về phương thức gọi khi kết thúc, liên kết tới constant pool của lớp |
+
+Mỗi ô trong mảng biến cục bộ chứa **một trong hai thứ**:
+
+- **Giá trị** thật sự, nếu biến có kiểu nguyên thủy (`int`, `long`, `double`, `boolean`, `char`, ...).
+- **Tham chiếu** trỏ tới đối tượng trên heap, nếu biến có kiểu đối tượng (`Car`, `String`, mảng, ...). Stack **không bao giờ** chứa bản thân đối tượng.
+
+**Xem tận mắt bằng bytecode.** Công cụ `javap -c` (có sẵn trong JDK) cho xem bytecode mà `javac` sinh ra. Với lớp `Car` ở mục 2.3 và đoạn `main` sau:
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        Car car1 = new Car();
+        car1.accelerate(50);
+    }
+}
+```
+
+Chạy `javac Main.java` rồi `javap -c Main`, phần `main` cho ra:
+
+```text
+public static void main(java.lang.String[]);
+  Code:
+     0: new           #7                  // class Car
+     3: dup
+     4: invokespecial #9                  // Method Car."<init>":()V
+     7: astore_1
+     8: aload_1
+     9: bipush        50
+    11: invokevirtual #10                 // Method Car.accelerate:(I)V
+    14: return
+```
+
+**Giải thích:**
+
+- `new`: cấp phát vùng nhớ cho một đối tượng `Car` **trên heap**, gán giá trị mặc định cho các thuộc tính, rồi đẩy **tham chiếu** tới đối tượng vào ngăn xếp toán hạng.
+- `dup`: nhân đôi tham chiếu đó, vì một bản sẽ bị lệnh sau "tiêu thụ".
+- `invokespecial Car."<init>"`: gọi **constructor** (trong bytecode constructor có tên là `<init>`) trên đối tượng vừa tạo, dùng hết một bản tham chiếu.
+- `astore_1`: cất bản tham chiếu còn lại vào **ô số 1** của mảng biến cục bộ, đó chính là biến `car1`. Ô số 0 là tham số `args`.
+- `aload_1`, `bipush 50`, `invokevirtual`: lấy `car1` và số 50 ra, gọi `accelerate(50)` trên đối tượng mà `car1` trỏ tới.
+
+Đây chính là ba bước của `new` ở [mục 3.1](#31-chuyện-gì-xảy-ra-khi-gọi-new) nhìn ở mức bytecode. Còn bytecode của phương thức `accelerate(int amount)` trong lớp `Car`:
+
+```text
+void accelerate(int);
+  Code:
+     0: aload_0
+     1: dup
+     2: getfield      #7                  // Field speed:I
+     5: iload_1
+     6: iadd
+     7: putfield      #7                  // Field speed:I
+    10: return
+```
+
+`aload_0` nạp **`this`** từ ô số 0, `iload_1` nạp tham số `amount` từ ô số 1. Như vậy **`this` thực chất là một tham số ẩn** mà JVM tự truyền vào mọi phương thức instance, nhờ đó `car1.accelerate(50)` biết phải sửa `speed` của `car1` chứ không phải của xe khác.
+
+**Stack có kích thước giới hạn.** Trên HotSpot Linux 64-bit, mỗi thread mặc định có stack **1 MB** (chỉnh bằng tùy chọn `-Xss`, ví dụ `java -Xss4m Main`). Gọi đệ quy không có điểm dừng làm các khung chồng lên mãi cho đến khi hết chỗ:
+
+```java
+public class Main {
+    static int depth = 0;
+
+    static void recurse() {
+        depth++;
+        recurse();
+    }
+
+    public static void main(String[] args) {
+        try {
+            recurse();
+        } catch (StackOverflowError e) {
+            System.out.println("Loi: " + e.getClass().getSimpleName());
+            System.out.println("Do sau > 1000: " + (depth > 1000));
+        }
+    }
+}
+```
+
+**Kết quả:**
+
+```text
+Loi: StackOverflowError
+Do sau > 1000: true
+```
+
+**Giải thích:**
+
+- Mỗi lần `recurse()` gọi chính nó lại đẩy thêm một khung mới, không khung nào được lấy ra vì không lần gọi nào kết thúc.
+- Khi stack đầy, JVM ném `StackOverflowError`. Nếu in trực tiếp `depth`, trên máy thử nghiệm được khoảng 23 nghìn lần gọi với stack mặc định 1 MB, khoảng 3,6 nghìn với `-Xss256k` và khoảng 100 nghìn với `-Xss4m`. Con số thay đổi theo máy và theo số biến cục bộ trong mỗi khung.
+
+> [!TIP]
+> Vì mỗi thread có **stack riêng**, biến cục bộ của thread này thread khác **không nhìn thấy được**. Do đó biến cục bộ luôn an toàn khi chạy nhiều luồng (thread-safe), còn đối tượng trên heap thì có thể bị nhiều thread cùng đọc ghi, đây là gốc rễ của các lỗi đồng thời sẽ học ở phần Multithreading.
+
+### 4.3. Heap: nơi các đối tượng sống
+
+**Heap** là vùng nhớ lớn, dùng chung cho mọi thread, chứa:
+
+- **Mọi đối tượng** tạo bằng `new`, **bất kể** câu lệnh `new` được viết ở đâu (trong `main`, trong một phương thức nhỏ, trong vòng lặp).
+- **Mọi mảng**, kể cả mảng kiểu nguyên thủy như `int[]`, `double[]`, vì trong Java mảng cũng là đối tượng.
+- **Thuộc tính instance** của đối tượng, nằm **bên trong** vùng nhớ của chính đối tượng đó. Thuộc tính kiểu nguyên thủy chứa giá trị, thuộc tính kiểu đối tượng chứa tham chiếu tới một đối tượng khác cũng trên heap.
+
+**Bên trong một đối tượng có gì?** Trên HotSpot 64-bit, mỗi đối tượng gồm ba phần:
+
+```text
+          Một đối tượng Point { int x; int y; } trên heap
+
+   +-------------------------------+---------+---------+
+   |         HEADER (12 byte)      | x (4)   | y (4)   |  = 20 byte
+   | mark word (8) | class ptr (4) |         |         |  + 4 byte đệm
+   +-------------------------------+---------+---------+  = 24 byte
+```
+
+| Phần | Kích thước | Ý nghĩa |
 | :--- | :--- | :--- |
-| **Stack** | Biến cục bộ và tham số của phương thức đang chạy | Mỗi lần gọi phương thức tạo một khung (frame), khung bị xóa khi phương thức kết thúc |
-| **Heap** | Tất cả đối tượng tạo bằng `new` | Tồn tại cho đến khi không còn tham chiếu nào trỏ tới và bị bộ thu gom rác dọn đi |
+| **Mark word** | 8 byte | Mã băm (`hashCode`), thông tin khóa khi đồng bộ (`synchronized`), tuổi của đối tượng dùng cho GC |
+| **Class pointer** | 4 byte | Con trỏ tới thông tin lớp trong metaspace, nhờ nó JVM biết đối tượng thuộc lớp nào để gọi đúng phương thức |
+| **Dữ liệu thuộc tính** | Tùy lớp | `int` 4 byte, `long`, `double` 8 byte, mỗi tham chiếu 4 byte |
+| **Đệm** (padding) | 0 đến 7 byte | Kích thước đối tượng luôn được làm tròn lên bội số của 8 |
 
-- Biến **kiểu nguyên thủy** (`int`, `double`, `boolean`...) lưu **trực tiếp giá trị**.
-- Biến **kiểu lớp** (như `Car car1`) không chứa đối tượng mà chỉ chứa **tham chiếu** ("địa chỉ" của đối tượng trên heap), nên được gọi là **biến tham chiếu**.
-- Biến tham chiếu là **biến cục bộ** (như `car1` trong `main`) thì nằm trên **stack**. Nếu nó là **thuộc tính** của một đối tượng khác thì nằm bên trong đối tượng đó trên **heap**.
+Mảng có thêm 4 byte lưu **độ dài** (`length`) trong header. Kích thước đo thực tế bằng `Instrumentation.getObjectSize()`:
 
-### 4.2. Gán tham chiếu không tạo bản sao
+| Đối tượng | Tính toán | Kích thước |
+| :--- | :--- | :---: |
+| `new Empty()` (lớp rỗng) | 12 header + 4 đệm | 16 byte |
+| `new Point()` (`int x, y`) | 12 + 4 + 4 = 20, đệm thành | 24 byte |
+| `new Car()` (`String brand, color`, `int speed`) | 12 + 4 + 4 + 4 | 24 byte |
+| `new int[3]` | 16 header + 3 × 4 = 28, đệm thành | 32 byte |
+| `new double[3]` | 16 + 3 × 8 | 40 byte |
+| `new Car[3]` | 16 + 3 × 4 (ba tham chiếu `null`) = 28, đệm thành | 32 byte |
+
+**Giải thích:**
+
+- Tham chiếu chỉ tốn 4 byte vì HotSpot mặc định bật **compressed oops** (nén tham chiếu) khi heap nhỏ hơn 32 GB, nếu tắt (`-XX:-UseCompressedOops`) thì mỗi tham chiếu tốn 8 byte và `new Car()` thành 32 byte.
+- Kích thước của `new Car()` **không** tính chuỗi `"Toyota"` mà `brand` trỏ tới, vì chuỗi đó là một đối tượng **riêng** trên heap, `Car` chỉ giữ tham chiếu 4 byte tới nó.
+- `new Car[3]` chỉ tốn 32 byte vì nó chứa ba tham chiếu `null`, chưa có đối tượng `Car` nào (xem [mục 4.12](#412-mảng-đối-tượng)).
+
+**Heap cũng có giới hạn.** Kích thước tối đa chỉnh bằng `-Xmx` (mặc định khoảng 1/4 RAM của máy). Liên tục tạo đối tượng mà vẫn giữ tham chiếu tới chúng thì GC không dọn được, đến lúc heap đầy:
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        List<byte[]> list = new ArrayList<>();
+        try {
+            while (true) {
+                list.add(new byte[1024 * 1024]);
+            }
+        } catch (OutOfMemoryError e) {
+            int created = list.size();
+            list = null;
+            System.out.println("Loi: " + e.getMessage());
+            System.out.println("So mang 1MB da tao duoc: " + (created > 0));
+        }
+    }
+}
+```
+
+Chạy với heap tối đa 32 MB: `java -Xmx32m Main`
+
+**Kết quả:**
+
+```text
+Loi: Java heap space
+So mang 1MB da tao duoc: true
+```
+
+**Giải thích:**
+
+- Mỗi vòng lặp tạo một mảng 1 MB trên heap, và `list` vẫn giữ tham chiếu tới mọi mảng nên GC không thu hồi được mảng nào.
+- Khi không còn chỗ, JVM ném `OutOfMemoryError` với thông báo `Java heap space`.
+- `list = null;` bỏ tham chiếu tới danh sách để GC dọn được các mảng, nhờ đó các lệnh in phía sau có bộ nhớ để chạy.
+
+> [!NOTE]
+> **Heap chia thế hệ.** Phần lớn đối tượng "chết trẻ" (ví dụ đối tượng tạm trong một phương thức), nên GC chia heap thành **Young Generation** (nơi đối tượng mới được tạo, dọn thường xuyên và nhanh) và **Old Generation** (nơi chứa đối tượng sống lâu, sống sót qua nhiều lần dọn). Chi tiết thuộc phần JVM nâng cao.
+
+### 4.4. Metaspace và biến static
+
+**Metaspace** lưu **thông tin về lớp** (class metadata), được nạp khi lớp được dùng lần đầu: tên lớp, lớp cha, danh sách thuộc tính và kiểu của chúng, danh sách phương thức, **bytecode của từng phương thức**, constant pool.
+
+Điều này dẫn tới một ý rất quan trọng:
+
+> [!IMPORTANT]
+> **Code của phương thức chỉ có một bản duy nhất** trong metaspace, dùng chung cho mọi đối tượng của lớp. Tạo 1 triệu đối tượng `Car` thì có 1 triệu bộ thuộc tính trên heap, nhưng `accelerate()` vẫn chỉ có một bản. Mỗi lần gọi, JVM truyền `this` vào để phương thức biết đang làm việc với đối tượng nào (xem bytecode `aload_0` ở [mục 4.2](#42-stack-nơi-các-phương-thức-chạy)).
+
+**Biến `static` nằm ở đâu?** Đây là câu hỏi phỏng vấn hay bị trả lời sai vì vị trí đã thay đổi qua các phiên bản:
+
+| Phiên bản HotSpot | Thông tin lớp (metadata) | Biến `static` | String Pool |
+| :--- | :--- | :--- | :--- |
+| Java 6 trở về trước | PermGen (vùng cố định, thuộc heap của JVM) | PermGen | PermGen |
+| Java 7 | PermGen | **Heap**, nằm trong đối tượng `java.lang.Class` của lớp | **Heap** |
+| Java 8 trở đi | **Metaspace** (bộ nhớ native, ngoài heap) | **Heap**, nằm trong đối tượng `java.lang.Class` của lớp | **Heap** |
+
+**Giải thích:**
+
+- Khi nạp một lớp, JVM tạo một đối tượng đặc biệt kiểu `java.lang.Class` đại diện cho lớp đó (chính là đối tượng mà `Car.class` trả về). Từ Java 7, **biến `static` được lưu bên trong đối tượng `Class` này, trên heap**.
+- Theo **đặc tả** JVM, biến `static` thuộc về Method Area, nên nhiều tài liệu vẫn ghi "biến static nằm ở method area". Câu trả lời đầy đủ khi phỏng vấn: theo đặc tả là method area, còn trên HotSpot từ Java 8 thì thông tin lớp nằm ở metaspace, giá trị biến `static` nằm trên heap cùng đối tượng `Class`.
+- Dù nằm ở đâu, bản chất không đổi: biến `static` có **đúng một bản cho cả lớp**, được tạo khi lớp được nạp và tồn tại chừng nào lớp còn được nạp (thường là suốt chương trình).
+- Nếu biến `static` là tham chiếu (ví dụ `static List<String> cache = new ArrayList<>();`) thì đối tượng `ArrayList` nằm trên heap và **không bao giờ bị GC dọn** chừng nào lớp còn đó. Đây là nguyên nhân rò rỉ bộ nhớ (memory leak) phổ biến khi cứ thêm phần tử vào `cache` mà không xóa.
+
+### 4.5. Bảng tra: thứ gì được lưu ở đâu
+
+| Thứ cần lưu | Ví dụ | Nằm ở đâu | Sống bao lâu |
+| :--- | :--- | :--- | :--- |
+| Biến cục bộ kiểu nguyên thủy | `int x = 5;` trong `main` | **Stack**, ô chứa trực tiếp giá trị `5` | Đến khi phương thức kết thúc |
+| Biến cục bộ kiểu đối tượng | `Car car1` trong `main` | **Stack** chứa **tham chiếu**, đối tượng mà nó trỏ tới nằm trên **heap** | Biến: đến khi phương thức kết thúc. Đối tượng: đến khi không còn tham chiếu nào |
+| Tham số của phương thức | `amount` trong `accelerate(int amount)` | **Stack**, trong khung của phương thức đó | Đến khi phương thức kết thúc |
+| `this` | Trong phương thức instance, constructor | **Stack**, ô số 0 của khung | Đến khi phương thức kết thúc |
+| Đối tượng | `new Car()` | **Heap** (kể cả khi `new` viết trong phương thức) | Đến khi GC thu hồi |
+| Thuộc tính instance kiểu nguyên thủy | `int speed` của `Car` | **Heap**, bên trong đối tượng | Cùng vòng đời với đối tượng |
+| Thuộc tính instance kiểu đối tượng | `String brand` của `Car` | **Heap**, bên trong đối tượng chứa **tham chiếu**, chuỗi là đối tượng riêng cũng trên heap | Cùng vòng đời với đối tượng |
+| Mảng (mọi loại) | `new int[3]`, `new Car[3]` | **Heap** | Đến khi GC thu hồi |
+| Biến `static` | `static int count` | **Heap**, trong đối tượng `Class` (HotSpot Java 7+) | Chừng nào lớp còn được nạp |
+| Chuỗi literal | `"Java"` | **Heap**, trong String Pool (xem [mục 4.8](#48-string-và-string-pool)) | Thường là suốt chương trình |
+| Code của phương thức, thông tin lớp | Bytecode của `accelerate()` | **Metaspace** | Chừng nào lớp còn được nạp |
+
+> [!CAUTION]
+> **Hiểu sai thường gặp:** "kiểu nguyên thủy nằm trên stack, đối tượng nằm trên heap". Câu đúng là: **biến cục bộ** nằm trên stack, **đối tượng** nằm trên heap. Một biến `int` vẫn nằm trên **heap** nếu nó là **thuộc tính** của đối tượng (như `speed` của `Car`) hoặc là phần tử của mảng (`new int[3]`). Vị trí phụ thuộc vào **biến được khai báo ở đâu**, không phụ thuộc vào kiểu của nó.
+
+### 4.6. Theo dõi bộ nhớ từng bước qua một chương trình
+
+```java
+class Student {
+    static int count = 0;
+
+    String name;
+    int age;
+    double[] scores;
+
+    Student(String name, int age) {
+        this.name = name;
+        this.age = age;
+        this.scores = new double[3];
+        count++;
+    }
+}
+
+public class Main {
+    static Student create(String name, int age) {
+        Student s = new Student(name, age);
+        s.scores[0] = 8.5;
+        return s;
+    }
+
+    public static void main(String[] args) {
+        int x = 5;
+        int y = x;
+        y = 10;
+
+        Student st = create("An", 20);
+
+        System.out.println(x + " " + y);
+        System.out.println(st.name + " " + st.age + " " + st.scores[0]);
+        System.out.println(Student.count);
+    }
+}
+```
+
+**Kết quả:**
+
+```text
+5 10
+An 20 8.5
+1
+```
+
+Để sơ đồ gọn và không bị chồng mũi tên, ta đặt cho mỗi đối tượng trên heap một "địa chỉ" tượng trưng như `@A`, `@B`. Một ô ghi `= @A` nghĩa là ô đó chứa **tham chiếu** trỏ tới đối tượng `@A`. Java không cho lập trình viên xem địa chỉ thật, các ký hiệu này chỉ để minh họa.
+
+**Bước 1:** `main` vừa chạy xong ba dòng `int x = 5; int y = x; y = 10;`.
+
+```text
+          STACK (thread main)                         HEAP
+   +----------------------------------+
+   | main             <- đỉnh stack   |     @R  String[0] (mảng args rỗng)
+   |   args = @R                      |
+   |   x    = 5                       |
+   |   y    = 10                      |
+   |   st   = (chưa có giá trị)       |
+   +----------------------------------+
+```
+
+- `x` và `y` là biến cục bộ kiểu `int` nên ô của chúng chứa **trực tiếp giá trị**.
+- `int y = x;` **sao chép giá trị** 5 sang ô `y`, hai ô hoàn toàn độc lập, nên `y = 10` chỉ sửa ô `y`, ô `x` vẫn là 5. Đây là lý do dòng đầu in ra `5 10`.
+- `args` là biến tham chiếu, trỏ tới mảng `String[]` mà JVM tạo trên heap khi gọi `main`.
+
+**Bước 2:** `main` gọi `create("An", 20)`, `create` gọi `new Student(name, age)`, constructor vừa chạy xong dòng `count++;`.
+
+```text
+          STACK (thread main)                         HEAP
+   +----------------------------------+
+   | Student(...)     <- đỉnh stack   |     @A  Student
+   |   this = @A                      |         +-------------------------+
+   |   name = @S                      |         | name   = @S             |
+   |   age  = 20                      |         | age    = 20             |
+   +----------------------------------+         | scores = @B             |
+   | create                           |         +-------------------------+
+   |   name = @S                      |
+   |   age  = 20                      |     @B  double[3]
+   |   s    = (chưa có giá trị)       |         +-------------------------+
+   +----------------------------------+         | [0.0, 0.0, 0.0]         |
+   | main                             |         +-------------------------+
+   |   args = @R                      |
+   |   x    = 5                       |     @S  String "An" (trong String Pool)
+   |   y    = 10                      |     @R  String[0]
+   |   st   = (chưa có giá trị)       |
+   +----------------------------------+     Class Student: static count = 1
+```
+
+- Có **ba khung** chồng lên nhau: `main` ở dưới cùng, `create` ở giữa, constructor `Student(...)` ở trên cùng. Mỗi khung có biến riêng, tham số `name`, `age` của `create` và của constructor là **các ô khác nhau**, chỉ được sao chép cùng giá trị.
+- `new Student(...)` tạo đối tượng `@A` trên **heap**. Thuộc tính `age` kiểu `int` nằm **bên trong đối tượng trên heap**, không phải trên stack.
+- `this.scores = new double[3];` tạo thêm một đối tượng mảng riêng `@B`, thuộc tính `scores` chỉ giữ tham chiếu tới mảng đó, các phần tử mảng nhận giá trị mặc định `0.0`.
+- Ba chỗ là `name` của `create`, `name` của constructor và thuộc tính `name` của `@A` đều chứa `@S`, tức là cùng trỏ tới **một** chuỗi `"An"` trong String Pool, không có bản sao chuỗi nào được tạo ra.
+- `this` trong khung constructor chứa `@A`, đó là cách constructor biết đang khởi tạo đối tượng nào.
+- `s` trong `create` chưa có giá trị vì lệnh `new` chưa trả về.
+- `count` thuộc về lớp chứ không thuộc đối tượng `@A`, nên được vẽ riêng: chỉ có một bản, lưu cùng đối tượng `Class` của `Student`.
+
+**Bước 3:** constructor chạy xong, `create` gán `s = @A`, sửa `s.scores[0] = 8.5`, chạy `return s;` rồi kết thúc, `main` nhận kết quả vào `st`.
+
+```text
+          STACK (thread main)                         HEAP
+   +----------------------------------+
+   | main             <- đỉnh stack   |     @A  Student
+   |   args = @R                      |         +-------------------------+
+   |   x    = 5                       |         | name   = @S             |
+   |   y    = 10                      |         | age    = 20             |
+   |   st   = @A                      |         | scores = @B             |
+   +----------------------------------+         +-------------------------+
+
+     Khung Student(...) và khung create     @B  double[3]
+     đã bị lấy ra khỏi stack, các biến          +-------------------------+
+     this, name, age, s không còn nữa.          | [8.5, 0.0, 0.0]         |
+                                                +-------------------------+
+
+                                            @S  String "An" (trong String Pool)
+                                            @R  String[0]
+
+                                            Class Student: static count = 1
+```
+
+- Khi constructor và `create` kết thúc, **khung của chúng bị xóa khỏi stack**, các biến `this`, `name`, `age`, `s` không còn nữa.
+- Nhưng đối tượng `@A` **vẫn còn sống** vì nó nằm trên heap, không thuộc về khung nào, và `return s;` đã trả **tham chiếu** `@A` về cho `st`. Đây là ý quan trọng nhất của cả phần này: **đối tượng được tạo trong một phương thức vẫn dùng được sau khi phương thức đó kết thúc**, miễn là còn tham chiếu trỏ tới nó.
+- `s.scores[0] = 8.5` sửa phần tử của mảng `@B` trên heap, nên `st.scores[0]` đọc ra `8.5`.
+- Nếu `create` không `return s;` (ví dụ kiểu trả về là `void`) thì sau khi nó kết thúc, không còn tham chiếu nào tới `@A` và `@B`, cả hai trở thành rác chờ GC dọn.
+- `Student.count` là 1 vì mới tạo một đối tượng.
+
+> [!NOTE]
+> **Escape analysis.** Trình biên dịch JIT của HotSpot có thể phát hiện một đối tượng **không bao giờ thoát ra ngoài** phương thức (không được trả về, không được gán vào thuộc tính hay biến `static`) và tối ưu bằng cách không cấp phát nó trên heap mà tách thành các biến cục bộ (scalar replacement). Đây chỉ là tối ưu ngầm để chạy nhanh hơn, kết quả chương trình không đổi, nên khi lập luận về code luôn coi **mọi đối tượng đều nằm trên heap**.
+
+### 4.7. So sánh stack và heap
+
+| Tiêu chí | Stack | Heap |
+| :--- | :--- | :--- |
+| Chứa | Khung phương thức: biến cục bộ, tham số, `this` | Đối tượng, mảng, thuộc tính instance, biến `static`, String Pool |
+| Phạm vi | Riêng từng thread | Dùng chung cho mọi thread |
+| Cấp phát và giải phóng | Tự động khi gọi và kết thúc phương thức (đẩy, lấy khung) | Cấp phát bằng `new`, giải phóng bởi **Garbage Collector** |
+| Tốc độ | Rất nhanh, chỉ cần dịch đỉnh stack | Chậm hơn, cần tìm chỗ trống và tốn công dọn rác |
+| Kích thước | Nhỏ, mặc định khoảng 1 MB mỗi thread (`-Xss`) | Lớn, mặc định khoảng 1/4 RAM (`-Xmx`) |
+| Vòng đời dữ liệu | Gắn với lần gọi phương thức | Độc lập với phương thức, sống đến khi không còn tham chiếu |
+| An toàn đa luồng | Có, thread khác không nhìn thấy | Không tự động, cần đồng bộ khi nhiều thread cùng sửa |
+| Lỗi khi đầy | `StackOverflowError` (thường do đệ quy không dừng) | `OutOfMemoryError: Java heap space` (giữ quá nhiều đối tượng) |
+
+> [!TIP]
+> **Vì sao phải chia hai vùng?** Biến cục bộ có vòng đời rất rõ ràng (gắn với lần gọi phương thức) nên đặt trên stack để cấp phát và xóa gần như miễn phí. Còn đối tượng có thể cần sống lâu hơn phương thức tạo ra nó, có thể được nhiều phương thức, nhiều thread cùng dùng, nên phải đặt ở vùng chung (heap) và để GC quyết định khi nào xóa.
+
+### 4.8. String và String Pool
+
+`String` là đối tượng nên luôn nằm trên heap, nhưng chuỗi viết trực tiếp trong code (**literal**, như `"Java"`) được JVM gom vào một khu riêng trên heap gọi là **String Pool**: mỗi nội dung chỉ lưu **một bản**, mọi literal giống nhau dùng chung bản đó.
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        String s1 = "Java";
+        String s2 = "Java";
+        String s3 = new String("Java");
+
+        System.out.println(s1 == s2);
+        System.out.println(s1 == s3);
+        System.out.println(s1 == s3.intern());
+        System.out.println(s1.equals(s3));
+    }
+}
+```
+
+**Kết quả:**
+
+```text
+true
+false
+true
+true
+```
+
+```text
+          STACK                         HEAP
+   +------------------+
+   | main             |     String Pool
+   |   s1 = @P        |         @P  String "Java"
+   |   s2 = @P        |
+   |   s3 = @N        |     Ngoài String Pool
+   +------------------+         @N  String "Java"
+```
+
+**Giải thích:**
+
+- `s1` và `s2` cùng là literal `"Java"` nên cùng trỏ tới **một** đối tượng trong String Pool, `s1 == s2` là `true`.
+- `new String("Java")` luôn tạo **đối tượng mới** trên heap, ngoài Pool, nên `s1 == s3` là `false` dù cùng nội dung.
+- `intern()` trả về bản chuỗi trong Pool có cùng nội dung, nên `s1 == s3.intern()` là `true`.
+- So sánh nội dung chuỗi luôn dùng `equals()`, không dùng `==`.
+- `String` là lớp **bất biến** (immutable), nhờ vậy nhiều biến dùng chung một đối tượng trong Pool mà không sợ bị ai sửa mất (xem bài [Encapsulation](./02-encapsulation.md), mục lớp bất biến).
+
+### 4.9. Gán tham chiếu không tạo bản sao
 
 ```java
 class Point {
@@ -259,7 +714,7 @@ false
 > [!TIP]
 > Muốn tạo **bản sao thực sự** thì phải tạo đối tượng mới và sao chép từng thuộc tính, cách thường dùng là **copy constructor** (xem [mục 5.4](#54-copy-constructor)).
 
-### 4.3. Java truyền tham số theo giá trị
+### 4.10. Java truyền tham số theo giá trị
 
 > [!IMPORTANT]
 > Java **luôn truyền theo giá trị** (pass by value). Với đối tượng, giá trị được truyền là **bản sao của tham chiếu**: phương thức sửa được dữ liệu **bên trong** đối tượng, nhưng không thể làm biến bên ngoài **trỏ sang đối tượng khác**.
@@ -317,7 +772,7 @@ public class Main {
 - Trong `replace()`, `b = new Box();` chỉ làm **bản sao `b`** trỏ sang đối tượng mới, `box` bên ngoài vẫn trỏ đối tượng cũ nên vẫn in ra 100.
 - Khi `replace()` kết thúc, `b` bị xóa khỏi stack, đối tượng có `value = 999` không còn ai trỏ tới nên trở thành rác.
 
-### 4.4. Giá trị null
+### 4.11. Giá trị null
 
 Biến tham chiếu mang giá trị `null` nghĩa là **không trỏ tới đối tượng nào**. Gọi phương thức hoặc truy cập thuộc tính qua biến `null` gây lỗi lúc chạy `NullPointerException`. Đoạn trích dưới đây đặt trong `main` (cùng file với lớp `Car`):
 
@@ -328,8 +783,9 @@ car.showInfo();
 
 - Chương trình **vẫn biên dịch được**, nhưng khi chạy tới dòng thứ hai thì ném `NullPointerException`.
 - Với tham chiếu có thể là `null`, cần kiểm tra trước khi dùng, ví dụ `if (car != null)`.
+- Về bộ nhớ, `null` chỉ là một **giá trị đặc biệt của ô tham chiếu**, ô `car` trên stack vẫn tồn tại nhưng không trỏ đi đâu, và **không có đối tượng nào** được tạo trên heap.
 
-### 4.5. Mảng đối tượng
+### 4.12. Mảng đối tượng
 
 > [!WARNING]
 > `new Car[3]` **không** tạo ra ba chiếc xe. Lệnh này chỉ tạo một mảng gồm **ba ô tham chiếu có giá trị `null`**.
@@ -361,11 +817,74 @@ Car 3
 - Dòng đầu in ra `null` vì `cars[0]` chưa trỏ tới đối tượng nào, nếu lúc đó viết `cars[0].brand = "Toyota";` sẽ gặp `NullPointerException`.
 - Sau vòng lặp, mỗi ô đã trỏ tới một đối tượng `Car` riêng nhờ `new Car()`.
 
-### 4.6. Thu gom rác (Garbage Collection)
+**Bộ nhớ ngay sau `new Car[3]`:** chỉ có **một** đối tượng trên heap là mảng, chứa ba ô tham chiếu rỗng.
 
-- Java **không** yêu cầu tự giải phóng bộ nhớ như C/C++.
-- Khi một đối tượng **không còn tham chiếu nào trỏ tới** (biến được gán `null`, gán sang đối tượng khác, hoặc ra khỏi phạm vi), đối tượng trở thành rác và **Garbage Collector** của JVM sẽ tự thu hồi vùng nhớ vào một thời điểm nào đó.
-- `System.gc()` chỉ là **gợi ý** cho JVM, không bắt buộc JVM chạy thu gom rác ngay.
+```text
+          STACK                         HEAP
+   +------------------+
+   | main             |     @M  Car[3]
+   |   args = @R      |         +-------------------------+
+   |   cars = @M      |         | [null, null, null]      |
+   +------------------+         +-------------------------+
+```
+
+**Bộ nhớ sau vòng lặp:** heap có mảng và **ba** đối tượng `Car` (chưa tính ba chuỗi `"Car 1"`, `"Car 2"`, `"Car 3"`), mỗi ô mảng chứa tham chiếu tới một đối tượng `Car` riêng.
+
+```text
+          STACK                         HEAP
+   +------------------+
+   | main             |     @M  Car[3]
+   |   args = @R      |         +-------------------------+
+   |   cars = @M      |         | [@C1, @C2, @C3]         |
+   +------------------+         +-------------------------+
+
+                            @C1 Car { brand = "Car 1", color = null, speed = 0 }
+                            @C2 Car { brand = "Car 2", color = null, speed = 0 }
+                            @C3 Car { brand = "Car 3", color = null, speed = 0 }
+```
+
+So với mảng kiểu nguyên thủy như `new int[3]`, các ô chứa **trực tiếp giá trị** `[0, 0, 0]` chứ không chứa tham chiếu, nên không cần `new` thêm gì cho từng phần tử.
+
+### 4.13. Thu gom rác (Garbage Collection)
+
+Java **không** yêu cầu lập trình viên tự giải phóng bộ nhớ như `free()` trong C hay `delete` trong C++. Việc dọn heap do **Garbage Collector** (GC, bộ thu gom rác) của JVM tự làm.
+
+**GC dựa vào đâu để biết đối tượng nào là rác?** GC bắt đầu từ một tập điểm xuất phát gọi là **GC roots**, rồi đi theo mọi tham chiếu để đánh dấu những đối tượng **còn với tới được** (reachable). Đối tượng nào không được đánh dấu là rác.
+
+| GC root | Ví dụ |
+| :--- | :--- |
+| Biến cục bộ, tham số trong các khung **đang có trên stack** của mọi thread | `car1` trong `main` đang chạy |
+| Biến `static` của các lớp đã nạp | `static List<String> cache` |
+| Thread đang chạy, tham chiếu do JVM hoặc code native giữ | Đối tượng `Thread` của luồng `main` |
+
+```text
+   GC roots                     HEAP
+
+   main: st = @A  ---------->   @A Student ----> @B double[3]
+                                  |
+                                  +-----------> @S "An"
+
+   (không còn ai trỏ tới)       @X Car  <---->  @Y Car       <- rác, dù trỏ lẫn nhau
+```
+
+**Giải thích:**
+
+- `@A`, `@B`, `@S` với tới được từ biến `st` (một GC root) nên còn sống.
+- `@X` và `@Y` trỏ lẫn nhau nhưng **không có đường nào đi từ GC root tới chúng**, nên cả hai đều là rác. Đây là điểm khác với cách "đếm số tham chiếu" (reference counting): Java không xét "còn ai trỏ tới không" mà xét "**còn với tới được từ GC root không**", nhờ vậy vòng tham chiếu không làm rò rỉ bộ nhớ.
+
+Một đối tượng thường trở thành rác khi:
+
+- Biến tham chiếu duy nhất tới nó được gán `null` hoặc gán sang đối tượng khác.
+- Phương thức chứa biến tham chiếu duy nhất tới nó **kết thúc**, khung bị lấy khỏi stack (như đối tượng `value = 999` ở [mục 4.10](#410-java-truyền-tham-số-theo-giá-trị)).
+- Đối tượng chứa tham chiếu tới nó cũng trở thành rác.
+
+> [!NOTE]
+> - Đối tượng là rác **không** bị thu hồi ngay lập tức, GC tự chọn thời điểm chạy (thường khi vùng Young Generation đầy).
+> - `System.gc()` chỉ là **gợi ý** cho JVM, không bắt buộc JVM chạy thu gom rác ngay.
+> - GC chỉ dọn **heap**. Stack không cần GC vì khung tự biến mất khi phương thức kết thúc.
+
+> [!WARNING]
+> Có GC **không có nghĩa** là không thể rò rỉ bộ nhớ. Nếu chương trình **vẫn giữ tham chiếu** tới những đối tượng không còn dùng nữa (ví dụ cứ thêm vào một danh sách `static` mà không bao giờ xóa), GC coi chúng là còn sống và không dọn, heap đầy dần cho tới `OutOfMemoryError`.
 
 ---
 
@@ -563,6 +1082,8 @@ Giá trị `char` mặc định là ký tự có mã 0 (`'\u0000'`), không hi�
 | Số bản | Mỗi đối tượng một bản riêng | Một bản duy nhất, dùng chung |
 | Tồn tại khi | Đã tạo đối tượng | Ngay cả khi chưa có đối tượng nào |
 | Cách gọi | `doiTuong.thuocTinh` | `TenLop.thuocTinh` |
+| Lưu ở đâu | **Heap**, bên trong từng đối tượng | **Heap**, cùng đối tượng `Class` của lớp (HotSpot Java 7+, xem [mục 4.4](#44-metaspace-và-biến-static)) |
+| Sống bao lâu | Cùng vòng đời với đối tượng | Chừng nào lớp còn được nạp |
 
 ```java
 class Counter {
@@ -839,6 +1360,11 @@ true
 | 8 | Truy cập thuộc tính instance trực tiếp từ `main` hay phương thức `static` | Lỗi biên dịch, phải truy cập qua một đối tượng |
 | 9 | Dùng `static` cho dữ liệu riêng của từng đối tượng (ví dụ `static String name`) | Mọi đối tượng dùng chung một giá trị, đối tượng tạo sau ghi đè đối tượng trước |
 | 10 | Ghi đè `equals()` nhưng quên `hashCode()` | `HashSet`, `HashMap` hoạt động sai |
+| 11 | Nghĩ rằng "kiểu nguyên thủy nằm trên stack, đối tượng nằm trên heap" | Sai với thuộc tính và phần tử mảng, vị trí phụ thuộc biến **khai báo ở đâu**: biến cục bộ trên stack, thuộc tính và phần tử mảng trên heap |
+| 12 | Nghĩ rằng đối tượng tạo trong phương thức sẽ mất khi phương thức kết thúc | Chỉ khung (biến cục bộ) mất, đối tượng trên heap vẫn sống nếu còn tham chiếu (ví dụ được `return` ra ngoài) |
+| 13 | Đệ quy không có điểm dừng | `StackOverflowError` vì các khung chồng lên tới khi stack đầy |
+| 14 | Cứ thêm đối tượng vào danh sách `static` hoặc danh sách sống lâu mà không xóa | GC không dọn được vì vẫn còn tham chiếu, dẫn tới rò rỉ bộ nhớ và `OutOfMemoryError` |
+| 15 | So sánh chuỗi bằng `==` | Chỉ đúng khi tình cờ cùng trỏ một đối tượng trong String Pool, phải dùng `equals()` |
 
 ---
 
@@ -847,6 +1373,13 @@ true
 > [!NOTE]
 > - **Class** là bản thiết kế, **object** là thực thể tạo từ class bằng `new`.
 > - `new` = cấp phát trên **heap** + gán giá trị mặc định + chạy **constructor** + trả về **tham chiếu**.
+> - JVM có ba vùng nhớ chính: **stack** (riêng từng thread), **heap** và **metaspace** (dùng chung).
+> - **Stack** chứa khung của phương thức đang chạy: **biến cục bộ, tham số, `this`**. Khung mất khi phương thức kết thúc. Đầy thì `StackOverflowError`.
+> - **Heap** chứa **mọi đối tượng, mọi mảng, thuộc tính instance**, biến `static` và String Pool (HotSpot Java 7+). Dọn bởi **GC**. Đầy thì `OutOfMemoryError`.
+> - **Metaspace** chứa thông tin lớp và **bytecode của phương thức** (một bản cho cả lớp).
+> - Vị trí phụ thuộc biến **khai báo ở đâu**, không phụ thuộc kiểu: `int` cục bộ trên stack, `int` thuộc tính trên heap.
+> - Đối tượng tạo trong phương thức **vẫn sống** sau khi phương thức kết thúc nếu còn tham chiếu. `this` là **tham số ẩn** ở ô số 0 của khung.
+> - GC dọn đối tượng **không với tới được từ GC root**, kể cả các đối tượng trỏ vòng lẫn nhau.
 > - Biến kiểu lớp chứa **tham chiếu**, gán `p2 = p1` **không tạo bản sao**.
 > - Java **luôn pass by value**, với đối tượng là bản sao của tham chiếu.
 > - `new Car[3]` chỉ tạo 3 ô **`null`**.
@@ -932,7 +1465,7 @@ Vì mỗi đối tượng có bộ thuộc tính riêng, trong phương thức `
 <details>
 <summary><b>Câu 10:</b> Đối tượng và biến tham chiếu được lưu ở đâu trong bộ nhớ?</summary>
 
-Đối tượng tạo bằng `new` nằm trên heap. Biến tham chiếu cục bộ nằm trên stack và chỉ chứa tham chiếu trỏ tới đối tượng trên heap, còn biến tham chiếu là thuộc tính của một đối tượng thì nằm trong đối tượng đó trên heap.
+Đối tượng tạo bằng `new` luôn nằm trên heap, kể cả khi lệnh `new` viết trong một phương thức. Biến tham chiếu là biến cục bộ hoặc tham số thì nằm trên stack, trong khung của phương thức, và chỉ chứa tham chiếu trỏ tới đối tượng trên heap. Biến tham chiếu là thuộc tính của một đối tượng thì nằm bên trong đối tượng đó trên heap.
 
 </details>
 
@@ -985,52 +1518,138 @@ Khi không còn biến tham chiếu nào trỏ tới đối tượng đó, Garba
 
 </details>
 
+### Bộ nhớ stack, heap và metaspace
+
+<details>
+<summary><b>Câu 18:</b> JVM chia bộ nhớ thành những vùng chính nào? Vùng nào riêng cho từng thread, vùng nào dùng chung?</summary>
+
+Ba vùng quan trọng nhất là stack, heap và metaspace (hiện thực của method area trên HotSpot), ngoài ra còn PC register và native method stack. Stack, PC register và native method stack là riêng của từng thread. Heap và metaspace dùng chung cho mọi thread.
+
+</details>
+
+<details>
+<summary><b>Câu 19:</b> Stack frame là gì, chứa những gì, được tạo và xóa khi nào?</summary>
+
+Là khung bộ nhớ trên stack dành cho **một lần gọi** phương thức, gồm mảng biến cục bộ (tham số, biến cục bộ, ô số 0 là `this` với phương thức instance), ngăn xếp toán hạng để tính toán và dữ liệu để quay về phương thức gọi. Khung được đẩy lên đỉnh stack khi phương thức được gọi và bị lấy ra khi phương thức kết thúc, mọi biến trong khung biến mất theo.
+
+</details>
+
+<details>
+<summary><b>Câu 20:</b> "Biến kiểu <code>int</code> luôn nằm trên stack" đúng hay sai?</summary>
+
+Sai. Vị trí phụ thuộc vào **biến được khai báo ở đâu** chứ không phụ thuộc kiểu. `int` là biến cục bộ hoặc tham số thì nằm trên stack, nhưng `int` là thuộc tính của đối tượng (như `speed` của `Car`) hoặc phần tử của mảng (`new int[3]`) thì nằm trên heap, bên trong đối tượng hoặc mảng đó.
+
+</details>
+
+<details>
+<summary><b>Câu 21:</b> Đối tượng tạo bằng <code>new</code> bên trong một phương thức có bị xóa khi phương thức đó kết thúc không?</summary>
+
+Không bị xóa ngay. Khi phương thức kết thúc chỉ có **khung** của nó (các biến cục bộ, tham số) bị xóa khỏi stack, còn đối tượng nằm trên heap. Nếu phương thức trả tham chiếu ra ngoài hoặc gán vào thuộc tính, biến `static` thì đối tượng tiếp tục được dùng. Nếu không còn tham chiếu nào tới nó thì nó trở thành rác và GC sẽ thu hồi sau.
+
+</details>
+
+<details>
+<summary><b>Câu 22:</b> <code>this</code> được truyền vào phương thức instance như thế nào?</summary>
+
+`this` là một **tham số ẩn** do JVM tự truyền, nằm ở ô số 0 trong mảng biến cục bộ của khung (bytecode dùng `aload_0` để nạp nó). Gọi `car1.accelerate(50)` thì `this` trong khung của `accelerate` chứa tham chiếu tới đối tượng của `car1`.
+
+</details>
+
+<details>
+<summary><b>Câu 23:</b> Có 1000 đối tượng <code>Car</code> thì phương thức <code>accelerate()</code> có bao nhiêu bản trong bộ nhớ và nằm ở đâu?</summary>
+
+Chỉ một bản. Bytecode của phương thức thuộc thông tin lớp, nằm ở metaspace và dùng chung cho mọi đối tượng. Mỗi đối tượng chỉ có bộ **thuộc tính** riêng trên heap, khi gọi phương thức JVM truyền `this` để phương thức biết làm việc với đối tượng nào.
+
+</details>
+
+<details>
+<summary><b>Câu 24:</b> Biến <code>static</code> được lưu ở đâu?</summary>
+
+Theo đặc tả JVM, biến `static` thuộc method area. Trên HotSpot từ Java 7, giá trị của biến `static` được lưu trên **heap**, bên trong đối tượng `java.lang.Class` đại diện cho lớp, còn từ Java 8 thông tin lớp nằm ở **metaspace** (thay cho PermGen). Biến `static` chỉ có một bản cho cả lớp và tồn tại chừng nào lớp còn được nạp.
+
+</details>
+
+<details>
+<summary><b>Câu 25:</b> Trên HotSpot 64-bit, đối tượng <code>new Point()</code> với hai thuộc tính <code>int x, y</code> chiếm bao nhiêu byte? Vì sao?</summary>
+
+24 byte: header 12 byte (mark word 8 byte, class pointer 4 byte khi bật compressed oops) cộng hai `int` 8 byte được 20 byte, rồi làm tròn lên bội số của 8 là 24 byte. Biến tham chiếu trỏ tới nó trên stack còn tốn thêm 4 byte nữa.
+
+</details>
+
+<details>
+<summary><b>Câu 26:</b> <code>StackOverflowError</code> và <code>OutOfMemoryError: Java heap space</code> xảy ra khi nào?</summary>
+
+`StackOverflowError` xảy ra khi stack của một thread hết chỗ, thường do đệ quy không có điểm dừng làm các khung chồng lên mãi (kích thước stack chỉnh bằng `-Xss`). `OutOfMemoryError: Java heap space` xảy ra khi heap hết chỗ mà GC không dọn được gì thêm, thường do chương trình giữ tham chiếu tới quá nhiều đối tượng (kích thước heap chỉnh bằng `-Xmx`).
+
+</details>
+
+<details>
+<summary><b>Câu 27:</b> Vì sao biến cục bộ luôn an toàn khi chạy nhiều thread, còn đối tượng trên heap thì không?</summary>
+
+Mỗi thread có stack riêng, nên biến cục bộ của thread này thread khác không nhìn thấy và không sửa được. Heap dùng chung cho mọi thread, nếu hai thread cùng giữ tham chiếu tới một đối tượng thì có thể cùng đọc ghi thuộc tính của nó cùng lúc, gây sai dữ liệu nếu không đồng bộ.
+
+</details>
+
+<details>
+<summary><b>Câu 28:</b> Với <code>String s1 = "Java"; String s2 = "Java"; String s3 = new String("Java");</code> thì <code>s1 == s2</code> và <code>s1 == s3</code> cho kết quả gì?</summary>
+
+`s1 == s2` là `true` vì hai literal giống nhau dùng chung một đối tượng trong String Pool (nằm trên heap). `s1 == s3` là `false` vì `new String(...)` luôn tạo đối tượng mới ngoài Pool. Muốn so sánh nội dung chuỗi phải dùng `equals()`.
+
+</details>
+
+<details>
+<summary><b>Câu 29:</b> GC xác định đối tượng nào là rác như thế nào? Hai đối tượng trỏ lẫn nhau nhưng không còn ai khác trỏ tới thì có bị dọn không?</summary>
+
+GC bắt đầu từ các GC root (biến cục bộ và tham số trong các khung đang có trên stack, biến `static`, thread đang chạy...) và đi theo tham chiếu để đánh dấu đối tượng còn với tới được, đối tượng không được đánh dấu là rác. Hai đối tượng trỏ lẫn nhau mà không đi tới được từ GC root nào thì **vẫn bị dọn**, vì Java không dùng cách đếm số tham chiếu.
+
+</details>
+
 ### Constructor và giá trị mặc định
 
 <details>
-<summary><b>Câu 18:</b> Constructor là gì và có những đặc điểm nào?</summary>
+<summary><b>Câu 30:</b> Constructor là gì và có những đặc điểm nào?</summary>
 
 Là khối lệnh được gọi tự động khi tạo đối tượng bằng `new` để khởi tạo thuộc tính, có tên trùng với tên lớp, không có kiểu trả về (kể cả `void`) và chỉ chạy một lần cho mỗi đối tượng.
 
 </details>
 
 <details>
-<summary><b>Câu 19:</b> Nếu viết <code>void Student() {}</code> trong lớp <code>Student</code> thì đó có phải constructor không?</summary>
+<summary><b>Câu 31:</b> Nếu viết <code>void Student() {}</code> trong lớp <code>Student</code> thì đó có phải constructor không?</summary>
 
 Không, vì có kiểu trả về `void` nên Java coi đó là một phương thức bình thường trùng tên lớp, phương thức này không tự chạy khi dùng `new`.
 
 </details>
 
 <details>
-<summary><b>Câu 20:</b> Khi nào Java tự tạo constructor mặc định?</summary>
+<summary><b>Câu 32:</b> Khi nào Java tự tạo constructor mặc định?</summary>
 
 Chỉ khi lớp không khai báo constructor nào, nếu lớp đã khai báo ít nhất một constructor thì Java không tự tạo constructor mặc định nữa.
 
 </details>
 
 <details>
-<summary><b>Câu 21:</b> Lệnh <code>this(...)</code> trong constructor dùng để làm gì và có quy tắc gì?</summary>
+<summary><b>Câu 33:</b> Lệnh <code>this(...)</code> trong constructor dùng để làm gì và có quy tắc gì?</summary>
 
 Dùng để gọi một constructor khác của cùng lớp nhằm tránh lặp code, lệnh `this(...)` bắt buộc phải là câu lệnh đầu tiên trong constructor và các constructor không được gọi nhau thành vòng tròn.
 
 </details>
 
 <details>
-<summary><b>Câu 22:</b> Copy constructor là gì?</summary>
+<summary><b>Câu 34:</b> Copy constructor là gì?</summary>
 
 Là constructor nhận vào một đối tượng cùng lớp và tạo ra đối tượng mới có dữ liệu giống hệt, ví dụ `Point(Point other)`, dùng để tạo bản sao thực sự thay vì chỉ sao chép tham chiếu.
 
 </details>
 
 <details>
-<summary><b>Câu 23:</b> Giá trị mặc định của thuộc tính kiểu <code>int</code>, <code>double</code>, <code>boolean</code> và kiểu tham chiếu là gì?</summary>
+<summary><b>Câu 35:</b> Giá trị mặc định của thuộc tính kiểu <code>int</code>, <code>double</code>, <code>boolean</code> và kiểu tham chiếu là gì?</summary>
 
 Lần lượt là `0`, `0.0`, `false` và `null`.
 
 </details>
 
 <details>
-<summary><b>Câu 24:</b> Biến cục bộ trong phương thức có giá trị mặc định không?</summary>
+<summary><b>Câu 36:</b> Biến cục bộ trong phương thức có giá trị mặc định không?</summary>
 
 Không, biến cục bộ phải được gán giá trị trước khi dùng, nếu không chương trình báo lỗi `variable might not have been initialized`.
 
@@ -1039,42 +1658,42 @@ Không, biến cục bộ phải được gán giá trị trước khi dùng, n�
 ### static, this, toString() và equals()
 
 <details>
-<summary><b>Câu 25:</b> Thuộc tính <code>static</code> khác thuộc tính instance ở điểm nào?</summary>
+<summary><b>Câu 37:</b> Thuộc tính <code>static</code> khác thuộc tính instance ở điểm nào?</summary>
 
 Thuộc tính instance mỗi đối tượng có một bản riêng, còn thuộc tính `static` thuộc về lớp, chỉ có một bản duy nhất dùng chung cho mọi đối tượng và tồn tại ngay cả khi chưa tạo đối tượng nào.
 
 </details>
 
 <details>
-<summary><b>Câu 26:</b> Trong ví dụ <code>Counter</code>, sau khi tạo ba đối tượng thì <code>Counter.getCount()</code> trả về bao nhiêu và vì sao?</summary>
+<summary><b>Câu 38:</b> Trong ví dụ <code>Counter</code>, sau khi tạo ba đối tượng thì <code>Counter.getCount()</code> trả về bao nhiêu và vì sao?</summary>
 
 Trả về 3, vì `count` là biến `static` dùng chung, mỗi lần tạo đối tượng constructor đều tăng `count` lên 1.
 
 </details>
 
 <details>
-<summary><b>Câu 27:</b> Vì sao trong phương thức <code>static</code> không dùng được <code>this</code> và thuộc tính instance?</summary>
+<summary><b>Câu 39:</b> Vì sao trong phương thức <code>static</code> không dùng được <code>this</code> và thuộc tính instance?</summary>
 
 Vì phương thức `static` thuộc về lớp và có thể được gọi khi chưa có đối tượng nào, nên không có "đối tượng hiện tại" để `this` trỏ tới hay để lấy thuộc tính instance. Đây cũng là lý do `main` được khai báo `static`, để JVM gọi được khi chưa có đối tượng nào.
 
 </details>
 
 <details>
-<summary><b>Câu 28:</b> Từ khóa <code>this</code> là gì và thường dùng trong những trường hợp nào?</summary>
+<summary><b>Câu 40:</b> Từ khóa <code>this</code> là gì và thường dùng trong những trường hợp nào?</summary>
 
 Là tham chiếu tới đối tượng hiện tại, thường dùng để phân biệt thuộc tính với tham số trùng tên, gọi constructor khác bằng `this(...)`, truyền đối tượng hiện tại làm đối số và trả về chính đối tượng (`return this;`) để gọi phương thức nối tiếp.
 
 </details>
 
 <details>
-<summary><b>Câu 29:</b> Khi in một đối tượng bằng <code>System.out.println(obj)</code> thì Java làm gì?</summary>
+<summary><b>Câu 41:</b> Khi in một đối tượng bằng <code>System.out.println(obj)</code> thì Java làm gì?</summary>
 
 Java tự gọi `obj.toString()`, nếu lớp không ghi đè `toString()` thì kết quả là tên lớp kèm mã băm, ví dụ `Point@1b6d3586`.
 
 </details>
 
 <details>
-<summary><b>Câu 30:</b> Hai đối tượng <code>Point</code> có cùng <code>x</code> và <code>y</code> thì <code>a.equals(b)</code> trả về gì?</summary>
+<summary><b>Câu 42:</b> Hai đối tượng <code>Point</code> có cùng <code>x</code> và <code>y</code> thì <code>a.equals(b)</code> trả về gì?</summary>
 
 Nếu lớp chưa ghi đè `equals()` thì trả về false, vì `equals()` mặc định của lớp `Object` so sánh giống `==`. Nếu lớp đã ghi đè `equals()` để so sánh theo `x` và `y` thì trả về true, khi đó cũng phải ghi đè `hashCode()` để hai đối tượng bằng nhau có cùng mã băm.
 
