@@ -88,24 +88,7 @@ Tên gọi **encapsulation** bắt nguồn từ **capsule** (viên nang, viên t
 | Xe máy | Động cơ, hộp số, bộ chế hòa khí | Tay ga, phanh, công tắc đèn |
 | Lớp `BankAccount` | Thuộc tính `private balance` | Phương thức `public deposit()`, `withdraw()`, `getBalance()` |
 
-```mermaid
-flowchart LR
-    O["Code bên ngoài<br/>(Main, lớp khác)"]
-    subgraph C["Lớp BankAccount"]
-        direction TB
-        M1["public deposit()"]
-        M2["public withdraw()"]
-        M3["public getBalance()"]
-        D[("private balance")]
-        M1 -- "kiểm tra rồi mới cộng" --> D
-        M2 -- "kiểm tra rồi mới trừ" --> D
-        M3 -- "chỉ đọc" --> D
-    end
-    O --> M1
-    O --> M2
-    O --> M3
-    O -. "acc.balance = -999<br/>lỗi biên dịch" .-> D
-```
+![Code bên ngoài chỉ đi qua các phương thức public, không chạm thẳng vào balance private](./images/enc-capsule.png)
 
 Code bên ngoài **chỉ đi được qua các cửa `public`**, mỗi cửa tự kiểm tra trước khi chạm vào dữ liệu. Đường đi thẳng vào `balance` bị trình biên dịch chặn.
 
@@ -304,18 +287,7 @@ Access modifier (phạm vi truy cập) là từ khóa đặt trước lớp, thu
 
 **Ví dụ hình dung với hai package:** lớp `Product` có bốn thuộc tính với bốn mức truy cập khác nhau.
 
-```mermaid
-flowchart TB
-    subgraph P1["package com.shop"]
-        A["Product<br/>private int price<br/>(default) int stock<br/>protected int discount<br/>public String name"]
-        B["Order"]
-    end
-    subgraph P2["package com.admin"]
-        C["SaleProduct extends Product"]
-        D["Report"]
-    end
-    C -. "kế thừa" .-> A
-```
+![Lớp nào trong hai package truy cập được thuộc tính nào của Product](./images/enc-access-levels.png)
 
 | Code viết trong lớp | `price` (`private`) | `stock` (`default`) | `discount` (`protected`) | `name` (`public`) |
 | :--- | :---: | :---: | :---: | :---: |
@@ -930,18 +902,11 @@ public class Main {
 
 **Sơ đồ bộ nhớ:**
 
-```text
-          STACK                         HEAP
-   +------------------+
-   | main             |     @R  Classroom { students = @L }
-   |   room = @R      |
-   |   list = @L      |     @L  ArrayList [Binh, Cuong, Dung]
-   +------------------+
-```
+![list và thuộc tính students cùng trỏ một ArrayList](./images/enc-leaky-getter.png)
 
 **Giải thích:**
 
-- `getStudents()` trả về **tham chiếu `@L`**, chính là danh sách bên trong `room`. Biến `list` ở `main` và thuộc tính `students` cùng trỏ một đối tượng.
+- `getStudents()` trả về **tham chiếu** tới chính danh sách bên trong `room`. Biến `list` ở `main` và thuộc tính `students` cùng trỏ một đối tượng.
 - Qua `list`, bên ngoài thêm Cuong, Dung và xóa An mà **không đi qua `addStudent()`**, quy tắc "tối đa 2 sinh viên" bị phá, lớp học có 3 người.
 - Thuộc tính đã là `private` **và** `final` nhưng vẫn không ngăn được, vì `private` chỉ chặn truy cập **biến** `students`, còn đối tượng mà biến trỏ tới thì đã bị "rò" ra ngoài qua getter.
 
@@ -1060,18 +1025,9 @@ public class Main {
 
 **Sơ đồ bộ nhớ** ngay sau dòng `grades.getScores()[1] = 0;`:
 
-```text
-          STACK                          HEAP
-   +--------------------+
-   | main               |     @I  int[] [0, 9, 10]    <- mảng input của bên ngoài, đã bị sửa
-   |   input  = @I      |
-   |   grades = @G      |     @G  Grades { scores = @S }
-   +--------------------+     @S  int[] [8, 9, 10]    <- bản sao riêng, chỉ Grades giữ
-                              @C  int[] [8, 0, 10]    <- bản sao getScores() trả ra, đã bị sửa
-                                                         không ai giữ nên sẽ bị GC dọn
-```
+![Ba mảng riêng biệt: mảng input, bản sao bên trong Grades và bản sao trả ra](./images/enc-defensive-copy.png)
 
-Có **ba mảng khác nhau**: mảng của bên ngoài, mảng riêng của `Grades` và mảng tạm trả ra. Bên ngoài sửa mảng nào cũng không chạm được tới `@S`.
+Có **ba mảng khác nhau**: mảng của bên ngoài, mảng riêng của `Grades` và mảng tạm trả ra. Bên ngoài sửa mảng nào cũng không chạm được tới bản riêng của `Grades`.
 
 > [!WARNING]
 > **`final` không đồng nghĩa với bất biến.** `final` ở thuộc tính `scores` chỉ ngăn gán `scores` sang mảng khác, **không ngăn sửa phần tử** bên trong mảng. Vì vậy `final` không thay thế được sao chép phòng vệ.
@@ -1126,18 +1082,11 @@ true
 false
 ```
 
-```text
-   original = @O  ---> @O [ @R0, @R1 ]
-   shallow  = @S  ---> @S [ @R0, @R1 ]     <- mảng ngoài mới, mảng con DÙNG CHUNG
-   deep     = @D  ---> @D [ @N0, @N1 ]     <- mảng ngoài mới, mảng con cũng MỚI
-
-   @R0 [99, 2]    @R1 [3, 4]               <- mảng con gốc
-   @N0 [1, 2]     @N1 [3, 4]               <- mảng con sao chép sâu
-```
+![Sao chép nông dùng chung mảng con, sao chép sâu tạo mảng con mới](./images/enc-shallow-deep.png)
 
 **Giải thích:**
 
-- `original.clone()` chỉ tạo mảng ngoài mới `@S` (`shallow == original` là `false`), nhưng các ô của nó chứa **cùng tham chiếu** `@R0`, `@R1` (`shallow[0] == original[0]` là `true`). Sửa `original[0][0] = 99` thì `shallow` cũng thấy.
+- `original.clone()` chỉ tạo mảng ngoài mới (`shallow == original` là `false`), nhưng các ô của nó chứa **cùng tham chiếu** tới hai mảng con gốc (`shallow[0] == original[0]` là `true`). Sửa `original[0][0] = 99` thì `shallow` cũng thấy.
 - Sao chép sâu tạo mới **cả mảng con** bằng `original[i].clone()`, nên `deep` giữ nguyên `[[1, 2], [3, 4]]`.
 
 ---
@@ -1209,14 +1158,7 @@ public class Main {
 - `add()` **không sửa** `a` mà tạo đối tượng mới `b`.
 - Đối tượng bất biến an toàn khi chia sẻ cho nhiều nơi dùng chung, kể cả khi nhiều luồng (thread) cùng đọc, vì không ai thay đổi được nó.
 
-```text
-          STACK                         HEAP
-   +------------------+
-   | main             |     @A  Money { currency = "VND", amount = 1000 }   <- không bao giờ đổi
-   |   a = @A         |
-   |   b = @B         |     @B  Money { currency = "VND", amount = 1500 }   <- đối tượng mới do add() tạo
-   +------------------+
-```
+![add() tạo đối tượng Money mới, a giữ nguyên](./images/enc-immutable.png)
 
 `String` cũng hoạt động đúng như vậy, mọi phương thức "sửa chuỗi" đều trả về chuỗi mới:
 

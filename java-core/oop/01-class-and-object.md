@@ -85,12 +85,7 @@ Lớp là **bản thiết kế (khuôn mẫu)** mô tả một loại đối tư
 > [!TIP]
 > **Hình dung dễ nhớ:** lớp giống **bản vẽ thiết kế ngôi nhà**, ghi rõ nhà có mấy phòng, cửa ở đâu, sơn màu gì, nhưng không ai ở được trong bản vẽ. Từ một bản vẽ có thể xây **nhiều ngôi nhà thật** (đối tượng), mỗi nhà có địa chỉ riêng, sơn màu khác nhau, sửa nhà này không ảnh hưởng nhà kia.
 
-```mermaid
-flowchart LR
-    C["Lớp Car<br/>(bản thiết kế)"] -->|new Car| O1["car1<br/>Toyota, Red, 50"]
-    C -->|new Car| O2["car2<br/>Honda, Black, 70"]
-    C -->|new Car| O3["car3<br/>..."]
-```
+![Lớp Car là bản thiết kế, ba đối tượng car1, car2, car3 có dữ liệu riêng](./images/oop-class-objects.png)
 
 Một số ví dụ khác để thấy rõ mối quan hệ "một lớp, nhiều đối tượng":
 
@@ -244,18 +239,7 @@ Câu lệnh `Car car1 = new Car();` thực chất gồm **ba bước**:
 | 2. Cấp phát | `new` | Xin vùng nhớ mới trên **heap**, gán giá trị mặc định cho thuộc tính (xem [mục 6](#6-giá-trị-mặc-định)) |
 | 3. Khởi tạo | `Car()` | Constructor chạy để gán giá trị ban đầu, `new` trả về tham chiếu và gán cho `car1` |
 
-```mermaid
-sequenceDiagram
-    participant M as main
-    participant J as JVM
-    participant H as Heap
-    M->>J: Car car1 = new Car()
-    J->>H: Cấp phát vùng nhớ cho một đối tượng Car
-    H-->>J: Đối tượng mới: brand = null, color = null, speed = 0
-    J->>J: Chạy constructor Car()
-    J-->>M: Trả về tham chiếu tới đối tượng
-    M->>M: Gán tham chiếu vào biến car1 (trên stack)
-```
+![Ba bước của Car car1 = new Car(): khai báo trên stack, cấp phát trên heap, khởi tạo và gán tham chiếu](./images/oop-new-steps.png)
 
 Mục 4 sẽ phân tích chi tiết ba bước này ở mức bộ nhớ và bytecode.
 
@@ -308,25 +292,7 @@ Muốn hiểu thật sự lớp và đối tượng, cần biết khi chương t
 
 Khi chạy lệnh `java Main`, hệ điều hành cấp cho **JVM** (Java Virtual Machine, máy ảo Java) một vùng bộ nhớ, JVM tự chia vùng nhớ đó thành các khu vực có nhiệm vụ khác nhau:
 
-```text
-+--------------------------------------------------------------------------+
-|                               JVM PROCESS                                |
-|                                                                          |
-|   RIÊNG TỪNG THREAD                    DÙNG CHUNG CHO MỌI THREAD         |
-|                                                                          |
-|   Thread main      Thread khác        +------------------------------+   |
-|   +-----------+    +-----------+      |             HEAP             |   |
-|   |   STACK   |    |   STACK   |      |  mọi đối tượng, mọi mảng,    |   |
-|   | +-------+ |    | +-------+ |      |  thuộc tính instance,        |   |
-|   | | frame | |    | | frame | |      |  biến static, String Pool    |   |
-|   | +-------+ |    | +-------+ |      +------------------------------+   |
-|   | | frame | |    +-----------+      +------------------------------+   |
-|   | +-------+ |    | PC        |      |   METASPACE (METHOD AREA)    |   |
-|   +-----------+    +-----------+      |  thông tin lớp, bytecode của |   |
-|   | PC        |                       |  phương thức, constant pool  |   |
-|   +-----------+                       +------------------------------+   |
-+--------------------------------------------------------------------------+
-```
+![Các vùng nhớ của JVM: stack riêng từng thread, heap và metaspace dùng chung](./images/oop-jvm-memory.png)
 
 | Vùng nhớ | Riêng hay chung | Chứa gì | Lỗi khi đầy |
 | :--- | :--- | :--- | :--- |
@@ -343,6 +309,8 @@ Với lập trình hằng ngày và phỏng vấn, cần nắm chắc ba vùng: 
 **Stack** (ngăn xếp) hoạt động theo nguyên tắc **LIFO** (Last In First Out, vào sau ra trước), giống một chồng đĩa: đĩa đặt vào sau cùng được lấy ra đầu tiên.
 
 **Mỗi lần gọi một phương thức**, JVM đẩy (push) lên đỉnh stack một **khung** (stack frame) dành riêng cho lần gọi đó. **Khi phương thức kết thúc** (chạy hết, gặp `return` hoặc ném ngoại lệ), khung đó bị lấy ra (pop) và **toàn bộ biến trong khung biến mất ngay lập tức**, không cần bộ thu gom rác.
+
+![Các khung được đẩy lên khi gọi phương thức và lấy ra khi phương thức kết thúc](./images/oop-stack-frames.png)
 
 Một khung gồm ba phần chính:
 
@@ -454,14 +422,7 @@ Do sau > 1000: true
 
 **Bên trong một đối tượng có gì?** Trên HotSpot 64-bit, mỗi đối tượng gồm ba phần:
 
-```text
-          Một đối tượng Point { int x; int y; } trên heap
-
-   +-------------------------------+---------+---------+
-   |         HEADER (12 byte)      | x (4)   | y (4)   |  = 20 byte
-   | mark word (8) | class ptr (4) |         |         |  + 4 byte đệm
-   +-------------------------------+---------+---------+  = 24 byte
-```
+![Bố cục bộ nhớ của Point, Car và int[3]: header, thuộc tính, phần đệm](./images/oop-object-layout.png)
 
 | Phần | Kích thước | Ý nghĩa |
 | :--- | :--- | :--- |
@@ -668,6 +629,10 @@ An 20 8.5
 - `s` trong `create` chưa có giá trị vì lệnh `new` chưa trả về.
 - `count` thuộc về lớp chứ không thuộc đối tượng `@A`, nên được vẽ riêng: chỉ có một bản, lưu cùng đối tượng `Class` của `Student`.
 
+Cùng thời điểm ở bước 2, vẽ bằng mũi tên cho dễ hình dung:
+
+![Bộ nhớ khi constructor Student đang chạy: ba khung trên stack, đối tượng Student, mảng double và chuỗi An trên heap](./images/oop-memory-walkthrough.png)
+
 **Bước 3:** constructor chạy xong, `create` gán `s = @A`, sửa `s.scores[0] = 8.5`, chạy `return s;` rồi kết thúc, `main` nhận kết quả vào `st`.
 
 ```text
@@ -744,15 +709,7 @@ true
 true
 ```
 
-```text
-          STACK                         HEAP
-   +------------------+
-   | main             |     String Pool
-   |   s1 = @P        |         @P  String "Java"
-   |   s2 = @P        |
-   |   s3 = @N        |     Ngoài String Pool
-   +------------------+         @N  String "Java"
-```
+![s1 và s2 cùng trỏ một chuỗi trong String Pool, s3 trỏ chuỗi mới ngoài Pool](./images/oop-string-pool.png)
 
 **Giải thích:**
 
@@ -800,18 +757,7 @@ false
 
 **Sơ đồ bộ nhớ:**
 
-```text
-        STACK                         HEAP
-   +-----------+              +----------------+
-   | p1  ------+------+-----> | Point          |
-   +-----------+      |       |   x = 10       |
-   | p2  ------+------+       |   y = 2        |
-   +-----------+              +----------------+
-   | p3  ------+------------> | Point          |
-   +-----------+              |   x = 10       |
-                              |   y = 2        |
-                              +----------------+
-```
+![p1 và p2 cùng trỏ một Point, p3 trỏ Point khác](./images/oop-reference-assign.png)
 
 **Giải thích:**
 
@@ -861,17 +807,7 @@ public class Main {
 
 **Sơ đồ bộ nhớ** bên trong `replace()`, sau lệnh `b = new Box()`:
 
-```text
-        STACK                         HEAP
-   +-----------+              +----------------+
-   | box ------+------------> | Box            |
-   +-----------+              |   value = 100  |
-   | b   ------+-----+        +----------------+
-   +-----------+     |        +----------------+
-                     +------> | Box            |
-                              |   value = 999  |
-                              +----------------+
-```
+![Trong replace(), b là bản sao tham chiếu, gán b sang Box mới không ảnh hưởng box của main](./images/oop-pass-by-value.png)
 
 **Giải thích:**
 
@@ -964,20 +900,12 @@ Java **không** yêu cầu lập trình viên tự giải phóng bộ nhớ như
 | Biến `static` của các lớp đã nạp | `static List<String> cache` |
 | Thread đang chạy, tham chiếu do JVM hoặc code native giữ | Đối tượng `Thread` của luồng `main` |
 
-```text
-   GC roots                     HEAP
-
-   main: st = @A  ---------->   @A Student ----> @B double[3]
-                                  |
-                                  +-----------> @S "An"
-
-   (không còn ai trỏ tới)       @X Car  <---->  @Y Car       <- rác, dù trỏ lẫn nhau
-```
+![GC đi từ GC roots theo tham chiếu, đối tượng không với tới được là rác](./images/oop-gc-roots.png)
 
 **Giải thích:**
 
-- `@A`, `@B`, `@S` với tới được từ biến `st` (một GC root) nên còn sống.
-- `@X` và `@Y` trỏ lẫn nhau nhưng **không có đường nào đi từ GC root tới chúng**, nên cả hai đều là rác. Đây là điểm khác với cách "đếm số tham chiếu" (reference counting): Java không xét "còn ai trỏ tới không" mà xét "**còn với tới được từ GC root không**", nhờ vậy vòng tham chiếu không làm rò rỉ bộ nhớ.
+- Đối tượng `Student`, mảng `double[3]` và chuỗi `"An"` với tới được từ biến `st` (một GC root) nên còn sống.
+- Hai đối tượng `Car X` và `Car Y` trỏ lẫn nhau nhưng **không có đường nào đi từ GC root tới chúng**, nên cả hai đều là rác. Đây là điểm khác với cách "đếm số tham chiếu" (reference counting): Java không xét "còn ai trỏ tới không" mà xét "**còn với tới được từ GC root không**", nhờ vậy vòng tham chiếu không làm rò rỉ bộ nhớ.
 
 Một đối tượng thường trở thành rác khi:
 
@@ -1309,17 +1237,9 @@ public class Main {
 - `count` chỉ có một bản nên sau ba lần tạo đối tượng có giá trị 3.
 - Thuộc tính `static` cũng có giá trị mặc định, viết `static int count;` (không `= 0`) thì vẫn bắt đầu từ 0.
 
-**Sơ đồ bộ nhớ** sau khi tạo ba đối tượng (ký hiệu `@A`, `@B` là địa chỉ tượng trưng như ở [mục 4.6](#46-theo-dõi-bộ-nhớ-từng-bước-qua-một-chương-trình)):
+**Sơ đồ bộ nhớ** sau khi tạo ba đối tượng:
 
-```text
-          STACK                         HEAP
-   +------------------+
-   | main             |     @A  Counter { id = 1 }
-   |   a = @A         |     @B  Counter { id = 2 }
-   |   b = @B         |     @C  Counter { id = 3 }
-   |   c = @C         |
-   +------------------+     Class Counter: static count = 3   <- một bản duy nhất
-```
+![Mỗi đối tượng Counter có id riêng, static count chỉ có một bản](./images/oop-static-instance.png)
 
 Ba đối tượng mỗi cái có `id` **riêng nằm bên trong nó**, còn `count` **không nằm trong đối tượng nào** mà thuộc về lớp, cả ba cùng đọc và sửa chung một ô đó.
 
@@ -1538,13 +1458,7 @@ true
 - `a == b` vẫn false vì đó là hai đối tượng khác nhau.
 - `equals()` giờ so sánh theo `x` và `y` nên trả về true, và hai đối tượng bằng nhau có cùng `hashCode()`.
 
-```text
-      STACK                      HEAP
-   +----------+
-   | a = @A   |        @A  Point { x = 1, y = 2 }
-   | b = @B   |        @B  Point { x = 1, y = 2 }
-   +----------+
-```
+![a và b trỏ hai đối tượng Point khác nhau có cùng nội dung](./images/oop-equals.png)
 
 | Phép so sánh | So sánh cái gì | Kết quả |
 | :--- | :--- | :---: |
