@@ -12,6 +12,41 @@
 - [x] Tham chiếu, `null`, pass by value, String Pool và thu gom rác
 - [x] Constructor, `this`, thành viên `static`, giá trị mặc định
 - [x] `toString()`, `equals()` và các lỗi hay gặp khi phỏng vấn
+- [x] Thứ tự khởi tạo một đối tượng và ví dụ tổng hợp áp dụng toàn bộ kiến thức
+
+**Bản đồ bài học:**
+
+```mermaid
+mindmap
+  root((Class và Object))
+    Khái niệm
+      Lớp là bản thiết kế
+      Đối tượng là thực thể
+      Trạng thái, hành vi, định danh
+    Khai báo và sử dụng
+      Thuộc tính, phương thức
+      Toán tử new
+      Toán tử dấu chấm
+    Bộ nhớ
+      Stack, heap, metaspace
+      Tham chiếu và null
+      Pass by value
+      Garbage Collection
+    Khởi tạo
+      Constructor và this
+      Thứ tự khởi tạo
+      Giá trị mặc định
+    Thành viên lớp
+      static
+      toString, equals
+```
+
+> [!TIP]
+> **Cách học (và cách dạy) bài này hiệu quả:**
+> 1. Đọc theo đúng thứ tự, mỗi phần dựa trên phần trước.
+> 2. **Gõ lại và chạy** từng ví dụ, đoán kết quả **trước khi** chạy rồi so với phần **Kết quả**.
+> 3. Với mục 4, tự **vẽ sơ đồ stack và heap** ra giấy cho từng ví dụ, đây là kỹ năng giúp hiểu Java sâu nhất.
+> 4. Cuối cùng tự trả lời các câu hỏi ôn tập, câu nào sai thì quay lại phần tương ứng.
 
 ---
 
@@ -26,10 +61,11 @@
 7. [Thành viên instance và static](#7-thành-viên-instance-và-static)
 8. [Từ khóa this](#8-từ-khóa-this)
 9. [toString() và equals()](#9-tostring-và-equals)
-10. [So sánh lớp và đối tượng](#10-so-sánh-lớp-và-đối-tượng)
-11. [Lỗi thường gặp](#11-lỗi-thường-gặp)
-12. [Tóm tắt nhanh](#12-tóm-tắt-nhanh)
-13. [Câu hỏi ôn tập](#13-câu-hỏi-ôn-tập)
+10. [Ví dụ tổng hợp: thư viện mini](#10-ví-dụ-tổng-hợp-thư-viện-mini)
+11. [So sánh lớp và đối tượng](#11-so-sánh-lớp-và-đối-tượng)
+12. [Lỗi thường gặp](#12-lỗi-thường-gặp)
+13. [Tóm tắt nhanh](#13-tóm-tắt-nhanh)
+14. [Câu hỏi ôn tập](#14-câu-hỏi-ôn-tập)
 
 > [!NOTE]
 > **Cách chạy thử code:** hầu hết ví dụ đều có `public class Main`, và một số tên lớp như `Point` xuất hiện ở nhiều mục. Mỗi ví dụ nên lưu thành một file `Main.java` riêng, đặt trong thư mục riêng. Ví dụ nào dùng lại lớp `Car` ở mục 2.3 thì chép lớp `Car` vào chung file với `Main`.
@@ -56,6 +92,15 @@ flowchart LR
     C -->|new Car| O3["car3<br/>..."]
 ```
 
+Một số ví dụ khác để thấy rõ mối quan hệ "một lớp, nhiều đối tượng":
+
+| Lớp (khuôn mẫu chung) | Đối tượng (cá thể cụ thể) | Dữ liệu riêng của từng đối tượng |
+| :--- | :--- | :--- |
+| `Student` | Sinh viên An, sinh viên Bình | Mã số, họ tên, điểm của từng người |
+| `BankAccount` | Tài khoản số 123, tài khoản số 456 | Số tài khoản, chủ tài khoản, số dư |
+| `Phone` | Điện thoại của An, điện thoại của Bình | Hãng, màu, phần trăm pin |
+| `Song` | Bài "Hà Nội mùa thu", bài "Sài Gòn đẹp lắm" | Tên bài, ca sĩ, thời lượng |
+
 ### 1.3. Ba đặc điểm của một đối tượng
 
 | Đặc điểm | Ý nghĩa | Ví dụ với chiếc xe |
@@ -63,6 +108,35 @@ flowchart LR
 | **Trạng thái** (state) | Dữ liệu của đối tượng tại một thời điểm, lưu trong **thuộc tính** (field) | Hãng Toyota, màu đỏ, tốc độ 50 km/h |
 | **Hành vi** (behavior) | Những việc đối tượng làm được, viết thành **phương thức** (method) | Tăng tốc, phanh, hiển thị thông tin |
 | **Định danh** (identity) | Mỗi đối tượng là một thực thể riêng biệt trong bộ nhớ | Hai xe cùng hãng, cùng màu, cùng tốc độ vẫn là hai xe khác nhau |
+
+### 1.4. Nhận diện lớp, đối tượng, thuộc tính và phương thức từ đề bài
+
+Khi gặp một bài toán, có thể tìm lớp và các thành phần của nó dựa vào **loại từ** trong đề bài:
+
+| Loại từ trong đề bài | Thường trở thành | Ví dụ |
+| :--- | :--- | :--- |
+| **Danh từ chung** chỉ một loại sự vật | **Lớp** | sinh viên, môn học, tài khoản |
+| **Danh từ riêng**, một cá thể cụ thể | **Đối tượng** | sinh viên An, môn Java |
+| **Đặc điểm, số liệu** mô tả sự vật | **Thuộc tính** | mã số, họ tên, điểm, số dư |
+| **Động từ**, hành động của sự vật | **Phương thức** | đăng ký, tính điểm, rút tiền |
+
+**Ví dụ đề bài:** "Mỗi **sinh viên** có **mã số**, **họ tên** và **điểm trung bình**. Sinh viên có thể **đăng ký môn học** và **xem kết quả**. Sinh viên **Nguyễn Văn An** mã SV01 có điểm 8.5."
+
+```mermaid
+classDiagram
+    class Student {
+        String id
+        String name
+        double gpa
+        registerCourse(String courseId) void
+        showResult() void
+    }
+```
+
+- "sinh viên" là danh từ chung nên trở thành lớp `Student`.
+- "mã số", "họ tên", "điểm trung bình" trở thành thuộc tính `id`, `name`, `gpa`.
+- "đăng ký môn học", "xem kết quả" trở thành phương thức `registerCourse()`, `showResult()`.
+- "Nguyễn Văn An mã SV01 có điểm 8.5" là một **đối tượng** cụ thể, tạo bằng `new Student()` rồi gán dữ liệu.
 
 ---
 
@@ -129,6 +203,26 @@ classDiagram
     }
 ```
 
+**Giải phẫu lớp `Car`:**
+
+```text
+class Car {                          <- khai báo lớp, tên lớp là Car
+
+    String brand;                    <- THUỘC TÍNH (trạng thái),
+    String color;                       mỗi đối tượng có một bộ riêng
+    int speed;
+
+    void accelerate(int amount) {    <- PHƯƠNG THỨC (hành vi)
+        speed += amount;                kiểu trả về void, nhận tham số amount,
+    }                                   sửa speed của đối tượng đang gọi
+
+    void showInfo() {                <- PHƯƠNG THỨC không tham số,
+        System.out.println(...);        đọc thuộc tính để in ra
+    }
+}                                    <- không viết constructor nên Java
+                                        tự thêm Car() {} khi biên dịch
+```
+
 - `brand`, `color`, `speed` là **thuộc tính**.
 - `accelerate()` và `showInfo()` là **phương thức**.
 - Lớp không khai báo constructor nên Java tự tạo **constructor mặc định** không tham số.
@@ -149,6 +243,19 @@ Câu lệnh `Car car1 = new Car();` thực chất gồm **ba bước**:
 | 1. Khai báo | `Car car1` | Tạo biến tham chiếu `car1` kiểu `Car` (một ô trên **stack** nếu là biến cục bộ), lúc này chưa trỏ tới đối tượng nào |
 | 2. Cấp phát | `new` | Xin vùng nhớ mới trên **heap**, gán giá trị mặc định cho thuộc tính (xem [mục 6](#6-giá-trị-mặc-định)) |
 | 3. Khởi tạo | `Car()` | Constructor chạy để gán giá trị ban đầu, `new` trả về tham chiếu và gán cho `car1` |
+
+```mermaid
+sequenceDiagram
+    participant M as main
+    participant J as JVM
+    participant H as Heap
+    M->>J: Car car1 = new Car()
+    J->>H: Cấp phát vùng nhớ cho một đối tượng Car
+    H-->>J: Đối tượng mới: brand = null, color = null, speed = 0
+    J->>J: Chạy constructor Car()
+    J-->>M: Trả về tham chiếu tới đối tượng
+    M->>M: Gán tham chiếu vào biến car1 (trên stack)
+```
 
 Mục 4 sẽ phân tích chi tiết ba bước này ở mức bộ nhớ và bytecode.
 
@@ -973,6 +1080,17 @@ Binh 20
 - Hai constructor đầu chuyển việc gán giá trị cho constructor đầy đủ tham số qua `this(...)`, logic gán chỉ nằm **ở một chỗ**.
 - Java chọn constructor dựa vào **số lượng và kiểu đối số** khi gọi `new`.
 
+```mermaid
+flowchart LR
+    A["new Student()"] --> B["Student()"]
+    B -- "this(#quot;Unknown#quot;, 18)" --> D["Student(String name, int age)<br/>this.name = name<br/>this.age = age"]
+    C["new Student(#quot;An#quot;)"] --> E["Student(String name)"]
+    E -- "this(name, 18)" --> D
+    F["new Student(#quot;Binh#quot;, 20)"] --> D
+```
+
+Dù gọi `new` với constructor nào, cuối cùng việc gán thuộc tính đều đi về **một constructor duy nhất**, muốn thêm kiểm tra dữ liệu (ví dụ tuổi không âm) chỉ cần sửa ở đó.
+
 > [!WARNING]
 > **Quy tắc của `this(...)`:**
 > - Phải là **câu lệnh đầu tiên** trong constructor.
@@ -1021,6 +1139,73 @@ false
 - Nếu thuộc tính là kiểu tham chiếu (mảng, `List`, đối tượng khác), copy constructor cần tạo bản sao cho **cả thuộc tính đó**, nếu chỉ gán tham chiếu thì hai đối tượng vẫn dùng chung dữ liệu bên trong.
 
 ---
+
+### 5.5. Thứ tự khởi tạo một đối tượng
+
+Ngoài constructor, Java còn hai chỗ khác có thể chạy code khi khởi tạo: **khởi tạo thuộc tính tại chỗ** (`int a = 10;`) và **khối khởi tạo** (initializer block, một khối `{ ... }` viết thẳng trong lớp). Thêm `static` phía trước thì thành **khối static**, chạy cho lớp chứ không cho từng đối tượng.
+
+```java
+class Demo {
+    static int created;
+    int a = 10;
+    int b;
+
+    static {
+        System.out.println("1. Khoi static: chay mot lan khi nap lop");
+    }
+
+    {
+        System.out.println("2. Khoi khoi tao: a = " + a + ", b = " + b);
+        b = 20;
+    }
+
+    Demo() {
+        System.out.println("3. Constructor: a = " + a + ", b = " + b);
+        created++;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Bat dau main");
+        new Demo();
+        System.out.println("---");
+        new Demo();
+        System.out.println("Da tao: " + Demo.created);
+    }
+}
+```
+
+**Kết quả:**
+
+```text
+Bat dau main
+1. Khoi static: chay mot lan khi nap lop
+2. Khoi khoi tao: a = 10, b = 0
+3. Constructor: a = 10, b = 20
+---
+2. Khoi khoi tao: a = 10, b = 0
+3. Constructor: a = 10, b = 20
+Da tao: 2
+```
+
+```mermaid
+flowchart TD
+    S["Lần đầu dùng lớp: nạp lớp<br/>chạy khối static (một lần duy nhất)"] --> N
+    N["new Demo(): cấp phát trên heap<br/>mọi thuộc tính nhận giá trị mặc định (a = 0, b = 0)"] --> F
+    F["Khởi tạo thuộc tính tại chỗ và khối khởi tạo<br/>theo thứ tự viết trong lớp (a = 10, rồi khối { ... } gán b = 20)"] --> C
+    C["Thân constructor"] --> R["new trả về tham chiếu"]
+```
+
+**Giải thích:**
+
+- `Bat dau main` in ra **trước** khối static, vì lớp `Demo` chỉ được nạp khi chương trình **dùng tới nó lần đầu** (lệnh `new Demo()`), không phải lúc chương trình khởi động.
+- Khối static chạy **đúng một lần**, lần `new Demo()` thứ hai không in lại dòng `1.`.
+- Khi khối khởi tạo chạy, `a` đã là 10 (vì `int a = 10;` viết phía trên khối) còn `b` vẫn là giá trị mặc định 0. Khối gán `b = 20` nên constructor thấy `b = 20`.
+- Khởi tạo tại chỗ và khối khởi tạo chạy **theo thứ tự xuất hiện** trong lớp, và luôn chạy **trước thân constructor**.
+
+> [!NOTE]
+> Khi học kế thừa sẽ thấy thêm một bước nữa: constructor của **lớp cha** luôn chạy trước (qua lời gọi `super()` ngầm định ở đầu constructor), rồi mới tới các bước của lớp con.
 
 ## 6. Giá trị mặc định
 
@@ -1124,6 +1309,20 @@ public class Main {
 - `count` chỉ có một bản nên sau ba lần tạo đối tượng có giá trị 3.
 - Thuộc tính `static` cũng có giá trị mặc định, viết `static int count;` (không `= 0`) thì vẫn bắt đầu từ 0.
 
+**Sơ đồ bộ nhớ** sau khi tạo ba đối tượng (ký hiệu `@A`, `@B` là địa chỉ tượng trưng như ở [mục 4.6](#46-theo-dõi-bộ-nhớ-từng-bước-qua-một-chương-trình)):
+
+```text
+          STACK                         HEAP
+   +------------------+
+   | main             |     @A  Counter { id = 1 }
+   |   a = @A         |     @B  Counter { id = 2 }
+   |   b = @B         |     @C  Counter { id = 3 }
+   |   c = @C         |
+   +------------------+     Class Counter: static count = 3   <- một bản duy nhất
+```
+
+Ba đối tượng mỗi cái có `id` **riêng nằm bên trong nó**, còn `count` **không nằm trong đối tượng nào** mà thuộc về lớp, cả ba cùng đọc và sửa chung một ô đó.
+
 ### 7.2. Hằng số static final
 
 - `static final` là **hằng số của lớp**: một bản dùng chung, không gán lại được sau khi khởi tạo.
@@ -1213,6 +1412,16 @@ true
 
 - `addScore()` trả về `this` nên `p.addScore(10)` trả về chính `p`, nhờ đó viết nối tiếp được `.addScore(5).addScore(3)`, tổng điểm là 18.
 - Trong `joinTeam()`, `this` chính là `p` nên `team.addPlayer(this)` thêm đúng `p` vào đội, dòng cuối in ra true.
+
+**Chuyện gì xảy ra trong `p.addScore(10).addScore(5).addScore(3)`** (giả sử `p` trỏ tới đối tượng `@P`):
+
+```text
+   p.addScore(10)     ->  this là @P, score: 0  -> 10,  trả về this = @P
+    .addScore(5)      ->  this là @P, score: 10 -> 15,  trả về this = @P
+    .addScore(3)      ->  this là @P, score: 15 -> 18,  trả về this = @P
+```
+
+Cả ba lần gọi đều làm việc trên **cùng một đối tượng** `@P`, vì mỗi lần gọi trả về chính `this`. Kỹ thuật này gọi là **method chaining**, rất hay gặp trong `StringBuilder` (`sb.append("a").append("b")`) và các thư viện Java.
 
 > [!WARNING]
 > **Quên `this` khi tham số trùng tên thuộc tính:** lệnh `name = name;` chỉ gán tham số cho chính nó, thuộc tính **không thay đổi**. Trong constructor thì thuộc tính giữ giá trị mặc định, còn trong setter hay phương thức thường thì thuộc tính giữ giá trị cũ. Ngoài ra `this` **không dùng được** trong ngữ cảnh `static`.
@@ -1328,11 +1537,217 @@ true
 
 - `a == b` vẫn false vì đó là hai đối tượng khác nhau.
 - `equals()` giờ so sánh theo `x` và `y` nên trả về true, và hai đối tượng bằng nhau có cùng `hashCode()`.
+
+```text
+      STACK                      HEAP
+   +----------+
+   | a = @A   |        @A  Point { x = 1, y = 2 }
+   | b = @B   |        @B  Point { x = 1, y = 2 }
+   +----------+
+```
+
+| Phép so sánh | So sánh cái gì | Kết quả |
+| :--- | :--- | :---: |
+| `a == b` | Hai **tham chiếu** `@A` và `@B` có giống nhau không | `false` |
+| `a.equals(b)` khi **chưa** ghi đè | Giống `==` (mặc định của `Object`) | `false` |
+| `a.equals(b)` khi **đã** ghi đè | Từng thuộc tính: `1 == 1` và `2 == 2` | `true` |
+
 - Chi tiết các quy tắc viết `equals()` và `hashCode()` xem bài **Equals và HashCode** (đang biên soạn).
 
 ---
 
-## 10. So sánh lớp và đối tượng
+## 10. Ví dụ tổng hợp: thư viện mini
+
+Ví dụ này dùng lại gần như toàn bộ kiến thức của bài: lớp, đối tượng, constructor và `this(...)`, thuộc tính `static`, mảng đối tượng, `null`, method chaining, `toString()`, `equals()` và `hashCode()`.
+
+**Yêu cầu:** thư viện lưu tối đa 10 cuốn sách. Mỗi cuốn có mã ISBN, tên, tác giả (không biết thì ghi `Unknown`) và trạng thái còn sách hay đã cho mượn. Cho phép thêm sách, tìm sách theo tên, mượn và trả sách, đếm tổng số sách đã tạo. Hai cuốn được xem là **cùng một đầu sách** nếu trùng ISBN.
+
+```mermaid
+classDiagram
+    class Book {
+        int totalBooks$
+        String isbn
+        String title
+        String author
+        boolean available
+        Book(String isbn, String title, String author)
+        Book(String isbn, String title)
+        borrow() boolean
+        giveBack() void
+        toString() String
+        equals(Object o) boolean
+        hashCode() int
+    }
+    class Library {
+        Book[] books
+        int size
+        addBook(Book book) Library
+        findByTitle(String title) Book
+        printAll() void
+    }
+    Library o-- Book : chứa tối đa 10
+```
+
+Trong sơ đồ lớp, thành phần gạch chân (ký hiệu `$` khi viết) là thành phần `static`.
+
+```java
+import java.util.Objects;
+
+class Book {
+    static int totalBooks = 0;
+
+    String isbn;
+    String title;
+    String author;
+    boolean available;
+
+    Book(String isbn, String title, String author) {
+        this.isbn = isbn;
+        this.title = title;
+        this.author = author;
+        this.available = true;
+        totalBooks++;
+    }
+
+    Book(String isbn, String title) {
+        this(isbn, title, "Unknown");
+    }
+
+    boolean borrow() {
+        if (!available) {
+            return false;
+        }
+        available = false;
+        return true;
+    }
+
+    void giveBack() {
+        available = true;
+    }
+
+    @Override
+    public String toString() {
+        return title + " (" + author + ") - " + (available ? "con sach" : "da muon");
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Book)) {
+            return false;
+        }
+        Book other = (Book) o;
+        return isbn.equals(other.isbn);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(isbn);
+    }
+}
+
+class Library {
+    Book[] books = new Book[10];
+    int size = 0;
+
+    Library addBook(Book book) {
+        books[size] = book;
+        size++;
+        return this;
+    }
+
+    Book findByTitle(String title) {
+        for (int i = 0; i < size; i++) {
+            if (books[i].title.equals(title)) {
+                return books[i];
+            }
+        }
+        return null;
+    }
+
+    void printAll() {
+        for (int i = 0; i < size; i++) {
+            System.out.println((i + 1) + ". " + books[i]);
+        }
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Library library = new Library();
+        library.addBook(new Book("111", "Clean Code", "Robert Martin"))
+               .addBook(new Book("222", "Effective Java", "Joshua Bloch"))
+               .addBook(new Book("333", "Java Core"));
+
+        Book book = library.findByTitle("Effective Java");
+        System.out.println("Muon lan 1: " + book.borrow());
+        System.out.println("Muon lan 2: " + book.borrow());
+        library.printAll();
+
+        Book copy = new Book("222", "Effective Java (ban in lai)", "Joshua Bloch");
+        System.out.println("Cung ISBN: " + book.equals(copy));
+        System.out.println("Cung doi tuong: " + (book == copy));
+        System.out.println("Tong so sach da tao: " + Book.totalBooks);
+        System.out.println("Tim sach khong co: " + library.findByTitle("Python"));
+    }
+}
+```
+
+**Kết quả:**
+
+```text
+Muon lan 1: true
+Muon lan 2: false
+1. Clean Code (Robert Martin) - con sach
+2. Effective Java (Joshua Bloch) - da muon
+3. Java Core (Unknown) - con sach
+Cung ISBN: true
+Cung doi tuong: false
+Tong so sach da tao: 4
+Tim sach khong co: null
+```
+
+**Kiến thức được dùng ở đâu:**
+
+| Kiến thức | Chỗ dùng trong ví dụ | Xem lại |
+| :--- | :--- | :--- |
+| Nạp chồng constructor, `this(...)` | `Book(isbn, title)` gọi `this(isbn, title, "Unknown")` | [mục 5.3](#53-nạp-chồng-constructor-và-this) |
+| `this` phân biệt thuộc tính và tham số | `this.isbn = isbn;` | [mục 8](#8-từ-khóa-this) |
+| Thuộc tính `static` | `totalBooks` đếm mọi cuốn sách được tạo, kể cả `copy` | [mục 7](#7-thành-viên-instance-và-static) |
+| Mảng đối tượng | `Book[] books = new Book[10]`, ban đầu 10 ô `null` | [mục 4.12](#412-mảng-đối-tượng) |
+| Method chaining | `addBook()` trả về `this` nên gọi nối tiếp được | [mục 8](#8-từ-khóa-this) |
+| Trạng thái thay đổi qua phương thức | `borrow()` lần 2 trả về `false` vì sách đã được mượn | [mục 3.2](#32-truy-cập-thuộc-tính-và-gọi-phương-thức) |
+| `null` là "không tìm thấy" | `findByTitle("Python")` trả về `null` | [mục 4.11](#411-giá-trị-null) |
+| `toString()` | `printAll()` in mỗi cuốn bằng cách nối chuỗi với `books[i]` | [mục 9.1](#91-ghi-đè-tostring) |
+| `equals()` khác `==` | `book.equals(copy)` là `true` (cùng ISBN), `book == copy` là `false` | [mục 9.2](#92-ghi-đè-equals-và-hashcode) |
+
+**Bộ nhớ ở cuối `main`:**
+
+```text
+          STACK                              HEAP
+   +--------------------+
+   | main               |     @L   Library { books = @ARR, size = 3 }
+   |   args    = @R     |     @ARR Book[10] [@B1, @B2, @B3, null, null, ..., null]
+   |   library = @L     |
+   |   book    = @B2    |     @B1  Book { "111", "Clean Code",     available = true  }
+   |   copy    = @B4    |     @B2  Book { "222", "Effective Java", available = false }
+   +--------------------+     @B3  Book { "333", "Java Core",      available = true  }
+                              @B4  Book { "222", "Effective Java (ban in lai)", ... }
+
+                              Class Book: static totalBooks = 4
+```
+
+- `book` và `books[1]` cùng trỏ `@B2`, nên `book.borrow()` làm cuốn thứ hai trong thư viện chuyển sang `da muon`.
+- `@B4` không nằm trong thư viện nhưng vẫn được đếm vào `totalBooks`, vì constructor của **mọi** đối tượng `Book` đều tăng biến dùng chung này.
+
+> [!TIP]
+> **Bài tập mở rộng để tự luyện (hoặc giao cho người học):** thêm phương thức `giveBack()` vào kịch bản, đếm số sách đang được mượn, chặn thêm sách khi thư viện đã đủ 10 cuốn (hiện tại sẽ ném `ArrayIndexOutOfBoundsException`), và không cho thêm hai cuốn trùng ISBN bằng cách dùng `equals()`.
+
+---
+
+## 11. So sánh lớp và đối tượng
 
 | Tiêu chí | Lớp (Class) | Đối tượng (Object) |
 | :--- | :--- | :--- |
@@ -1346,7 +1761,7 @@ true
 
 ---
 
-## 11. Lỗi thường gặp
+## 12. Lỗi thường gặp
 
 | # | Lỗi | Hậu quả / Cách đúng |
 | :---: | :--- | :--- |
@@ -1365,10 +1780,11 @@ true
 | 13 | Đệ quy không có điểm dừng | `StackOverflowError` vì các khung chồng lên tới khi stack đầy |
 | 14 | Cứ thêm đối tượng vào danh sách `static` hoặc danh sách sống lâu mà không xóa | GC không dọn được vì vẫn còn tham chiếu, dẫn tới rò rỉ bộ nhớ và `OutOfMemoryError` |
 | 15 | So sánh chuỗi bằng `==` | Chỉ đúng khi tình cờ cùng trỏ một đối tượng trong String Pool, phải dùng `equals()` |
+| 16 | Nghĩ rằng khối `static` chạy mỗi lần `new` | Khối `static` chỉ chạy **một lần** khi lớp được nạp, khối khởi tạo không `static` mới chạy mỗi lần `new` |
 
 ---
 
-## 12. Tóm tắt nhanh
+## 13. Tóm tắt nhanh
 
 > [!NOTE]
 > - **Class** là bản thiết kế, **object** là thực thể tạo từ class bằng `new`.
@@ -1385,13 +1801,14 @@ true
 > - `new Car[3]` chỉ tạo 3 ô **`null`**.
 > - Constructor: trùng tên lớp, **không kiểu trả về**, khai báo constructor bất kỳ thì **mất constructor mặc định**.
 > - `this(...)` phải ở **dòng đầu**, không gọi vòng tròn.
+> - Thứ tự khởi tạo: **khối `static`** (một lần khi nạp lớp) → **giá trị mặc định** → **khởi tạo tại chỗ và khối khởi tạo** (theo thứ tự viết) → **thân constructor**.
 > - Thuộc tính có **giá trị mặc định**, biến cục bộ thì **không**.
 > - `static` thuộc về **lớp**, dùng chung, không dùng được `this`.
 > - `==` so sánh **tham chiếu**, `equals()` mặc định cũng vậy, ghi đè `equals()` thì phải ghi đè cả `hashCode()`.
 
 ---
 
-## 13. Câu hỏi ôn tập
+## 14. Câu hỏi ôn tập
 
 > Tự trả lời trước rồi bấm vào từng câu để xem đáp án.
 
@@ -1439,80 +1856,87 @@ Tên lớp viết theo PascalCase (ví dụ `BankAccount`), tên thuộc tính v
 
 </details>
 
+<details>
+<summary><b>Câu 7:</b> Khi đọc một đề bài, làm sao để tìm ra lớp, thuộc tính và phương thức?</summary>
+
+Danh từ chung chỉ một loại sự vật thường là **lớp** (sinh viên, tài khoản), đặc điểm hay số liệu mô tả sự vật là **thuộc tính** (mã số, số dư), động từ chỉ hành động của sự vật là **phương thức** (đăng ký, rút tiền), còn danh từ riêng chỉ một cá thể cụ thể là **đối tượng** (sinh viên An).
+
+</details>
+
 ### Tạo đối tượng và bộ nhớ
 
 <details>
-<summary><b>Câu 7:</b> Câu lệnh <code>Car car1 = new Car();</code> gồm những bước nào?</summary>
+<summary><b>Câu 8:</b> Câu lệnh <code>Car car1 = new Car();</code> gồm những bước nào?</summary>
 
 Khai báo biến tham chiếu `car1`, toán tử `new` cấp phát vùng nhớ trên heap và gán giá trị mặc định cho thuộc tính, constructor được gọi để khởi tạo, cuối cùng tham chiếu tới đối tượng được gán cho `car1`.
 
 </details>
 
 <details>
-<summary><b>Câu 8:</b> Toán tử dấu chấm (<code>.</code>) dùng để làm gì?</summary>
+<summary><b>Câu 9:</b> Toán tử dấu chấm (<code>.</code>) dùng để làm gì?</summary>
 
 Dùng để truy cập thuộc tính và gọi phương thức của một đối tượng thông qua biến tham chiếu, ví dụ `car1.brand` hoặc `car1.showInfo()`.
 
 </details>
 
 <details>
-<summary><b>Câu 9:</b> Trong ví dụ mục 3.2, vì sao gọi <code>car2.accelerate(40)</code> không làm thay đổi tốc độ của <code>car1</code>?</summary>
+<summary><b>Câu 10:</b> Trong ví dụ mục 3.2, vì sao gọi <code>car2.accelerate(40)</code> không làm thay đổi tốc độ của <code>car1</code>?</summary>
 
 Vì mỗi đối tượng có bộ thuộc tính riêng, trong phương thức `accelerate()` biến `speed` là thuộc tính của đối tượng đang gọi, nên chỉ `speed` của `car2` bị thay đổi.
 
 </details>
 
 <details>
-<summary><b>Câu 10:</b> Đối tượng và biến tham chiếu được lưu ở đâu trong bộ nhớ?</summary>
+<summary><b>Câu 11:</b> Đối tượng và biến tham chiếu được lưu ở đâu trong bộ nhớ?</summary>
 
 Đối tượng tạo bằng `new` luôn nằm trên heap, kể cả khi lệnh `new` viết trong một phương thức. Biến tham chiếu là biến cục bộ hoặc tham số thì nằm trên stack, trong khung của phương thức, và chỉ chứa tham chiếu trỏ tới đối tượng trên heap. Biến tham chiếu là thuộc tính của một đối tượng thì nằm bên trong đối tượng đó trên heap.
 
 </details>
 
 <details>
-<summary><b>Câu 11:</b> Sau lệnh <code>Point p2 = p1;</code> thì có mấy đối tượng <code>Point</code>?</summary>
+<summary><b>Câu 12:</b> Sau lệnh <code>Point p2 = p1;</code> thì có mấy đối tượng <code>Point</code>?</summary>
 
 Vẫn chỉ có một đối tượng, lệnh gán chỉ sao chép tham chiếu nên `p1` và `p2` cùng trỏ tới một đối tượng, sửa qua `p2` thì `p1` cũng thấy thay đổi. Muốn có bản sao thực sự thì dùng copy constructor như `new Point(p1)`.
 
 </details>
 
 <details>
-<summary><b>Câu 12:</b> Toán tử <code>==</code> khi dùng với hai biến tham chiếu so sánh điều gì?</summary>
+<summary><b>Câu 13:</b> Toán tử <code>==</code> khi dùng với hai biến tham chiếu so sánh điều gì?</summary>
 
 So sánh hai biến có trỏ tới cùng một đối tượng hay không, chứ không so sánh nội dung bên trong đối tượng.
 
 </details>
 
 <details>
-<summary><b>Câu 13:</b> Java truyền đối tượng vào phương thức theo tham chiếu hay theo giá trị?</summary>
+<summary><b>Câu 14:</b> Java truyền đối tượng vào phương thức theo tham chiếu hay theo giá trị?</summary>
 
 Theo giá trị, giá trị được truyền là bản sao của tham chiếu nên phương thức sửa được dữ liệu bên trong đối tượng nhưng không làm biến bên ngoài trỏ sang đối tượng khác được.
 
 </details>
 
 <details>
-<summary><b>Câu 14:</b> Trong ví dụ <code>Box</code>, vì sao sau khi gọi <code>replace(box)</code> giá trị in ra vẫn là 100?</summary>
+<summary><b>Câu 15:</b> Trong ví dụ <code>Box</code>, vì sao sau khi gọi <code>replace(box)</code> giá trị in ra vẫn là 100?</summary>
 
 Vì lệnh `b = new Box();` chỉ làm bản sao tham chiếu `b` trong phương thức trỏ sang đối tượng mới, biến `box` bên ngoài vẫn trỏ tới đối tượng cũ có `value` là 100.
 
 </details>
 
 <details>
-<summary><b>Câu 15:</b> Lệnh <code>Car[] cars = new Car[3];</code> tạo ra bao nhiêu đối tượng <code>Car</code>?</summary>
+<summary><b>Câu 16:</b> Lệnh <code>Car[] cars = new Car[3];</code> tạo ra bao nhiêu đối tượng <code>Car</code>?</summary>
 
 Không tạo đối tượng `Car` nào, lệnh này chỉ tạo một mảng gồm ba tham chiếu có giá trị `null`, phải dùng `new Car()` cho từng phần tử thì mới có đối tượng.
 
 </details>
 
 <details>
-<summary><b>Câu 16:</b> Gọi phương thức qua một biến tham chiếu đang là <code>null</code> thì chuyện gì xảy ra?</summary>
+<summary><b>Câu 17:</b> Gọi phương thức qua một biến tham chiếu đang là <code>null</code> thì chuyện gì xảy ra?</summary>
 
 Chương trình vẫn biên dịch được nhưng khi chạy sẽ ném `NullPointerException` vì không có đối tượng nào để gọi phương thức.
 
 </details>
 
 <details>
-<summary><b>Câu 17:</b> Khi nào một đối tượng trở thành rác và ai giải phóng vùng nhớ của nó?</summary>
+<summary><b>Câu 18:</b> Khi nào một đối tượng trở thành rác và ai giải phóng vùng nhớ của nó?</summary>
 
 Khi không còn biến tham chiếu nào trỏ tới đối tượng đó, Garbage Collector của JVM sẽ tự động thu hồi vùng nhớ, lập trình viên không cần tự giải phóng.
 
@@ -1521,84 +1945,84 @@ Khi không còn biến tham chiếu nào trỏ tới đối tượng đó, Garba
 ### Bộ nhớ stack, heap và metaspace
 
 <details>
-<summary><b>Câu 18:</b> JVM chia bộ nhớ thành những vùng chính nào? Vùng nào riêng cho từng thread, vùng nào dùng chung?</summary>
+<summary><b>Câu 19:</b> JVM chia bộ nhớ thành những vùng chính nào? Vùng nào riêng cho từng thread, vùng nào dùng chung?</summary>
 
 Ba vùng quan trọng nhất là stack, heap và metaspace (hiện thực của method area trên HotSpot), ngoài ra còn PC register và native method stack. Stack, PC register và native method stack là riêng của từng thread. Heap và metaspace dùng chung cho mọi thread.
 
 </details>
 
 <details>
-<summary><b>Câu 19:</b> Stack frame là gì, chứa những gì, được tạo và xóa khi nào?</summary>
+<summary><b>Câu 20:</b> Stack frame là gì, chứa những gì, được tạo và xóa khi nào?</summary>
 
 Là khung bộ nhớ trên stack dành cho **một lần gọi** phương thức, gồm mảng biến cục bộ (tham số, biến cục bộ, ô số 0 là `this` với phương thức instance), ngăn xếp toán hạng để tính toán và dữ liệu để quay về phương thức gọi. Khung được đẩy lên đỉnh stack khi phương thức được gọi và bị lấy ra khi phương thức kết thúc, mọi biến trong khung biến mất theo.
 
 </details>
 
 <details>
-<summary><b>Câu 20:</b> "Biến kiểu <code>int</code> luôn nằm trên stack" đúng hay sai?</summary>
+<summary><b>Câu 21:</b> "Biến kiểu <code>int</code> luôn nằm trên stack" đúng hay sai?</summary>
 
 Sai. Vị trí phụ thuộc vào **biến được khai báo ở đâu** chứ không phụ thuộc kiểu. `int` là biến cục bộ hoặc tham số thì nằm trên stack, nhưng `int` là thuộc tính của đối tượng (như `speed` của `Car`) hoặc phần tử của mảng (`new int[3]`) thì nằm trên heap, bên trong đối tượng hoặc mảng đó.
 
 </details>
 
 <details>
-<summary><b>Câu 21:</b> Đối tượng tạo bằng <code>new</code> bên trong một phương thức có bị xóa khi phương thức đó kết thúc không?</summary>
+<summary><b>Câu 22:</b> Đối tượng tạo bằng <code>new</code> bên trong một phương thức có bị xóa khi phương thức đó kết thúc không?</summary>
 
 Không bị xóa ngay. Khi phương thức kết thúc chỉ có **khung** của nó (các biến cục bộ, tham số) bị xóa khỏi stack, còn đối tượng nằm trên heap. Nếu phương thức trả tham chiếu ra ngoài hoặc gán vào thuộc tính, biến `static` thì đối tượng tiếp tục được dùng. Nếu không còn tham chiếu nào tới nó thì nó trở thành rác và GC sẽ thu hồi sau.
 
 </details>
 
 <details>
-<summary><b>Câu 22:</b> <code>this</code> được truyền vào phương thức instance như thế nào?</summary>
+<summary><b>Câu 23:</b> <code>this</code> được truyền vào phương thức instance như thế nào?</summary>
 
 `this` là một **tham số ẩn** do JVM tự truyền, nằm ở ô số 0 trong mảng biến cục bộ của khung (bytecode dùng `aload_0` để nạp nó). Gọi `car1.accelerate(50)` thì `this` trong khung của `accelerate` chứa tham chiếu tới đối tượng của `car1`.
 
 </details>
 
 <details>
-<summary><b>Câu 23:</b> Có 1000 đối tượng <code>Car</code> thì phương thức <code>accelerate()</code> có bao nhiêu bản trong bộ nhớ và nằm ở đâu?</summary>
+<summary><b>Câu 24:</b> Có 1000 đối tượng <code>Car</code> thì phương thức <code>accelerate()</code> có bao nhiêu bản trong bộ nhớ và nằm ở đâu?</summary>
 
 Chỉ một bản. Bytecode của phương thức thuộc thông tin lớp, nằm ở metaspace và dùng chung cho mọi đối tượng. Mỗi đối tượng chỉ có bộ **thuộc tính** riêng trên heap, khi gọi phương thức JVM truyền `this` để phương thức biết làm việc với đối tượng nào.
 
 </details>
 
 <details>
-<summary><b>Câu 24:</b> Biến <code>static</code> được lưu ở đâu?</summary>
+<summary><b>Câu 25:</b> Biến <code>static</code> được lưu ở đâu?</summary>
 
 Theo đặc tả JVM, biến `static` thuộc method area. Trên HotSpot từ Java 7, giá trị của biến `static` được lưu trên **heap**, bên trong đối tượng `java.lang.Class` đại diện cho lớp, còn từ Java 8 thông tin lớp nằm ở **metaspace** (thay cho PermGen). Biến `static` chỉ có một bản cho cả lớp và tồn tại chừng nào lớp còn được nạp.
 
 </details>
 
 <details>
-<summary><b>Câu 25:</b> Trên HotSpot 64-bit, đối tượng <code>new Point()</code> với hai thuộc tính <code>int x, y</code> chiếm bao nhiêu byte? Vì sao?</summary>
+<summary><b>Câu 26:</b> Trên HotSpot 64-bit, đối tượng <code>new Point()</code> với hai thuộc tính <code>int x, y</code> chiếm bao nhiêu byte? Vì sao?</summary>
 
 24 byte: header 12 byte (mark word 8 byte, class pointer 4 byte khi bật compressed oops) cộng hai `int` 8 byte được 20 byte, rồi làm tròn lên bội số của 8 là 24 byte. Biến tham chiếu trỏ tới nó trên stack còn tốn thêm 4 byte nữa.
 
 </details>
 
 <details>
-<summary><b>Câu 26:</b> <code>StackOverflowError</code> và <code>OutOfMemoryError: Java heap space</code> xảy ra khi nào?</summary>
+<summary><b>Câu 27:</b> <code>StackOverflowError</code> và <code>OutOfMemoryError: Java heap space</code> xảy ra khi nào?</summary>
 
 `StackOverflowError` xảy ra khi stack của một thread hết chỗ, thường do đệ quy không có điểm dừng làm các khung chồng lên mãi (kích thước stack chỉnh bằng `-Xss`). `OutOfMemoryError: Java heap space` xảy ra khi heap hết chỗ mà GC không dọn được gì thêm, thường do chương trình giữ tham chiếu tới quá nhiều đối tượng (kích thước heap chỉnh bằng `-Xmx`).
 
 </details>
 
 <details>
-<summary><b>Câu 27:</b> Vì sao biến cục bộ luôn an toàn khi chạy nhiều thread, còn đối tượng trên heap thì không?</summary>
+<summary><b>Câu 28:</b> Vì sao biến cục bộ luôn an toàn khi chạy nhiều thread, còn đối tượng trên heap thì không?</summary>
 
 Mỗi thread có stack riêng, nên biến cục bộ của thread này thread khác không nhìn thấy và không sửa được. Heap dùng chung cho mọi thread, nếu hai thread cùng giữ tham chiếu tới một đối tượng thì có thể cùng đọc ghi thuộc tính của nó cùng lúc, gây sai dữ liệu nếu không đồng bộ.
 
 </details>
 
 <details>
-<summary><b>Câu 28:</b> Với <code>String s1 = "Java"; String s2 = "Java"; String s3 = new String("Java");</code> thì <code>s1 == s2</code> và <code>s1 == s3</code> cho kết quả gì?</summary>
+<summary><b>Câu 29:</b> Với <code>String s1 = "Java"; String s2 = "Java"; String s3 = new String("Java");</code> thì <code>s1 == s2</code> và <code>s1 == s3</code> cho kết quả gì?</summary>
 
 `s1 == s2` là `true` vì hai literal giống nhau dùng chung một đối tượng trong String Pool (nằm trên heap). `s1 == s3` là `false` vì `new String(...)` luôn tạo đối tượng mới ngoài Pool. Muốn so sánh nội dung chuỗi phải dùng `equals()`.
 
 </details>
 
 <details>
-<summary><b>Câu 29:</b> GC xác định đối tượng nào là rác như thế nào? Hai đối tượng trỏ lẫn nhau nhưng không còn ai khác trỏ tới thì có bị dọn không?</summary>
+<summary><b>Câu 30:</b> GC xác định đối tượng nào là rác như thế nào? Hai đối tượng trỏ lẫn nhau nhưng không còn ai khác trỏ tới thì có bị dọn không?</summary>
 
 GC bắt đầu từ các GC root (biến cục bộ và tham số trong các khung đang có trên stack, biến `static`, thread đang chạy...) và đi theo tham chiếu để đánh dấu đối tượng còn với tới được, đối tượng không được đánh dấu là rác. Hai đối tượng trỏ lẫn nhau mà không đi tới được từ GC root nào thì **vẫn bị dọn**, vì Java không dùng cách đếm số tham chiếu.
 
@@ -1607,95 +2031,116 @@ GC bắt đầu từ các GC root (biến cục bộ và tham số trong các kh
 ### Constructor và giá trị mặc định
 
 <details>
-<summary><b>Câu 30:</b> Constructor là gì và có những đặc điểm nào?</summary>
+<summary><b>Câu 31:</b> Constructor là gì và có những đặc điểm nào?</summary>
 
 Là khối lệnh được gọi tự động khi tạo đối tượng bằng `new` để khởi tạo thuộc tính, có tên trùng với tên lớp, không có kiểu trả về (kể cả `void`) và chỉ chạy một lần cho mỗi đối tượng.
 
 </details>
 
 <details>
-<summary><b>Câu 31:</b> Nếu viết <code>void Student() {}</code> trong lớp <code>Student</code> thì đó có phải constructor không?</summary>
+<summary><b>Câu 32:</b> Nếu viết <code>void Student() {}</code> trong lớp <code>Student</code> thì đó có phải constructor không?</summary>
 
 Không, vì có kiểu trả về `void` nên Java coi đó là một phương thức bình thường trùng tên lớp, phương thức này không tự chạy khi dùng `new`.
 
 </details>
 
 <details>
-<summary><b>Câu 32:</b> Khi nào Java tự tạo constructor mặc định?</summary>
+<summary><b>Câu 33:</b> Khi nào Java tự tạo constructor mặc định?</summary>
 
 Chỉ khi lớp không khai báo constructor nào, nếu lớp đã khai báo ít nhất một constructor thì Java không tự tạo constructor mặc định nữa.
 
 </details>
 
 <details>
-<summary><b>Câu 33:</b> Lệnh <code>this(...)</code> trong constructor dùng để làm gì và có quy tắc gì?</summary>
+<summary><b>Câu 34:</b> Lệnh <code>this(...)</code> trong constructor dùng để làm gì và có quy tắc gì?</summary>
 
 Dùng để gọi một constructor khác của cùng lớp nhằm tránh lặp code, lệnh `this(...)` bắt buộc phải là câu lệnh đầu tiên trong constructor và các constructor không được gọi nhau thành vòng tròn.
 
 </details>
 
 <details>
-<summary><b>Câu 34:</b> Copy constructor là gì?</summary>
+<summary><b>Câu 35:</b> Copy constructor là gì?</summary>
 
 Là constructor nhận vào một đối tượng cùng lớp và tạo ra đối tượng mới có dữ liệu giống hệt, ví dụ `Point(Point other)`, dùng để tạo bản sao thực sự thay vì chỉ sao chép tham chiếu.
 
 </details>
 
 <details>
-<summary><b>Câu 35:</b> Giá trị mặc định của thuộc tính kiểu <code>int</code>, <code>double</code>, <code>boolean</code> và kiểu tham chiếu là gì?</summary>
+<summary><b>Câu 36:</b> Giá trị mặc định của thuộc tính kiểu <code>int</code>, <code>double</code>, <code>boolean</code> và kiểu tham chiếu là gì?</summary>
 
 Lần lượt là `0`, `0.0`, `false` và `null`.
 
 </details>
 
 <details>
-<summary><b>Câu 36:</b> Biến cục bộ trong phương thức có giá trị mặc định không?</summary>
+<summary><b>Câu 37:</b> Biến cục bộ trong phương thức có giá trị mặc định không?</summary>
 
 Không, biến cục bộ phải được gán giá trị trước khi dùng, nếu không chương trình báo lỗi `variable might not have been initialized`.
+
+</details>
+
+<details>
+<summary><b>Câu 38:</b> Khối khởi tạo (initializer block) và khối <code>static</code> khác nhau thế nào?</summary>
+
+Khối khởi tạo `{ ... }` chạy **mỗi lần** tạo đối tượng bằng `new`, trước thân constructor. Khối `static { ... }` chạy **đúng một lần** khi lớp được nạp (lần đầu chương trình dùng tới lớp), dùng để khởi tạo dữ liệu `static`.
+
+</details>
+
+<details>
+<summary><b>Câu 39:</b> Thứ tự các bước khi tạo một đối tượng bằng <code>new</code> là gì?</summary>
+
+Nếu lớp chưa được nạp thì nạp lớp và chạy khối `static` (một lần). Sau đó cấp phát đối tượng trên heap, mọi thuộc tính nhận giá trị mặc định, rồi chạy các lệnh khởi tạo thuộc tính tại chỗ và khối khởi tạo theo thứ tự viết trong lớp, cuối cùng chạy thân constructor và `new` trả về tham chiếu. Khi có kế thừa, constructor lớp cha chạy trước các bước của lớp con.
 
 </details>
 
 ### static, this, toString() và equals()
 
 <details>
-<summary><b>Câu 37:</b> Thuộc tính <code>static</code> khác thuộc tính instance ở điểm nào?</summary>
+<summary><b>Câu 40:</b> Thuộc tính <code>static</code> khác thuộc tính instance ở điểm nào?</summary>
 
 Thuộc tính instance mỗi đối tượng có một bản riêng, còn thuộc tính `static` thuộc về lớp, chỉ có một bản duy nhất dùng chung cho mọi đối tượng và tồn tại ngay cả khi chưa tạo đối tượng nào.
 
 </details>
 
 <details>
-<summary><b>Câu 38:</b> Trong ví dụ <code>Counter</code>, sau khi tạo ba đối tượng thì <code>Counter.getCount()</code> trả về bao nhiêu và vì sao?</summary>
+<summary><b>Câu 41:</b> Trong ví dụ <code>Counter</code>, sau khi tạo ba đối tượng thì <code>Counter.getCount()</code> trả về bao nhiêu và vì sao?</summary>
 
 Trả về 3, vì `count` là biến `static` dùng chung, mỗi lần tạo đối tượng constructor đều tăng `count` lên 1.
 
 </details>
 
 <details>
-<summary><b>Câu 39:</b> Vì sao trong phương thức <code>static</code> không dùng được <code>this</code> và thuộc tính instance?</summary>
+<summary><b>Câu 42:</b> Vì sao trong phương thức <code>static</code> không dùng được <code>this</code> và thuộc tính instance?</summary>
 
 Vì phương thức `static` thuộc về lớp và có thể được gọi khi chưa có đối tượng nào, nên không có "đối tượng hiện tại" để `this` trỏ tới hay để lấy thuộc tính instance. Đây cũng là lý do `main` được khai báo `static`, để JVM gọi được khi chưa có đối tượng nào.
 
 </details>
 
 <details>
-<summary><b>Câu 40:</b> Từ khóa <code>this</code> là gì và thường dùng trong những trường hợp nào?</summary>
+<summary><b>Câu 43:</b> Từ khóa <code>this</code> là gì và thường dùng trong những trường hợp nào?</summary>
 
 Là tham chiếu tới đối tượng hiện tại, thường dùng để phân biệt thuộc tính với tham số trùng tên, gọi constructor khác bằng `this(...)`, truyền đối tượng hiện tại làm đối số và trả về chính đối tượng (`return this;`) để gọi phương thức nối tiếp.
 
 </details>
 
 <details>
-<summary><b>Câu 41:</b> Khi in một đối tượng bằng <code>System.out.println(obj)</code> thì Java làm gì?</summary>
+<summary><b>Câu 44:</b> Khi in một đối tượng bằng <code>System.out.println(obj)</code> thì Java làm gì?</summary>
 
 Java tự gọi `obj.toString()`, nếu lớp không ghi đè `toString()` thì kết quả là tên lớp kèm mã băm, ví dụ `Point@1b6d3586`.
 
 </details>
 
 <details>
-<summary><b>Câu 42:</b> Hai đối tượng <code>Point</code> có cùng <code>x</code> và <code>y</code> thì <code>a.equals(b)</code> trả về gì?</summary>
+<summary><b>Câu 45:</b> Hai đối tượng <code>Point</code> có cùng <code>x</code> và <code>y</code> thì <code>a.equals(b)</code> trả về gì?</summary>
 
 Nếu lớp chưa ghi đè `equals()` thì trả về false, vì `equals()` mặc định của lớp `Object` so sánh giống `==`. Nếu lớp đã ghi đè `equals()` để so sánh theo `x` và `y` thì trả về true, khi đó cũng phải ghi đè `hashCode()` để hai đối tượng bằng nhau có cùng mã băm.
+
+</details>
+
+<details>
+<summary><b>Câu 46:</b> Method chaining là gì? Làm sao để một phương thức gọi nối tiếp được?</summary>
+
+Là cách gọi nhiều phương thức liên tiếp trên cùng một đối tượng trong một câu lệnh, ví dụ `p.addScore(10).addScore(5)`. Muốn vậy phương thức phải **trả về `this`** (kiểu trả về là chính lớp đó), để lời gọi tiếp theo vẫn làm việc trên cùng đối tượng.
 
 </details>
 

@@ -12,6 +12,36 @@
 - [x] Bảo vệ thuộc tính kiểu tham chiếu bằng sao chép phòng vệ
 - [x] Thiết kế lớp bất biến và dùng `record`
 - [x] Giới hạn của `private` (Reflection) và phân biệt đóng gói với trừu tượng
+- [x] Ví dụ tổng hợp giỏ hàng và checklist thiết kế một lớp đóng gói tốt
+
+**Bản đồ bài học:**
+
+```mermaid
+mindmap
+  root((Encapsulation))
+    Khái niệm
+      Gom dữ liệu và hành vi
+      Giấu dữ liệu
+      Bất biến của lớp
+    Access modifier
+      private
+      default
+      protected
+      public
+    Cửa giao tiếp
+      Getter
+      Setter có kiểm tra
+      Phương thức nghiệp vụ
+      Tell, Don't Ask
+    Dữ liệu tham chiếu
+      Bản chỉ đọc
+      Sao chép phòng vệ
+      Nông và sâu
+    Mức cao hơn
+      Lớp bất biến, record
+      Package, module
+      Reflection
+```
 
 > [!NOTE]
 > **Kiến thức cần có trước:** [Class và Object](./01-class-and-object.md).
@@ -29,13 +59,14 @@
 5. [Phương thức nghiệp vụ](#5-phương-thức-nghiệp-vụ)
 6. [Đóng gói thuộc tính kiểu tham chiếu](#6-đóng-gói-thuộc-tính-kiểu-tham-chiếu)
 7. [Lớp bất biến (Immutable class)](#7-lớp-bất-biến-immutable-class)
-8. [Đóng gói ở mức package và module](#8-đóng-gói-ở-mức-package-và-module)
-9. [Đóng gói và Reflection](#9-đóng-gói-và-reflection)
-10. [Encapsulation, Data Hiding và Abstraction](#10-encapsulation-data-hiding-và-abstraction)
-11. [Lợi ích của tính đóng gói](#11-lợi-ích-của-tính-đóng-gói)
-12. [Lỗi thường gặp](#12-lỗi-thường-gặp)
-13. [Tóm tắt nhanh](#13-tóm-tắt-nhanh)
-14. [Câu hỏi ôn tập](#14-câu-hỏi-ôn-tập)
+8. [Ví dụ tổng hợp: giỏ hàng](#8-ví-dụ-tổng-hợp-giỏ-hàng)
+9. [Đóng gói ở mức package và module](#9-đóng-gói-ở-mức-package-và-module)
+10. [Đóng gói và Reflection](#10-đóng-gói-và-reflection)
+11. [Encapsulation, Data Hiding và Abstraction](#11-encapsulation-data-hiding-và-abstraction)
+12. [Lợi ích của tính đóng gói](#12-lợi-ích-của-tính-đóng-gói)
+13. [Lỗi thường gặp](#13-lỗi-thường-gặp)
+14. [Tóm tắt nhanh](#14-tóm-tắt-nhanh)
+15. [Câu hỏi ôn tập](#15-câu-hỏi-ôn-tập)
 
 ---
 
@@ -48,6 +79,36 @@ Tính đóng gói (Encapsulation) là kỹ thuật **gom dữ liệu (thuộc t�
 > [!TIP]
 > **Hình dung dễ nhớ:** đóng gói giống một **chiếc máy ATM**. Tiền được cất trong két sắt bên trong máy (dữ liệu bị giấu đi), người dùng không thể tự mở két mà chỉ thao tác qua các nút như rút tiền, xem số dư (phương thức). Khi bấm rút tiền, máy tự kiểm tra mã PIN và số dư rồi mới đưa tiền ra, vì vậy tiền trong máy luôn an toàn và đúng quy tắc.
 
+Tên gọi **encapsulation** bắt nguồn từ **capsule** (viên nang, viên thuốc con nhộng): thuốc được bọc kín trong lớp vỏ, người uống không chạm vào thuốc bên trong. Một số hình ảnh đời thực khác:
+
+| Đời thực | Phần được giấu bên trong (dữ liệu) | Phần công khai để dùng (phương thức) |
+| :--- | :--- | :--- |
+| Máy ATM | Két tiền, số dư trong hệ thống | Nút rút tiền, xem số dư, đổi mã PIN |
+| Điều khiển TV | Mạch điện, tín hiệu hồng ngoại | Nút nguồn, tăng giảm âm lượng, chuyển kênh |
+| Xe máy | Động cơ, hộp số, bộ chế hòa khí | Tay ga, phanh, công tắc đèn |
+| Lớp `BankAccount` | Thuộc tính `private balance` | Phương thức `public deposit()`, `withdraw()`, `getBalance()` |
+
+```mermaid
+flowchart LR
+    O["Code bên ngoài<br/>(Main, lớp khác)"]
+    subgraph C["Lớp BankAccount"]
+        direction TB
+        M1["public deposit()"]
+        M2["public withdraw()"]
+        M3["public getBalance()"]
+        D[("private balance")]
+        M1 -- "kiểm tra rồi mới cộng" --> D
+        M2 -- "kiểm tra rồi mới trừ" --> D
+        M3 -- "chỉ đọc" --> D
+    end
+    O --> M1
+    O --> M2
+    O --> M3
+    O -. "acc.balance = -999<br/>lỗi biên dịch" .-> D
+```
+
+Code bên ngoài **chỉ đi được qua các cửa `public`**, mỗi cửa tự kiểm tra trước khi chạm vào dữ liệu. Đường đi thẳng vào `balance` bị trình biên dịch chặn.
+
 ### 1.2. Trạng thái và bất biến của lớp
 
 | Khái niệm | Ý nghĩa | Ví dụ |
@@ -57,6 +118,18 @@ Tính đóng gói (Encapsulation) là kỹ thuật **gom dữ liệu (thuộc t�
 
 > [!IMPORTANT]
 > Mục tiêu thật sự của đóng gói là đảm bảo **không có cách nào từ bên ngoài làm bất biến của lớp bị phá vỡ**.
+
+Một vài ví dụ bất biến của các lớp quen thuộc:
+
+| Lớp | Bất biến (luôn phải đúng) | Phương thức phải giữ bất biến |
+| :--- | :--- | :--- |
+| `BankAccount` | `balance >= 0` | `withdraw()` từ chối khi không đủ tiền |
+| `Student` | Tên không rỗng, `0 <= gpa <= 4` | Constructor, `setGpa()` |
+| `Rectangle` | `width > 0` và `height > 0` | Constructor, `resize()` |
+| `Classroom` | Số sinh viên không vượt sức chứa | `addStudent()` |
+| `ShoppingCart` | Đã thanh toán thì không thêm, bớt món được | `addItem()`, `removeItem()` |
+
+Khi thiết kế một lớp, hãy **viết ra bất biến trước**, sau đó đảm bảo mọi constructor và phương thức `public` đều giữ cho bất biến đúng. Nếu thuộc tính để `public`, bất biến có thể bị phá ở bất kỳ dòng code nào trong chương trình.
 
 ### 1.3. Đóng gói trong Java
 
@@ -170,6 +243,24 @@ Error: Age cannot be negative
 
 Dòng cuối in ra 20 cho thấy tuổi **vẫn giữ giá trị cũ**, bất biến "tuổi không âm" luôn được giữ đúng.
 
+**Luồng xử lý của `setAge()`:**
+
+```mermaid
+flowchart TD
+    A["Bên ngoài gọi student.setAge(x)"] --> B{"x < 0 ?"}
+    B -- "Có" --> C["throw IllegalArgumentException<br/>lệnh gán không chạy, age giữ giá trị cũ"]
+    B -- "Không" --> D["this.age = x"]
+```
+
+**So sánh hai cách viết:**
+
+| Tiêu chí | Không đóng gói (mục 2.1) | Có đóng gói (mục 2.2) |
+| :--- | :--- | :--- |
+| Gán tuổi âm | Gán được, không ai biết | Bị chặn, ném ngoại lệ có thông báo rõ ràng |
+| Nơi kiểm tra dữ liệu | Không có, hoặc rải rác khắp chương trình | Một chỗ duy nhất trong lớp |
+| Đổi tên sau khi tạo | Đổi được tùy ý | Không đổi được vì không có `setName()` |
+| Thêm quy tắc mới (ví dụ tuổi tối đa 150) | Phải sửa mọi chỗ gán `age` | Chỉ sửa `setAge()` |
+
 ---
 
 ## 3. Access Modifiers
@@ -193,6 +284,45 @@ Access modifier (phạm vi truy cập) là từ khóa đặt trước lớp, thu
 - `default`: có được khi **không ghi access modifier nào**.
 - `protected`: giống `default`, thêm các lớp con ở package khác thông qua kế thừa.
 - `public`: dùng được ở mọi nơi.
+
+**Hình dung bốn mức như các vòng tròn lồng nhau**, vòng trong cùng hẹp nhất:
+
+```text
++-------------------------------------------------------------------+
+| public: dùng được ở mọi nơi                                       |
+|   +-----------------------------------------------------------+   |
+|   | protected: cùng package + lớp con ở package khác          |   |
+|   |   +---------------------------------------------------+   |   |
+|   |   | default: chỉ trong cùng package                   |   |   |
+|   |   |   +-------------------------------------------+   |   |   |
+|   |   |   | private: chỉ trong chính lớp khai báo     |   |   |   |
+|   |   |   +-------------------------------------------+   |   |   |
+|   |   +---------------------------------------------------+   |   |
+|   +-----------------------------------------------------------+   |
++-------------------------------------------------------------------+
+```
+
+**Ví dụ hình dung với hai package:** lớp `Product` có bốn thuộc tính với bốn mức truy cập khác nhau.
+
+```mermaid
+flowchart TB
+    subgraph P1["package com.shop"]
+        A["Product<br/>private int price<br/>(default) int stock<br/>protected int discount<br/>public String name"]
+        B["Order"]
+    end
+    subgraph P2["package com.admin"]
+        C["SaleProduct extends Product"]
+        D["Report"]
+    end
+    C -. "kế thừa" .-> A
+```
+
+| Code viết trong lớp | `price` (`private`) | `stock` (`default`) | `discount` (`protected`) | `name` (`public`) |
+| :--- | :---: | :---: | :---: | :---: |
+| `Product` (chính nó) | Có | Có | Có | Có |
+| `Order` (cùng package) | Không | Có | Có | Có |
+| `SaleProduct` (lớp con, khác package) | Không | Không | Có, qua kế thừa | Có |
+| `Report` (khác package, không kế thừa) | Không | Không | Không | Có |
 
 > [!WARNING]
 > **Không được viết từ khóa `default`** trước thuộc tính hay phương thức của lớp để khai báo mức truy cập này. Từ khóa `default` dành cho việc khác như nhánh mặc định trong `switch` hay phương thức mặc định trong `interface`.
@@ -518,6 +648,21 @@ Price must be a finite positive number
 - `name == null || name.isBlank()` phải kiểm tra `null` **trước**, nếu `name` là `null` thì vế đầu đúng và Java không xét vế sau, tránh `NullPointerException`.
 - `isBlank()` bắt cả chuỗi rỗng lẫn chuỗi toàn khoảng trắng, còn `isEmpty()` chỉ bắt chuỗi rỗng.
 
+**Diễn biến khi gọi `p.setPrice(-5)`:**
+
+```mermaid
+sequenceDiagram
+    participant M as main
+    participant P as Product p
+    M->>P: setPrice(-5)
+    P->>P: Kiểm tra: -5 là số hữu hạn nhưng <= 0
+    P-->>M: throw IllegalArgumentException
+    Note over P: Lệnh this.price = price không chạy,<br/>price vẫn là 1500.0
+    M->>M: catch, in thông báo lỗi
+    M->>P: getPrice()
+    P-->>M: 1500.0
+```
+
 ### 4.6. Lưu ý về getter và setter
 
 1. **Không bắt buộc** thuộc tính nào cũng có cả getter và setter, chỉ cung cấp khi bên ngoài thật sự cần.
@@ -531,6 +676,67 @@ Price must be a finite positive number
 > **Gọi setter từ constructor khi lớp có thể bị kế thừa:** lớp con có thể ghi đè setter, và phương thức ghi đè sẽ chạy khi đối tượng lớp con **chưa khởi tạo xong**. Các ví dụ trong bài gọi setter từ constructor cho dễ hiểu. Khi viết lớp cho phép kế thừa, nên đưa logic kiểm tra vào một phương thức `private` để cả constructor và setter cùng gọi, hoặc khai báo setter (hay cả lớp) là `final`.
 
 ---
+
+### 4.7. Getter, setter giúp thay đổi cách lưu trữ bên trong
+
+Một lợi ích rất thực tế nhưng hay bị bỏ qua: vì bên ngoài chỉ làm việc qua phương thức, lớp có thể **lưu dữ liệu theo cách khác** với cách nó công khai ra ngoài. Lớp `Temperature` dưới đây **bên trong lưu độ Kelvin**, nhưng bên ngoài chỉ làm việc với độ C và độ F:
+
+```java
+class Temperature {
+    private double kelvin;
+
+    public Temperature(double celsius) {
+        setCelsius(celsius);
+    }
+
+    public double getCelsius() {
+        return kelvin - 273.15;
+    }
+
+    public void setCelsius(double celsius) {
+        double k = celsius + 273.15;
+        if (!Double.isFinite(k) || k < 0) {
+            throw new IllegalArgumentException("Below absolute zero");
+        }
+        this.kelvin = k;
+    }
+
+    public double getFahrenheit() {
+        return getCelsius() * 9 / 5 + 32;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Temperature t = new Temperature(25);
+        System.out.printf("%.1f C = %.1f F%n", t.getCelsius(), t.getFahrenheit());
+        t.setCelsius(100);
+        System.out.printf("%.1f C = %.1f F%n", t.getCelsius(), t.getFahrenheit());
+        try {
+            t.setCelsius(-300);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+        System.out.printf("%.1f C%n", t.getCelsius());
+    }
+}
+```
+
+**Kết quả:**
+
+```text
+25.0 C = 77.0 F
+100.0 C = 212.0 F
+Error: Below absolute zero
+100.0 C
+```
+
+**Giải thích:**
+
+- Bên ngoài gọi `getCelsius()`, `setCelsius()` mà **không hề biết** bên trong lưu `kelvin`. Sau này muốn đổi sang lưu độ C hay độ F, chỉ cần sửa trong lớp, code ở `main` và mọi nơi khác **không phải sửa dòng nào**.
+- `getFahrenheit()` là **getter tính toán**: không có thuộc tính `fahrenheit` nào, giá trị được tính từ dữ liệu đang có.
+- Bất biến "nhiệt độ không thấp hơn độ không tuyệt đối" (Kelvin không âm) được giữ trong `setCelsius()`, constructor cũng gọi `setCelsius()` nên đối tượng không bao giờ được tạo ra với nhiệt độ sai.
+- Nếu ban đầu viết `public double celsius;` thì khi đổi sang lưu `kelvin`, mọi chỗ viết `t.celsius` trong chương trình đều phải sửa.
 
 ## 5. Phương thức nghiệp vụ
 
@@ -608,6 +814,22 @@ Not enough balance
 - `balance` chỉ thay đổi qua `deposit()` và `withdraw()`.
 - `withdraw(-100)` ném `IllegalArgumentException` (số tiền không hợp lệ), còn rút số dương lớn hơn số dư thì ném `IllegalStateException` (không đủ tiền). Cả hai trường hợp số dư đều không đổi.
 
+**Diễn biến các lần gọi trong `main`:**
+
+```mermaid
+sequenceDiagram
+    participant M as main
+    participant A as BankAccount acc
+    M->>A: deposit(500)
+    A->>A: 500 hợp lệ, balance: 0 -> 500
+    M->>A: withdraw(200)
+    A->>A: 200 hợp lệ và 200 <= 500, balance: 500 -> 300
+    M->>A: withdraw(1000)
+    A->>A: 1000 > 300
+    A-->>M: throw IllegalStateException("Not enough balance")
+    Note over A: balance vẫn là 300
+```
+
 > [!NOTE]
 > Ví dụ dùng `double` cho dễ hiểu. Trong ứng dụng thực tế, tiền tệ và số dư nên dùng `BigDecimal` vì `double` có sai số làm tròn, ví dụ `0.1 + 0.2` cho ra `0.30000000000000004` chứ không phải `0.3`.
 
@@ -633,6 +855,26 @@ acc.withdraw(200);
 
 Toàn bộ quy tắc nằm gọn trong `withdraw()`, muốn thêm phí rút tiền hay hạn mức mỗi ngày cũng chỉ sửa **một chỗ**. Đây chính là tinh thần của đóng gói: dữ liệu và hành vi xử lý dữ liệu luôn đi cùng nhau.
 
+```mermaid
+flowchart LR
+    subgraph ASK["Ask: hỏi dữ liệu rồi tự xử lý"]
+        direction TB
+        A1["Code bên ngoài"] -- "1. getBalance()" --> A2["acc"]
+        A1 -- "2. tự so sánh, tự tính" --> A1
+        A1 -- "3. setBalance(...)" --> A2
+    end
+    subgraph TELL["Tell: ra lệnh, đối tượng tự xử lý"]
+        direction TB
+        T1["Code bên ngoài"] -- "withdraw(200)" --> T2["acc tự kiểm tra<br/>và tự trừ tiền"]
+    end
+```
+
+| | Ask (hỏi) | Tell (ra lệnh) |
+| :--- | :--- | :--- |
+| Quy tắc nghiệp vụ nằm ở | Rải rác ở mọi nơi gọi | Một chỗ, trong lớp |
+| Lớp cần công khai | Getter **và** setter cho dữ liệu | Chỉ hành động có ý nghĩa |
+| Quên kiểm tra ở một chỗ | Dữ liệu sai | Không thể quên, vì kiểm tra luôn chạy |
+
 ---
 
 ## 6. Đóng gói thuộc tính kiểu tham chiếu
@@ -640,6 +882,68 @@ Toàn bộ quy tắc nằm gọn trong `withdraw()`, muốn thêm phí rút ti�
 ### 6.1. Vấn đề khi getter trả về đối tượng bên trong
 
 Biến kiểu tham chiếu chỉ chứa "địa chỉ" trỏ tới đối tượng. Getter trả về trực tiếp một thuộc tính kiểu `List` hay mảng thực chất là **trả về chính đối tượng bên trong**, bên ngoài có thể thêm, xóa, sửa dữ liệu mà không qua kiểm tra nào.
+
+**Xem lỗi xảy ra thế nào:** lớp `Classroom` chỉ nhận tối đa 2 sinh viên, nhưng getter trả về thẳng danh sách bên trong.
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+class Classroom {
+    private final List<String> students = new ArrayList<>();
+
+    public void addStudent(String name) {
+        if (students.size() >= 2) {
+            throw new IllegalStateException("Class is full");
+        }
+        students.add(name);
+    }
+
+    public List<String> getStudents() {
+        return students;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Classroom room = new Classroom();
+        room.addStudent("An");
+        room.addStudent("Binh");
+
+        List<String> list = room.getStudents();
+        list.add("Cuong");
+        list.add("Dung");
+        list.remove("An");
+
+        System.out.println(room.getStudents());
+        System.out.println(room.getStudents().size());
+    }
+}
+```
+
+**Kết quả:**
+
+```text
+[Binh, Cuong, Dung]
+3
+```
+
+**Sơ đồ bộ nhớ:**
+
+```text
+          STACK                         HEAP
+   +------------------+
+   | main             |     @R  Classroom { students = @L }
+   |   room = @R      |
+   |   list = @L      |     @L  ArrayList [Binh, Cuong, Dung]
+   +------------------+
+```
+
+**Giải thích:**
+
+- `getStudents()` trả về **tham chiếu `@L`**, chính là danh sách bên trong `room`. Biến `list` ở `main` và thuộc tính `students` cùng trỏ một đối tượng.
+- Qua `list`, bên ngoài thêm Cuong, Dung và xóa An mà **không đi qua `addStudent()`**, quy tắc "tối đa 2 sinh viên" bị phá, lớp học có 3 người.
+- Thuộc tính đã là `private` **và** `final` nhưng vẫn không ngăn được, vì `private` chỉ chặn truy cập **biến** `students`, còn đối tượng mà biến trỏ tới thì đã bị "rò" ra ngoài qua getter.
 
 **Các cách khắc phục:**
 
@@ -754,6 +1058,21 @@ public class Main {
 - Getter trả về bản sao, nên `grades.getScores()[1] = 0` chỉ sửa bản sao vừa nhận.
 - Dữ liệu bên trong không bị ảnh hưởng. Ngoài `Arrays.copyOf()` có thể dùng `scores.clone()`, với `List` thì dùng `new ArrayList<>(list)` hoặc `List.copyOf(list)`.
 
+**Sơ đồ bộ nhớ** ngay sau dòng `grades.getScores()[1] = 0;`:
+
+```text
+          STACK                          HEAP
+   +--------------------+
+   | main               |     @I  int[] [0, 9, 10]    <- mảng input của bên ngoài, đã bị sửa
+   |   input  = @I      |
+   |   grades = @G      |     @G  Grades { scores = @S }
+   +--------------------+     @S  int[] [8, 9, 10]    <- bản sao riêng, chỉ Grades giữ
+                              @C  int[] [8, 0, 10]    <- bản sao getScores() trả ra, đã bị sửa
+                                                         không ai giữ nên sẽ bị GC dọn
+```
+
+Có **ba mảng khác nhau**: mảng của bên ngoài, mảng riêng của `Grades` và mảng tạm trả ra. Bên ngoài sửa mảng nào cũng không chạm được tới `@S`.
+
 > [!WARNING]
 > **`final` không đồng nghĩa với bất biến.** `final` ở thuộc tính `scores` chỉ ngăn gán `scores` sang mảng khác, **không ngăn sửa phần tử** bên trong mảng. Vì vậy `final` không thay thế được sao chép phòng vệ.
 
@@ -769,6 +1088,57 @@ Các cách sao chép như `clone()`, `Arrays.copyOf()`, `new ArrayList<>(...)` h
 | Danh sách đối tượng có thể sửa (`List<Student>`) | Không đủ, các đối tượng `Student` vẫn dùng chung |
 
 Với các trường hợp không đủ cần **sao chép sâu** (deep copy), tức là sao chép thêm từng phần tử bên trong.
+
+**Ví dụ với mảng hai chiều:**
+
+```java
+import java.util.Arrays;
+
+public class Main {
+    public static void main(String[] args) {
+        int[][] original = {{1, 2}, {3, 4}};
+
+        int[][] shallow = original.clone();
+
+        int[][] deep = new int[original.length][];
+        for (int i = 0; i < original.length; i++) {
+            deep[i] = original[i].clone();
+        }
+
+        original[0][0] = 99;
+
+        System.out.println(Arrays.deepToString(shallow));
+        System.out.println(Arrays.deepToString(deep));
+        System.out.println(shallow == original);
+        System.out.println(shallow[0] == original[0]);
+        System.out.println(deep[0] == original[0]);
+    }
+}
+```
+
+**Kết quả:**
+
+```text
+[[99, 2], [3, 4]]
+[[1, 2], [3, 4]]
+false
+true
+false
+```
+
+```text
+   original = @O  ---> @O [ @R0, @R1 ]
+   shallow  = @S  ---> @S [ @R0, @R1 ]     <- mảng ngoài mới, mảng con DÙNG CHUNG
+   deep     = @D  ---> @D [ @N0, @N1 ]     <- mảng ngoài mới, mảng con cũng MỚI
+
+   @R0 [99, 2]    @R1 [3, 4]               <- mảng con gốc
+   @N0 [1, 2]     @N1 [3, 4]               <- mảng con sao chép sâu
+```
+
+**Giải thích:**
+
+- `original.clone()` chỉ tạo mảng ngoài mới `@S` (`shallow == original` là `false`), nhưng các ô của nó chứa **cùng tham chiếu** `@R0`, `@R1` (`shallow[0] == original[0]` là `true`). Sửa `original[0][0] = 99` thì `shallow` cũng thấy.
+- Sao chép sâu tạo mới **cả mảng con** bằng `original[i].clone()`, nên `deep` giữ nguyên `[[1, 2], [3, 4]]`.
 
 ---
 
@@ -839,6 +1209,39 @@ public class Main {
 - `add()` **không sửa** `a` mà tạo đối tượng mới `b`.
 - Đối tượng bất biến an toàn khi chia sẻ cho nhiều nơi dùng chung, kể cả khi nhiều luồng (thread) cùng đọc, vì không ai thay đổi được nó.
 
+```text
+          STACK                         HEAP
+   +------------------+
+   | main             |     @A  Money { currency = "VND", amount = 1000 }   <- không bao giờ đổi
+   |   a = @A         |
+   |   b = @B         |     @B  Money { currency = "VND", amount = 1500 }   <- đối tượng mới do add() tạo
+   +------------------+
+```
+
+`String` cũng hoạt động đúng như vậy, mọi phương thức "sửa chuỗi" đều trả về chuỗi mới:
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        String s = "java";
+        String upper = s.toUpperCase();
+        System.out.println(s);
+        System.out.println(upper);
+        System.out.println(s == upper);
+    }
+}
+```
+
+**Kết quả:**
+
+```text
+java
+JAVA
+false
+```
+
+`s.toUpperCase()` không sửa `s` mà tạo đối tượng mới, `s` vẫn là `java`. Lỗi rất hay gặp của người mới là viết `s.toUpperCase();` rồi in `s` và thắc mắc vì sao chuỗi không đổi, cách đúng là `s = s.toUpperCase();`.
+
 ### 7.2. Record (Java 16 trở lên)
 
 `record` là cú pháp ngắn gọn để tạo **lớp bất biến chuyên chứa dữ liệu**. Khai báo `record Point(int x, int y)` thì Java tự sinh:
@@ -880,7 +1283,202 @@ Point[x=3, y=4]
 
 ---
 
-## 8. Đóng gói ở mức package và module
+## 8. Ví dụ tổng hợp: giỏ hàng
+
+Ví dụ này kết hợp các kỹ thuật đóng gói trong bài vào một lớp hoàn chỉnh.
+
+**Yêu cầu:** giỏ hàng thuộc về một khách hàng, chứa tối đa 3 món. Mỗi món có tên, đơn giá và số lượng đều phải hợp lệ. Có thể thêm món, bỏ món, xem danh sách, tính tổng tiền. Sau khi thanh toán thì giỏ hàng bị khóa, không thêm hay bỏ món được nữa.
+
+**Bất biến cần giữ:** chủ giỏ không rỗng, số món không quá 3, mọi món đều hợp lệ, đã thanh toán thì không đổi được nội dung.
+
+```mermaid
+classDiagram
+    class CartItem {
+        <<record>>
+        String name
+        long price
+        int quantity
+        subtotal() long
+    }
+    class ShoppingCart {
+        -int MAX_ITEMS$
+        -String owner
+        -List~CartItem~ items
+        -boolean checkedOut
+        +ShoppingCart(String owner)
+        +addItem(String name, long price, int quantity) void
+        +removeItem(String name) void
+        +getTotal() long
+        +getItems() List~CartItem~
+        +getOwner() String
+        +checkout() void
+        -ensureNotCheckedOut() void
+    }
+    ShoppingCart o-- CartItem : chứa tối đa 3
+```
+
+Trong sơ đồ lớp, dấu `-` là `private`, dấu `+` là `public`, thành phần gạch chân là `static`.
+
+```java
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+record CartItem(String name, long price, int quantity) {
+    CartItem {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Name is required");
+        }
+        if (price <= 0 || quantity <= 0) {
+            throw new IllegalArgumentException("Price and quantity must be positive");
+        }
+    }
+
+    long subtotal() {
+        return price * quantity;
+    }
+}
+
+class ShoppingCart {
+    private static final int MAX_ITEMS = 3;
+
+    private final String owner;
+    private final List<CartItem> items = new ArrayList<>();
+    private boolean checkedOut;
+
+    public ShoppingCart(String owner) {
+        if (owner == null || owner.isBlank()) {
+            throw new IllegalArgumentException("Owner is required");
+        }
+        this.owner = owner;
+    }
+
+    public void addItem(String name, long price, int quantity) {
+        ensureNotCheckedOut();
+        if (items.size() >= MAX_ITEMS) {
+            throw new IllegalStateException("Cart is full");
+        }
+        items.add(new CartItem(name, price, quantity));
+    }
+
+    public void removeItem(String name) {
+        ensureNotCheckedOut();
+        items.removeIf(item -> item.name().equals(name));
+    }
+
+    public long getTotal() {
+        long total = 0;
+        for (CartItem item : items) {
+            total += item.subtotal();
+        }
+        return total;
+    }
+
+    public List<CartItem> getItems() {
+        return Collections.unmodifiableList(items);
+    }
+
+    public String getOwner() {
+        return owner;
+    }
+
+    public void checkout() {
+        ensureNotCheckedOut();
+        if (items.isEmpty()) {
+            throw new IllegalStateException("Cart is empty");
+        }
+        checkedOut = true;
+    }
+
+    private void ensureNotCheckedOut() {
+        if (checkedOut) {
+            throw new IllegalStateException("Cart already checked out");
+        }
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        ShoppingCart cart = new ShoppingCart("An");
+        cart.addItem("Ban phim", 500_000, 1);
+        cart.addItem("Chuot", 200_000, 2);
+
+        try {
+            cart.addItem("Loa", -1, 1);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+
+        cart.addItem("Lot chuot", 50_000, 1);
+        System.out.println(cart.getOwner() + ": " + cart.getItems().size() + " mon, tong " + cart.getTotal());
+
+        try {
+            cart.addItem("Tai nghe", 300_000, 1);
+        } catch (IllegalStateException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+
+        try {
+            cart.getItems().clear();
+        } catch (UnsupportedOperationException e) {
+            System.out.println("Error: khong the xoa gio hang tu ben ngoai");
+        }
+
+        cart.removeItem("Lot chuot");
+        System.out.println("Sau khi bo lot chuot: tong " + cart.getTotal());
+
+        cart.checkout();
+        try {
+            cart.addItem("USB", 100_000, 1);
+        } catch (IllegalStateException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+}
+```
+
+**Kết quả:**
+
+```text
+Error: Price and quantity must be positive
+An: 3 mon, tong 950000
+Error: Cart is full
+Error: khong the xoa gio hang tu ben ngoai
+Sau khi bo lot chuot: tong 900000
+Error: Cart already checked out
+```
+
+**Kỹ thuật đóng gói được dùng ở đâu:**
+
+| Kỹ thuật | Chỗ dùng trong ví dụ | Xem lại |
+| :--- | :--- | :--- |
+| Thuộc tính `private`, hằng số `private static final` | `owner`, `items`, `checkedOut`, `MAX_ITEMS` | [mục 3](#3-access-modifiers) |
+| Constructor kiểm tra dữ liệu | `ShoppingCart(owner)` từ chối chủ giỏ rỗng | [mục 4.6](#46-lưu-ý-về-getter-và-setter) |
+| Chỉ có getter, không có setter | `getOwner()`, không có `setOwner()` hay `setItems()` | [mục 4.6](#46-lưu-ý-về-getter-và-setter) |
+| Getter tính toán | `getTotal()` tính từ danh sách, không lưu thuộc tính `total` | [mục 4.7](#47-getter-setter-giúp-thay-đổi-cách-lưu-trữ-bên-trong) |
+| Phương thức nghiệp vụ thay cho setter | `addItem()`, `removeItem()`, `checkout()` | [mục 5](#5-phương-thức-nghiệp-vụ) |
+| Phương thức hỗ trợ `private` | `ensureNotCheckedOut()` dùng chung cho nhiều phương thức, bên ngoài không cần biết | [mục 1.3](#13-đóng-gói-trong-java) |
+| Trả về bản chỉ đọc | `getItems()` trả `Collections.unmodifiableList`, gọi `clear()` bị chặn | [mục 6.1](#61-vấn-đề-khi-getter-trả-về-đối-tượng-bên-trong) |
+| Lớp bất biến bằng `record` | `CartItem` có compact constructor kiểm tra dữ liệu, không ai sửa được món sau khi tạo | [mục 7.2](#72-record-java-16-trở-lên) |
+
+> [!TIP]
+> Vì `CartItem` là bất biến, danh sách chỉ đọc trả ra từ `getItems()` là **an toàn hoàn toàn**: bên ngoài không thêm bớt được món, cũng không sửa được giá hay số lượng của từng món. Nếu `CartItem` là lớp thường có setter thì vẫn còn lỗ hổng như lưu ý ở mục 6.1.
+
+### Checklist thiết kế một lớp đóng gói tốt
+
+- [ ] Đã viết ra **bất biến** của lớp chưa?
+- [ ] Mọi thuộc tính đều `private`? Thuộc tính không đổi sau khi tạo đã `final` chưa?
+- [ ] Constructor có **kiểm tra dữ liệu** để không tạo ra đối tượng sai ngay từ đầu?
+- [ ] Chỉ cung cấp getter cho dữ liệu bên ngoài **thật sự cần đọc**?
+- [ ] Đã thay setter tùy ý bằng **phương thức nghiệp vụ** có ý nghĩa (`deposit`, `addItem`) chưa?
+- [ ] Setter (nếu có) có kiểm tra dữ liệu không?
+- [ ] Thuộc tính là mảng, `List`, đối tượng có thể sửa: đã **sao chép phòng vệ** hoặc trả **bản chỉ đọc** chưa?
+- [ ] Phương thức chỉ dùng nội bộ đã để `private` chưa?
+- [ ] Lớp có thể làm **bất biến** được không? Nếu được, ưu tiên `final class` hoặc `record`.
+
+---
+
+## 9. Đóng gói ở mức package và module
 
 Đóng gói không chỉ áp dụng cho thuộc tính trong một lớp mà còn ở mức lớn hơn:
 
@@ -900,9 +1498,27 @@ module com.shop {
 
 Module `com.shop` chỉ cho bên ngoài dùng package `com.shop.api`, các package như `com.shop.internal` được giấu hoàn toàn.
 
+```mermaid
+flowchart LR
+    X["Module khác<br/>(code của người dùng thư viện)"]
+    subgraph M["module com.shop"]
+        subgraph A["package com.shop.api (được exports)"]
+            S["public class OrderService"]
+        end
+        subgraph I["package com.shop.internal (không exports)"]
+            R["public class PriceCalculator"]
+        end
+        S --> R
+    end
+    X --> S
+    X -. "lỗi biên dịch dù lớp là public" .-> R
+```
+
+Ba mức đóng gói lồng nhau giống búp bê Nga: **module** giấu package, **package** giấu lớp `default`, **lớp** giấu thành viên `private`.
+
 ---
 
-## 9. Đóng gói và Reflection
+## 10. Đóng gói và Reflection
 
 Reflection là cơ chế cho phép chương trình đọc và thao tác với lớp, thuộc tính, phương thức **lúc đang chạy**. Với Reflection, có thể truy cập cả thuộc tính `private` bằng `setAccessible(true)`:
 
@@ -943,7 +1559,7 @@ hacked
 
 ---
 
-## 10. Encapsulation, Data Hiding và Abstraction
+## 11. Encapsulation, Data Hiding và Abstraction
 
 | Khái niệm | Tập trung vào | Thực hiện bằng | Trả lời câu hỏi |
 | :--- | :--- | :--- | :--- |
@@ -956,7 +1572,7 @@ hacked
 
 ---
 
-## 11. Lợi ích của tính đóng gói
+## 12. Lợi ích của tính đóng gói
 
 | # | Lợi ích | Ý nghĩa |
 | :---: | :--- | :--- |
@@ -970,7 +1586,7 @@ hacked
 
 ---
 
-## 12. Lỗi thường gặp
+## 13. Lỗi thường gặp
 
 | # | Lỗi | Hậu quả / Cách đúng |
 | :---: | :--- | :--- |
@@ -984,10 +1600,12 @@ hacked
 | 8 | Đặt logic nghiệp vụ bên ngoài lớp (get, xử lý, rồi set) | Vi phạm Tell, Don't Ask, logic bị lặp và dễ quên kiểm tra |
 | 9 | Viết từ khóa `default` trước thuộc tính để khai báo mức `default` | Lỗi biên dịch, cách đúng là không ghi access modifier nào |
 | 10 | Đặt tên getter, setter sai quy ước JavaBeans | Framework như Spring, Jackson không nhận ra thuộc tính |
+| 11 | Gọi `s.toUpperCase();` mà không gán lại | Chuỗi gốc không đổi vì `String` bất biến, phải viết `s = s.toUpperCase();` |
+| 12 | Dùng `clone()` cho mảng hai chiều hoặc danh sách đối tượng có thể sửa rồi nghĩ đã an toàn | Chỉ là sao chép nông, phần tử bên trong vẫn dùng chung, cần sao chép sâu |
 
 ---
 
-## 13. Tóm tắt nhanh
+## 14. Tóm tắt nhanh
 
 > [!NOTE]
 > - Đóng gói = **gom dữ liệu + phương thức** vào lớp và **giấu dữ liệu**, mục tiêu là giữ **bất biến của lớp**.
@@ -996,13 +1614,14 @@ hacked
 > - `private` xét **theo lớp**, không theo đối tượng. `protected` khác package chỉ truy cập được **qua kế thừa**.
 > - Setter phải **kiểm tra dữ liệu**, constructor cũng phải kiểm tra.
 > - Ưu tiên **phương thức nghiệp vụ** (Tell, Don't Ask) thay cho setter tùy ý.
+> - Getter, setter cho phép **đổi cách lưu trữ bên trong** mà không ảnh hưởng code bên ngoài, getter có thể **tính toán** thay vì trả thuộc tính.
 > - Thuộc tính kiểu tham chiếu: **sao chép phòng vệ** khi nhận vào và trả ra, `final` **không** đồng nghĩa với bất biến.
 > - Lớp bất biến: lớp `final`, thuộc tính `private final`, không setter, trả về đối tượng mới. `record` (Java 16+) là cách viết nhanh.
 > - `private` không phải bảo mật tuyệt đối, Reflection vẫn truy cập được.
 
 ---
 
-## 14. Câu hỏi ôn tập
+## 15. Câu hỏi ôn tập
 
 > Tự trả lời trước rồi bấm vào từng câu để xem đáp án.
 
@@ -1043,52 +1662,59 @@ Constructor gọi `setAge(-5)` nên phương thức này ném `IllegalArgumentEx
 
 </details>
 
+<details>
+<summary><b>Câu 6:</b> Vì sao nên viết ra bất biến của lớp trước khi viết code?</summary>
+
+Bất biến là danh sách điều kiện luôn phải đúng với mọi đối tượng (ví dụ số dư không âm). Có nó rồi mới biết thuộc tính nào cần giấu, constructor và từng phương thức `public` phải kiểm tra gì, nhờ đó không có đường nào làm đối tượng rơi vào trạng thái sai.
+
+</details>
+
 ### Access modifiers
 
 <details>
-<summary><b>Câu 6:</b> Java có mấy mức truy cập cho thành viên của lớp, kể tên theo thứ tự từ hẹp đến rộng?</summary>
+<summary><b>Câu 7:</b> Java có mấy mức truy cập cho thành viên của lớp, kể tên theo thứ tự từ hẹp đến rộng?</summary>
 
 Có bốn mức là `private`, `default`, `protected` và `public`.
 
 </details>
 
 <details>
-<summary><b>Câu 7:</b> Thành viên không ghi access modifier (<code>default</code>) được truy cập ở đâu?</summary>
+<summary><b>Câu 8:</b> Thành viên không ghi access modifier (<code>default</code>) được truy cập ở đâu?</summary>
 
 Chỉ trong cùng lớp và các lớp cùng package. Mức này còn gọi là package-private và không được viết từ khóa `default` trước thành viên của lớp.
 
 </details>
 
 <details>
-<summary><b>Câu 8:</b> <code>protected</code> khác <code>default</code> ở điểm nào?</summary>
+<summary><b>Câu 9:</b> <code>protected</code> khác <code>default</code> ở điểm nào?</summary>
 
 `protected` cho phép thêm lớp con ở package khác truy cập thông qua kế thừa, còn `default` thì không.
 
 </details>
 
 <details>
-<summary><b>Câu 9:</b> Lớp con ở package khác có truy cập thuộc tính <code>protected</code> (không phải <code>static</code>) qua một tham chiếu kiểu lớp cha được không?</summary>
+<summary><b>Câu 10:</b> Lớp con ở package khác có truy cập thuộc tính <code>protected</code> (không phải <code>static</code>) qua một tham chiếu kiểu lớp cha được không?</summary>
 
 Không. Lớp con chỉ truy cập được qua `this`, `super` hoặc tham chiếu có kiểu là chính lớp con đó hoặc lớp con của nó. Ví dụ trong lớp `Dog` viết `a.name` với `a` có kiểu `Animal` sẽ báo lỗi biên dịch.
 
 </details>
 
 <details>
-<summary><b>Câu 10:</b> <code>private</code> giới hạn truy cập theo lớp hay theo đối tượng?</summary>
+<summary><b>Câu 11:</b> <code>private</code> giới hạn truy cập theo lớp hay theo đối tượng?</summary>
 
 Theo lớp. Mọi code nằm trong lớp đều truy cập được thành viên `private` của bất kỳ đối tượng nào cùng lớp, ví dụ `this.balance > other.balance` trong lớp `Account`.
 
 </details>
 
 <details>
-<summary><b>Câu 11:</b> Lớp lồng có truy cập được thành viên <code>private</code> của lớp bên ngoài không?</summary>
+<summary><b>Câu 12:</b> Lớp lồng có truy cập được thành viên <code>private</code> của lớp bên ngoài không?</summary>
 
 Có. Lớp lồng được xem là một phần của lớp ngoài nên truy cập được thành viên `private` của lớp ngoài, và lớp ngoài cũng truy cập được thành viên `private` của lớp lồng.
 
 </details>
 
 <details>
-<summary><b>Câu 12:</b> Lớp top-level được phép dùng những access modifier nào?</summary>
+<summary><b>Câu 13:</b> Lớp top-level được phép dùng những access modifier nào?</summary>
 
 Chỉ `public` hoặc `default`, không được dùng `private` hay `protected`. Mỗi file `.java` có tối đa một lớp `public` top-level và tên file phải trùng tên lớp đó.
 
@@ -1097,130 +1723,158 @@ Chỉ `public` hoặc `default`, không được dùng `private` hay `protected`
 ### Getter, setter và phương thức nghiệp vụ
 
 <details>
-<summary><b>Câu 13:</b> Getter là gì và với thuộc tính kiểu <code>boolean</code> thì đặt tên thế nào?</summary>
+<summary><b>Câu 14:</b> Getter là gì và với thuộc tính kiểu <code>boolean</code> thì đặt tên thế nào?</summary>
 
 Getter là phương thức trả về giá trị của thuộc tính và không nhận tham số. Với kiểu `boolean` thường dùng tiền tố `is`, ví dụ `isActive()`.
 
 </details>
 
 <details>
-<summary><b>Câu 14:</b> Setter thường có kiểu trả về gì và ngoài việc gán giá trị còn có vai trò gì?</summary>
+<summary><b>Câu 15:</b> Setter thường có kiểu trả về gì và ngoài việc gán giá trị còn có vai trò gì?</summary>
 
 Setter thường có kiểu trả về `void` và còn dùng để kiểm tra tính hợp lệ của dữ liệu trước khi gán cho thuộc tính.
 
 </details>
 
 <details>
-<summary><b>Câu 15:</b> Trong câu lệnh <code>this.age = age</code>, từ khóa <code>this</code> dùng để làm gì?</summary>
+<summary><b>Câu 16:</b> Trong câu lệnh <code>this.age = age</code>, từ khóa <code>this</code> dùng để làm gì?</summary>
 
 `this` đại diện cho đối tượng hiện tại, giúp phân biệt thuộc tính `this.age` với tham số `age` trùng tên. Nếu bỏ `this` thì tham số tự gán cho chính nó và thuộc tính không thay đổi.
 
 </details>
 
 <details>
-<summary><b>Câu 16:</b> Có bắt buộc mọi thuộc tính <code>private</code> đều phải có cả getter và setter không?</summary>
+<summary><b>Câu 17:</b> Có bắt buộc mọi thuộc tính <code>private</code> đều phải có cả getter và setter không?</summary>
 
 Không, chỉ cung cấp khi cần thiết, ví dụ chỉ có getter mà không có setter để thuộc tính chỉ đọc được từ bên ngoài.
 
 </details>
 
 <details>
-<summary><b>Câu 17:</b> Vì sao constructor nên gọi lại setter hoặc dùng chung logic kiểm tra?</summary>
+<summary><b>Câu 18:</b> Vì sao constructor nên gọi lại setter hoặc dùng chung logic kiểm tra?</summary>
 
 Vì nếu constructor gán thẳng giá trị thì đối tượng vẫn có thể được tạo ra với trạng thái sai ngay từ đầu. Nếu lớp cho phép kế thừa thì nên dùng phương thức kiểm tra `private` hoặc setter `final` để lớp con không ghi đè được.
 
 </details>
 
 <details>
-<summary><b>Câu 18:</b> Quy ước JavaBeans là gì và vì sao nên tuân theo?</summary>
+<summary><b>Câu 19:</b> Quy ước JavaBeans là gì và vì sao nên tuân theo?</summary>
 
 Là quy ước đặt tên `getXxx()`, `isXxx()`, `setXxx()` cho thuộc tính `private`, kèm constructor không tham số. Nên tuân theo vì nhiều framework như Spring, Hibernate, Jackson dựa vào quy ước này để tự động đọc và ghi thuộc tính.
 
 </details>
 
 <details>
-<summary><b>Câu 19:</b> Trong lớp <code>BankAccount</code>, vì sao không nên cung cấp <code>setBalance()</code>?</summary>
+<summary><b>Câu 20:</b> Trong lớp <code>BankAccount</code>, vì sao không nên cung cấp <code>setBalance()</code>?</summary>
 
 Vì bên ngoài có thể đặt số dư bất kỳ mà không qua các bước kiểm tra khi nạp và rút tiền. Dùng `deposit()` và `withdraw()` giúp lớp kiểm soát từng thao tác.
 
 </details>
 
 <details>
-<summary><b>Câu 20:</b> Trong ví dụ <code>BankAccount</code>, gọi <code>withdraw(-100)</code> và rút quá số dư khác nhau thế nào?</summary>
+<summary><b>Câu 21:</b> Trong ví dụ <code>BankAccount</code>, gọi <code>withdraw(-100)</code> và rút quá số dư khác nhau thế nào?</summary>
 
 `withdraw(-100)` ném `IllegalArgumentException` vì số tiền không hợp lệ. Rút số tiền dương lớn hơn số dư thì ném `IllegalStateException` vì không đủ tiền. Cả hai trường hợp đều không làm thay đổi số dư.
 
 </details>
 
 <details>
-<summary><b>Câu 21:</b> Nguyên tắc "Tell, Don't Ask" là gì?</summary>
+<summary><b>Câu 22:</b> Nguyên tắc "Tell, Don't Ask" là gì?</summary>
 
 Là yêu cầu đối tượng tự thực hiện hành động thay vì lấy dữ liệu của nó ra xử lý rồi gán ngược lại, ví dụ gọi `acc.withdraw(200)` thay vì tự kiểm tra `getBalance()` rồi gọi `setBalance()`.
+
+</details>
+
+<details>
+<summary><b>Câu 23:</b> Getter, setter giúp thay đổi cách lưu trữ bên trong của lớp như thế nào? Cho ví dụ.</summary>
+
+Bên ngoài chỉ gọi phương thức nên không phụ thuộc vào thuộc tính thật sự được lưu. Ví dụ lớp `Temperature` công khai `getCelsius()`, `setCelsius()`, `getFahrenheit()` nhưng bên trong lưu `kelvin`, đổi cách lưu chỉ cần sửa trong lớp, code bên ngoài giữ nguyên. Nếu để `public double celsius` thì đổi cách lưu sẽ phải sửa mọi chỗ dùng.
 
 </details>
 
 ### Thuộc tính kiểu tham chiếu và lớp bất biến
 
 <details>
-<summary><b>Câu 22:</b> Getter trả về trực tiếp một thuộc tính kiểu <code>List</code> thì có vấn đề gì?</summary>
+<summary><b>Câu 24:</b> Getter trả về trực tiếp một thuộc tính kiểu <code>List</code> thì có vấn đề gì?</summary>
 
 Bên ngoài có thể thêm, xóa hay sửa phần tử của `List` bên trong đối tượng mà không qua kiểm soát. Cần trả về bản sao độc lập (`new ArrayList<>(...)`, `List.copyOf(...)`) hoặc bản chỉ đọc `Collections.unmodifiableList(...)`, lưu ý bản chỉ đọc vẫn liên kết với danh sách gốc.
 
 </details>
 
 <details>
-<summary><b>Câu 23:</b> Sao chép phòng vệ (defensive copy) là gì?</summary>
+<summary><b>Câu 25:</b> Sao chép phòng vệ (defensive copy) là gì?</summary>
 
 Là kỹ thuật tạo bản sao của đối tượng có thể thay đổi (mảng, `List`...) khi nhận vào qua constructor, setter và khi trả ra qua getter, để bên trong và bên ngoài không dùng chung một đối tượng.
 
 </details>
 
 <details>
-<summary><b>Câu 24:</b> Khai báo <code>private final int[] scores</code> thì các phần tử của mảng có còn thay đổi được không?</summary>
+<summary><b>Câu 26:</b> Khai báo <code>private final int[] scores</code> thì các phần tử của mảng có còn thay đổi được không?</summary>
 
 Có. `final` chỉ ngăn gán mảng khác cho `scores`. Nếu bên ngoài giữ tham chiếu đến mảng (do truyền vào qua constructor, setter hoặc lấy ra qua getter mà không sao chép) thì vẫn sửa được từng phần tử, vì vậy cần sao chép phòng vệ.
 
 </details>
 
 <details>
-<summary><b>Câu 25:</b> Sao chép nông khác sao chép sâu thế nào?</summary>
+<summary><b>Câu 27:</b> Sao chép nông khác sao chép sâu thế nào?</summary>
 
 Sao chép nông chỉ tạo mảng hoặc danh sách mới chứa cùng các phần tử, sao chép sâu sao chép thêm từng phần tử bên trong. Với `int[]` hay `List<String>` thì sao chép nông là đủ, còn với `int[][]` hay `List<Student>` thì cần sao chép sâu.
 
 </details>
 
 <details>
-<summary><b>Câu 26:</b> Lớp bất biến là gì và được tạo như thế nào?</summary>
+<summary><b>Câu 28:</b> Lớp bất biến là gì và được tạo như thế nào?</summary>
 
 Là lớp mà đối tượng sau khi tạo không thể thay đổi trạng thái. Cách tạo: khai báo lớp `final` (hoặc constructor `private` kèm phương thức `static` tạo đối tượng), thuộc tính `private final`, không có setter, sao chép phòng vệ thuộc tính có thể thay đổi, và trả về đối tượng mới khi cần "thay đổi". Ví dụ lớp `String`.
 
 </details>
 
 <details>
-<summary><b>Câu 27:</b> <code>record</code> trong Java là gì và liên quan gì đến đóng gói?</summary>
+<summary><b>Câu 29:</b> <code>record</code> trong Java là gì và liên quan gì đến đóng gói?</summary>
 
 `record` (từ Java 16) là cú pháp ngắn gọn để tạo lớp bất biến chứa dữ liệu. Java tự sinh thuộc tính `private final`, constructor, phương thức đọc, `equals()`, `hashCode()`, `toString()` và không có setter. Có thể kiểm tra dữ liệu trong compact constructor.
+
+</details>
+
+<details>
+<summary><b>Câu 30:</b> Thuộc tính <code>private final List&lt;String&gt; students</code> mà getter viết <code>return students;</code> thì có an toàn không?</summary>
+
+Không. `private` chỉ chặn truy cập biến, `final` chỉ chặn gán biến sang danh sách khác, còn getter trả về tham chiếu tới chính danh sách bên trong, nên bên ngoài vẫn thêm, xóa phần tử được mà không đi qua phương thức kiểm tra của lớp. Phải trả về bản chỉ đọc hoặc bản sao.
+
+</details>
+
+<details>
+<summary><b>Câu 31:</b> Với <code>int[][] a</code>, <code>a.clone()</code> có tạo bản sao độc lập không?</summary>
+
+Không, đó là sao chép nông: mảng ngoài là mảng mới nhưng các ô vẫn trỏ tới **cùng các mảng con**, sửa `a[0][0]` thì bản sao cũng thấy. Muốn độc lập phải sao chép sâu, tức là `clone()` thêm từng mảng con.
+
+</details>
+
+<details>
+<summary><b>Câu 32:</b> Vì sao gọi <code>s.toUpperCase();</code> xong in <code>s</code> vẫn là chữ thường?</summary>
+
+Vì `String` là lớp bất biến, `toUpperCase()` không sửa đối tượng `s` mà trả về một chuỗi mới. Phải gán lại kết quả: `s = s.toUpperCase();`.
 
 </details>
 
 ### Mở rộng
 
 <details>
-<summary><b>Câu 28:</b> Reflection có truy cập được thuộc tính <code>private</code> không?</summary>
+<summary><b>Câu 33:</b> Reflection có truy cập được thuộc tính <code>private</code> không?</summary>
 
 Có, dùng `setAccessible(true)` là đọc và ghi được thuộc tính `private`. Vì vậy `private` chỉ là cơ chế kiểm soát lúc biên dịch chứ không phải bảo mật tuyệt đối. Từ Java 9, module không mở package sẽ chặn việc này bằng `InaccessibleObjectException`.
 
 </details>
 
 <details>
-<summary><b>Câu 29:</b> Encapsulation khác Abstraction ở điểm nào?</summary>
+<summary><b>Câu 34:</b> Encapsulation khác Abstraction ở điểm nào?</summary>
 
 Encapsulation tập trung vào giấu và bảo vệ dữ liệu bên trong bằng access modifier. Abstraction tập trung vào chỉ công khai những gì đối tượng làm được và giấu cách làm, thường thực hiện bằng `abstract class` và `interface`.
 
 </details>
 
 <details>
-<summary><b>Câu 30:</b> Tính đóng gói mang lại những lợi ích nào?</summary>
+<summary><b>Câu 35:</b> Tính đóng gói mang lại những lợi ích nào?</summary>
 
 Che giấu dữ liệu, đảm bảo toàn vẹn dữ liệu, kiểm soát quyền truy cập, dễ bảo trì, linh hoạt khi thay đổi cài đặt bên trong, giảm sự phụ thuộc giữa các lớp, dễ tái sử dụng và kiểm thử.
 
