@@ -620,7 +620,7 @@ Bạn sẽ gặp `Queue<...> q = new LinkedList<>()` trong rất nhiều bài gi
 | Chứa `null` | Được | Không |
 | Lấy, xóa theo vị trí | Được | Không |
 
-`Stack` và `Queue` sẽ được học kỹ ở bài 5 và bài 6.
+`Stack` và `Queue` sẽ được học kỹ ở [bài 5](./05-stack.md) và [bài 6](./06-queue-and-deque.md).
 
 ---
 
@@ -1369,5 +1369,5 @@ Cho con trỏ thứ nhất đi trước `k` bước, rồi cả hai cùng đi. K
 
 ---
 
-| [« Bài 3: Danh sách mảng (ArrayList)](./03-array-list.md) | [Về đầu trang](#bài-4-danh-sách-liên-kết-linkedlist) |   |
+| [« Bài 3: Danh sách mảng (ArrayList)](./03-array-list.md) | [Về đầu trang](#bài-4-danh-sách-liên-kết-linkedlist) | [Bài 5: Ngăn xếp (Stack) »](./05-stack.md) |
 | :--- | :---: | ---: |

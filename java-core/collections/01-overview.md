@@ -108,9 +108,9 @@ Java có sẵn cả bốn loại sổ: `List`, `Set`, `Map` và `Queue`. Bài n�
 | [2. List](./02-list.md) | Mọi danh sách đều hứa làm được gì? |
 | [3. ArrayList](./03-array-list.md) | Mảng tự lớn lên bằng cách nào? |
 | [4. LinkedList](./04-linked-list.md) | Vì sao chèn nhanh mà tìm lại chậm? |
-| 5. Stack | Nút "hoàn tác" hoạt động ra sao? |
-| 6. Queue và Deque | Xếp hàng một đầu và hai đầu khác nhau thế nào? |
-| 7. PriorityQueue | Làm sao cho ca cấp cứu lên trước? |
+| [5. Stack](./05-stack.md) | Nút "hoàn tác" hoạt động ra sao? |
+| [6. Queue và Deque](./06-queue-and-deque.md) | Xếp hàng một đầu và hai đầu khác nhau thế nào? |
+| [7. PriorityQueue](./07-priority-queue.md) | Làm sao cho ca cấp cứu lên trước? |
 | 8. equals và hashCode | Thế nào là hai đối tượng "giống nhau"? |
 | 9. Set | Vì sao tập hợp không có phần tử trùng? |
 | 10. HashSet | Tìm trong một triệu phần tử sao nhanh vậy? |
