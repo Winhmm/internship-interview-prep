@@ -325,7 +325,7 @@ ORDER BY country ASC, customer_name DESC;
 9 rows in set
 ```
 
-![Cột thứ hai chỉ quyết định thứ tự của các dòng bằng nhau ở cột thứ nhất](../images/sql-order-by-multi.png)
+![Cột thứ hai chỉ quyết định thứ tự của các dòng bằng nhau ở cột thứ nhất](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-order-by-multi.png)
 
 **Giải thích:**
 
@@ -506,7 +506,7 @@ ORDER BY customer_rank, customer_name;
 9 rows in set
 ```
 
-![CASE đổi loại khách thành số thứ hạng, ORDER BY xếp theo số đó](../images/sql-order-by-case.png)
+![CASE đổi loại khách thành số thứ hạng, ORDER BY xếp theo số đó](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-order-by-case.png)
 
 - Trong cùng một hạng, khách được xếp theo tên nhờ cột thứ hai `customer_name`.
 - `K2 Outdoor` có `customer_type` là `NULL`, không bằng `VIP` cũng không bằng `Regular` nên rơi vào `ELSE`, hạng 3.
@@ -565,7 +565,7 @@ LIMIT 5 OFFSET 5;
 5 rows in set
 ```
 
-![LIMIT 5 lấy năm dòng đầu, LIMIT 5 OFFSET 5 bỏ năm dòng đầu rồi lấy năm dòng tiếp theo](../images/sql-limit-offset.png)
+![LIMIT 5 lấy năm dòng đầu, LIMIT 5 OFFSET 5 bỏ năm dòng đầu rồi lấy năm dòng tiếp theo](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-limit-offset.png)
 
 **Phân trang** trên web chính là cách này. Trang thứ `page` (tính từ 1), mỗi trang `size` dòng:
 
@@ -794,7 +794,7 @@ ORDER BY total DESC;
 6 rows in set
 ```
 
-![GROUP BY gom 13 giảng viên thành 6 nhóm theo khoa, mỗi nhóm còn một dòng](../images/sql-group-by.png)
+![GROUP BY gom 13 giảng viên thành 6 nhóm theo khoa, mỗi nhóm còn một dòng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-group-by.png)
 
 **MySQL làm hai bước:**
 
@@ -934,7 +934,7 @@ ORDER BY department ASC, total_employees DESC;
 4 rows in set
 ```
 
-![Gom theo cặp department và position: 5 dòng thành 4 nhóm](../images/sql-group-by-multi.png)
+![Gom theo cặp department và position: 5 dòng thành 4 nhóm](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-group-by-multi.png)
 
 **Giải thích:**
 
@@ -989,7 +989,7 @@ ERROR 1055 (42000): Expression #2 of SELECT list is not in GROUP BY clause and c
 
 **Vì sao lỗi?** Mỗi nhóm chỉ còn **một dòng**. Phòng `HR` có các mức lương 7000, 5000, 2800 và `NULL`. Cột `salary` của dòng `HR` phải ghi số nào? Không có câu trả lời, nên MySQL từ chối.
 
-![Một nhóm có nhiều mức lương, không biết ghi số nào vào một dòng kết quả](../images/sql-group-by-error.png)
+![Một nhóm có nhiều mức lương, không biết ghi số nào vào một dòng kết quả](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-group-by-error.png)
 
 > [!IMPORTANT]
 > **Quy tắc:** khi có `GROUP BY`, mỗi cột trong `SELECT` phải **nằm trong `GROUP BY`**, hoặc **nằm trong một hàm gộp** (`SUM`, `COUNT`, `AVG`, `MIN`, `MAX`...).
@@ -1242,7 +1242,7 @@ HAVING AVG(salary) > 5000;
 2 rows in set
 ```
 
-![Phòng HR: có WHERE thì trung bình 6000 được giữ, không có WHERE thì trung bình 4933 bị loại](../images/sql-where-vs-having.png)
+![Phòng HR: có WHERE thì trung bình 6000 được giữ, không có WHERE thì trung bình 4933 bị loại](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-where-vs-having.png)
 
 Với `HR`, `WHERE` loại Hannah (2800) và Nina (`NULL`) trước, còn lại 7000 và 5000 nên trung bình là 6000. Không có `WHERE` thì trung bình là (7000 + 5000 + 2800) / 3, khoảng 4933, không đạt.
 
@@ -1351,7 +1351,7 @@ LIMIT 3;
 3 rows in set
 ```
 
-![Dữ liệu đi qua từng bước: 39 dòng, 33 dòng, 6 nhóm, 4 nhóm, 3 dòng](../images/sql-execution-order.png)
+![Dữ liệu đi qua từng bước: 39 dòng, 33 dòng, 6 nhóm, 4 nhóm, 3 dòng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-execution-order.png)
 
 | Bước | Mệnh đề | Làm gì | Còn lại |
 | :---: | :--- | :--- | :--- |
@@ -1485,7 +1485,7 @@ ORDER BY end_time DESC;
 4 rows in set
 ```
 
-![Gom các chuyến theo xe, lấy end_time lớn nhất, rồi xếp giảm dần](../images/sql-bikes-last-use.png)
+![Gom các chuyến theo xe, lấy end_time lớn nhất, rồi xếp giảm dần](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-bikes-last-use.png)
 
 **Giải thích:**
 
