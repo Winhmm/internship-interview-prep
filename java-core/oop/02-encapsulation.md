@@ -1510,7 +1510,7 @@ hacked
 | **Abstraction** (trừu tượng) | Chỉ công khai những gì đối tượng làm được, giấu cách làm | `abstract class`, `interface` | Đối tượng làm được gì? |
 
 > [!TIP]
-> **Ví dụ chiếc xe máy:** trừu tượng là người lái chỉ cần biết vặn ga thì xe chạy, bóp phanh thì xe dừng. Đóng gói là động cơ được bọc kín trong vỏ máy để người lái không tự chỉnh từng bộ phận bên trong. Trừu tượng quyết định **cái gì được công khai**, đóng gói đảm bảo **phần còn lại được giấu kỹ**.
+> **Ví dụ chiếc xe máy:** trừu tượng là người lái chỉ cần biết vặn ga thì xe chạy, bóp phanh thì xe dừng. Đóng gói là động cơ được bọc kín trong vỏ máy để người lái không tự chỉnh từng bộ phận bên trong. Trừu tượng quyết định **cái gì được công khai**, đóng gói đảm bảo **phần còn lại được giấu kỹ**. Tính trừu tượng có [bài riêng](./07-abstraction.md).
 
 ---
 

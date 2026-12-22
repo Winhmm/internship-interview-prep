@@ -1757,7 +1757,7 @@ Total: 43500
 - Thêm loại nhân viên mới (thực tập sinh) chỉ cần viết **một lớp mới**, vòng lặp trong `main` không phải sửa.
 
 > [!NOTE]
-> `Employee.calculateSalary()` trả về `0` là một điểm chưa đẹp: lỡ quên ghi đè thì nhân viên nhận lương 0 mà không ai hay. Cách đúng là khai báo `Employee` là **`abstract class`** và `calculateSalary()` là **phương thức trừu tượng**, khi đó quên ghi đè sẽ báo lỗi biên dịch. Đó là nội dung của bài về tính trừu tượng.
+> `Employee.calculateSalary()` trả về `0` là một điểm chưa đẹp: lỡ quên ghi đè thì nhân viên nhận lương 0 mà không ai hay. Cách đúng là khai báo `Employee` là **`abstract class`** và `calculateSalary()` là **phương thức trừu tượng**, khi đó quên ghi đè sẽ báo lỗi biên dịch. Xem [bài 7 về tính trừu tượng](./07-abstraction.md).
 
 ---
 
