@@ -1259,5 +1259,5 @@ Index dạng cây giữ khóa đã sắp xếp nên đi thẳng tới đầu kho
 
 ---
 
-| [« Bài 15: Bảng tra cứu giữ thứ tự (LinkedHashMap)](./15-linked-hash-map.md) | [Về đầu trang](#bài-16-bảng-tra-cứu-sắp-xếp-treemap) |   |
+| [« Bài 15: Bảng tra cứu giữ thứ tự (LinkedHashMap)](./15-linked-hash-map.md) | [Về đầu trang](#bài-16-bảng-tra-cứu-sắp-xếp-treemap) | [Bài 17: Con trỏ duyệt (Iterator) »](./17-iterator.md) |
 | :--- | :---: | ---: |

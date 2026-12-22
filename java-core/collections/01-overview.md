@@ -120,7 +120,7 @@ Java có sẵn cả bốn loại sổ: `List`, `Set`, `Map` và `Queue`. Bài n�
 | [14. HashMap](./14-hash-map.md) | Bên trong có gì mà ai cũng hỏi? |
 | [15. LinkedHashMap](./15-linked-hash-map.md) | Làm bộ nhớ đệm đơn giản thế nào? |
 | [16. TreeMap](./16-tree-map.md) | Tìm khóa gần nhất? |
-| 17. Iterator | Duyệt và xóa cùng lúc sao cho đúng? |
+| [17. Iterator](./17-iterator.md) | Duyệt và xóa cùng lúc sao cho đúng? |
 
 ### Từ mới trong bài
 
@@ -852,7 +852,7 @@ ConcurrentModificationException
 Hãy hình dung bạn đang đếm ghế trong phòng mà có người rút bớt ghế ra. Bạn không còn biết mình đã đếm tới đâu. Java phát hiện điều đó và dừng lại, thay vì cho ra kết quả sai.
 
 > [!TIP]
-> Cần xóa theo điều kiện thì dùng **`removeIf`**. Bài 17 sẽ dạy cách còn lại là dùng `Iterator`.
+> Cần xóa theo điều kiện thì dùng **`removeIf`**. [Bài 17](./17-iterator.md#3-xóa-trong-lúc-duyệt) dạy cách còn lại là dùng `Iterator`.
 
 ---
 
