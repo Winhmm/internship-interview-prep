@@ -1,6 +1,6 @@
-# Polymorphism (Đa hình) trong Java
+# Bài 6: Tính đa hình (Polymorphism)
 
-> **SESSION 1 · Java Core · OOP**
+> **Java Core · OOP · Bài 6/9**
 >
 > Đây là tính chất thứ ba trong bốn tính chất của OOP, và là nơi các bài trước gặp nhau: [kế thừa](./03-inheritance.md) cho phép coi con như cha, [ghi đè](./04-method-overriding.md) cho phép mỗi lớp con làm theo cách riêng. Ghép hai thứ đó lại, ta có **đa hình**. Hai bài trước trả lời câu hỏi *Java hoạt động như thế nào*. Bài này trả lời câu hỏi quan trọng hơn khi đi làm: **dùng nó để viết code dễ mở rộng ra sao**, và khi nào thì không nên dùng.
 
@@ -63,6 +63,8 @@ mindmap
 
 ## Mục lục
 
+**[Trước khi bắt đầu: câu chuyện, từ mới, nên đọc gì trước](#trước-khi-bắt-đầu)**
+
 1. [Khái niệm](#1-khái-niệm)
 2. [Vì sao cần đa hình?](#2-vì-sao-cần-đa-hình)
 3. [Kiểu khai báo và kiểu thật](#3-kiểu-khai-báo-và-kiểu-thật)
@@ -83,6 +85,48 @@ mindmap
 
 ---
 
+## Trước khi bắt đầu
+
+### Câu chuyện mở đầu
+
+Nhà bạn có tivi, loa và robot hút bụi, tất cả dùng chung **một chiếc điều khiển** có nút "Bắt đầu". Bấm nút khi trỏ vào tivi thì tivi chiếu phim. Trỏ vào loa thì loa phát nhạc. Trỏ vào robot thì robot đi hút bụi.
+
+Chiếc điều khiển **không biết** nó đang điều khiển cái gì. Nó chỉ gửi đúng một tín hiệu "Bắt đầu", còn làm gì là việc của từng thiết bị. Mai bạn mua thêm quạt thông minh, chiếc điều khiển cũ vẫn dùng được, không phải sửa.
+
+Một tín hiệu, nhiều cách phản ứng. Đó là **đa hình**.
+
+![Một nút Play trên điều khiển, tivi chiếu phim, loa phát nhạc, máy hút bụi bắt đầu chạy](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/06-story.png)
+
+### Từ mới trong bài
+
+Chưa cần học thuộc. Khi đọc gặp từ lạ thì quay lại đây tra:
+
+| Từ | Nghĩa đơn giản | Giống như trong đời thường |
+| :--- | :--- | :--- |
+| **Đa hình (polymorphism)** | Cùng một lời gọi, mỗi đối tượng làm một kiểu | Nút "Bắt đầu" của điều khiển |
+| **Kiểu chung** | Lớp cha hoặc interface dùng để khai báo biến | "Thiết bị điện" |
+| **Upcasting** | Coi đối tượng cụ thể như kiểu chung, tự động và an toàn | "Tivi là một thiết bị" |
+| **Downcasting** | Coi kiểu chung như kiểu cụ thể, phải kiểm tra | "Thiết bị này có phải tivi không?" |
+| `instanceof` | Câu hỏi "có phải loại này không?" | Nhìn nhãn trên hộp |
+| **Open/Closed** | Thêm tính năng bằng code mới, không sửa code cũ | Cắm thêm thiết bị, không đục lại ổ điện |
+| **Strategy** | Tháo lắp được cách làm trong lúc chạy | Thay đầu mũi khoan |
+| **Dependency Injection** | Đưa thứ cần dùng từ ngoài vào, không tự tạo bên trong | Quán được giao cà phê tới, không tự trồng |
+| **Factory** | Nơi duy nhất quyết định tạo đối tượng nào | Quầy nhận đơn trong bếp |
+
+### Nên đọc mục nào trước?
+
+Bài khá dài, **không cần đọc hết trong một lần**:
+
+| Lượt đọc | Các mục | Đọc xong bạn sẽ |
+| :--- | :--- | :--- |
+| **Lần đầu** | 1, 2, 3, 4, 5.1 đến 5.3 | Thay được chuỗi `if/else` bằng đa hình |
+| **Lần hai** | 5.4, 6, 8.1, 9, 10, 13 | Dùng Strategy, hiểu vì sao Spring cần interface |
+| **Khi ôn phỏng vấn** | 7, 8.2, 8.3, 11, 12 | So sánh với `switch`, generics, câu đố |
+
+Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+---
+
 ## 1. Khái niệm
 
 ### 1.1. Đa hình là gì?
@@ -92,7 +136,7 @@ mindmap
 > [!TIP]
 > **Hình dung dễ nhớ:** ổ cắm điện trên tường. Ổ cắm chỉ biết "cấp điện", không cần biết bạn cắm quạt, đèn hay nồi cơm. Mỗi thiết bị nhận cùng một nguồn điện nhưng làm việc của riêng nó. Mua thêm máy xay sinh tố thì **không phải sửa lại ổ cắm**.
 
-![Một lời gọi draw() cho ba đối tượng, mỗi đối tượng vẽ theo cách riêng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/pm-idea.png)
+![Một lời gọi draw() cho ba đối tượng, mỗi đối tượng vẽ theo cách riêng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/06-idea.png)
 
 ```java
 abstract class Shape {
@@ -147,6 +191,8 @@ Draw a triangle
 3. Gọi phương thức qua **biến kiểu chung** (lớp cha hoặc interface) đang trỏ tới đối tượng lớp con.
 
 Trong ví dụ trên: `Circle extends Shape`, `Circle` ghi đè `draw()`, và gọi qua biến `Shape s`. Thiếu điều kiện thứ ba, ví dụ viết `new Circle().draw()`, thì chương trình vẫn chạy đúng, nhưng bạn chưa tận dụng được gì.
+
+![Ba mảnh ghép của đa hình: quan hệ cha con, ghi đè, và gọi qua kiểu chung](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/06-three-conditions.png)
 
 ### 1.3. Hai loại đa hình
 
@@ -309,7 +355,7 @@ ExpressDelivery: 65.0, 1 day(s)
 DroneDelivery: 100.0, 0 day(s)
 ```
 
-![Dùng if thì thêm một loại phải sửa mọi hàm, dùng đa hình thì chỉ thêm một lớp](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/pm-if-vs-poly.png)
+![Dùng if thì thêm một loại phải sửa mọi hàm, dùng đa hình thì chỉ thêm một lớp](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/06-if-vs-poly.png)
 
 | | Chuỗi `if/else` | Đa hình |
 | :--- | :--- | :--- |
@@ -542,7 +588,7 @@ Một đối tượng **giữ** một đối tượng khác qua kiểu chung. Đ
 
 Kế thừa đòi hỏi quan hệ "là một". Chim, máy bay và siêu nhân không có cha chung hợp lý nào, nhưng đều **bay được**. Interface cho phép đa hình dựa trên **khả năng**:
 
-![Bird và Airplane thuộc hai cây kế thừa khác nhau nhưng cùng cài đặt Flyable](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/pm-interface.png)
+![Bird và Airplane thuộc hai cây kế thừa khác nhau nhưng cùng cài đặt Flyable](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/06-interface.png)
 
 ```java
 import java.util.List;
@@ -720,6 +766,10 @@ Cách dùng cơ bản của `instanceof` và ép kiểu đã có ở [bài 3, m�
 - Không sửa được các lớp đó (của thư viện).
 - Việc cần làm **không thuộc trách nhiệm** của lớp, ví dụ vẽ giao diện cho một đối tượng nghiệp vụ.
 
+Biến kiểu chung giống một chiếc hộp dán nhãn chung chung. Cần thứ cụ thể bên trong thì phải nhìn nhãn trước khi mở:
+
+![Ép kiểu bừa gây ClassCastException, kiểm tra bằng instanceof trước thì an toàn](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/06-casting.png)
+
 ### 6.2. switch theo kiểu
 
 Từ **Java 21**, `switch` xét được theo kiểu, gọn hơn chuỗi `instanceof`:
@@ -826,9 +876,11 @@ Nhờ vậy không cần nhánh `default`. Và cũng **đừng** thêm `default`
 
 ## 7. Đa hình hay switch?
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 Vậy `switch` trên lớp `sealed` cũng an toàn, có phải lúc nào cũng nên dùng đa hình? Không. Hai cách mạnh ở hai chiều **ngược nhau**:
 
-![Đa hình xếp code theo loại nên dễ thêm loại, switch xếp code theo việc nên dễ thêm việc](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/pm-two-axes.png)
+![Đa hình xếp code theo loại nên dễ thêm loại, switch xếp code theo việc nên dễ thêm việc](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/06-two-axes.png)
 
 | | Đa hình (ghi đè) | `switch` trên `sealed` |
 | :--- | :--- | :--- |
@@ -880,7 +932,7 @@ Main.java:11: error: incompatible types: List<Dog> cannot be converted to List<A
                                ^
 ```
 
-![Nếu cho phép gán, ta có thể thêm mèo vào danh sách chó qua biến animals](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/pm-list-animal.png)
+![Nếu cho phép gán, ta có thể thêm mèo vào danh sách chó qua biến animals](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/06-list-animal.png)
 
 **Vì sao Java cấm?** Giả sử cho phép. Khi đó `animals` và `dogs` cùng trỏ tới **một** danh sách, và dòng `animals.add(new Cat())` hoàn toàn hợp lệ. Thế là trong danh sách chó có một con mèo, và `Dog d = dogs.get(0)` sẽ hỏng.
 
@@ -893,6 +945,8 @@ Phân biệt cho rõ:
 | `List<Dog> list = new ArrayList<Dog>();` | Được, `ArrayList` là `List`, còn phần trong `<>` giống nhau |
 
 ### 8.2. Wildcard: khi chỉ cần đọc
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 Muốn viết một phương thức nhận cả `List<Dog>` lẫn `List<Cat>`, dùng `? extends Animal`, nghĩa là "danh sách của **một loại nào đó** thuộc `Animal`":
 
@@ -947,6 +1001,8 @@ Meow!
 
 ### 8.3. Mảng thì khác
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 Mảng ra đời trước generics và **cho phép** gán, đổi lại là lỗi lúc chạy:
 
 ```java
@@ -984,7 +1040,7 @@ JVM nhớ mảng này thật ra là `Dog[]` nên từ chối con mèo. Generics 
 
 Đã là `ExpressDelivery` thì mãi là `ExpressDelivery`. Nếu cách làm cần **đổi trong lúc chạy**, hoặc có nhiều phần cùng thay đổi, thì đưa phần đó ra thành một interface, và giữ nó trong **thuộc tính**. Mẫu này tên là **Strategy** (chiến lược):
 
-![Cart giữ một DiscountPolicy trong thuộc tính, có thể thay bằng chính sách khác lúc chạy](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/pm-strategy.png)
+![Cart giữ một DiscountPolicy trong thuộc tính, có thể thay bằng chính sách khác lúc chạy](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/06-strategy.png)
 
 ```java
 interface DiscountPolicy {
@@ -1111,7 +1167,7 @@ class OrderService {
 
 Khi test, ta không muốn gửi email thật. Nhờ đa hình, chỉ cần đưa vào một bản **giả**:
 
-![OrderService chỉ biết interface EmailSender, khi chạy thật nhận GmailSender, khi test nhận FakeSender](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/pm-di.png)
+![OrderService chỉ biết interface EmailSender, khi chạy thật nhận GmailSender, khi test nhận FakeSender](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/06-di.png)
 
 ```java
 import java.util.ArrayList;
@@ -1188,6 +1244,8 @@ Khi học Spring, nhiều người thuộc cú pháp nhưng không trả lời �
 
 ## 11. Double dispatch
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 > [!NOTE]
 > Mục nâng cao, có thể bỏ qua ở lần đọc đầu.
 
@@ -1260,6 +1318,8 @@ draw
 ---
 
 ## 12. Đoán kết quả
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 Hãy tự ghi ra giấy trước khi mở đáp án.
 
@@ -1825,52 +1885,45 @@ Khó lần theo code vì không biết ngay bản nào chạy, nhiều lớp và
 
 </details>
 
-<details>
-<summary><b>Câu 14:</b> Đa hình có làm chương trình chậm không?</summary>
-
-Không đáng kể. JVM dùng bảng phương thức nên việc chọn bản để chạy rất nhanh.
-
-</details>
-
 ### Interface, ép kiểu và switch
 
 <details>
-<summary><b>Câu 15:</b> Đa hình qua interface khác đa hình qua lớp cha ở điểm nào?</summary>
+<summary><b>Câu 14:</b> Đa hình qua interface khác đa hình qua lớp cha ở điểm nào?</summary>
 
 Các lớp không cần có quan hệ 'là một' hay cha chung, chỉ cần cùng khả năng. Một lớp cài đặt được nhiều interface nên đóng được nhiều vai trò, còn lớp cha thì chỉ có một.
 
 </details>
 
 <details>
-<summary><b>Câu 16:</b> Khi nào dùng <code>instanceof</code> là hợp lý, khi nào là dấu hiệu thiết kế chưa tốt?</summary>
+<summary><b>Câu 15:</b> Khi nào dùng <code>instanceof</code> là hợp lý, khi nào là dấu hiệu thiết kế chưa tốt?</summary>
 
 Hợp lý trong `equals`, khi không sửa được các lớp, hoặc khi việc cần làm không thuộc trách nhiệm của lớp. Chưa tốt khi là chuỗi dài chọn hành vi theo loại, vốn nên là phương thức ghi đè.
 
 </details>
 
 <details>
-<summary><b>Câu 17:</b> Upcasting và downcasting khác nhau thế nào?</summary>
+<summary><b>Câu 16:</b> Upcasting và downcasting khác nhau thế nào?</summary>
 
 Upcasting từ con lên cha, tự động và luôn an toàn. Downcasting từ cha xuống con, phải ghi rõ và có thể ném `ClassCastException`, nên kiểm tra bằng `instanceof` trước.
 
 </details>
 
 <details>
-<summary><b>Câu 18:</b> Trong <code>switch</code> theo kiểu, vì sao phải đặt <code>case Dog</code> trước <code>case Animal</code>?</summary>
+<summary><b>Câu 17:</b> Trong <code>switch</code> theo kiểu, vì sao phải đặt <code>case Dog</code> trước <code>case Animal</code>?</summary>
 
 `Animal` khớp với mọi `Dog`, nên nếu đứng trước thì nhánh `Dog` không bao giờ chạy tới. Trình biên dịch báo lỗi `dominated`.
 
 </details>
 
 <details>
-<summary><b>Câu 19:</b> <code>switch</code> trên kiểu <code>sealed</code> có gì đặc biệt?</summary>
+<summary><b>Câu 18:</b> <code>switch</code> trên kiểu <code>sealed</code> có gì đặc biệt?</summary>
 
 Trình biên dịch biết toàn bộ lớp con nên kiểm tra được đã đủ trường hợp chưa. Thiếu một loại là lỗi biên dịch, không cần `default`, và không nên thêm `default` để còn được nhắc khi có loại mới.
 
 </details>
 
 <details>
-<summary><b>Câu 20:</b> Khi nào chọn đa hình, khi nào chọn <code>sealed</code> với <code>switch</code>?</summary>
+<summary><b>Câu 19:</b> Khi nào chọn đa hình, khi nào chọn <code>sealed</code> với <code>switch</code>?</summary>
 
 Danh sách loại còn mở rộng thì dùng đa hình, vì thêm loại chỉ là thêm lớp. Danh sách loại cố định mà hay thêm việc mới thì dùng `sealed` với `switch`, vì thêm việc chỉ là thêm hàm.
 
@@ -1879,28 +1932,28 @@ Danh sách loại còn mở rộng thì dùng đa hình, vì thêm loại chỉ 
 ### Mảng và generics
 
 <details>
-<summary><b>Câu 21:</b> <code>Dog</code> là lớp con của <code>Animal</code>. <code>List&lt;Dog&gt;</code> có phải là <code>List&lt;Animal&gt;</code> không? Vì sao?</summary>
+<summary><b>Câu 20:</b> <code>Dog</code> là lớp con của <code>Animal</code>. <code>List&lt;Dog&gt;</code> có phải là <code>List&lt;Animal&gt;</code> không? Vì sao?</summary>
 
 Không. Nếu được phép thì có thể thêm `Cat` vào danh sách chó qua biến kiểu `List<Animal>`, làm hỏng danh sách. Java chặn ngay lúc biên dịch.
 
 </details>
 
 <details>
-<summary><b>Câu 22:</b> <code>List&lt;Animal&gt;</code> có chứa được đối tượng <code>Dog</code> không?</summary>
+<summary><b>Câu 21:</b> <code>List&lt;Animal&gt;</code> có chứa được đối tượng <code>Dog</code> không?</summary>
 
 Có. Điều bị cấm là gán cả danh sách `List<Dog>` cho biến `List<Animal>`, còn thêm từng con chó vào `List<Animal>` thì bình thường.
 
 </details>
 
 <details>
-<summary><b>Câu 23:</b> <code>List&lt;? extends Animal&gt;</code> nghĩa là gì? Có thêm phần tử vào được không?</summary>
+<summary><b>Câu 22:</b> <code>List&lt;? extends Animal&gt;</code> nghĩa là gì? Có thêm phần tử vào được không?</summary>
 
 Là danh sách của một loại nào đó thuộc `Animal`, nhận được cả `List<Dog>` lẫn `List<Cat>`. Đọc ra được dưới dạng `Animal`, nhưng không thêm được, vì không biết chính xác là danh sách loại nào.
 
 </details>
 
 <details>
-<summary><b>Câu 24:</b> <code>Animal[] a = new Dog[2]; a[0] = new Cat();</code> chuyện gì xảy ra?</summary>
+<summary><b>Câu 23:</b> <code>Animal[] a = new Dog[2]; a[0] = new Cat();</code> chuyện gì xảy ra?</summary>
 
 Biên dịch được nhưng khi chạy ném `ArrayStoreException`, vì mảng thật là `Dog[]`. Generics thì phát hiện lỗi này ngay lúc biên dịch.
 
@@ -1909,61 +1962,55 @@ Biên dịch được nhưng khi chạy ném `ArrayStoreException`, vì mảng t
 ### Strategy, DI và tình huống
 
 <details>
-<summary><b>Câu 25:</b> Mẫu Strategy là gì?</summary>
+<summary><b>Câu 24:</b> Mẫu Strategy là gì?</summary>
 
 Tách phần hay thay đổi ra một interface, và giữ nó trong thuộc tính. Lớp chính gọi qua interface, nên thay được cách làm lúc chạy mà không sửa lớp chính. Ví dụ `DiscountPolicy` trong giỏ hàng, `Comparator` trong `sort`.
 
 </details>
 
 <details>
-<summary><b>Câu 26:</b> Khi nào dùng Strategy thay cho tạo lớp con?</summary>
+<summary><b>Câu 25:</b> Khi nào dùng Strategy thay cho tạo lớp con?</summary>
 
 Khi hành vi cần đổi lúc chạy, hoặc khi có nhiều phần thay đổi độc lập. Dùng kế thừa thì loại bị cố định từ lúc tạo, và số lớp tăng theo số tổ hợp.
 
 </details>
 
 <details>
-<summary><b>Câu 27:</b> Lambda có liên quan gì tới đa hình?</summary>
+<summary><b>Câu 26:</b> Lambda có liên quan gì tới đa hình?</summary>
 
 Lambda tạo ra một đối tượng cài đặt interface có một phương thức trừu tượng. Nơi nhận gọi qua interface mà không biết phần thân, nên đó vẫn là đa hình.
 
 </details>
 
 <details>
-<summary><b>Câu 28:</b> Dependency Injection là gì? Vì sao cần interface?</summary>
+<summary><b>Câu 27:</b> Dependency Injection là gì? Vì sao cần interface?</summary>
 
 Là lớp nhận các đối tượng nó cần từ bên ngoài, thường qua constructor, thay vì tự `new`. Khai báo bằng interface thì thay được phần cài đặt mà không sửa lớp, ví dụ đổi nhà cung cấp email hoặc dùng bản giả khi test.
 
 </details>
 
 <details>
-<summary><b>Câu 29:</b> Trong Spring, một interface có hai lớp cài đặt đều là bean thì chuyện gì xảy ra?</summary>
+<summary><b>Câu 28:</b> Trong Spring, một interface có hai lớp cài đặt đều là bean thì chuyện gì xảy ra?</summary>
 
 Spring không biết đưa bean nào vào và báo lỗi khi khởi động. Dùng `@Primary` để chọn mặc định hoặc `@Qualifier` để chỉ rõ.
 
 </details>
 
 <details>
-<summary><b>Câu 30:</b> Hệ thống có thanh toán bằng thẻ, sắp thêm ví điện tử và chuyển khoản. Thiết kế thế nào?</summary>
+<summary><b>Câu 29:</b> Hệ thống có thanh toán bằng thẻ, sắp thêm ví điện tử và chuyển khoản. Thiết kế thế nào?</summary>
 
 Tạo interface `PaymentMethod` với `pay(amount)`, mỗi cách là một lớp. Phần thanh toán nhận `PaymentMethod`, không biết lớp cụ thể. Một factory chọn lớp theo lựa chọn của người dùng. Thêm cách mới chỉ thêm một lớp và một dòng trong factory.
 
 </details>
 
 <details>
-<summary><b>Câu 31:</b> Phương thức ở lớp cha gọi <code>this.price()</code>, lớp con ghi đè <code>price()</code>. Gọi qua đối tượng lớp con thì chạy bản nào?</summary>
+<summary><b>Câu 30:</b> Phương thức ở lớp cha gọi <code>this.price()</code>, lớp con ghi đè <code>price()</code>. Gọi qua đối tượng lớp con thì chạy bản nào?</summary>
 
 Bản của lớp con. `this` là đối tượng thật, dù dòng code nằm trong lớp cha. Đây là nền của mẫu Template Method.
 
 </details>
 
-<details>
-<summary><b>Câu 32:</b> Vì sao đa hình của Java không xét kiểu thật của tham số?</summary>
-
-Vì chữ ký được trình biên dịch chốt theo kiểu khai báo của tham số. JVM chỉ xét đối tượng đứng trước dấu chấm. Muốn xét cả hai thì dùng double dispatch hoặc `switch` theo kiểu.
-
-</details>
-
 ---
 
-<p align="right"><a href="#polymorphism-đa-hình-trong-java">Về đầu trang</a></p>
+| [« Bài 5: Nạp chồng phương thức](./05-method-overloading.md) | [Về đầu trang](#bài-6-tính-đa-hình-polymorphism) | [Bài 7: Lớp trừu tượng »](./07-abstract-class.md) |
+| :--- | :---: | ---: |

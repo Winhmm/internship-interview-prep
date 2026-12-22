@@ -1,8 +1,8 @@
-# Rẽ nhánh, hàm có sẵn và phép toán tập hợp trong SQL (MySQL)
+# Bài 3: Hàm và phép toán tập hợp (Functions and Set Operations)
 
-> **SESSION 3 · Database · Điều kiện rẽ nhánh, hàm, tập hợp**
+> **Database · SQL · Bài 3/8**
 >
-> Bài này bám theo **Slide B8**, nối tiếp [bài 2 về thao tác dữ liệu](./02-sql-data-manipulation.md). Nội dung gồm bốn phần: rẽ nhánh ngay trong câu truy vấn (`CASE`, `IF`, `IFNULL`, `NULLIF`), các hàm có sẵn để xử lý ngày giờ, chuỗi và số, phép toán tập hợp (`UNION`, `INTERSECT`, `EXCEPT`), và so sánh với truy vấn con bằng `ANY`, `ALL`, `EXISTS`. Bài tiếp theo: [Sắp xếp và nhóm dữ liệu](./04-sql-sorting-and-grouping.md).
+> Bài này nối tiếp [bài 2 về thao tác dữ liệu](./02-data-manipulation.md). Nội dung gồm bốn phần: rẽ nhánh ngay trong câu truy vấn (`CASE`, `IF`, `IFNULL`, `NULLIF`), các hàm có sẵn để xử lý ngày giờ, chuỗi và số, phép toán tập hợp (`UNION`, `INTERSECT`, `EXCEPT`), và so sánh với truy vấn con bằng `ANY`, `ALL`, `EXISTS`. Bài tiếp theo: [Sắp xếp và nhóm dữ liệu](./04-sorting-and-grouping.md).
 
 **Sau bài này bạn sẽ nắm được:**
 
@@ -53,7 +53,6 @@ mindmap
 > 1. Chạy script ở [mục 1](#1-chuẩn-bị-dữ-liệu), nhớ chạy cả lệnh `SET timestamp` để kết quả các ví dụ ngày giờ khớp với tài liệu.
 > 2. Các hàm ở mục 3, 4, 5 **không cần học thuộc hết**. Hãy hiểu mỗi nhóm làm được gì, nhớ các hàm hay dùng (in đậm trong bảng), còn lại tra ở [mục 11](#11-tổng-hợp-cú-pháp).
 > 3. Mục 6, 7, 8 là phần hay được hỏi khi phỏng vấn. Trước khi chạy, hãy tự tính kết quả bằng tay trên bảng dữ liệu nhỏ.
-> 4. Các khung **"So với slide"** chỉ ra chỗ slide viết nhầm hoặc cần bổ sung, để bạn không chép lại lỗi.
 
 > [!NOTE]
 > Mọi câu lệnh và kết quả trong bài đã được chạy thật trên **MySQL 8.0.46**. Riêng `INTERSECT` và `EXCEPT` cần **MySQL 8.0.31 trở lên**, kiểm tra bằng `SELECT VERSION();`. Nếu câu truy vấn không có `ORDER BY`, thứ tự dòng trên máy bạn có thể khác nhưng tập các dòng thì giống.
@@ -61,6 +60,8 @@ mindmap
 ---
 
 ## Mục lục
+
+**[Trước khi bắt đầu: câu chuyện, từ mới, nên đọc gì trước](#trước-khi-bắt-đầu)**
 
 1. [Chuẩn bị dữ liệu](#1-chuẩn-bị-dữ-liệu)
 2. [Điều kiện rẽ nhánh](#2-điều-kiện-rẽ-nhánh)
@@ -78,11 +79,52 @@ mindmap
 
 ---
 
+## Trước khi bắt đầu
+
+### Câu chuyện mở đầu
+
+Bảng dữ liệu ghi ngày sinh là `2004-08-21`, họ một cột, tên một cột, lương là `25000000.00`. Nhưng sếp muốn báo cáo ghi *"Nguyễn Văn An, 20 tuổi, sinh ngày 21/08, lương cao"*.
+
+Bạn có thể xuất ra Excel rồi ngồi sửa tay từng dòng. Hoặc để MySQL làm việc đó trong một câu lệnh: ghép họ với tên, tính tuổi từ ngày sinh, đổi cách ghi ngày, và **tự phân loại** lương cao hay thấp.
+
+Bài này là hộp đồ nghề cho những việc như vậy. Không cần thuộc hết, chỉ cần nhớ **trong hộp có gì** để khi cần thì mở ra tra.
+
+![Dữ liệu thô 2025-03-15 và một mức lương được biến thành 15/03/2025 và nhãn Lương cao](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/03-story.png)
+
+### Từ mới trong bài
+
+Chưa cần học thuộc. Khi đọc gặp từ lạ thì quay lại đây tra:
+
+| Từ | Nghĩa đơn giản | Giống như trong đời thường |
+| :--- | :--- | :--- |
+| **Hàm (function)** | Đưa đầu vào, nhận kết quả | Máy xay: bỏ cam vào, ra nước cam |
+| **Rẽ nhánh (`CASE`)** | Nếu thế này thì..., nếu thế kia thì... | Đèn giao thông |
+| **Bí danh (`AS`)** | Tên gọi tạm cho cột hoặc bảng | Biệt danh |
+| **Chuỗi (string)** | Dữ liệu dạng chữ | Họ tên, địa chỉ |
+| **Phép toán tập hợp** | Gộp, lấy phần chung, lấy phần khác của hai danh sách | So danh sách lớp A với lớp B |
+| **Truy vấn con (subquery)** | Câu `SELECT` nằm trong câu `SELECT` khác, học kỹ ở bài 6 | Hỏi "lương cao nhất là bao nhiêu?" trước, rồi mới hỏi "ai nhận mức đó?" |
+| `UNION` | Gộp hai danh sách, bỏ phần trùng | Nhập hai danh bạ làm một |
+| `EXISTS` | "Có tồn tại dòng nào như vậy không?" | "Có ai ở nhà không?" |
+
+### Nên đọc mục nào trước?
+
+Bài khá dài, **không cần đọc hết trong một lần**:
+
+| Lượt đọc | Các mục | Đọc xong bạn sẽ |
+| :--- | :--- | :--- |
+| **Lần đầu** | 1, 2.1 đến 2.3, 2.5, 2.6, 3.1 đến 3.4, 4.1, 4.4 | Phân loại, định dạng ngày, ghép chuỗi |
+| **Lần hai** | 2.4, 2.8, 3.5 đến 3.7, 4.2, 4.3, 4.5, 4.6, 5, 6 | Tính tuổi, làm tròn, gộp danh sách |
+| **Khi ôn phỏng vấn** | 2.7, 3.8, 7, 8, 9 | `ANY`, `ALL`, `EXISTS` và bài toán "chỉ do S1 bán" |
+
+Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+---
+
 ## 1. Chuẩn bị dữ liệu
 
 ### 1.1. Tạo cơ sở dữ liệu shop
 
-Bài này dùng một CSDL **mới** tên `shop`, tách khỏi `school` của hai bài trước vì slide dùng lại tên bảng `customers`, `suppliers`, `instructor` nhưng với các cột khác.
+Bài này dùng một CSDL **mới** tên `shop`, tách khỏi `school` của hai bài trước vì có vài bảng trùng tên (`customers`, `suppliers`, `instructor`) nhưng khác cột.
 
 ```mermaid
 erDiagram
@@ -277,7 +319,7 @@ SELECT * FROM employees;
 - Ngô Lan Hương là thực tập sinh chưa ký hợp đồng nên `hire_date` và `salary` đều `NULL`.
 
 > [!NOTE]
-> **So với slide:** dữ liệu `customers`, `suppliers`, `instructor` lấy đúng theo slide 23, tài liệu thêm vài cột cho `customers` (`first_name`, `last_name`, `email`) để minh họa hàm chuỗi. Slide chỉ cho câu lệnh chứ không cho dữ liệu của các bảng `employees`, `SalesOrder`, `Products`, `numbers`, nên dữ liệu của chúng do tài liệu tự đặt.
+> Dữ liệu được giữ thật ít (mỗi bảng từ 4 đến 10 dòng) để bạn **tự nhẩm được kết quả** trước khi chạy câu lệnh.
 
 ### 1.2. Cố định "hôm nay" để kết quả không đổi
 
@@ -288,7 +330,7 @@ USE shop;
 SET timestamp = UNIX_TIMESTAMP('2025-03-15 14:30:00');
 ```
 
-Từ đó, trong phiên làm việc này, MySQL coi "bây giờ" là **14 giờ 30 ngày 15/03/2025** (đúng thời điểm trong ví dụ của slide):
+Từ đó, trong phiên làm việc này, MySQL coi "bây giờ" là **14 giờ 30 ngày 15/03/2025**:
 
 ```sql
 SELECT NOW(), CURDATE(), CURTIME();
@@ -334,7 +376,7 @@ END
 | `ELSE giá_trị` | Dùng khi mọi `WHEN` đều không đúng. **Không viết `ELSE` thì trả về `NULL`** |
 | `END AS tên` | Đặt tên cho cột kết quả, nên có vì tên mặc định là cả biểu thức dài |
 
-**Ví dụ (slide):** phân loại nhân viên theo số năm làm việc. Từ 10 năm là "Lâu năm", 5 đến 9 năm là "Trung bình", còn lại là "Mới". Số năm được tính bằng `TIMESTAMPDIFF(YEAR, hire_date, CURDATE())`, hàm này được giải thích kỹ ở [mục 3.5](#35-timestampdiff-khoảng-cách-giữa-hai-thời-điểm).
+**Ví dụ:** phân loại nhân viên theo số năm làm việc. Từ 10 năm là "Lâu năm", 5 đến 9 năm là "Trung bình", còn lại là "Mới". Số năm được tính bằng `TIMESTAMPDIFF(YEAR, hire_date, CURDATE())`, hàm này được giải thích kỹ ở [mục 3.5](#35-timestampdiff-khoảng-cách-giữa-hai-thời-điểm).
 
 ```sql
 SELECT name, hire_date,
@@ -365,7 +407,7 @@ FROM employees;
 8 rows in set
 ```
 
-![CASE xét từng điều kiện từ trên xuống, dừng ở điều kiện đầu tiên đúng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-case-flow.png)
+![CASE xét từng điều kiện từ trên xuống, dừng ở điều kiện đầu tiên đúng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/03-case-flow.png)
 
 **Giải thích:**
 
@@ -492,7 +534,7 @@ FROM customers;
 | Đơn giản (simple) | `CASE cột WHEN giá_trị THEN ...` | Chỉ so sánh **bằng** với các giá trị cố định |
 
 > [!WARNING]
-> Dạng đơn giản dùng phép `=`, nên `CASE hire_date WHEN NULL THEN ...` **không bao giờ khớp**, vì `NULL = NULL` cho ra `NULL` chứ không phải đúng ([bài 2, mục 4](./02-sql-data-manipulation.md#4-giá-trị-null)). Muốn bắt `NULL` phải dùng dạng tìm kiếm với `IS NULL`.
+> Dạng đơn giản dùng phép `=`, nên `CASE hire_date WHEN NULL THEN ...` **không bao giờ khớp**, vì `NULL = NULL` cho ra `NULL` chứ không phải đúng ([bài 2, mục 4](./02-data-manipulation.md#4-giá-trị-null)). Muốn bắt `NULL` phải dùng dạng tìm kiếm với `IS NULL`.
 
 ### 2.4. CASE không chỉ nằm trong SELECT
 
@@ -577,7 +619,7 @@ ROLLBACK;
 ```
 
 > [!CAUTION]
-> Trong `UPDATE`, **đừng quên `ELSE salary`**. Thiếu nó, những người không khớp nhánh nào sẽ bị gán lương thành `NULL`. Điều kiện `WHERE id > 0` chỉ để qua được safe update mode của Workbench ([bài 2, mục 3.3](./02-sql-data-manipulation.md#33-chế-độ-cập-nhật-an-toàn-safe-update-mode)).
+> Trong `UPDATE`, **đừng quên `ELSE salary`**. Thiếu nó, những người không khớp nhánh nào sẽ bị gán lương thành `NULL`. Điều kiện `WHERE id > 0` chỉ để qua được safe update mode của Workbench ([bài 2, mục 3.3](./02-data-manipulation.md#33-chế-độ-cập-nhật-an-toàn-safe-update-mode)).
 
 ### 2.5. IF
 
@@ -602,7 +644,7 @@ SELECT IF(500 < 1000, 'YES', 'NO') AS result;
 1 row in set
 ```
 
-**Ví dụ (slide):** xác định nhân viên có **trên 5 năm** kinh nghiệm hay không.
+**Ví dụ:** xác định nhân viên có **trên 5 năm** kinh nghiệm hay không.
 
 ```sql
 SELECT name, hire_date,
@@ -633,7 +675,7 @@ FROM employees;
 - `IF` có thể lồng nhau: `IF(a, 'x', IF(b, 'y', 'z'))`, nhưng từ hai tầng trở lên nên đổi sang `CASE` cho dễ đọc.
 
 > [!NOTE]
-> Hàm `IF(...)` là của **MySQL**, không thuộc chuẩn SQL. PostgreSQL và Oracle không có hàm này. `CASE` thì hệ quản trị nào cũng có. Ngoài ra, slide viết chuỗi bằng nháy kép `"YES"`, MySQL mặc định chấp nhận, nhưng chuẩn SQL dùng **nháy đơn** `'YES'` cho chuỗi, nên tập thói quen dùng nháy đơn.
+> Hàm `IF(...)` là của **MySQL**, không thuộc chuẩn SQL. PostgreSQL và Oracle không có hàm này. `CASE` thì hệ quản trị nào cũng có. Ngoài ra, MySQL mặc định chấp nhận chuỗi viết bằng nháy kép `"YES"`, nhưng chuẩn SQL dùng **nháy đơn** `'YES'` cho chuỗi, nên tập thói quen dùng nháy đơn.
 
 ### 2.6. IFNULL
 
@@ -687,6 +729,8 @@ Cần thử **nhiều hơn một** giá trị thay thế thì dùng `COALESCE(a,
 
 ### 2.7. NULLIF
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 `NULLIF(a, b)` làm việc ngược lại: trả về **`NULL` nếu `a` bằng `b`**, ngược lại trả về `a`.
 
 ```sql
@@ -737,7 +781,7 @@ FROM employees;
 - Kết quả `6.000000` của Nguyễn Văn An nghĩa là lương **gấp 6 lần** thưởng.
 
 > [!NOTE]
-> **So với slide:** slide gọi đây là "tỷ lệ thưởng" nhưng công thức `salary / bonus` cho biết **lương gấp mấy lần thưởng**. Tỷ lệ thưởng trên lương phải là `bonus / salary`, ví dụ `ROUND(bonus / salary * 100, 1)` ra `16.7` (phần trăm) với Nguyễn Văn An. Công thức của slide vẫn là ví dụ tốt cho `NULLIF` vì `bonus` nằm ở vị trí số chia và có thể bằng 0.
+> `salary / bonus` cho biết **lương gấp mấy lần thưởng**. Nếu cần **tỷ lệ thưởng trên lương** thì phải lấy `bonus / salary`, ví dụ `ROUND(bonus / salary * 100, 1)` ra `16.7` (phần trăm) với Nguyễn Văn An. Khi viết công thức chia, luôn tự hỏi số nào ở trên, số nào ở dưới.
 
 **MySQL xử lý chia cho 0 thế nào nếu không có `NULLIF`?** Tùy câu lệnh:
 
@@ -749,7 +793,7 @@ FROM employees;
 
 Vì vậy vẫn nên viết `NULLIF`: vừa rõ ý định, vừa chạy được ở mọi nơi.
 
-![IFNULL thay NULL bằng giá trị khác, NULLIF biến một giá trị thành NULL](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-ifnull-nullif.png)
+![IFNULL thay NULL bằng giá trị khác, NULLIF biến một giá trị thành NULL](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/03-ifnull-nullif.png)
 
 ### 2.8. Khi nào dùng cái nào?
 
@@ -781,7 +825,7 @@ flowchart TD
 
 **Hàm** (function) nhận giá trị đầu vào, xử lý và trả về một kết quả, giống phương thức trong Java. Bài 2 đã học **hàm gộp** (`SUM`, `COUNT`...). Các hàm trong bài này là **hàm vô hướng** (scalar function), khác ở điểm sau:
 
-| | Hàm vô hướng (bài này) | Hàm gộp ([bài 2](./02-sql-data-manipulation.md#5-hàm-gộp-aggregation)) |
+| | Hàm vô hướng (bài này) | Hàm gộp ([bài 2](./02-data-manipulation.md#5-hàm-gộp-aggregation)) |
 | :--- | :--- | :--- |
 | Đầu vào | Giá trị của **một dòng** | Giá trị của **nhiều dòng** |
 | Kết quả | **Mỗi dòng một kết quả** | Nhiều dòng gộp thành **một kết quả** |
@@ -815,9 +859,9 @@ Hàm lồng vào nhau được, MySQL tính **từ trong ra ngoài**: `UPPER(LEF
 
 Các hàm `YEAR`, `MONTH`, `DAY` trả về **số**, nên tháng bảy là `7` chứ không phải `07`.
 
-![Một giá trị DATETIME được tách thành năm, tháng, ngày, giờ, phút, giây](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-date-parts.png)
+![Một giá trị DATETIME được tách thành năm, tháng, ngày, giờ, phút, giây](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/03-date-parts.png)
 
-**Ví dụ (slide):** lấy ngày trong tháng của mỗi đơn hàng.
+**Ví dụ:** lấy ngày trong tháng của mỗi đơn hàng.
 
 ```sql
 SELECT order_id, order_date, DAY(order_date) AS order_day
@@ -838,7 +882,7 @@ FROM sales_order;
 4 rows in set
 ```
 
-**Ví dụ (slide):** tìm nhân viên có sinh nhật trong tháng 2.
+**Ví dụ:** tìm nhân viên có sinh nhật trong tháng 2.
 
 ```sql
 SELECT name, birth_date
@@ -969,7 +1013,7 @@ SELECT TIMESTAMPDIFF(DAY, '2024-07-01', '2024-07-03') AS days,
 
 Từ 15/01 tới 14/03 mới được **1 tháng trọn vẹn** (tới 15/02), còn thiếu một ngày nữa mới đủ 2 tháng, nên kết quả là `1`. Hàm luôn **bỏ phần lẻ, không làm tròn**.
 
-![TIMESTAMPDIFF theo YEAR chỉ đếm số năm trọn vẹn đã qua](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-timestampdiff.png)
+![TIMESTAMPDIFF theo YEAR chỉ đếm số năm trọn vẹn đã qua](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/03-timestampdiff.png)
 
 Nhờ tính chất này, `TIMESTAMPDIFF(YEAR, birth_date, CURDATE())` là cách **tính tuổi** chính xác. Cách hay bị viết sai là lấy hiệu hai năm:
 
@@ -996,7 +1040,7 @@ WHERE id IN (1, 6, 7);
 
 Hôm nay là 15/03/2025, Vũ Thị Phương sinh ngày 30/12/1999 **chưa tới sinh nhật** nên mới 25 tuổi, phép trừ năm cho ra 26 là sai.
 
-**Ví dụ (slide):** tìm nhân viên đã làm việc hơn 5 năm.
+**Ví dụ:** tìm nhân viên đã làm việc hơn 5 năm.
 
 ```sql
 SELECT name, hire_date,
@@ -1021,7 +1065,7 @@ WHERE TIMESTAMPDIFF(YEAR, hire_date, CURDATE()) > 5;
 Phải viết lại cả biểu thức trong `WHERE`, không dùng được bí danh `years_worked`, vì `WHERE` chạy **trước** `SELECT` nên lúc đó bí danh chưa tồn tại.
 
 > [!NOTE]
-> **So với slide:** slide ghi yêu cầu là "tìm **số** nhân viên" nhưng câu lệnh lại **liệt kê** nhân viên. Nếu đề hỏi số lượng thì phải đếm, kết quả là `3`:
+> Đọc kỹ đề: "tìm nhân viên" thì **liệt kê** như trên, còn "tìm **số** nhân viên" thì phải **đếm**, kết quả là `3`:
 >
 > ```sql
 > SELECT COUNT(*) AS total
@@ -1077,7 +1121,7 @@ SELECT DATE_ADD('2024-01-31', INTERVAL 1 MONTH) AS end_of_feb,
 
 Tháng 2/2024 không có ngày 31 nên MySQL lấy **ngày cuối cùng của tháng** là 29.
 
-**Ví dụ (slide):** tính ngày giao hàng dự kiến, sau 5 ngày kể từ ngày đặt.
+**Ví dụ:** tính ngày giao hàng dự kiến, sau 5 ngày kể từ ngày đặt.
 
 ```sql
 SELECT order_id, order_date,
@@ -1103,7 +1147,7 @@ FROM sales_order;
 
 ### 3.7. Dùng NOW() khi thêm dữ liệu
 
-**Ví dụ (slide):** thêm đơn hàng với thời gian đặt là hiện tại, yêu cầu giao sau 7 ngày. Ví dụ đặt trong `START TRANSACTION ... ROLLBACK` để dữ liệu mẫu không bị thay đổi, khi làm thật thì kết thúc bằng `COMMIT`.
+**Ví dụ:** thêm đơn hàng với thời gian đặt là hiện tại, yêu cầu giao sau 7 ngày. Ví dụ đặt trong `START TRANSACTION ... ROLLBACK` để dữ liệu mẫu không bị thay đổi, khi làm thật thì kết thúc bằng `COMMIT`.
 
 ```sql
 START TRANSACTION;
@@ -1137,12 +1181,14 @@ ROLLBACK;
 Trong **một câu lệnh**, mọi `NOW()` trả về **cùng một thời điểm** (lúc câu lệnh bắt đầu chạy), nên `required_date` cách `order_date` đúng 7 ngày, không lệch giây nào.
 
 > [!WARNING]
-> **So với slide:** câu `INSERT` trong slide **thừa một dấu phẩy** sau `DATE_ADD(...)`, ngay trước dấu `)`. Chép y nguyên sẽ báo `ERROR 1064 (42000): You have an error in your SQL syntax`. Ngoài ra slide dùng mã khách `'ALFKI'` vì bảng của slide có khóa chính kiểu chuỗi, còn CSDL `shop` dùng `INT`.
+> Lỗi rất hay gặp khi viết `INSERT` nhiều cột: để **thừa một dấu phẩy** ngay trước dấu `)` cuối cùng. MySQL sẽ báo `ERROR 1064 (42000): You have an error in your SQL syntax`.
 
 > [!TIP]
 > Nếu cột nào cũng cần tự ghi thời điểm tạo, khai báo giá trị mặc định ngay trong bảng: `created_at DATETIME DEFAULT CURRENT_TIMESTAMP`. Khi đó `INSERT` không cần nhắc tới cột này.
 
 ### 3.8. Đặt hàm lên cột trong WHERE làm chậm truy vấn
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 Muốn lấy đơn hàng của ngày 15/03/2025, có hai cách viết đều **ra đúng kết quả**:
 
@@ -1171,7 +1217,7 @@ WHERE order_date >= '2025-03-15' AND order_date < '2025-03-16';
 +----------+---------------------+
 ```
 
-Khác biệt nằm ở tốc độ khi bảng lớn và cột có **chỉ mục** (học ở [bài 2, mục 2.7](./02-sql-data-manipulation.md#27-create-index)):
+Khác biệt nằm ở tốc độ khi bảng lớn và cột có **chỉ mục** (học ở [bài 2, mục 2.7](./02-data-manipulation.md#27-create-index)):
 
 - **Cách 1:** chỉ mục sắp theo `order_date`, không sắp theo `DATE(order_date)`. MySQL phải tính hàm cho **từng dòng** rồi mới so sánh, không tra chỉ mục được.
 - **Cách 2:** cột đứng nguyên một mình, MySQL tra chỉ mục và nhảy thẳng tới khoảng cần tìm.
@@ -1181,7 +1227,7 @@ Thử trên một bảng 1000 dòng có chỉ mục ở `order_date`, `EXPLAIN` 
 Giống như tra từ điển: tìm các từ bắt đầu bằng "ba" thì lật tới ngay, còn tìm các từ có **chữ cái thứ ba** là "n" thì phải đọc cả quyển.
 
 > [!IMPORTANT]
-> Quy tắc: trong `WHERE`, **để cột đứng một mình một vế**, đưa phần tính toán sang vế kia. Với bảng nhỏ thì không cần lo, nhưng đây là câu hỏi phỏng vấn hay gặp về tối ưu truy vấn, học kỹ ở [bài 7](./07-sql-index.md#10-functional-index-và-những-cách-viết-làm-mất-index).
+> Quy tắc: trong `WHERE`, **để cột đứng một mình một vế**, đưa phần tính toán sang vế kia. Với bảng nhỏ thì không cần lo, nhưng đây là câu hỏi phỏng vấn hay gặp về tối ưu truy vấn, học kỹ ở [bài 7](./07-indexes.md#10-functional-index-và-những-cách-viết-làm-mất-index).
 
 ---
 
@@ -1212,7 +1258,7 @@ Giống như tra từ điển: tìm các từ bắt đầu bằng "ba" thì lậ
 > [!IMPORTANT]
 > Trong SQL, ký tự đầu tiên ở vị trí **1**. Java, JavaScript, Python bắt đầu từ 0. Đây là chỗ nhầm nhiều nhất khi chuyển qua lại giữa hai bên.
 
-![Chuỗi Hello SQL đánh số vị trí từ 1, minh họa LEFT, RIGHT, SUBSTRING và INSTR](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-string-positions.png)
+![Chuỗi Hello SQL đánh số vị trí từ 1, minh họa LEFT, RIGHT, SUBSTRING và INSTR](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/03-string-positions.png)
 
 So với `substring` của Java còn khác **tham số thứ ba**: SQL là **số ký tự** cần lấy, Java là **vị trí kết thúc** (không lấy ký tự tại đó).
 
@@ -1247,7 +1293,7 @@ SELECT SUBSTRING('Hello', 3) AS from_3,
 - `start = 0` trả về **chuỗi rỗng**, không báo lỗi, nên quen tay viết như Java rất khó phát hiện.
 - `INSTR` không tìm thấy thì trả về **0** (Java trả về -1).
 
-**Ví dụ (slide):** lấy 5 ký tự đầu của tên sản phẩm, và cắt từ vị trí 2 lấy 4 ký tự của tên người liên hệ.
+**Ví dụ:** lấy 5 ký tự đầu của tên sản phẩm, và cắt từ vị trí 2 lấy 4 ký tự của tên người liên hệ.
 
 ```sql
 SELECT product_name, LEFT(product_name, 5) AS first_5
@@ -1317,14 +1363,14 @@ WHERE id <= 4;
 4 rows in set
 ```
 
-![Chữ Bình có 4 ký tự nhưng chiếm 5 byte trong UTF-8](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-length-bytes.png)
+![Chữ Bình có 4 ký tự nhưng chiếm 5 byte trong UTF-8](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/03-length-bytes.png)
 
 Trong bảng mã `utf8mb4`, chữ cái không dấu chiếm 1 byte, chữ như `ì`, `ă` chiếm 2 byte, chữ như `ễ`, `ị` chiếm 3 byte, biểu tượng cảm xúc chiếm 4 byte.
 
 > [!IMPORTANT]
 > Muốn biết "tên dài bao nhiêu ký tự" thì **luôn dùng `CHAR_LENGTH`**. `LENGTH` chỉ dùng khi quan tâm tới dung lượng lưu trữ.
 
-**Ví dụ (slide):** lọc khách hàng có tên từ 10 ký tự trở lên.
+**Ví dụ:** lọc khách hàng có tên từ 10 ký tự trở lên.
 
 ```sql
 SELECT customer_name, CHAR_LENGTH(customer_name) AS len
@@ -1345,11 +1391,11 @@ WHERE CHAR_LENGTH(customer_name) >= 10;
 ```
 
 > [!NOTE]
-> **So với slide:** đề ghi "**nhiều hơn** 10 ký tự" nhưng câu lệnh dùng `>= 10`, tức là lấy cả tên đúng 10 ký tự như `Alice Corp`. Đúng theo đề phải là `> 10`, khi đó chỉ còn `Charlie Inc`. Slide cũng dùng `LENGTH`, chỉ đúng khi tên không có dấu.
+> "**Từ** 10 ký tự trở lên" là `>= 10`, lấy cả tên đúng 10 ký tự như `Alice Corp`. Còn "**nhiều hơn** 10 ký tự" là `> 10`, khi đó chỉ còn `Charlie Inc`. Một chữ trong đề khác đi là kết quả khác.
 
 ### 4.4. Nối chuỗi: CONCAT và CONCAT_WS
 
-**Ví dụ (slide):** nối họ và tên thành tên đầy đủ.
+**Ví dụ:** nối họ và tên thành tên đầy đủ.
 
 ```sql
 SELECT first_name, last_name,
@@ -1389,9 +1435,9 @@ SUBSTRING_INDEX(str, delim, count)
 - `count` **dương**: lấy mọi thứ **bên trái** của `delim` thứ `count`, đếm từ trái qua.
 - `count` **âm**: lấy mọi thứ **bên phải** của `delim` thứ `|count|`, đếm từ phải qua.
 
-![SUBSTRING_INDEX với count dương lấy từ trái, count âm lấy từ phải](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-substring-index.png)
+![SUBSTRING_INDEX với count dương lấy từ trái, count âm lấy từ phải](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/03-substring-index.png)
 
-**Ví dụ (slide):** tách tên đăng nhập và tên miền từ email.
+**Ví dụ:** tách tên đăng nhập và tên miền từ email.
 
 ```sql
 SELECT email,
@@ -1505,7 +1551,7 @@ SELECT LOWER(TRIM('  Maria.Anders@Alice.COM ')) AS clean_email,
 - Góc tính bằng độ thì đổi trước: `SIN(RADIANS(90))` ra `1`.
 
 > [!NOTE]
-> **So với slide:** slide ghi `SELECT PI();` ra `3.1415926535`. Thực tế MySQL **hiển thị** `3.141593` (6 chữ số thập phân), nhưng bên trong vẫn tính với độ chính xác cao hơn.
+> `SELECT PI();` trong MySQL **hiển thị** `3.141593` (6 chữ số thập phân), nhưng bên trong vẫn tính với độ chính xác cao hơn.
 
 ### 5.2. Bốn cách làm tròn khác nhau thế nào?
 
@@ -1533,7 +1579,7 @@ SELECT -4.9, CEIL(-4.9), FLOOR(-4.9), ROUND(-4.9), TRUNCATE(-4.9, 0);
 4 rows in set
 ```
 
-![CEIL luôn đi về bên phải trục số, FLOOR luôn đi về bên trái, kể cả với số âm](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-rounding.png)
+![CEIL luôn đi về bên phải trục số, FLOOR luôn đi về bên trái, kể cả với số âm](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/03-rounding.png)
 
 - "Lên" nghĩa là **về phía số lớn hơn** (bên phải trục số). Với số âm, `CEIL(-4.2)` là `-4`, vì `-4` lớn hơn `-4.2`.
 - `FLOOR` ngược lại, luôn về bên trái: `FLOOR(-4.2)` là `-5`.
@@ -1560,7 +1606,7 @@ SELECT ROUND(1234.567, 2) AS n_2, ROUND(1234.567) AS n_0, ROUND(1234.567, -2) AS
 
 ### 5.3. MOD: kiểm tra chẵn lẻ
 
-**Ví dụ (slide):** một số chẵn khi chia cho 2 dư 0.
+**Ví dụ:** một số chẵn khi chia cho 2 dư 0.
 
 ```sql
 SELECT number, MOD(number, 2) AS remainder,
@@ -1619,7 +1665,7 @@ Câu này gán cho mỗi dòng một số ngẫu nhiên rồi sắp xếp, nên 
 
 Kết quả của một câu `SELECT` là một **tập các dòng**. Phép toán tập hợp ghép kết quả của **hai câu `SELECT`** thành một, giống phép hợp, giao, hiệu trong toán.
 
-![Bốn phép toán tập hợp minh họa bằng quốc gia của khách hàng và nhà cung cấp](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-set-operations.png)
+![Bốn phép toán tập hợp minh họa bằng quốc gia của khách hàng và nhà cung cấp](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/03-set-operations.png)
 
 | Phép toán | Lấy những dòng | Giữ dòng trùng? |
 | :--- | :--- | :--- |
@@ -1745,10 +1791,10 @@ SELECT country FROM suppliers;
 
 4 dòng của `customers` cộng 4 dòng của `suppliers` thành đúng **8 dòng**.
 
-![UNION loại dòng trùng còn 4 dòng, UNION ALL giữ đủ 8 dòng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-union-vs-union-all.png)
+![UNION loại dòng trùng còn 4 dòng, UNION ALL giữ đủ 8 dòng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/03-union-vs-union-all.png)
 
 > [!NOTE]
-> **So với slide:** hình ở slide 25 cho kết quả **12 dòng**, vì lúc chụp bảng `suppliers` có 8 dòng (câu `INSERT` đã bị chạy hai lần, bốn nhà cung cấp lặp lại với mã từ 5 đến 8). Chạy script đúng một lần thì có 8 dòng như trên. Kết quả của `UNION`, `INTERSECT`, `EXCEPT` thì không bị ảnh hưởng, vì ba phép này loại dòng trùng.
+> Nếu bạn chạy script dữ liệu **hai lần** thì các dòng bị lặp, và `UNION ALL` sẽ cho nhiều hơn 8 dòng. Kết quả của `UNION`, `INTERSECT`, `EXCEPT` thì không bị ảnh hưởng, vì ba phép này loại dòng trùng.
 
 **Vì sao `UNION ALL` nhanh hơn?** `UNION` phải làm thêm một bước: lưu kết quả vào bảng tạm và so sánh để bỏ dòng trùng. `UNION ALL` chỉ nối thẳng.
 
@@ -1844,16 +1890,16 @@ WHERE country IN (SELECT country FROM suppliers);
 2 rows in set
 ```
 
-`INNER JOIN` ghép mỗi khách với **từng** nhà cung cấp cùng quốc gia, học kỹ ở [bài 5](./05-sql-join.md#3-inner-join).
+`INNER JOIN` ghép mỗi khách với **từng** nhà cung cấp cùng quốc gia, học kỹ ở [bài 5](./05-joins.md#3-inner-join).
 
 > [!WARNING]
-> **So với slide:** slide ghi "có thể dùng `INNER JOIN` thay thế" nhưng không nhắc phải có **`DISTINCT`**. Thiếu nó, câu trên trả về **5 dòng**: 2 khách ở USA ghép với 2 nhà cung cấp ở USA thành 4 dòng `USA`, cộng 1 dòng `UK`. Ngoài ra, `INTERSECT` coi hai `NULL` là **giống nhau**, còn `JOIN` và `IN` dùng phép `=` nên bỏ qua `NULL`.
+> Khi thay `INTERSECT` bằng `INNER JOIN`, bắt buộc phải có **`DISTINCT`**. Thiếu nó, câu trên trả về **5 dòng**: 2 khách ở USA ghép với 2 nhà cung cấp ở USA thành 4 dòng `USA`, cộng 1 dòng `UK`. Ngoài ra, `INTERSECT` coi hai `NULL` là **giống nhau**, còn `JOIN` và `IN` dùng phép `=` nên bỏ qua `NULL`.
 
 ### 6.5. EXCEPT
 
 `EXCEPT` lấy phần **hiệu**: các dòng có trong A nhưng **không có** trong B.
 
-**Ví dụ (slide):** lấy các quốc gia chỉ có khách hàng mà không có nhà cung cấp.
+**Ví dụ:** lấy các quốc gia chỉ có khách hàng mà không có nhà cung cấp.
 
 ```sql
 SELECT country FROM customers
@@ -1957,6 +2003,8 @@ UNION ALL
 
 ## 7. So sánh với ANY và ALL
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 ### 7.1. Ý nghĩa
 
 Phép so sánh thông thường chỉ so một giá trị với **một** giá trị: `salary > 500`. `ANY` và `ALL` cho phép so một giá trị với **cả một danh sách** lấy từ truy vấn con:
@@ -1969,7 +2017,7 @@ giá_trị  toán_tử  ALL (SELECT ...)
 - **`ANY`** đúng khi phép so sánh đúng với **ít nhất một** giá trị trong danh sách. `SOME` là tên gọi khác của `ANY`, ý nghĩa giống hệt.
 - **`ALL`** đúng khi phép so sánh đúng với **mọi** giá trị trong danh sách.
 
-Các ví dụ trong slide, so sánh số 5 với từng danh sách:
+Thử so sánh số 5 với từng danh sách:
 
 | Biểu thức | Kiểm tra từng giá trị | Kết quả |
 | :--- | :--- | :---: |
@@ -2007,7 +2055,7 @@ SELECT 5 < ANY (SELECT 0 UNION SELECT 5 UNION SELECT 6) AS lt_any,
 
 ### 7.2. ANY
 
-**Ví dụ (slide):** tìm tên những giảng viên có lương cao hơn lương của **ít nhất một** giảng viên khoa Sinh học (`Biology`). Lương của khoa Sinh học là 500, 600, 550.
+**Ví dụ:** tìm tên những giảng viên có lương cao hơn lương của **ít nhất một** giảng viên khoa Sinh học (`Biology`). Lương của khoa Sinh học là 500, 600, 550.
 
 ```sql
 SELECT name, dept_name, salary
@@ -2039,7 +2087,7 @@ ORDER BY salary;
 - "Lớn hơn ít nhất một" chỉ cần **lớn hơn số nhỏ nhất**, tức là lớn hơn 500.
 - Người lương 550 và 600 của chính khoa Sinh học cũng có mặt, vì họ lớn hơn người lương 500. Người lương 500 không lớn hơn ai trong khoa nên bị loại.
 
-Slide còn cho cách viết không dùng `ANY`, nối bảng với chính nó:
+Cũng có thể viết không dùng `ANY`, bằng cách nối bảng với chính nó:
 
 ```sql
 SELECT DISTINCT T.name
@@ -2066,7 +2114,7 @@ WHERE T.salary > S.salary AND S.dept_name = 'Biology';
 
 ### 7.3. ALL
 
-**Ví dụ (slide):** tìm tên những giảng viên có lương cao hơn lương của **tất cả** giảng viên khoa Sinh học.
+**Ví dụ:** tìm tên những giảng viên có lương cao hơn lương của **tất cả** giảng viên khoa Sinh học.
 
 ```sql
 SELECT name, dept_name, salary
@@ -2092,7 +2140,7 @@ ORDER BY salary;
 
 "Lớn hơn tất cả" nghĩa là phải **lớn hơn số lớn nhất**, tức là lớn hơn 600.
 
-![Lương lớn hơn ANY là lớn hơn giá trị nhỏ nhất, lớn hơn ALL là lớn hơn giá trị lớn nhất](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-any-all.png)
+![Lương lớn hơn ANY là lớn hơn giá trị nhỏ nhất, lớn hơn ALL là lớn hơn giá trị lớn nhất](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/03-any-all.png)
 
 Vì vậy có thể thay `ANY`, `ALL` bằng `MIN`, `MAX`, thường dễ đọc hơn (trừ hai trường hợp đặc biệt ở [mục 7.4](#74-các-bẫy-của-any-và-all)):
 
@@ -2126,7 +2174,7 @@ ORDER BY salary;
 ```
 
 > [!NOTE]
-> **So với slide:** slide viết tên cột là `dept name` có dấu cách, chạy sẽ báo lỗi cú pháp, đúng phải là `dept_name`. Phần mô tả của `ALL` ghi "tất cả giảng viên (ít nhất một giảng viên)" là chép nhầm từ slide `ANY`, phần trong ngoặc cần bỏ đi.
+> Phân biệt bằng câu hỏi: "cao hơn **ít nhất một** người" là `ANY`, "cao hơn **tất cả** mọi người" là `ALL`.
 
 ### 7.4. Các bẫy của ANY và ALL
 
@@ -2176,6 +2224,8 @@ Không có khoa `Music`. Với danh sách rỗng, `ALL` luôn **đúng** (không
 
 ## 8. Kiểm tra tồn tại với EXISTS
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 ### 8.1. EXISTS hoạt động thế nào?
 
 `EXISTS (truy vấn con)` trả về **TRUE nếu truy vấn con có ít nhất một dòng**, FALSE nếu không có dòng nào. Nó không quan tâm các dòng đó chứa gì.
@@ -2186,7 +2236,7 @@ FROM table_name
 WHERE EXISTS (SELECT column_name FROM table_name WHERE condition);
 ```
 
-**Ví dụ (slide):** liệt kê các nhà cung cấp có bán sản phẩm giá 22.
+**Ví dụ:** liệt kê các nhà cung cấp có bán sản phẩm giá 22.
 
 ```sql
 SELECT supplier_name
@@ -2212,7 +2262,7 @@ WHERE EXISTS (
 
 Điểm mấu chốt là truy vấn con có nhắc tới `suppliers.supplier_id`, một cột của bảng **bên ngoài**. Truy vấn con như vậy gọi là **truy vấn con tương quan** (correlated subquery). Hãy hình dung nó như vòng lặp lồng nhau trong Java: với **mỗi** nhà cung cấp, đi kiểm tra xem có sản phẩm nào khớp không.
 
-![Với mỗi nhà cung cấp, EXISTS kiểm tra có sản phẩm nào giá 22 hay không](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-exists.png)
+![Với mỗi nhà cung cấp, EXISTS kiểm tra có sản phẩm nào giá 22 hay không](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/03-exists.png)
 
 | Nhà cung cấp | Sản phẩm giá 22 tìm được | `EXISTS` | Vào kết quả? |
 | :--- | :--- | :---: | :---: |
@@ -2289,7 +2339,7 @@ WHERE supplier_id NOT IN (SELECT supplier_id FROM products);
 Empty set
 ```
 
-Kết quả rỗng, sai với thực tế. Lý do là sản phẩm `Sổ tay` có `supplier_id` là `NULL`, và `NOT IN` gặp `NULL` trong danh sách thì không bao giờ đúng ([bài 2, mục 8.4](./02-sql-data-manipulation.md#84-bẫy-not-in-khi-danh-sách-có-null)). Câu `NOT EXISTS` ở mục 8.2 không bị, vì dòng có `NULL` chỉ đơn giản là không khớp với nhà cung cấp nào.
+Kết quả rỗng, sai với thực tế. Lý do là sản phẩm `Sổ tay` có `supplier_id` là `NULL`, và `NOT IN` gặp `NULL` trong danh sách thì không bao giờ đúng ([bài 2, mục 8.4](./02-data-manipulation.md#84-bẫy-not-in-khi-danh-sách-có-null)). Câu `NOT EXISTS` ở mục 8.2 không bị, vì dòng có `NULL` chỉ đơn giản là không khớp với nhà cung cấp nào.
 
 | | `IN` | `EXISTS` |
 | :--- | :--- | :--- |
@@ -2305,11 +2355,13 @@ Kết quả rỗng, sai với thực tế. Lý do là sản phẩm `Sổ tay` c�
 
 ## 9. Ví dụ thực tế: sản phẩm chỉ do S1 bán
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 ### 9.1. Đề bài và dữ liệu
 
 > Tìm những sản phẩm **chỉ** được bán bởi nhà cung cấp có mã `S1`.
 
-Đây là dạng câu hỏi phỏng vấn SQL kinh điển, chữ quan trọng nhất là "**chỉ**". Slide dùng ba bảng riêng cho ví dụ này, nên ta tạo thêm một CSDL nhỏ tên `sales_demo`:
+Đây là dạng câu hỏi phỏng vấn SQL kinh điển, chữ quan trọng nhất là "**chỉ**". Ta tạo thêm một CSDL nhỏ tên `sales_demo`:
 
 ```sql
 DROP DATABASE IF EXISTS sales_demo;
@@ -2347,7 +2399,7 @@ INSERT INTO sales VALUES
 
 Bảng `sales` cho biết sản phẩm nào do nhà cung cấp nào bán. Một sản phẩm có thể có nhiều nhà cung cấp:
 
-![Gom bảng sales theo sản phẩm, chỉ P1 có duy nhất nhà cung cấp S1](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-only-s1.png)
+![Gom bảng sales theo sản phẩm, chỉ P1 có duy nhất nhà cung cấp S1](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/03-only-s1.png)
 
 **Cách làm sai hay gặp:**
 
@@ -2400,7 +2452,7 @@ WHERE supplier_id <> 'S1';
 
 ### 9.3. Cách 2: GROUP BY và HAVING
 
-`GROUP BY product_id` gom các dòng cùng sản phẩm thành một nhóm. `HAVING` lọc **theo nhóm**, dùng được hàm gộp (khác với `WHERE` lọc từng dòng trước khi gom). Hai lệnh này học kỹ ở [bài 4](./04-sql-sorting-and-grouping.md#4-lọc-nhóm-với-having), ở đây chỉ cần hiểu ý tưởng:
+`GROUP BY product_id` gom các dòng cùng sản phẩm thành một nhóm. `HAVING` lọc **theo nhóm**, dùng được hàm gộp (khác với `WHERE` lọc từng dòng trước khi gom). Hai lệnh này học kỹ ở [bài 4](./04-sorting-and-grouping.md#4-lọc-nhóm-với-having), ở đây chỉ cần hiểu ý tưởng:
 
 ```sql
 SELECT product_id
@@ -2425,7 +2477,7 @@ HAVING COUNT(DISTINCT supplier_id) = 1
 - `MAX(supplier_id) = 'S1'`: và nhà cung cấp đó **là S1**. Khi nhóm chỉ có một giá trị thì `MAX` hay `MIN` đều chính là giá trị đó. Còn lại `P1`.
 
 > [!WARNING]
-> **So với slide:** slide viết `COUNT(DISTINCT *)`, MySQL **không cho phép** và báo `ERROR 1064`. `DISTINCT` trong `COUNT` phải đi với tên cột cụ thể: `COUNT(DISTINCT supplier_id)`.
+> MySQL **không cho phép** viết `COUNT(DISTINCT *)` và báo `ERROR 1064`. `DISTINCT` trong `COUNT` phải đi với tên cột cụ thể: `COUNT(DISTINCT supplier_id)`.
 
 ### 9.4. Cách 3: NOT EXISTS
 
@@ -2459,7 +2511,7 @@ WHERE s1.supplier_id = 'S1'
 - `INNER JOIN products` để lấy thêm tên sản phẩm. Cách này lấy kèm các cột khác dễ hơn hai cách trên.
 
 > [!WARNING]
-> **So với slide:** câu thứ ba của slide lấy `supplier_id` từ bảng `Products`, nhưng theo chính sơ đồ của slide, bảng `Products` chỉ có `product_id` và `product_name`. Chạy đúng như slide sẽ báo `ERROR 1054 (42S22): Unknown column 'p1.supplier_id' in 'where clause'`. Cột đó nằm ở bảng `Sales`, nên tài liệu sửa lại như trên.
+> Để ý cột `supplier_id` nằm ở bảng `sales`, không phải ở `products`. Lấy cột từ nhầm bảng sẽ bị báo `ERROR 1054 (42S22): Unknown column ... in 'where clause'`. Khi viết câu nhiều bảng, hãy nhìn lại sơ đồ xem cột nằm ở đâu.
 
 ### 9.5. So sánh ba cách
 
@@ -2646,42 +2698,28 @@ Hàm vô hướng (như `UPPER`, `YEAR`) tính trên từng dòng, mỗi dòng c
 </details>
 
 <details>
-<summary><b>Câu 8:</b> Phân biệt <code>NOW()</code>, <code>CURDATE()</code> và <code>CURTIME()</code>.</summary>
-
-`NOW()` trả về cả ngày và giờ, `CURDATE()` chỉ trả về ngày, `CURTIME()` chỉ trả về giờ. Cột `DATETIME` dùng `NOW()`, cột `DATE` dùng `CURDATE()`.
-
-</details>
-
-<details>
-<summary><b>Câu 9:</b> Hôm nay là 15/03/2025. <code>TIMESTAMPDIFF(YEAR, '2020-03-16', CURDATE())</code> ra bao nhiêu? Vì sao?</summary>
+<summary><b>Câu 8:</b> Hôm nay là 15/03/2025. <code>TIMESTAMPDIFF(YEAR, '2020-03-16', CURDATE())</code> ra bao nhiêu? Vì sao?</summary>
 
 Ra `4`. Hàm chỉ đếm số năm trọn vẹn. Phải tới 16/03/2025 mới đủ 5 năm, hôm nay còn thiếu một ngày nên mới được 4 năm.
 
 </details>
 
 <details>
-<summary><b>Câu 10:</b> Vì sao không nên tính tuổi bằng <code>YEAR(CURDATE()) - YEAR(birth_date)</code>?</summary>
+<summary><b>Câu 9:</b> Vì sao không nên tính tuổi bằng <code>YEAR(CURDATE()) - YEAR(birth_date)</code>?</summary>
 
 Vì cách này chỉ trừ hai con số năm, không xét đã tới sinh nhật hay chưa. Người sinh 30/12/1999, tính vào 15/03/2025, phép trừ ra 26 nhưng thực tế mới 25 tuổi. Cách đúng là `TIMESTAMPDIFF(YEAR, birth_date, CURDATE())`.
 
 </details>
 
 <details>
-<summary><b>Câu 11:</b> Viết câu hiển thị ngày đặt hàng theo dạng <code>15/03/2025 08:30</code>. Vì sao không nên sắp xếp theo cột vừa định dạng?</summary>
+<summary><b>Câu 10:</b> Viết câu hiển thị ngày đặt hàng theo dạng <code>15/03/2025 08:30</code>. Vì sao không nên sắp xếp theo cột vừa định dạng?</summary>
 
 `DATE_FORMAT(order_date, '%d/%m/%Y %H:%i')`, chú ý `%i` là phút còn `%m` là tháng. Kết quả là chuỗi nên khi sắp xếp sẽ so từng ký tự từ trái qua, ngày 10/02 đứng trước ngày 28/01. Phải sắp xếp theo cột gốc `order_date`.
 
 </details>
 
 <details>
-<summary><b>Câu 12:</b> <code>DATE_ADD('2024-01-31', INTERVAL 1 MONTH)</code> ra ngày nào?</summary>
-
-Ra `2024-02-29`. Tháng 2/2024 không có ngày 31 nên MySQL lấy ngày cuối cùng của tháng, và 2024 là năm nhuận nên đó là ngày 29.
-
-</details>
-
-<details>
-<summary><b>Câu 13:</b> Cột <code>order_date</code> kiểu <code>DATETIME</code> có chỉ mục. Vì sao <code>WHERE DATE(order_date) = '2025-03-15'</code> chậm trên bảng lớn? Viết lại thế nào?</summary>
+<summary><b>Câu 11:</b> Cột <code>order_date</code> kiểu <code>DATETIME</code> có chỉ mục. Vì sao <code>WHERE DATE(order_date) = '2025-03-15'</code> chậm trên bảng lớn? Viết lại thế nào?</summary>
 
 Chỉ mục sắp theo giá trị của `order_date`, không theo `DATE(order_date)`, nên MySQL phải tính hàm cho từng dòng thay vì tra chỉ mục. Viết lại để cột đứng một mình: `WHERE order_date >= '2025-03-15' AND order_date < '2025-03-16'`.
 
@@ -2690,93 +2728,79 @@ Chỉ mục sắp theo giá trị của `order_date`, không theo `DATE(order_da
 ### Hàm chuỗi và hàm số học
 
 <details>
-<summary><b>Câu 14:</b> <code>LENGTH</code> và <code>CHAR_LENGTH</code> khác nhau thế nào? <code>'Bình'</code> cho kết quả gì với mỗi hàm?</summary>
+<summary><b>Câu 12:</b> <code>LENGTH</code> và <code>CHAR_LENGTH</code> khác nhau thế nào? <code>'Bình'</code> cho kết quả gì với mỗi hàm?</summary>
 
 `LENGTH` đếm byte, `CHAR_LENGTH` đếm ký tự. Với `'Bình'` trong `utf8mb4`, `CHAR_LENGTH` ra 4, còn `LENGTH` ra 5 vì chữ `ì` chiếm 2 byte. Dữ liệu tiếng Việt nên dùng `CHAR_LENGTH`.
 
 </details>
 
 <details>
-<summary><b>Câu 15:</b> <code>SUBSTRING('Hello', 2, 3)</code> ra gì? Viết tương đương trong Java thế nào?</summary>
+<summary><b>Câu 13:</b> <code>SUBSTRING('Hello', 2, 3)</code> ra gì? Viết tương đương trong Java thế nào?</summary>
 
 Ra `ell`: bắt đầu từ ký tự thứ 2, lấy 3 ký tự. Trong Java là `"Hello".substring(1, 4)`, vì Java đánh số từ 0 và tham số thứ hai là vị trí kết thúc (không lấy ký tự tại đó).
 
 </details>
 
 <details>
-<summary><b>Câu 16:</b> Vì sao <code>CONCAT(first_name, ' ', last_name)</code> có thể ra <code>NULL</code>? Sửa thế nào?</summary>
+<summary><b>Câu 14:</b> Vì sao <code>CONCAT(first_name, ' ', last_name)</code> có thể ra <code>NULL</code>? Sửa thế nào?</summary>
 
 Vì `CONCAT` gặp một tham số `NULL` là cả kết quả thành `NULL`. Sửa bằng `CONCAT_WS(' ', first_name, last_name)`, hàm này bỏ qua `NULL` và tự chèn dấu cách ở giữa.
 
 </details>
 
 <details>
-<summary><b>Câu 17:</b> Làm sao lấy phần tên miền từ email <code>john.doe@example.com</code>?</summary>
+<summary><b>Câu 15:</b> Làm sao lấy phần tên miền từ email <code>john.doe@example.com</code>?</summary>
 
 `SUBSTRING_INDEX(email, '@', -1)` ra `example.com`. Số âm nghĩa là đếm từ bên phải và lấy phần bên phải ký tự phân tách. Dùng `1` thay cho `-1` thì được tên đăng nhập `john.doe`.
 
 </details>
 
 <details>
-<summary><b>Câu 18:</b> Làm sao lấy tên (từ cuối cùng) của họ tên <code>Nguyễn Văn An</code> để sắp xếp danh sách theo tên?</summary>
+<summary><b>Câu 16:</b> Làm sao lấy tên (từ cuối cùng) của họ tên <code>Nguyễn Văn An</code> để sắp xếp danh sách theo tên?</summary>
 
 `SUBSTRING_INDEX(name, ' ', -1)` ra `An`. Sắp xếp danh sách: `ORDER BY SUBSTRING_INDEX(name, ' ', -1)`.
 
 </details>
 
 <details>
-<summary><b>Câu 19:</b> <code>CEIL(-4.2)</code> và <code>FLOOR(-4.2)</code> ra bao nhiêu?</summary>
-
-`CEIL(-4.2)` ra `-4`, `FLOOR(-4.2)` ra `-5`. `CEIL` luôn đi về phía số lớn hơn, `FLOOR` luôn đi về phía số nhỏ hơn, và `-4` lớn hơn `-4.2`.
-
-</details>
-
-<details>
-<summary><b>Câu 20:</b> Bảng có 7 sản phẩm, mỗi trang hiện 3 sản phẩm. Dùng hàm nào để tính số trang?</summary>
+<summary><b>Câu 17:</b> Bảng có 7 sản phẩm, mỗi trang hiện 3 sản phẩm. Dùng hàm nào để tính số trang?</summary>
 
 Dùng `CEIL(7 / 3)` ra 3 trang. `7 / 3` khoảng 2,33, nếu dùng `ROUND` hoặc `FLOOR` thì ra 2 trang và sản phẩm thứ 7 không hiện ở đâu cả.
 
 </details>
 
 <details>
-<summary><b>Câu 21:</b> Vì sao kiểm tra số lẻ bằng <code>MOD(n, 2) = 1</code> là chưa đủ?</summary>
+<summary><b>Câu 18:</b> Vì sao kiểm tra số lẻ bằng <code>MOD(n, 2) = 1</code> là chưa đủ?</summary>
 
 Vì với số lẻ âm, `MOD(-3, 2)` ra `-1` chứ không phải `1`, nên bị bỏ sót. Viết `MOD(n, 2) <> 0` thì đúng cho cả số âm.
-
-</details>
-
-<details>
-<summary><b>Câu 22:</b> Viết biểu thức sinh số nguyên ngẫu nhiên từ 1 tới 6.</summary>
-
-`FLOOR(1 + RAND() * 6)`. `RAND()` nằm trong khoảng từ 0 tới dưới 1, nên `1 + RAND() * 6` nằm trong khoảng từ 1 tới dưới 7, lấy `FLOOR` ra một số nguyên từ 1 tới 6.
 
 </details>
 
 ### Phép toán tập hợp
 
 <details>
-<summary><b>Câu 23:</b> <code>UNION</code> và <code>UNION ALL</code> khác nhau thế nào? Cái nào nhanh hơn, vì sao?</summary>
+<summary><b>Câu 19:</b> <code>UNION</code> và <code>UNION ALL</code> khác nhau thế nào? Cái nào nhanh hơn, vì sao?</summary>
 
 `UNION` loại dòng trùng, `UNION ALL` giữ tất cả. `UNION ALL` nhanh hơn vì không phải thực hiện bước tìm và bỏ dòng trùng. Khi biết chắc không có trùng, hoặc cần giữ trùng (như cộng tiền), nên dùng `UNION ALL`.
 
 </details>
 
 <details>
-<summary><b>Câu 24:</b> Hai câu <code>SELECT</code> phải thỏa điều kiện gì để dùng được <code>UNION</code>? Tên cột của kết quả lấy từ đâu?</summary>
+<summary><b>Câu 20:</b> Hai câu <code>SELECT</code> phải thỏa điều kiện gì để dùng được <code>UNION</code>? Tên cột của kết quả lấy từ đâu?</summary>
 
 Phải có cùng số cột, và kiểu dữ liệu ở cùng vị trí nên tương thích. Khác số cột thì báo `ERROR 1222`. Các cột ghép theo vị trí, không theo tên, và tên cột của kết quả lấy từ câu `SELECT` đầu tiên.
 
 </details>
 
 <details>
-<summary><b>Câu 25:</b> <code>UNION</code> khác <code>JOIN</code> thế nào?</summary>
+<summary><b>Câu 21:</b> <code>UNION</code> khác <code>JOIN</code> thế nào?</summary>
 
 `UNION` ghép theo chiều dọc, thêm dòng của câu thứ hai xuống dưới câu thứ nhất. `JOIN` ghép theo chiều ngang, thêm cột từ bảng khác dựa vào điều kiện nối.
 
 </details>
 
 <details>
-<summary><b>Câu 26:</b> Khách hàng ở USA, UK, USA, Germany. Nhà cung cấp ở USA, USA, Japan, UK. Cho biết kết quả của <code>UNION</code>, <code>UNION ALL</code>, <code>INTERSECT</code>, <code>EXCEPT</code> (khách hàng trước).</summary>
+<summary><b>Câu 22:</b> Khách hàng ở USA, UK, USA, Germany. Nhà cung cấp ở USA, USA, Japan, UK. Cho biết kết quả của <code>UNION</code>, <code>UNION ALL</code>, <code>INTERSECT</code>, <code>EXCEPT</code> (khách hàng trước).</summary>
 
 - `UNION`: USA, UK, Germany, Japan (4 dòng).
 - `UNION ALL`: đủ 8 dòng, kể cả trùng.
@@ -2786,14 +2810,7 @@ Phải có cùng số cột, và kiểu dữ liệu ở cùng vị trí nên tư
 </details>
 
 <details>
-<summary><b>Câu 27:</b> Đổi chỗ hai vế của <code>EXCEPT</code> thì kết quả có đổi không?</summary>
-
-Có. `A EXCEPT B` là có trong A mà không có trong B, đổi lại thành có trong B mà không có trong A. Với dữ liệu ở câu trên, đổi chỗ thì ra `Japan` thay vì `Germany`.
-
-</details>
-
-<details>
-<summary><b>Câu 28:</b> MySQL bản cũ hơn 8.0.31 không có <code>INTERSECT</code> và <code>EXCEPT</code>. Thay thế thế nào?</summary>
+<summary><b>Câu 23:</b> MySQL bản cũ hơn 8.0.31 không có <code>INTERSECT</code> và <code>EXCEPT</code>. Thay thế thế nào?</summary>
 
 `INTERSECT` thay bằng `SELECT DISTINCT ... WHERE cột IN (SELECT ...)` hoặc `INNER JOIN` kèm `DISTINCT`. `EXCEPT` thay bằng `SELECT DISTINCT ... WHERE NOT EXISTS (...)`. Nhớ `DISTINCT` vì hai phép toán này luôn loại dòng trùng.
 
@@ -2802,56 +2819,49 @@ Có. `A EXCEPT B` là có trong A mà không có trong B, đổi lại thành c�
 ### ANY, ALL, EXISTS
 
 <details>
-<summary><b>Câu 29:</b> <code>ANY</code> và <code>ALL</code> khác nhau thế nào? <code>SOME</code> là gì?</summary>
+<summary><b>Câu 24:</b> <code>ANY</code> và <code>ALL</code> khác nhau thế nào? <code>SOME</code> là gì?</summary>
 
 `ANY` đúng khi phép so sánh đúng với ít nhất một giá trị trong danh sách, `ALL` đúng khi phép so sánh đúng với mọi giá trị. `SOME` là tên gọi khác của `ANY`.
 
 </details>
 
 <details>
-<summary><b>Câu 30:</b> Lương khoa Sinh học là 500, 550, 600. <code>salary &gt; ANY (...)</code> và <code>salary &gt; ALL (...)</code> tương đương với điều kiện nào?</summary>
+<summary><b>Câu 25:</b> Lương khoa Sinh học là 500, 550, 600. <code>salary &gt; ANY (...)</code> và <code>salary &gt; ALL (...)</code> tương đương với điều kiện nào?</summary>
 
 `> ANY` tương đương lớn hơn số nhỏ nhất, tức là `salary > 500`. `> ALL` tương đương lớn hơn số lớn nhất, tức là `salary > 600`.
 
 </details>
 
 <details>
-<summary><b>Câu 31:</b> <code>= ANY</code> và <code>&lt;&gt; ALL</code> tương đương với toán tử nào? Vì sao <code>&lt;&gt; ANY</code> dễ gây nhầm?</summary>
-
-`= ANY` tương đương `IN`, `<> ALL` tương đương `NOT IN`. `<> ANY` chỉ cần khác một giá trị trong danh sách là đúng, nên hầu như luôn đúng, không phải nghĩa "không nằm trong danh sách".
-
-</details>
-
-<details>
-<summary><b>Câu 32:</b> Truy vấn con không trả về dòng nào thì <code>&gt; ALL</code> và <code>&gt; ANY</code> cho kết quả gì?</summary>
+<summary><b>Câu 26:</b> Truy vấn con không trả về dòng nào thì <code>&gt; ALL</code> và <code>&gt; ANY</code> cho kết quả gì?</summary>
 
 `> ALL` luôn đúng vì không có giá trị nào làm nó sai. `> ANY` luôn sai vì không có giá trị nào làm nó đúng. Còn `> (SELECT MAX(...))` ra `NULL` nên dòng bị loại.
 
 </details>
 
 <details>
-<summary><b>Câu 33:</b> <code>EXISTS</code> trả về TRUE khi nào? Vì sao người ta hay viết <code>SELECT 1</code> bên trong?</summary>
+<summary><b>Câu 27:</b> <code>EXISTS</code> trả về TRUE khi nào? Vì sao người ta hay viết <code>SELECT 1</code> bên trong?</summary>
 
 Khi truy vấn con trả về ít nhất một dòng. `EXISTS` chỉ quan tâm có dòng hay không, không dùng giá trị của dòng, nên `SELECT 1` là đủ và thể hiện rõ ý định đó.
 
 </details>
 
 <details>
-<summary><b>Câu 34:</b> Truy vấn con tương quan là gì? Chuyện gì xảy ra nếu quên điều kiện nối với bảng ngoài trong <code>EXISTS</code>?</summary>
+<summary><b>Câu 28:</b> Truy vấn con tương quan là gì? Chuyện gì xảy ra nếu quên điều kiện nối với bảng ngoài trong <code>EXISTS</code>?</summary>
 
 Là truy vấn con có dùng cột của bảng ở câu truy vấn bên ngoài, về ý nghĩa thì được kiểm tra lại cho từng dòng bên ngoài. Quên điều kiện nối thì truy vấn con cho cùng một kết quả với mọi dòng, nên hoặc mọi dòng đều được chọn, hoặc không dòng nào được chọn.
 
 </details>
 
 <details>
-<summary><b>Câu 35:</b> Vì sao nên dùng <code>NOT EXISTS</code> thay cho <code>NOT IN</code>?</summary>
+<summary><b>Câu 29:</b> Vì sao nên dùng <code>NOT EXISTS</code> thay cho <code>NOT IN</code>?</summary>
 
 Vì nếu truy vấn con của `NOT IN` có một giá trị `NULL`, điều kiện không bao giờ là TRUE và kết quả luôn rỗng. `NOT EXISTS` chỉ xét có dòng khớp hay không nên không bị ảnh hưởng bởi `NULL`.
 
 </details>
 
 <details>
-<summary><b>Câu 36:</b> Bảng <code>sales(product_id, supplier_id)</code>. Tìm sản phẩm <b>chỉ</b> do <code>S1</code> bán. Vì sao <code>WHERE supplier_id = 'S1'</code> chưa đủ?</summary>
+<summary><b>Câu 30:</b> Bảng <code>sales(product_id, supplier_id)</code>. Tìm sản phẩm <b>chỉ</b> do <code>S1</code> bán. Vì sao <code>WHERE supplier_id = 'S1'</code> chưa đủ?</summary>
 
 `WHERE` xét từng dòng riêng lẻ nên chỉ biết sản phẩm có S1 bán, không biết còn ai khác bán hay không. Một cách đúng:
 
@@ -2867,4 +2877,5 @@ Hoặc `GROUP BY product_id HAVING COUNT(DISTINCT supplier_id) = 1 AND MAX(suppl
 
 ---
 
-<p align="right"><a href="#rẽ-nhánh-hàm-có-sẵn-và-phép-toán-tập-hợp-trong-sql-mysql">Về đầu trang</a></p>
+| [« Bài 2: Thao tác và lọc dữ liệu](./02-data-manipulation.md) | [Về đầu trang](#bài-3-hàm-và-phép-toán-tập-hợp-functions-and-set-operations) | [Bài 4: Sắp xếp và gom nhóm dữ liệu »](./04-sorting-and-grouping.md) |
+| :--- | :---: | ---: |

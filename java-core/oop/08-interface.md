@@ -1,8 +1,8 @@
-# Interface trong Java
+# Bài 8: Giao diện (Interface)
 
-> **SESSION 1 · Java Core · OOP**
+> **Java Core · OOP · Bài 8/9**
 >
-> Các bài trước đã nhiều lần dùng tới interface: [bài 6](./06-polymorphism.md#5-đa-hình-qua-interface) dùng nó để đa hình giữa các lớp không cùng họ, [bài 7](./07-abstraction.md#7-abstract-class-và-interface) so sánh nó với abstract class. Bài này đi vào chính interface: **viết thế nào**, mỗi phiên bản Java đã thêm gì, vì sao có `default`, xử lý xung đột ra sao, và những interface có sẵn mà bạn sẽ dùng mỗi ngày như `Comparable`, `Comparator`, `Runnable`. Đây cũng là bài chuẩn bị trực tiếp cho lambda và Stream.
+> Các bài trước đã nhiều lần dùng tới interface: [bài 6](./06-polymorphism.md#5-đa-hình-qua-interface) dùng nó để đa hình giữa các lớp không cùng họ, [bài 7](./07-abstract-class.md#7-abstract-class-và-interface) so sánh nó với abstract class. Bài này đi vào chính interface: **viết thế nào**, mỗi phiên bản Java đã thêm gì, vì sao có `default`, xử lý xung đột ra sao, và những interface có sẵn mà bạn sẽ dùng mỗi ngày như `Comparable`, `Comparator`, `Runnable`. Đây cũng là bài chuẩn bị trực tiếp cho lambda và Stream.
 
 **Sau bài này bạn sẽ nắm được:**
 
@@ -55,13 +55,15 @@ mindmap
 > 4. [Mục 8](#8-comparable-và-comparator) có trong hầu hết các buổi phỏng vấn Java. Hãy tự gõ lại, đừng chỉ đọc.
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [Override](./04-method-overriding.md), [Polymorphism](./06-polymorphism.md), [Abstraction](./07-abstraction.md).
+> **Kiến thức cần có trước:** [Override](./04-method-overriding.md), [Polymorphism](./06-polymorphism.md), [Abstraction](./07-abstract-class.md).
 >
 > **Cách chạy thử code:** mỗi ví dụ lưu thành một file `Main.java` riêng. Mọi ví dụ đã được biên dịch và chạy thật bằng JDK 21.
 
 ---
 
 ## Mục lục
+
+**[Trước khi bắt đầu: câu chuyện, từ mới, nên đọc gì trước](#trước-khi-bắt-đầu)**
 
 1. [Khái niệm](#1-khái-niệm)
 2. [Cú pháp và những từ khóa được tự thêm](#2-cú-pháp-và-những-từ-khóa-được-tự-thêm)
@@ -82,6 +84,48 @@ mindmap
 
 ---
 
+## Trước khi bắt đầu
+
+### Câu chuyện mở đầu
+
+Một công ty đăng tin tuyển tài xế. Tin tuyển ghi ba yêu cầu: **lái được xe**, **đọc được bản đồ**, **giao được hàng**. Tin tuyển không hỏi bạn là ai, quê ở đâu, từng làm nghề gì.
+
+Một cựu bộ đội, một sinh viên làm thêm và một bác từng chạy taxi cùng ứng tuyển. Ba người không họ hàng gì nhau, nhưng ai **làm được đủ ba việc** thì đều nhận được. Người quản lý giao việc cũng không cần biết đó là ai, chỉ cần biết "tài xế thì lái được xe".
+
+**Interface** là bản tin tuyển dụng đó: chỉ ghi **phải làm được gì**, không ghi làm như thế nào.
+
+![Bản mô tả công việc của tài xế ghi ba việc phải làm được, ba người khác nhau cùng đáp ứng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/08-story.png)
+
+### Từ mới trong bài
+
+Chưa cần học thuộc. Khi đọc gặp từ lạ thì quay lại đây tra:
+
+| Từ | Nghĩa đơn giản | Giống như trong đời thường |
+| :--- | :--- | :--- |
+| **Interface (giao diện)** | Danh sách những việc phải làm được | Bản mô tả công việc |
+| `implements` | "Tôi cam kết làm được những việc này" | Ký hợp đồng |
+| **Cài đặt (implementation)** | Phần code thật sự làm việc | Người đi làm hằng ngày |
+| **Phương thức `default`** | Việc đã có sẵn cách làm, muốn đổi thì đổi | Điều khoản mặc định trong hợp đồng |
+| **Functional interface** | Interface chỉ có đúng một việc phải làm | Hợp đồng một điều khoản |
+| **Lambda** | Cách viết ngắn cho interface một việc: `x -> x + 1` | Tờ giấy nhớ thay cho bản hợp đồng dài |
+| **Generic `<T>`** | Chừa chỗ cho kiểu dữ liệu, điền sau | Hộp dán nhãn "đựng ..." |
+| `Comparable`, `Comparator` | Quy tắc xếp ai trước ai sau | Xếp hàng theo chiều cao hay theo tên |
+| **Marker interface** | Interface trống, chỉ để đánh dấu | Con dấu "Đã kiểm dịch" |
+
+### Nên đọc mục nào trước?
+
+Bài khá dài, **không cần đọc hết trong một lần**:
+
+| Lượt đọc | Các mục | Đọc xong bạn sẽ |
+| :--- | :--- | :--- |
+| **Lần đầu** | 1, 2, 3, 4, 5.1 | Viết và cài đặt được interface |
+| **Lần hai** | 5.2, 5.4, 7, 8, 11, 13 | Viết lambda, sắp xếp danh sách theo ý mình |
+| **Khi ôn phỏng vấn** | 5.3, 6, 9, 10, 12 | Xung đột `default`, marker interface, câu đố |
+
+Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+---
+
 ## 1. Khái niệm
 
 ### 1.1. Interface là gì?
@@ -91,7 +135,7 @@ mindmap
 > [!TIP]
 > **Hình dung dễ nhớ:** chuẩn cổng USB-C. Tài liệu chuẩn quy định hình dạng, chân nào truyền điện, chân nào truyền dữ liệu, chứ không sản xuất ra sản phẩm nào. Hãng điện thoại, hãng sạc, hãng tai nghe **không quen biết nhau**, nhưng cùng theo chuẩn nên cắm vào là chạy.
 
-![Interface Storage đứng giữa, một bên viết code sử dụng, một bên viết code cài đặt, hai bên không cần biết nhau](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/if-contract.png)
+![Interface Storage đứng giữa, một bên viết code sử dụng, một bên viết code cài đặt, hai bên không cần biết nhau](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/08-contract.png)
 
 ```java
 interface Storage {                              // hợp đồng
@@ -164,7 +208,7 @@ Note: Learn interface
 
 ### 2.1. Bạn viết ít, Java tự thêm
 
-![Phương thức tự thành public abstract, thuộc tính tự thành public static final](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/if-implicit.png)
+![Phương thức tự thành public abstract, thuộc tính tự thành public static final](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/08-implicit.png)
 
 ```java
 interface Shape {
@@ -321,6 +365,10 @@ true
 true
 ```
 
+Lớp `Phone` có một lớp cha và hai vai trò:
+
+![Phone kế thừa Device, đồng thời cài đặt Camera và MusicPlayer](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/08-roles.png)
+
 ### 3.2. Hai interface có phương thức trừu tượng giống hệt nhau
 
 Không có vấn đề gì. Một phần thân **thỏa mãn cả hai** hợp đồng:
@@ -438,7 +486,7 @@ Length: 5
 
 Trước Java 8, interface chỉ có phương thức trừu tượng. Điều đó dẫn tới một vấn đề lớn: **thêm một phương thức vào interface là làm hỏng mọi lớp đang cài đặt nó**.
 
-![Thêm phương thức trừu tượng làm mọi lớp cũ lỗi biên dịch, thêm phương thức default thì không ảnh hưởng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/if-evolution.png)
+![Thêm phương thức trừu tượng làm mọi lớp cũ lỗi biên dịch, thêm phương thức default thì không ảnh hưởng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/08-evolution.png)
 
 Java 8 muốn thêm `forEach`, `sort`, `stream` vào `List`, vốn đã có rất nhiều lớp khắp thế giới cài đặt. Bắt mọi người sửa code là không thể. Giải pháp: phương thức **`default`**, có sẵn phần thân, lớp nào không viết thì dùng bản có sẵn.
 
@@ -554,6 +602,8 @@ Main.java:13: error: cannot find symbol
 
 ### 5.3. Phương thức private
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 Từ Java 9. Hai phương thức `default` có đoạn code trùng nhau thì rút ra thành một phương thức `private`, không để lộ ra ngoài hợp đồng:
 
 ```java
@@ -598,6 +648,8 @@ public class Main {
 
 ### 5.4. Bảng tổng hợp
 
+![Bốn loại phương thức trong interface, ai viết phần thân và ai gọi được](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/08-four-methods.png)
+
 | Loại | Từ Java | Có phần thân | Lớp cài đặt | Gọi bằng |
 | :--- | :---: | :---: | :--- | :--- |
 | Trừu tượng | 1.0 | Không | **Bắt buộc** viết | Đối tượng |
@@ -612,9 +664,11 @@ public class Main {
 
 ## 6. Xung đột giữa các phương thức default
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 Một lớp nhận nhiều bản `default` cùng chữ ký thì dùng bản nào? Java có **ba quy tắc**, xét lần lượt từ trên xuống:
 
-![Lớp thắng interface, interface con thắng interface cha, còn lại thì lớp phải tự chọn](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/if-conflict.png)
+![Lớp thắng interface, interface con thắng interface cha, còn lại thì lớp phải tự chọn](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/08-conflict.png)
 
 ### 6.1. Quy tắc 1: lớp luôn thắng
 
@@ -707,7 +761,7 @@ Cách sửa là ghi đè trong `Copier`, và nếu muốn dùng lại bản có 
 
 **Functional interface** là interface có **đúng một phương thức trừu tượng**. Nhờ chỉ có một, trình biên dịch biết phần thân bạn viết là của phương thức nào, nên viết được bằng **lambda**:
 
-![Từ lớp có tên, sang lớp vô danh, rồi lambda, phần thân vẫn là một](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/if-lambda.png)
+![Từ lớp có tên, sang lớp vô danh, rồi lambda, phần thân vẫn là một](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/08-lambda.png)
 
 ```java
 @FunctionalInterface
@@ -928,7 +982,7 @@ Then by code: Chi(9.0) Binh(7.5) An(7.5)
 
 ### 8.3. So sánh
 
-![Comparable nằm trong lớp và chỉ có một, Comparator nằm ngoài lớp và có bao nhiêu cũng được](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/if-comparable.png)
+![Comparable nằm trong lớp và chỉ có một, Comparator nằm ngoài lớp và có bao nhiêu cũng được](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/08-comparable.png)
 
 | | `Comparable<T>` | `Comparator<T>` |
 | :--- | :--- | :--- |
@@ -1000,6 +1054,8 @@ Bình bị bỏ mất chỉ vì bằng điểm An. Cách sửa: thêm `.thenComp
 
 ## 9. Interface generic
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 Interface nhận tham số kiểu, để một hợp đồng dùng được cho nhiều loại dữ liệu. `Comparable<T>` chính là một ví dụ. Bạn tự viết cũng dễ:
 
 ```java
@@ -1043,6 +1099,8 @@ Một lớp **không** cài đặt được cùng một interface generic hai l�
 ---
 
 ## 10. Marker interface
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 **Marker interface** (interface đánh dấu) **không có phương thức nào**. Nó chỉ dán nhãn "lớp này thuộc nhóm đặc biệt" để nơi khác kiểm tra:
 
@@ -1099,7 +1157,7 @@ Hai lớp có code `clone()` giống hệt, chỉ khác chữ `implements Clonea
 
 Chữ **I** trong SOLID, **Interface Segregation Principle**: *đừng bắt ai phụ thuộc vào thứ họ không dùng*.
 
-![Interface Machine quá lớn bắt máy in cũ phải viết scan và fax, tách thành ba interface nhỏ thì mỗi máy chỉ nhận phần mình làm được](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/if-segregation.png)
+![Interface Machine quá lớn bắt máy in cũ phải viết scan và fax, tách thành ba interface nhỏ thì mỗi máy chỉ nhận phần mình làm được](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/08-segregation.png)
 
 ```java
 // Quá lớn: máy in đời cũ phải viết cả scan() và fax()
@@ -1195,6 +1253,8 @@ Một khi người khác đã cài đặt interface của bạn, thêm phương 
 ---
 
 ## 12. Đoán kết quả
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 Hãy tự ghi ra giấy trước khi mở đáp án.
 
@@ -1704,45 +1764,38 @@ Một, phương thức của lớp hoặc lớp cha luôn thắng interface. Hai
 
 </details>
 
-<details>
-<summary><b>Câu 15:</b> Interface có gây ra bài toán hình thoi không?</summary>
-
-Có thể trùng hành vi do `default`, nhưng trình biên dịch bắt lớp phải ghi đè để chọn. Trùng trạng thái thì không xảy ra vì interface không có thuộc tính thường.
-
-</details>
-
 ### Functional interface
 
 <details>
-<summary><b>Câu 16:</b> Functional interface là gì?</summary>
+<summary><b>Câu 15:</b> Functional interface là gì?</summary>
 
 Là interface có đúng một phương thức trừu tượng, nên viết được bằng lambda. Có thể có thêm nhiều phương thức `default`, `static`.
 
 </details>
 
 <details>
-<summary><b>Câu 17:</b> <code>@FunctionalInterface</code> có bắt buộc không?</summary>
+<summary><b>Câu 16:</b> <code>@FunctionalInterface</code> có bắt buộc không?</summary>
 
 Không. Nó nhờ trình biên dịch kiểm tra, báo lỗi nếu có hơn một phương thức trừu tượng.
 
 </details>
 
 <details>
-<summary><b>Câu 18:</b> <code>Comparator</code> khai báo cả <code>compare</code> và <code>equals</code>, vì sao vẫn là functional interface?</summary>
+<summary><b>Câu 17:</b> <code>Comparator</code> khai báo cả <code>compare</code> và <code>equals</code>, vì sao vẫn là functional interface?</summary>
 
 Vì `equals` đã có sẵn trong `Object`, nên không được tính. Chỉ còn `compare` là phương thức trừu tượng.
 
 </details>
 
 <details>
-<summary><b>Câu 19:</b> Phân biệt <code>Predicate</code>, <code>Function</code>, <code>Consumer</code>, <code>Supplier</code>.</summary>
+<summary><b>Câu 18:</b> Phân biệt <code>Predicate</code>, <code>Function</code>, <code>Consumer</code>, <code>Supplier</code>.</summary>
 
 `Predicate<T>` nhận T trả về boolean. `Function<T, R>` nhận T trả về R. `Consumer<T>` nhận T, không trả về. `Supplier<T>` không nhận gì, trả về T.
 
 </details>
 
 <details>
-<summary><b>Câu 20:</b> Từ khóa <code>this</code> trong lambda và trong lớp vô danh khác nhau thế nào?</summary>
+<summary><b>Câu 19:</b> Từ khóa <code>this</code> trong lambda và trong lớp vô danh khác nhau thế nào?</summary>
 
 Trong lớp vô danh, `this` là đối tượng của lớp vô danh. Trong lambda, `this` là đối tượng của lớp bao quanh.
 
@@ -1751,35 +1804,35 @@ Trong lớp vô danh, `this` là đối tượng của lớp vô danh. Trong lam
 ### Comparable và Comparator
 
 <details>
-<summary><b>Câu 21:</b> Phân biệt <code>Comparable</code> và <code>Comparator</code>.</summary>
+<summary><b>Câu 20:</b> Phân biệt <code>Comparable</code> và <code>Comparator</code>.</summary>
 
 `Comparable` nằm trong lớp, có `compareTo(T other)`, định nghĩa một thứ tự tự nhiên. `Comparator` nằm ngoài lớp, có `compare(a, b)`, tạo được nhiều cách sắp xếp mà không sửa lớp.
 
 </details>
 
 <details>
-<summary><b>Câu 22:</b> <code>compareTo</code> trả về số âm, 0, số dương nghĩa là gì?</summary>
+<summary><b>Câu 21:</b> <code>compareTo</code> trả về số âm, 0, số dương nghĩa là gì?</summary>
 
 Số âm: đối tượng hiện tại đứng trước. 0: ngang nhau. Số dương: đứng sau.
 
 </details>
 
 <details>
-<summary><b>Câu 23:</b> Vì sao không nên viết <code>(a, b) -> a - b</code>?</summary>
+<summary><b>Câu 22:</b> Vì sao không nên viết <code>(a, b) -> a - b</code>?</summary>
 
 Phép trừ có thể tràn số, ví dụ `Integer.MAX_VALUE - (-1)` ra số âm, làm sắp xếp sai. Dùng `Integer.compare(a, b)`.
 
 </details>
 
 <details>
-<summary><b>Câu 24:</b> Sắp xếp sinh viên theo điểm giảm dần, bằng điểm thì theo tên. Viết thế nào?</summary>
+<summary><b>Câu 23:</b> Sắp xếp sinh viên theo điểm giảm dần, bằng điểm thì theo tên. Viết thế nào?</summary>
 
 `list.sort(Comparator.comparingDouble(Student::score).reversed().thenComparing(Student::name));`
 
 </details>
 
 <details>
-<summary><b>Câu 25:</b> Thêm hai sinh viên bằng điểm vào <code>TreeSet</code> so sánh theo điểm thì chuyện gì xảy ra?</summary>
+<summary><b>Câu 24:</b> Thêm hai sinh viên bằng điểm vào <code>TreeSet</code> so sánh theo điểm thì chuyện gì xảy ra?</summary>
 
 Người thứ hai bị bỏ qua. `TreeSet` coi kết quả so sánh bằng 0 là trùng, không gọi `equals`. Thêm tiêu chí phụ bằng `thenComparing`.
 
@@ -1788,42 +1841,42 @@ Người thứ hai bị bỏ qua. `TreeSet` coi kết quả so sánh bằng 0 l�
 ### Thiết kế
 
 <details>
-<summary><b>Câu 26:</b> Marker interface là gì? Cho ví dụ.</summary>
+<summary><b>Câu 25:</b> Marker interface là gì? Cho ví dụ.</summary>
 
 Là interface không có phương thức nào, chỉ để đánh dấu. Ví dụ `Serializable`, `Cloneable`. Ngày nay thường thay bằng annotation, nhưng marker interface có lợi thế là một kiểu nên trình biên dịch kiểm tra được.
 
 </details>
 
 <details>
-<summary><b>Câu 27:</b> Interface Segregation Principle nói gì?</summary>
+<summary><b>Câu 26:</b> Interface Segregation Principle nói gì?</summary>
 
 Đừng bắt lớp phụ thuộc vào phương thức nó không dùng. Interface lớn nên tách thành nhiều interface nhỏ, mỗi cái một vai trò. Dấu hiệu cần tách là lớp phải để trống hoặc ném `UnsupportedOperationException`.
 
 </details>
 
 <details>
-<summary><b>Câu 28:</b> Cần thêm phương thức vào interface đang được 20 lớp cài đặt. Làm thế nào?</summary>
+<summary><b>Câu 27:</b> Cần thêm phương thức vào interface đang được 20 lớp cài đặt. Làm thế nào?</summary>
 
 Thêm dưới dạng `default` với cách làm hợp lý mặc định, lớp nào cần thì ghi đè. Nếu không có mặc định hợp lý thì tạo interface mới kế thừa interface cũ.
 
 </details>
 
 <details>
-<summary><b>Câu 29:</b> Vì sao service trong Spring thường có interface?</summary>
+<summary><b>Câu 28:</b> Vì sao service trong Spring thường có interface?</summary>
 
 Để nơi dùng chỉ phụ thuộc vào hợp đồng, thay được phần cài đặt và đưa bản giả vào khi test. Nếu chỉ có một cách cài đặt và không có nhu cầu đó thì không bắt buộc.
 
 </details>
 
 <details>
-<summary><b>Câu 30:</b> <code>UserRepository extends JpaRepository&lt;User, Long&gt;</code> không có lớp cài đặt nào, vì sao vẫn chạy?</summary>
+<summary><b>Câu 29:</b> <code>UserRepository extends JpaRepository&lt;User, Long&gt;</code> không có lớp cài đặt nào, vì sao vẫn chạy?</summary>
 
 Vì Spring Data tự tạo một lớp cài đặt interface đó khi ứng dụng khởi động, rồi đưa đối tượng của lớp đó vào nơi cần.
 
 </details>
 
 <details>
-<summary><b>Câu 31:</b> Khi nào không cần tạo interface?</summary>
+<summary><b>Câu 30:</b> Khi nào không cần tạo interface?</summary>
 
 Với lớp chỉ chứa dữ liệu, lớp tiện ích toàn `static`, hoặc khi chỉ có một cách cài đặt và không có lý do thay đổi. Cần thì tách ra sau, IDE hỗ trợ sẵn.
 
@@ -1831,4 +1884,5 @@ Với lớp chỉ chứa dữ liệu, lớp tiện ích toàn `static`, hoặc k
 
 ---
 
-<p align="right"><a href="#interface-trong-java">Về đầu trang</a></p>
+| [« Bài 7: Lớp trừu tượng](./07-abstract-class.md) | [Về đầu trang](#bài-8-giao-diện-interface) | [Bài 9: Tính trừu tượng »](./09-abstraction.md) |
+| :--- | :---: | ---: |

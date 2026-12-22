@@ -1,8 +1,8 @@
-# Sắp xếp và nhóm dữ liệu trong SQL (MySQL)
+# Bài 4: Sắp xếp và gom nhóm dữ liệu (Sorting and Grouping)
 
-> **SESSION 4 · Database · ORDER BY, GROUP BY, HAVING**
+> **Database · SQL · Bài 4/8**
 >
-> Bài này bám theo **Slide B9**, nối tiếp [bài 3 về hàm và phép toán tập hợp](./03-sql-functions-and-set-operations.md). Nội dung gồm: sắp xếp kết quả bằng `ORDER BY`, lấy một phần kết quả bằng `LIMIT`, `OFFSET`, gom dữ liệu thành nhóm để thống kê bằng `GROUP BY`, lọc nhóm bằng `HAVING`, và **thứ tự thực thi** của câu lệnh SQL, chìa khóa để hiểu vì sao câu này chạy được còn câu kia báo lỗi. Bài tiếp theo: [Kết hợp nhiều bảng với JOIN](./05-sql-join.md).
+> Bài này nối tiếp [bài 3 về hàm và phép toán tập hợp](./03-functions-and-set-operations.md). Nội dung gồm: sắp xếp kết quả bằng `ORDER BY`, lấy một phần kết quả bằng `LIMIT`, `OFFSET`, gom dữ liệu thành nhóm để thống kê bằng `GROUP BY`, lọc nhóm bằng `HAVING`, và **thứ tự thực thi** của câu lệnh SQL, chìa khóa để hiểu vì sao câu này chạy được còn câu kia báo lỗi. Bài tiếp theo: [Kết hợp nhiều bảng với JOIN](./05-joins.md).
 
 **Sau bài này bạn sẽ nắm được:**
 
@@ -44,7 +44,6 @@ mindmap
 > 1. Chạy script ở [mục 1](#1-chuẩn-bị-dữ-liệu). Bài này chỉ đọc dữ liệu, không sửa gì, nên chạy script một lần là đủ.
 > 2. Phần khó nhất là `GROUP BY`. Khi dạy, hãy viết 5 dòng của bảng `employees` ra giấy, **xếp chung các dòng cùng phòng ban thành từng chồng**, rồi hỏi "mỗi chồng còn lại một dòng thì cột lương ghi số nào?". Tự trả lời được câu đó là hiểu lỗi `1055`.
 > 3. Học thuộc [thứ tự thực thi ở mục 5](#5-thứ-tự-thực-thi-câu-lệnh-sql). Hầu hết câu hỏi "vì sao báo lỗi" trong bài đều trả lời được từ thứ tự này.
-> 4. Các khung **"So với slide"** chỉ ra chỗ slide viết chưa chính xác hoặc cần bổ sung.
 
 > [!NOTE]
 > Mọi câu lệnh và kết quả trong bài đã được chạy thật trên **MySQL 8.0.46** với cấu hình mặc định. Nếu câu truy vấn không có `ORDER BY`, thứ tự dòng trên máy bạn có thể khác nhưng tập các dòng thì giống.
@@ -52,6 +51,8 @@ mindmap
 ---
 
 ## Mục lục
+
+**[Trước khi bắt đầu: câu chuyện, từ mới, nên đọc gì trước](#trước-khi-bắt-đầu)**
 
 1. [Chuẩn bị dữ liệu](#1-chuẩn-bị-dữ-liệu)
 2. [Sắp xếp với ORDER BY](#2-sắp-xếp-với-order-by)
@@ -66,6 +67,46 @@ mindmap
 
 ---
 
+## Trước khi bắt đầu
+
+### Câu chuyện mở đầu
+
+Cuối tháng, chị chủ ba chi nhánh đưa bạn một xấp 300 tờ hóa đơn và hỏi: *"Mỗi chi nhánh bán được bao nhiêu? Chi nhánh nào trên 50 triệu? Xếp từ cao xuống thấp giúp chị."*
+
+Bạn sẽ làm gì? Chắc chắn là **chia hóa đơn thành ba chồng** theo chi nhánh, **cộng** từng chồng, **bỏ** chồng nào dưới 50 triệu, rồi **xếp** các con số theo thứ tự.
+
+Bốn việc đó chính là `GROUP BY`, `SUM`, `HAVING` và `ORDER BY`. Bạn vốn đã biết làm, bài này chỉ dạy cách nói cho MySQL hiểu.
+
+![Xấp hóa đơn lộn xộn được chia vào ba khay theo chi nhánh rồi cộng từng khay](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/04-story.png)
+
+### Từ mới trong bài
+
+Chưa cần học thuộc. Khi đọc gặp từ lạ thì quay lại đây tra:
+
+| Từ | Nghĩa đơn giản | Giống như trong đời thường |
+| :--- | :--- | :--- |
+| **Sắp xếp (`ORDER BY`)** | Quyết định dòng nào đứng trước | Xếp hàng theo chiều cao |
+| **Tăng dần / giảm dần (`ASC` / `DESC`)** | Từ nhỏ tới lớn / từ lớn tới nhỏ | Bảng xếp hạng là giảm dần |
+| **Gom nhóm (`GROUP BY`)** | Chia các dòng thành từng chồng theo một tiêu chí | Chia hóa đơn theo chi nhánh |
+| **Lọc nhóm (`HAVING`)** | Bỏ những **chồng** không đạt | Bỏ chi nhánh dưới 50 triệu |
+| **Lọc dòng (`WHERE`)** | Bỏ những **tờ** không đạt, trước khi chia chồng | Bỏ hóa đơn đã hủy |
+| **Phân trang (`LIMIT`, `OFFSET`)** | Mỗi lần chỉ lấy một phần | Trang 1, trang 2 của Google |
+| **Thứ tự thực thi** | Thứ tự MySQL làm việc, khác thứ tự bạn viết | Công thức ghi món, bếp nấu theo trình tự riêng |
+
+### Nên đọc mục nào trước?
+
+Bài khá dài, **không cần đọc hết trong một lần**:
+
+| Lượt đọc | Các mục | Đọc xong bạn sẽ |
+| :--- | :--- | :--- |
+| **Lần đầu** | 1, 2.1, 2.2, 2.7, 3.1 đến 3.3, 4.1, 4.2 | Sắp xếp, đếm theo nhóm, lọc nhóm |
+| **Lần hai** | 2.3 đến 2.6, 3.4 đến 3.6, 4.3, 4.4, 5 | Hiểu thứ tự thực thi, hết sợ lỗi 1055 |
+| **Khi ôn phỏng vấn** | 2.8, 2.9, 3.7, 3.8, 4.5, 6 | Bài toán thực tế |
+
+Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+---
+
 ## 1. Chuẩn bị dữ liệu
 
 Bài dùng một CSDL mới tên `company`, gồm sáu bảng. Trừ `orders` có khóa ngoại tới `customers`, các bảng còn lại độc lập với nhau, mỗi bảng phục vụ một nhóm ví dụ:
@@ -75,7 +116,7 @@ Bài dùng một CSDL mới tên `company`, gồm sáu bảng. Trừ `orders` c�
 | `customers` | 9 | Sắp xếp theo cột, theo `CASE` |
 | `orders` | 8 | Sắp xếp và gom nhóm theo ngày |
 | `products` | 12 | Sắp xếp theo giá sau giảm, `LIMIT`, `OFFSET` |
-| `instructor` | 13 | `GROUP BY` cơ bản (cùng dữ liệu giảng viên của [bài 1](./01-sql-basic.md#2-dữ-liệu-mẫu-dùng-trong-bài)) |
+| `instructor` | 13 | `GROUP BY` cơ bản (cùng dữ liệu giảng viên của [bài 1](./01-fundamentals.md#2-dữ-liệu-mẫu-dùng-trong-bài)) |
 | `employees` | 39 | `GROUP BY` nhiều cột, `HAVING`, thứ tự thực thi |
 | `bikes` | 8 | Ví dụ tổng hợp cuối bài |
 
@@ -243,7 +284,7 @@ INSERT INTO bikes (bike_number, start_time, end_time) VALUES
 </details>
 
 > [!NOTE]
-> **So với slide:** slide chỉ cho câu lệnh, hầu như không cho dữ liệu, nên tài liệu tự đặt dữ liệu để **mọi ví dụ đều có kết quả**. Năm dòng đầu của `employees` (Alice, Bob, Charlie, David, Emma) lấy đúng theo slide 11. Tên bảng, tên cột viết thường và nối bằng dấu gạch dưới cho thống nhất với các bài trước (`CustomerName` thành `customer_name`).
+> Dữ liệu được chọn để **mọi ví dụ đều có kết quả** và đủ nhỏ để bạn tự nhẩm được. Vài chi tiết được cài sẵn vì hay gây nhầm: hai người lương bằng nhau (Alice, Victor), một người chưa có lương (Nina, `NULL`).
 
 ---
 
@@ -269,7 +310,7 @@ ORDER BY column1 [ASC|DESC], column2 [ASC|DESC], ...;
 
 `ORDER BY` chỉ ảnh hưởng tới **kết quả hiển thị**, không làm thay đổi cách dữ liệu nằm trong bảng.
 
-**Ví dụ (slide):** sắp xếp khách hàng theo tên, tăng dần.
+**Ví dụ:** sắp xếp khách hàng theo tên, tăng dần.
 
 ```sql
 SELECT customer_id, customer_name, country
@@ -298,7 +339,7 @@ ORDER BY customer_name;
 
 ### 2.2. Sắp xếp theo nhiều cột
 
-**Ví dụ (slide):** sắp xếp theo quốc gia tăng dần, trong cùng quốc gia thì theo tên giảm dần.
+**Ví dụ:** sắp xếp theo quốc gia tăng dần, trong cùng quốc gia thì theo tên giảm dần.
 
 ```sql
 SELECT customer_name, country
@@ -325,7 +366,7 @@ ORDER BY country ASC, customer_name DESC;
 9 rows in set
 ```
 
-![Cột thứ hai chỉ quyết định thứ tự của các dòng bằng nhau ở cột thứ nhất](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-order-by-multi.png)
+![Cột thứ hai chỉ quyết định thứ tự của các dòng bằng nhau ở cột thứ nhất](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/04-order-by-multi.png)
 
 **Giải thích:**
 
@@ -339,7 +380,7 @@ Cột dùng để sắp xếp **không bắt buộc phải có trong `SELECT`**:
 
 Sau `ORDER BY` có thể là một biểu thức hoặc một hàm. MySQL tính giá trị đó cho từng dòng rồi xếp theo.
 
-**Ví dụ (slide):** sắp xếp theo chiều dài tên.
+**Ví dụ:** sắp xếp theo chiều dài tên.
 
 ```sql
 SELECT customer_name, city,
@@ -369,9 +410,9 @@ ORDER BY CHAR_LENGTH(customer_name), customer_id;
 ```
 
 > [!NOTE]
-> **So với slide:** slide dùng `ORDER BY LENGTH(CustomerName)`. `LENGTH` đếm **byte**, nên với `Phở Hà Nội` (10 ký tự nhưng 15 byte) nó sẽ xếp ngang hàng với `Around the Horn` (15 ký tự). Dữ liệu có tiếng Việt thì phải dùng `CHAR_LENGTH`, xem lại ở [bài 3, mục 4.3](./03-sql-functions-and-set-operations.md#43-length-đếm-byte-char_length-đếm-ký-tự).
+> `ORDER BY LENGTH(customer_name)` là lỗi dễ mắc với dữ liệu tiếng Việt. `LENGTH` đếm **byte**, nên với `Phở Hà Nội` (10 ký tự nhưng 15 byte) nó sẽ xếp ngang hàng với `Around the Horn` (15 ký tự). Phải dùng `CHAR_LENGTH`, xem lại ở [bài 3, mục 4.3](./03-functions-and-set-operations.md#43-length-đếm-byte-char_length-đếm-ký-tự).
 
-**Ví dụ (slide):** sắp xếp đơn hàng theo năm rồi theo tháng của ngày đặt.
+**Ví dụ:** sắp xếp đơn hàng theo năm rồi theo tháng của ngày đặt.
 
 ```sql
 SELECT order_id, customer_id, order_date
@@ -401,7 +442,7 @@ ORDER BY YEAR(order_date), MONTH(order_date);
 
 ### 2.4. Sắp xếp theo bí danh
 
-**Ví dụ (slide):** sắp xếp sản phẩm theo giá sau khi giảm. Cột `discount` là phần trăm giảm, nên giá cuối bằng `price * (1 - discount / 100)`. Laptop giá 1200 giảm 10% còn `1200 * 0.9 = 1080`.
+**Ví dụ:** sắp xếp sản phẩm theo giá sau khi giảm. Cột `discount` là phần trăm giảm, nên giá cuối bằng `price * (1 - discount / 100)`. Laptop giá 1200 giảm 10% còn `1200 * 0.9 = 1080`.
 
 ```sql
 SELECT id, name, price, discount,
@@ -474,7 +515,7 @@ ORDER BY city IS NULL, city;
 
 Có những thứ tự không theo bảng chữ cái, cũng không theo số, ví dụ khách VIP trước, khách thường sau, còn lại cuối cùng. Ta dùng `CASE` để **đổi mỗi loại thành một con số**, rồi sắp xếp theo con số đó.
 
-**Ví dụ (slide):**
+**Ví dụ:**
 
 ```sql
 SELECT customer_name, customer_type,
@@ -506,7 +547,7 @@ ORDER BY customer_rank, customer_name;
 9 rows in set
 ```
 
-![CASE đổi loại khách thành số thứ hạng, ORDER BY xếp theo số đó](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-order-by-case.png)
+![CASE đổi loại khách thành số thứ hạng, ORDER BY xếp theo số đó](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/04-order-by-case.png)
 
 - Trong cùng một hạng, khách được xếp theo tên nhờ cột thứ hai `customer_name`.
 - `K2 Outdoor` có `customer_type` là `NULL`, không bằng `VIP` cũng không bằng `Regular` nên rơi vào `ELSE`, hạng 3.
@@ -517,7 +558,7 @@ ORDER BY customer_rank, customer_name;
 
 `LIMIT n` chỉ lấy `n` dòng đầu của kết quả. Kết hợp với `ORDER BY` thì được **top N**.
 
-**Ví dụ (slide):** lấy 5 sản phẩm có giá cao nhất.
+**Ví dụ:** lấy 5 sản phẩm có giá cao nhất.
 
 ```sql
 SELECT id, name, price
@@ -541,7 +582,7 @@ LIMIT 5;
 5 rows in set
 ```
 
-`OFFSET m` nghĩa là **bỏ qua `m` dòng đầu** rồi mới lấy. **Ví dụ (slide):** lấy sản phẩm có giá cao thứ 6 đến thứ 10.
+`OFFSET m` nghĩa là **bỏ qua `m` dòng đầu** rồi mới lấy. **Ví dụ:** lấy sản phẩm có giá cao thứ 6 đến thứ 10.
 
 ```sql
 SELECT id, name, price
@@ -565,7 +606,7 @@ LIMIT 5 OFFSET 5;
 5 rows in set
 ```
 
-![LIMIT 5 lấy năm dòng đầu, LIMIT 5 OFFSET 5 bỏ năm dòng đầu rồi lấy năm dòng tiếp theo](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-limit-offset.png)
+![LIMIT 5 lấy năm dòng đầu, LIMIT 5 OFFSET 5 bỏ năm dòng đầu rồi lấy năm dòng tiếp theo](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/04-limit-offset.png)
 
 **Phân trang** trên web chính là cách này. Trang thứ `page` (tính từ 1), mỗi trang `size` dòng:
 
@@ -629,7 +670,9 @@ WHERE price = (SELECT MIN(price) FROM products);
 
 ### 2.8. Sắp xếp theo vị trí cột
 
-**Ví dụ (slide):** `ORDER BY 3` nghĩa là sắp xếp theo **cột thứ 3 trong `SELECT`**, ở đây là `country`.
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
+**Ví dụ:** `ORDER BY 3` nghĩa là sắp xếp theo **cột thứ 3 trong `SELECT`**, ở đây là `country`.
 
 ```sql
 SELECT customer_id, customer_name, country
@@ -673,6 +716,8 @@ ERROR 1054 (42S22): Unknown column '4' in 'order clause'
 > Cách này tiện khi gõ nhanh để xem thử, nhưng **không nên dùng trong code thật**. Ai đó thêm một cột vào giữa `SELECT` là thứ tự sắp xếp âm thầm đổi sang cột khác mà không có lỗi nào. Hãy viết tên cột.
 
 ### 2.9. Sắp xếp chuỗi: hai điều dễ bất ngờ
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 **1. Số lưu dưới dạng chuỗi bị xếp sai.** Nếu cột kiểu `VARCHAR` chứa `'9'`, `'10'`, `'100'`, MySQL so từng ký tự từ trái qua, nên `'10'` đứng trước `'9'` (vì `1` nhỏ hơn `9`):
 
@@ -741,11 +786,11 @@ Bảng thứ hai mới đúng thứ tự tiếng Việt: `Dung`, `Duy` rồi m�
 
 ### 3.1. GROUP BY giải quyết vấn đề gì?
 
-Ở [bài 2](./02-sql-data-manipulation.md#5-hàm-gộp-aggregation), hàm gộp biến **cả bảng** thành một con số: `SELECT COUNT(*) FROM instructor;` cho biết trường có 13 giảng viên. Nhưng câu hỏi thực tế thường là "**mỗi khoa** có bao nhiêu giảng viên?". Chữ "mỗi" chính là dấu hiệu cần `GROUP BY`.
+Ở [bài 2](./02-data-manipulation.md#5-hàm-gộp-aggregation), hàm gộp biến **cả bảng** thành một con số: `SELECT COUNT(*) FROM instructor;` cho biết trường có 13 giảng viên. Nhưng câu hỏi thực tế thường là "**mỗi khoa** có bao nhiêu giảng viên?". Chữ "mỗi" chính là dấu hiệu cần `GROUP BY`.
 
 `GROUP BY` **gom các dòng có cùng giá trị vào một nhóm**, rồi hàm gộp tính riêng cho từng nhóm. **Mỗi nhóm cho ra đúng một dòng** kết quả.
 
-**Ví dụ (slide):** đếm số giảng viên của mỗi khoa.
+**Ví dụ:** đếm số giảng viên của mỗi khoa.
 
 ```sql
 SELECT dept_name, COUNT(*) AS counter
@@ -769,7 +814,7 @@ GROUP BY dept_name;
 6 rows in set
 ```
 
-**Ví dụ (slide):** tính tổng lương giảng viên của mỗi khoa.
+**Ví dụ:** tính tổng lương giảng viên của mỗi khoa.
 
 ```sql
 SELECT dept_name, SUM(salary) AS total
@@ -794,7 +839,7 @@ ORDER BY total DESC;
 6 rows in set
 ```
 
-![GROUP BY gom 13 giảng viên thành 6 nhóm theo khoa, mỗi nhóm còn một dòng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-group-by.png)
+![GROUP BY gom 13 giảng viên thành 6 nhóm theo khoa, mỗi nhóm còn một dòng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/04-group-by.png)
 
 **MySQL làm hai bước:**
 
@@ -802,9 +847,9 @@ ORDER BY total DESC;
 2. **Tính:** với mỗi nhóm, `COUNT(*)` đếm số dòng, `SUM(salary)` cộng cột lương của riêng nhóm đó.
 
 > [!NOTE]
-> **So với slide:**
-> - Hình kết quả ở slide 9 được xếp theo tổng lương giảm dần, nhưng câu lệnh trong slide **không có `ORDER BY`**. Muốn chắc chắn ra thứ tự đó phải thêm `ORDER BY total DESC` như trên. MySQL 5.7 trở về trước tự sắp xếp theo cột `GROUP BY`, nhưng **MySQL 8 đã bỏ hành vi này**.
-> - Slide ra 65050000 ở Khoa Khoa học Dữ liệu và 58100000 ở Khoa An toàn Thông tin, vì trước đó đã chạy câu `UPDATE` tăng 50.000 cho các giảng viên có `id > 10` ([bài 2, mục 3.2](./02-sql-data-manipulation.md#32-update)). Tài liệu dùng dữ liệu gốc.
+> **Hai điều cần để ý:**
+> - `GROUP BY` **không sắp xếp** kết quả. Muốn chắc chắn khoa có tổng lương cao đứng trước thì phải thêm `ORDER BY total DESC` như trên. MySQL 5.7 trở về trước tự sắp xếp theo cột `GROUP BY`, nhưng **MySQL 8 đã bỏ hành vi này**.
+> - Nếu bạn ra số hơi khác (65050000 và 58100000), đó là do đã chạy câu `UPDATE` tăng 50.000 cho các giảng viên có `id > 10` ở [bài 2, mục 3.2](./02-data-manipulation.md#32-update). Chạy lại script bài 1 để về dữ liệu gốc.
 
 ### 3.2. Dùng nhiều hàm gộp cùng lúc
 
@@ -878,7 +923,7 @@ GROUP BY department;
 5 rows in set
 ```
 
-Phòng `Marketing` chỉ còn đếm được một người. Nếu một phòng **không còn dòng nào** sau `WHERE` thì phòng đó **biến mất hẳn** khỏi kết quả, chứ không hiện với số 0, vì không có dòng nào để tạo nên nhóm. (Ở đây nhóm `NULL` đã biến mất vì Max chỉ có lương 3500.) Muốn giữ lại phòng có số 0, chuyển điều kiện vào trong hàm gộp bằng `SUM(CASE WHEN ...)` như ở [bài 3, mục 2.4](./03-sql-functions-and-set-operations.md#24-case-không-chỉ-nằm-trong-select):
+Phòng `Marketing` chỉ còn đếm được một người. Nếu một phòng **không còn dòng nào** sau `WHERE` thì phòng đó **biến mất hẳn** khỏi kết quả, chứ không hiện với số 0, vì không có dòng nào để tạo nên nhóm. (Ở đây nhóm `NULL` đã biến mất vì Max chỉ có lương 3500.) Muốn giữ lại phòng có số 0, chuyển điều kiện vào trong hàm gộp bằng `SUM(CASE WHEN ...)` như ở [bài 3, mục 2.4](./03-functions-and-set-operations.md#24-case-không-chỉ-nằm-trong-select):
 
 ```sql
 SELECT department,
@@ -910,7 +955,7 @@ Nếu dùng `WHERE salary > 8000` thì chỉ còn lại mỗi dòng `IT`.
 
 Khi `GROUP BY` có nhiều cột, hai dòng chỉ vào cùng một nhóm nếu **tất cả** các cột đó đều giống nhau.
 
-**Ví dụ (slide):** đếm số nhân viên theo từng phòng ban **và** từng chức vụ. Dùng năm nhân viên đầu tiên cho giống slide:
+**Ví dụ:** đếm số nhân viên theo từng phòng ban **và** từng chức vụ. Chỉ lấy năm nhân viên đầu tiên cho dễ nhìn:
 
 ```sql
 SELECT department, position, COUNT(*) AS total_employees
@@ -934,14 +979,14 @@ ORDER BY department ASC, total_employees DESC;
 4 rows in set
 ```
 
-![Gom theo cặp department và position: 5 dòng thành 4 nhóm](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-group-by-multi.png)
+![Gom theo cặp department và position: 5 dòng thành 4 nhóm](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/04-group-by-multi.png)
 
 **Giải thích:**
 
 - Các nhóm là những **cặp** giá trị khác nhau: `(HR, Manager)`, `(HR, Staff)`, `(IT, Manager)`, `(IT, Staff)`. Chỉ David và Emma giống nhau ở cả hai cột nên cùng nhóm.
 - Thêm cột vào `GROUP BY` thì nhóm bị **chia nhỏ hơn**, số dòng kết quả tăng lên hoặc giữ nguyên, không bao giờ giảm.
 - Thứ tự cột trong `GROUP BY` **không ảnh hưởng** tới kết quả: `GROUP BY position, department` cho cùng các nhóm. Muốn đổi thứ tự hiển thị thì dùng `ORDER BY`.
-- Phần `ORDER BY` ở slide đang bị để trong chú thích `--`. Ở đây bỏ dấu chú thích để thấy tác dụng: trong phòng `IT`, `Staff` có 2 người nên đứng trước `Manager`.
+- Trong cùng phòng, `ORDER BY` xếp nhóm đông người trước: ở phòng `IT`, `Staff` có 2 người nên đứng trước `Manager`.
 
 ### 3.5. Gom nhóm theo biểu thức
 
@@ -975,7 +1020,7 @@ ORDER BY y, m;
 
 ### 3.6. Lỗi only_full_group_by
 
-Đây là lỗi mà hầu như ai học `GROUP BY` cũng gặp. **Ví dụ (slide):** lấy phòng ban kèm lương.
+Đây là lỗi mà hầu như ai học `GROUP BY` cũng gặp. **Ví dụ:** lấy phòng ban kèm lương.
 
 ```sql
 SELECT department, salary
@@ -989,7 +1034,7 @@ ERROR 1055 (42000): Expression #2 of SELECT list is not in GROUP BY clause and c
 
 **Vì sao lỗi?** Mỗi nhóm chỉ còn **một dòng**. Phòng `HR` có các mức lương 7000, 5000, 2800 và `NULL`. Cột `salary` của dòng `HR` phải ghi số nào? Không có câu trả lời, nên MySQL từ chối.
 
-![Một nhóm có nhiều mức lương, không biết ghi số nào vào một dòng kết quả](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-group-by-error.png)
+![Một nhóm có nhiều mức lương, không biết ghi số nào vào một dòng kết quả](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/04-group-by-error.png)
 
 > [!IMPORTANT]
 > **Quy tắc:** khi có `GROUP BY`, mỗi cột trong `SELECT` phải **nằm trong `GROUP BY`**, hoặc **nằm trong một hàm gộp** (`SUM`, `COUNT`, `AVG`, `MIN`, `MAX`...).
@@ -1003,7 +1048,7 @@ Cách sửa tùy vào điều bạn thật sự muốn hỏi:
 | Các mức lương khác nhau trong mỗi phòng | `SELECT department, salary ... GROUP BY department, salary` |
 | Danh sách tên trong mỗi phòng | `SELECT department, GROUP_CONCAT(employee_name) ... GROUP BY department` |
 
-**Cách đúng (slide):**
+**Cách đúng:**
 
 ```sql
 SELECT department, AVG(salary) AS avg_salary
@@ -1050,12 +1095,14 @@ GROUP BY department;
 ```
 
 > [!NOTE]
-> **So với slide:** quy tắc của slide có một ngoại lệ. Nếu gom theo **khóa chính** thì được phép lấy các cột khác của bảng đó, vì mỗi khóa chính chỉ ứng với một dòng nên giá trị là duy nhất. `SELECT id, employee_name, COUNT(*) FROM employees GROUP BY id;` chạy bình thường. Trường hợp này hay gặp khi nối hai bảng.
+> Quy tắc này có một ngoại lệ. Nếu gom theo **khóa chính** thì được phép lấy các cột khác của bảng đó, vì mỗi khóa chính chỉ ứng với một dòng nên giá trị là duy nhất. `SELECT id, employee_name, COUNT(*) FROM employees GROUP BY id;` chạy bình thường. Trường hợp này hay gặp khi nối hai bảng.
 
 > [!CAUTION]
 > Trên mạng có nhiều hướng dẫn "sửa" lỗi này bằng cách **tắt chế độ `ONLY_FULL_GROUP_BY`** trong `sql_mode`. Đừng làm vậy: câu lệnh hết báo lỗi nhưng MySQL sẽ lấy **đại một giá trị** trong nhóm, tức là đổi lỗi rõ ràng thành số liệu sai âm thầm. Hãy sửa câu truy vấn.
 
 ### 3.7. GROUP BY khác DISTINCT và ORDER BY thế nào?
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 | | `DISTINCT` | `GROUP BY` | `ORDER BY` |
 | :--- | :--- | :--- | :--- |
@@ -1066,6 +1113,8 @@ GROUP BY department;
 `SELECT DISTINCT department FROM employees;` và `SELECT department FROM employees GROUP BY department;` cho cùng danh sách. Chỉ cần bỏ trùng thì dùng `DISTINCT` cho rõ ý, cần đếm hay tính tổng thì dùng `GROUP BY`.
 
 ### 3.8. Thêm dòng tổng cộng bằng WITH ROLLUP
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 Báo cáo thường có dòng "Tổng cộng" ở cuối. Thêm `WITH ROLLUP` sau `GROUP BY`:
 
@@ -1122,7 +1171,7 @@ HAVING condition;
 
 ### 4.2. Các ví dụ
 
-**Ví dụ (slide):** đếm số nhân viên từng phòng ban, chỉ lấy phòng có trên 5 nhân viên.
+**Ví dụ:** đếm số nhân viên từng phòng ban, chỉ lấy phòng có trên 5 nhân viên.
 
 ```sql
 SELECT department, COUNT(*) AS employee_count
@@ -1147,7 +1196,7 @@ HAVING employee_count > 5;
 
 `HR` (4 người) và nhóm `NULL` (1 người) bị loại.
 
-**Ví dụ (slide):** tính tổng lương từng phòng ban, lọc ra phòng có tổng lương trên 50.000.
+**Ví dụ:** tính tổng lương từng phòng ban, lọc ra phòng có tổng lương trên 50.000.
 
 ```sql
 SELECT department, SUM(salary) AS total_salary
@@ -1191,11 +1240,11 @@ HAVING COUNT(*) > 5 AND MIN(salary) >= 5000;
 ```
 
 > [!NOTE]
-> **So với slide:** slide dùng **bí danh** trong `HAVING` (`HAVING total_salary > 50000`). MySQL cho phép, nhưng đây là **phần mở rộng của MySQL**, PostgreSQL và SQL Server sẽ báo lỗi. Viết `HAVING SUM(salary) > 50000` thì chạy được ở mọi hệ quản trị, nên dùng cách này khi đi phỏng vấn.
+> MySQL cho phép dùng **bí danh** trong `HAVING` (`HAVING total_salary > 50000`), nhưng đây là **phần mở rộng của MySQL**, PostgreSQL và SQL Server sẽ báo lỗi. Viết `HAVING SUM(salary) > 50000` thì chạy được ở mọi hệ quản trị, nên dùng cách này khi đi phỏng vấn.
 
 ### 4.3. Kết hợp WHERE và HAVING
 
-**Ví dụ (slide):** tính lương trung bình của những nhân viên có lương trên 3000, chỉ giữ phòng ban có lương trung bình trên 5000. Câu này có **hai điều kiện ở hai tầng khác nhau**:
+**Ví dụ:** tính lương trung bình của những nhân viên có lương trên 3000, chỉ giữ phòng ban có lương trung bình trên 5000. Câu này có **hai điều kiện ở hai tầng khác nhau**:
 
 - "Nhân viên có lương trên 3000" nói về **từng người**, dùng `WHERE`.
 - "Phòng ban có lương trung bình trên 5000" nói về **cả nhóm**, dùng `HAVING`.
@@ -1242,12 +1291,12 @@ HAVING AVG(salary) > 5000;
 2 rows in set
 ```
 
-![Phòng HR: có WHERE thì trung bình 6000 được giữ, không có WHERE thì trung bình 4933 bị loại](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-where-vs-having.png)
+![Phòng HR: có WHERE thì trung bình 6000 được giữ, không có WHERE thì trung bình 4933 bị loại](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/04-where-vs-having.png)
 
 Với `HR`, `WHERE` loại Hannah (2800) và Nina (`NULL`) trước, còn lại 7000 và 5000 nên trung bình là 6000. Không có `WHERE` thì trung bình là (7000 + 5000 + 2800) / 3, khoảng 4933, không đạt.
 
 > [!NOTE]
-> **So với slide:** chú thích trong slide ghi "loại bỏ nhân viên có lương **dưới** 3000". Chính xác thì `salary > 3000` loại cả người có lương **đúng bằng** 3000 (như Oscar ở phòng Sales) và người có lương `NULL`.
+> `salary > 3000` loại cả người có lương **đúng bằng** 3000 (như Oscar ở phòng Sales) và người có lương `NULL`. Muốn giữ người lương đúng 3000 thì viết `>= 3000`.
 
 ### 4.4. So sánh WHERE và HAVING
 
@@ -1296,6 +1345,8 @@ Câu đầu tốt hơn: loại bớt dòng **trước** nên MySQL chỉ phải 
 
 ### 4.5. Ứng dụng: tìm dữ liệu bị trùng
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 Câu hỏi phỏng vấn rất phổ biến: tìm các giá trị xuất hiện nhiều hơn một lần. Gom theo cột cần kiểm tra, rồi giữ nhóm có trên một dòng:
 
 ```sql
@@ -1326,7 +1377,7 @@ Có hai người tên Kevin, một ở `Sales`, một ở `Marketing`. Cùng m�
 
 Ta **viết** `SELECT` đầu tiên, nhưng về mặt logic MySQL **xử lý** nó gần cuối. Hiểu thứ tự này là hiểu được phần lớn lỗi khi viết SQL.
 
-**Ví dụ (slide):** trong các nhân viên có lương trên 3000, tìm 3 phòng ban đông người nhất, chỉ xét phòng có trên 5 người.
+**Ví dụ:** trong các nhân viên có lương trên 3000, tìm 3 phòng ban đông người nhất, chỉ xét phòng có trên 5 người.
 
 ```sql
 SELECT department, COUNT(*) AS total_employees
@@ -1351,7 +1402,7 @@ LIMIT 3;
 3 rows in set
 ```
 
-![Dữ liệu đi qua từng bước: 39 dòng, 33 dòng, 6 nhóm, 4 nhóm, 3 dòng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-execution-order.png)
+![Dữ liệu đi qua từng bước: 39 dòng, 33 dòng, 6 nhóm, 4 nhóm, 3 dòng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/04-execution-order.png)
 
 | Bước | Mệnh đề | Làm gì | Còn lại |
 | :---: | :--- | :--- | :--- |
@@ -1426,6 +1477,8 @@ Cùng bí danh `final_price`, `ORDER BY` lại dùng được vì chạy **sau**
 
 ## 6. Ví dụ thực tế: lần cuối mỗi xe được sử dụng
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 ### 6.1. Đề bài
 
 > Tìm **lần cuối cùng mỗi xe được sử dụng**, tức là `end_time` lớn nhất của từng `bike_number`. Kết quả sắp xếp theo thứ tự xe được sử dụng gần nhất.
@@ -1485,7 +1538,7 @@ ORDER BY end_time DESC;
 4 rows in set
 ```
 
-![Gom các chuyến theo xe, lấy end_time lớn nhất, rồi xếp giảm dần](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-bikes-last-use.png)
+![Gom các chuyến theo xe, lấy end_time lớn nhất, rồi xếp giảm dần](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/04-bikes-last-use.png)
 
 **Giải thích:**
 
@@ -1494,7 +1547,7 @@ ORDER BY end_time DESC;
 - `W004` chỉ có một chuyến và chưa trả, nên `MAX` của nhóm toàn `NULL` là `NULL`, xếp giảm dần thì đứng cuối. Đề chỉ muốn các xe đã có lần trả thì thêm `WHERE end_time IS NOT NULL`.
 
 > [!NOTE]
-> **So với slide:** slide viết `ORDER BY max(end_time) DESC`, kết quả giống hệt. Slide cũng đặt bí danh `end_time` **trùng tên** cột gốc và bỏ chữ `AS`. Chạy được, nhưng dễ gây hiểu nhầm trong câu dài, nên đặt tên khác như `last_used_at`.
+> Đừng đặt bí danh **trùng tên** cột gốc, ví dụ `MAX(end_time) AS end_time`. Câu lệnh vẫn chạy được, nhưng đọc câu dài rất dễ nhầm đang nói về cột nào. Đặt tên khác như `last_used_at` thì rõ hơn.
 
 ### 6.3. Mở rộng: lấy cả thông tin của chuyến cuối
 
@@ -1526,7 +1579,7 @@ ORDER BY b.end_time DESC;
 
 - Truy vấn con trong `FROM` cho biết **mỗi xe trả lần cuối lúc nào**. Nối theo cả hai cột `bike_number` và thời gian để tìm lại đúng dòng của chuyến đó.
 - `W004` không còn xuất hiện vì `NULL = NULL` không đúng, nên không nối được.
-- Mẫu "tìm **dòng** có giá trị lớn nhất của **mỗi nhóm**" (greatest per group) rất hay gặp khi phỏng vấn: nhân viên lương cao nhất mỗi phòng, đơn hàng mới nhất của mỗi khách. `JOIN` được học kỹ ở [bài 5](./05-sql-join.md), còn truy vấn con ở [bài 6](./06-sql-subquery.md).
+- Mẫu "tìm **dòng** có giá trị lớn nhất của **mỗi nhóm**" (greatest per group) rất hay gặp khi phỏng vấn: nhân viên lương cao nhất mỗi phòng, đơn hàng mới nhất của mỗi khách. `JOIN` được học kỹ ở [bài 5](./05-joins.md), còn truy vấn con ở [bài 6](./06-subqueries.md).
 
 ---
 
@@ -1742,49 +1795,42 @@ Vì mỗi phòng ban chỉ còn một dòng, trong khi phòng có nhiều mức 
 </details>
 
 <details>
-<summary><b>Câu 16:</b> Có nên tắt <code>ONLY_FULL_GROUP_BY</code> để hết lỗi 1055 không?</summary>
-
-Không nên. Tắt đi thì MySQL lấy đại một giá trị trong nhóm, câu lệnh chạy được nhưng số liệu có thể sai mà không ai biết. Lỗi 1055 đang báo rằng câu hỏi chưa rõ, cần sửa câu truy vấn.
-
-</details>
-
-<details>
-<summary><b>Câu 17:</b> <code>GROUP BY department, position</code> gom các dòng thế nào? Đổi chỗ hai cột có làm kết quả khác đi không?</summary>
+<summary><b>Câu 16:</b> <code>GROUP BY department, position</code> gom các dòng thế nào? Đổi chỗ hai cột có làm kết quả khác đi không?</summary>
 
 Hai dòng chỉ cùng nhóm khi giống nhau ở cả hai cột, tức là mỗi cặp (phòng ban, chức vụ) là một nhóm. Đổi chỗ hai cột vẫn ra cùng các nhóm và cùng số liệu, chỉ có thể khác thứ tự dòng.
 
 </details>
 
 <details>
-<summary><b>Câu 18:</b> <code>COUNT(*)</code> và <code>COUNT(salary)</code> trong cùng một nhóm khi nào khác nhau?</summary>
+<summary><b>Câu 17:</b> <code>COUNT(*)</code> và <code>COUNT(salary)</code> trong cùng một nhóm khi nào khác nhau?</summary>
 
 Khi nhóm có dòng mà `salary` là `NULL`. `COUNT(*)` đếm mọi dòng, `COUNT(salary)` chỉ đếm dòng có lương khác `NULL`.
 
 </details>
 
 <details>
-<summary><b>Câu 19:</b> Các dòng có <code>department</code> là <code>NULL</code> được gom thế nào?</summary>
+<summary><b>Câu 18:</b> Các dòng có <code>department</code> là <code>NULL</code> được gom thế nào?</summary>
 
 Tất cả vào chung một nhóm `NULL`. Đây là điểm khác với phép so sánh `NULL = NULL` vốn không cho kết quả đúng. Muốn bỏ nhóm này thì thêm `WHERE department IS NOT NULL`.
 
 </details>
 
 <details>
-<summary><b>Câu 20:</b> Thống kê doanh thu theo tháng của nhiều năm. Vì sao <code>GROUP BY MONTH(order_date)</code> là sai?</summary>
+<summary><b>Câu 19:</b> Thống kê doanh thu theo tháng của nhiều năm. Vì sao <code>GROUP BY MONTH(order_date)</code> là sai?</summary>
 
 Vì tháng 1/2024 và tháng 1/2025 đều có `MONTH` bằng 1 nên bị cộng chung. Phải viết `GROUP BY YEAR(order_date), MONTH(order_date)`.
 
 </details>
 
 <details>
-<summary><b>Câu 21:</b> Đếm số nhân viên lương trên 8000 của mỗi phòng. Vì sao dùng <code>WHERE salary &gt; 8000</code> thì một số phòng không hiện ra? Làm sao để hiện số 0?</summary>
+<summary><b>Câu 20:</b> Đếm số nhân viên lương trên 8000 của mỗi phòng. Vì sao dùng <code>WHERE salary &gt; 8000</code> thì một số phòng không hiện ra? Làm sao để hiện số 0?</summary>
 
 `WHERE` loại dòng trước khi gom, phòng không còn dòng nào thì không tạo được nhóm nên biến mất. Muốn hiện số 0 thì bỏ `WHERE` và đếm bằng `SUM(CASE WHEN salary > 8000 THEN 1 ELSE 0 END)`.
 
 </details>
 
 <details>
-<summary><b>Câu 22:</b> <code>DISTINCT</code> và <code>GROUP BY</code> khác nhau thế nào?</summary>
+<summary><b>Câu 21:</b> <code>DISTINCT</code> và <code>GROUP BY</code> khác nhau thế nào?</summary>
 
 `DISTINCT` chỉ bỏ dòng trùng. `GROUP BY` gom nhóm để tính hàm gộp cho từng nhóm. Khi không có hàm gộp, hai cách cho cùng danh sách giá trị, nhưng nên dùng `DISTINCT` cho rõ ý.
 
@@ -1793,28 +1839,28 @@ Vì tháng 1/2024 và tháng 1/2025 đều có `MONTH` bằng 1 nên bị cộng
 ### HAVING và thứ tự thực thi
 
 <details>
-<summary><b>Câu 23:</b> <code>WHERE</code> và <code>HAVING</code> khác nhau thế nào?</summary>
+<summary><b>Câu 22:</b> <code>WHERE</code> và <code>HAVING</code> khác nhau thế nào?</summary>
 
 `WHERE` lọc từng dòng trước khi gom nhóm, không dùng được hàm gộp. `HAVING` lọc từng nhóm sau khi gom, dùng được hàm gộp. Điều kiện không cần hàm gộp nên đặt ở `WHERE` để giảm số dòng phải gom.
 
 </details>
 
 <details>
-<summary><b>Câu 24:</b> Vì sao <code>WHERE COUNT(*) &gt; 5</code> báo lỗi?</summary>
+<summary><b>Câu 23:</b> Vì sao <code>WHERE COUNT(*) &gt; 5</code> báo lỗi?</summary>
 
 Vì `WHERE` chạy trước `GROUP BY`, lúc đó chưa có nhóm nên chưa có `COUNT(*)` cho từng nhóm. MySQL báo `ERROR 1111: Invalid use of group function`. Phải viết `HAVING COUNT(*) > 5`.
 
 </details>
 
 <details>
-<summary><b>Câu 25:</b> <code>HAVING total_salary &gt; 50000</code> với <code>total_salary</code> là bí danh có chạy trên mọi hệ quản trị không?</summary>
+<summary><b>Câu 24:</b> <code>HAVING total_salary &gt; 50000</code> với <code>total_salary</code> là bí danh có chạy trên mọi hệ quản trị không?</summary>
 
 Không. MySQL cho phép dùng bí danh trong `HAVING`, còn PostgreSQL và SQL Server thì báo lỗi. Viết `HAVING SUM(salary) > 50000` chạy được ở mọi nơi.
 
 </details>
 
 <details>
-<summary><b>Câu 26:</b> Lấy các phòng ban có lương trung bình trên 5000, chỉ tính nhân viên có lương trên 3000. Điều kiện nào đặt ở đâu?</summary>
+<summary><b>Câu 25:</b> Lấy các phòng ban có lương trung bình trên 5000, chỉ tính nhân viên có lương trên 3000. Điều kiện nào đặt ở đâu?</summary>
 
 ```sql
 SELECT department, AVG(salary) AS avg_salary
@@ -1829,14 +1875,14 @@ HAVING AVG(salary) > 5000;
 </details>
 
 <details>
-<summary><b>Câu 27:</b> Nêu thứ tự thực thi logic của câu <code>SELECT</code> đầy đủ các mệnh đề.</summary>
+<summary><b>Câu 26:</b> Nêu thứ tự thực thi logic của câu <code>SELECT</code> đầy đủ các mệnh đề.</summary>
 
 `FROM`, `WHERE`, `GROUP BY`, tính hàm gộp, `HAVING`, `SELECT`, `ORDER BY`, `LIMIT`. Thứ tự này khác thứ tự viết, vì `SELECT` viết đầu tiên nhưng chạy gần cuối.
 
 </details>
 
 <details>
-<summary><b>Câu 28:</b> Viết câu tìm các email bị đăng ký trùng trong bảng <code>users</code>.</summary>
+<summary><b>Câu 27:</b> Viết câu tìm các email bị đăng ký trùng trong bảng <code>users</code>.</summary>
 
 ```sql
 SELECT email, COUNT(*) AS times
@@ -1848,7 +1894,7 @@ HAVING COUNT(*) > 1;
 </details>
 
 <details>
-<summary><b>Câu 29:</b> Tìm phòng ban có lương trung bình cao nhất. Vì sao không viết được <code>MAX(AVG(salary))</code>?</summary>
+<summary><b>Câu 28:</b> Tìm phòng ban có lương trung bình cao nhất. Vì sao không viết được <code>MAX(AVG(salary))</code>?</summary>
 
 Hàm gộp không lồng nhau được, MySQL báo `ERROR 1111`. Cách đơn giản:
 
@@ -1865,7 +1911,7 @@ Nếu có thể có nhiều phòng đồng hạng thì dùng truy vấn con đ�
 </details>
 
 <details>
-<summary><b>Câu 30:</b> Tìm lần cuối cùng mỗi xe được sử dụng, xe dùng gần nhất đứng đầu.</summary>
+<summary><b>Câu 29:</b> Tìm lần cuối cùng mỗi xe được sử dụng, xe dùng gần nhất đứng đầu.</summary>
 
 ```sql
 SELECT bike_number, MAX(end_time) AS last_used_at
@@ -1879,7 +1925,7 @@ ORDER BY last_used_at DESC;
 </details>
 
 <details>
-<summary><b>Câu 31:</b> Ở câu trên, vì sao không thêm thẳng <code>start_time</code> vào <code>SELECT</code> để biết giờ bắt đầu của chuyến cuối?</summary>
+<summary><b>Câu 30:</b> Ở câu trên, vì sao không thêm thẳng <code>start_time</code> vào <code>SELECT</code> để biết giờ bắt đầu của chuyến cuối?</summary>
 
 Vì `start_time` không nằm trong `GROUP BY` cũng không trong hàm gộp nên báo `ERROR 1055`. Dùng `MAX(start_time)` cũng không chắc đúng vì có thể lấy giờ của một chuyến khác, ví dụ chuyến chưa trả xe. Cách đúng là lấy kết quả nhóm làm bảng tạm rồi nối lại với bảng gốc theo `bike_number` và `end_time`.
 
@@ -1887,4 +1933,5 @@ Vì `start_time` không nằm trong `GROUP BY` cũng không trong hàm gộp nê
 
 ---
 
-<p align="right"><a href="#sắp-xếp-và-nhóm-dữ-liệu-trong-sql-mysql">Về đầu trang</a></p>
+| [« Bài 3: Hàm và phép toán tập hợp](./03-functions-and-set-operations.md) | [Về đầu trang](#bài-4-sắp-xếp-và-gom-nhóm-dữ-liệu-sorting-and-grouping) | [Bài 5: Kết hợp nhiều bảng »](./05-joins.md) |
+| :--- | :---: | ---: |

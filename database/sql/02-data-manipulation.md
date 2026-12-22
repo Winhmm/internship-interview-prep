@@ -1,8 +1,8 @@
-# Ràng buộc, thao tác dữ liệu và toán tử lọc trong SQL (MySQL)
+# Bài 2: Thao tác và lọc dữ liệu (Data Manipulation)
 
-> **SESSION 2 · Database · SQL thao tác dữ liệu**
+> **Database · SQL · Bài 2/8**
 >
-> Bài này bám theo **Slide B7**, nối tiếp [SQL cơ bản](./01-sql-basic.md): bổ sung các ràng buộc `UNIQUE`, `DEFAULT`, `CHECK`, chỉ mục `INDEX`, các lệnh sửa và xóa dữ liệu `INSERT INTO ... SELECT`, `UPDATE`, `DELETE`, cách xử lý giá trị `NULL`, năm hàm gộp `MIN`, `MAX`, `COUNT`, `AVG`, `SUM`, và các toán tử lọc `LIKE`, `REGEXP`, `IN`, `BETWEEN`. Bài tiếp theo: [Rẽ nhánh, hàm có sẵn và phép toán tập hợp](./03-sql-functions-and-set-operations.md).
+> Bài này nối tiếp [SQL cơ bản](./01-fundamentals.md): bổ sung các ràng buộc `UNIQUE`, `DEFAULT`, `CHECK`, chỉ mục `INDEX`, các lệnh sửa và xóa dữ liệu `INSERT INTO ... SELECT`, `UPDATE`, `DELETE`, cách xử lý giá trị `NULL`, năm hàm gộp `MIN`, `MAX`, `COUNT`, `AVG`, `SUM`, và các toán tử lọc `LIKE`, `REGEXP`, `IN`, `BETWEEN`. Bài tiếp theo: [Rẽ nhánh, hàm có sẵn và phép toán tập hợp](./03-functions-and-set-operations.md).
 
 **Sau bài này bạn sẽ nắm được:**
 
@@ -48,7 +48,6 @@ mindmap
 > 1. Chạy hai script dữ liệu ở [mục 1](#1-chuẩn-bị-dữ-liệu) trước.
 > 2. Mục 2 và 3 **thay đổi dữ liệu** (thêm, sửa, xóa). Học xong mục 3, **chạy lại hai script** để các mục 4 đến 9 cho đúng kết quả như tài liệu.
 > 3. Đoán kết quả trước khi chạy, đặc biệt ở các phần về `NULL`, `NOT IN`, `BETWEEN` với ngày giờ, đây là các bẫy hay gặp khi phỏng vấn.
-> 4. Các khung **"So với slide"** chỉ ra chỗ slide dùng cú pháp của hệ quản trị khác hoặc cần bổ sung.
 
 > [!NOTE]
 > Mọi câu lệnh và kết quả trong bài đã được chạy thật trên **MySQL 8.0.46**. Nếu câu truy vấn không có `ORDER BY`, thứ tự dòng trên máy bạn có thể khác nhưng tập các dòng thì giống.
@@ -56,6 +55,8 @@ mindmap
 ---
 
 ## Mục lục
+
+**[Trước khi bắt đầu: câu chuyện, từ mới, nên đọc gì trước](#trước-khi-bắt-đầu)**
 
 1. [Chuẩn bị dữ liệu](#1-chuẩn-bị-dữ-liệu)
 2. [Bổ sung về ràng buộc trên bảng](#2-bổ-sung-về-ràng-buộc-trên-bảng)
@@ -73,9 +74,51 @@ mindmap
 
 ---
 
+## Trước khi bắt đầu
+
+### Câu chuyện mở đầu
+
+Bạn phụ quán quần áo của chị họ, và mọi việc trong ngày đều đụng tới dữ liệu. Sáng có khách mới, phải **thêm**. Trưa tăng giá áo khoác, phải **sửa**. Chiều khách hủy đơn, phải **xóa**. Tối chị hỏi *"có khách nào tên Lan ở Hà Nội không, tháng này bán được bao nhiêu?"*, phải **tìm** và **tính**.
+
+Một hôm bạn định sửa giá một chiếc áo, quên ghi điều kiện, và **cả cửa hàng** thành cùng một giá. Đây không phải chuyện đùa: quên `WHERE` khi `UPDATE` là tai nạn mà lập trình viên nào cũng nghe kể ít nhất một lần.
+
+Bài này dạy bạn cả bốn việc trên, và cách để tai nạn đó không xảy ra với mình.
+
+![Shop quần áo với bốn việc hằng ngày: thêm khách, sửa giá, xóa đơn hủy, tìm khách tên Lan](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/02-story.png)
+
+### Từ mới trong bài
+
+Chưa cần học thuộc. Khi đọc gặp từ lạ thì quay lại đây tra:
+
+| Từ | Nghĩa đơn giản | Giống như trong đời thường |
+| :--- | :--- | :--- |
+| `INSERT` | Thêm dòng mới | Bỏ thêm hồ sơ vào tủ |
+| `UPDATE` | Sửa dòng đang có | Gạch đi, ghi lại |
+| `DELETE` | Xóa dòng | Rút hồ sơ ra, hủy |
+| `WHERE` | Điều kiện chọn dòng | "Chỉ những ai ở Hà Nội" |
+| **Hàm gộp (aggregate)** | Nhiều dòng vào, một con số ra: đếm, tính tổng, trung bình | Cộng hóa đơn cuối ngày |
+| **Ký tự đại diện (wildcard)** | Ký hiệu thay cho chữ bất kỳ, như `%` | "Tên bắt đầu bằng chữ L..." |
+| **Biểu thức chính quy (REGEXP)** | Mẫu mô tả hình dạng của chuỗi | "Bốn chữ số, gạch ngang, hai chữ số" |
+| **Bảng cha, bảng con** | Bảng được trỏ tới và bảng chứa khóa ngoại | Khách hàng và đơn hàng của khách |
+| **Chế độ an toàn (safe update)** | MySQL chặn `UPDATE`, `DELETE` thiếu điều kiện | Nút xóa phải bấm hai lần |
+
+### Nên đọc mục nào trước?
+
+Bài khá dài, **không cần đọc hết trong một lần**:
+
+| Lượt đọc | Các mục | Đọc xong bạn sẽ |
+| :--- | :--- | :--- |
+| **Lần đầu** | 1, 3.1, 3.2, 3.5, 4, 5, 6, 8, 9.1 | Thêm, sửa, xóa, đếm, tìm theo tên |
+| **Lần hai** | 2, 3.3, 3.4, 3.6, 3.7, 9.2, 9.3 | Đặt ràng buộc, xử lý khóa ngoại |
+| **Khi ôn phỏng vấn** | 4.4, 7, 8.4, 9.4, 9.5 | Bẫy `NULL`, `NOT IN`, ngày giờ |
+
+Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+---
+
 ## 1. Chuẩn bị dữ liệu
 
-Bài dùng lại CSDL `school` của [bài 1](./01-sql-basic.md#2-dữ-liệu-mẫu-dùng-trong-bài) (khoa, 13 giảng viên, 8 môn học, 12 phân công, 5 sinh viên). Chạy script đó trước, sau đó chạy thêm script dưới đây để có các bảng khách hàng, nhà cung cấp, sản phẩm, đơn hàng mà slide dùng cho ví dụ `LIKE`, `REGEXP`, `IN`, `BETWEEN`:
+Bài dùng lại CSDL `school` của [bài 1](./01-fundamentals.md#2-dữ-liệu-mẫu-dùng-trong-bài) (khoa, 13 giảng viên, 8 môn học, 12 phân công, 5 sinh viên). Chạy script đó trước, sau đó chạy thêm script dưới đây để có các bảng khách hàng, nhà cung cấp, sản phẩm, đơn hàng dùng cho các ví dụ `LIKE`, `REGEXP`, `IN`, `BETWEEN`:
 
 ```mermaid
 erDiagram
@@ -196,7 +239,7 @@ INSERT INTO orders (customer_id, order_date) VALUES
 ```
 
 > [!NOTE]
-> Tên bảng và cột trong slide viết kiểu `Customers`, `CustomerName`, `OrderDate` (theo trang W3Schools). Tài liệu viết thường, nối bằng dấu gạch dưới (`customers`, `customer_name`, `order_date`) cho thống nhất với bài 1, ý nghĩa giống hệt. Dữ liệu được chọn để **mọi ví dụ trong slide đều có kết quả**.
+> Tên bảng và cột được viết thường, nối bằng dấu gạch dưới (`customers`, `customer_name`, `order_date`) cho thống nhất với bài 1. Trên mạng bạn sẽ gặp cùng bộ dữ liệu này với tên viết kiểu `Customers`, `CustomerName`, `OrderDate`, ý nghĩa giống hệt.
 
 ---
 
@@ -216,7 +259,9 @@ Ràng buộc có thể khai báo **khi tạo bảng** bằng `CREATE TABLE`, ho�
 | `CHECK` | Giá trị phải **thỏa một điều kiện** | `3819 Check constraint ... is violated` |
 | `CREATE INDEX` | Không phải ràng buộc dữ liệu, mà là **chỉ mục** giúp tìm kiếm nhanh | |
 
-Các ví dụ trong mục này dùng bảng `persons` và `person_orders` giống slide (slide gọi là `Persons` và `Orders`):
+![Dòng mới đi qua các cổng NOT NULL, UNIQUE, CHECK, FOREIGN KEY rồi mới được ghi](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/02-constraints.png)
+
+Các ví dụ trong mục này dùng bảng `persons` và `person_orders` (người và đơn hàng của họ):
 
 ```sql
 CREATE TABLE persons (
@@ -403,7 +448,7 @@ Query OK, 1 row affected
 `DEFAULT` đặt **giá trị mặc định** cho cột khi câu `INSERT` không nhập giá trị cho cột đó.
 
 ```sql
--- Khai báo khi tạo bảng (slide)
+-- Khai báo khi tạo bảng
 CREATE TABLE persons (
     ...
     age INT,
@@ -539,7 +584,7 @@ Query OK, 1 row affected
 
 ### 2.7. CREATE INDEX
 
-**Chỉ mục** (index) giống **mục lục của cuốn sách**: thay vì lật từng trang để tìm một từ, ta tra mục lục để nhảy thẳng tới trang cần đọc. Không có chỉ mục, MySQL phải đọc **toàn bộ bảng** (full table scan) để tìm dòng thỏa `WHERE`. Phần này chỉ giới thiệu, chỉ mục được học kỹ ở [bài 7](./07-sql-index.md).
+**Chỉ mục** (index) giống **mục lục của cuốn sách**: thay vì lật từng trang để tìm một từ, ta tra mục lục để nhảy thẳng tới trang cần đọc. Không có chỉ mục, MySQL phải đọc **toàn bộ bảng** (full table scan) để tìm dòng thỏa `WHERE`. Phần này chỉ giới thiệu, chỉ mục được học kỹ ở [bài 7](./07-indexes.md).
 
 ```sql
 CREATE INDEX idx_customers_country ON customers (country);   -- tạo chỉ mục
@@ -630,7 +675,7 @@ FROM table1
 WHERE condition;
 ```
 
-**Ví dụ slide:** thêm mọi nhà cung cấp vào bảng khách hàng.
+**Ví dụ:** thêm mọi nhà cung cấp vào bảng khách hàng.
 
 ```sql
 INSERT INTO customers (customer_name, contact_name, city, country)
@@ -659,7 +704,7 @@ Query OK, 5 rows affected
 7 rows in set
 ```
 
-![INSERT INTO SELECT chép 5 dòng từ suppliers sang customers](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-insert-select.png)
+![INSERT INTO SELECT chép 5 dòng từ suppliers sang customers](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/02-insert-select.png)
 
 - Cột được ghép **theo thứ tự**: `supplier_name` → `customer_name`, `contact_name` → `contact_name`... Tên cột hai bên không cần giống nhau.
 - `id` tự tăng tiếp từ 18, `email` không có trong danh sách nên nhận `NULL`.
@@ -713,7 +758,7 @@ SET column1 = value1, column2 = value2, ...
 WHERE condition;
 ```
 
-**Ví dụ slide 1:** đổi người liên hệ và thành phố của khách hàng số 1 (sửa nhiều cột cùng lúc, cách nhau bởi dấu phẩy).
+**Ví dụ 1:** đổi người liên hệ và thành phố của khách hàng số 1 (sửa nhiều cột cùng lúc, cách nhau bởi dấu phẩy).
 
 ```sql
 UPDATE customers
@@ -737,7 +782,7 @@ Query OK, 1 row affected
 
 Trước khi sửa, khách hàng này có `contact_name = 'Maria Anders'` và `city = 'Berlin'`.
 
-**Ví dụ slide 2:** tăng lương 50.000 cho giảng viên có `id > 10`. Giá trị mới có thể **tính từ giá trị cũ** của chính cột đó:
+**Ví dụ 2:** tăng lương 50.000 cho giảng viên có `id > 10`. Giá trị mới có thể **tính từ giá trị cũ** của chính cột đó:
 
 ```sql
 UPDATE instructor
@@ -761,9 +806,9 @@ Query OK, 3 rows affected
 3 rows in set
 ```
 
-![UPDATE chỉ sửa các dòng thỏa WHERE](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-update.png)
+![UPDATE chỉ sửa các dòng thỏa WHERE](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/02-update.png)
 
-Đây chính là lý do ở slide hàm gộp, `MAX(salary)` cho ra **33,050,000** chứ không phải 33,000,000: câu `UPDATE` này đã chạy trước đó.
+Để ý: sau câu `UPDATE` này, lương cao nhất trong bảng là **33,050,000** chứ không còn là 33,000,000. Dữ liệu đã thay đổi thì mọi câu truy vấn chạy sau đó đều cho kết quả mới. Muốn quay về dữ liệu gốc, chạy lại script ở bài 1.
 
 Có thể vừa tính toán vừa sửa nhiều cột:
 
@@ -816,7 +861,7 @@ SET SQL_SAFE_UPDATES = 1;
 ```
 
 > [!NOTE]
-> Trong Workbench, gặp lỗi **Error Code: 1175** là do chế độ này, không phải câu lệnh sai. Ví dụ `UPDATE instructor ... WHERE id > 10` vẫn chạy vì `WHERE` dùng khóa chính, `DELETE FROM course WHERE credit < 3` thì bị chặn, còn câu có thêm `LIMIT 5` như slide thì **được phép** vì `LIMIT` đã giới hạn số dòng bị ảnh hưởng. Cũng có thể tắt vĩnh viễn trong **Edit → Preferences → SQL Editor**, bỏ chọn **Safe Updates**, rồi kết nối lại.
+> Trong Workbench, gặp lỗi **Error Code: 1175** là do chế độ này, không phải câu lệnh sai. Ví dụ `UPDATE instructor ... WHERE id > 10` vẫn chạy vì `WHERE` dùng khóa chính, `DELETE FROM course WHERE credit < 3` thì bị chặn, còn câu có thêm `LIMIT 5` thì **được phép** vì `LIMIT` đã giới hạn số dòng bị ảnh hưởng. Cũng có thể tắt vĩnh viễn trong **Edit → Preferences → SQL Editor**, bỏ chọn **Safe Updates**, rồi kết nối lại.
 
 ### 3.4. Những vấn đề hay gặp khi thay đổi dữ liệu
 
@@ -842,7 +887,7 @@ ERROR 1062 (23000): Duplicate entry 'IT1001' for key 'course.code'
 ERROR 1452 (23000): Cannot add or update a child row: a foreign key constraint fails (`school`.`teaches`, CONSTRAINT `teaches_ibfk_1` FOREIGN KEY (`instructor_id`) REFERENCES `instructor` (`id`))
 ```
 
-**Vi phạm `CHECK`**: slide ghi "nếu có ràng buộc kiểm tra lương > 0", tạo ràng buộc đó rồi thử:
+**Vi phạm `CHECK`**: tạo ràng buộc "lương phải lớn hơn 0" rồi thử vi phạm:
 
 ```sql
 ALTER TABLE instructor
@@ -936,7 +981,7 @@ Query OK, 4 rows affected
 
 ### 3.6. Những vấn đề hay gặp khi DELETE: khóa ngoại
 
-Chạy đúng ví dụ `LIMIT` của slide trên CSDL mẫu:
+Chạy thử câu `DELETE` có `LIMIT` trên CSDL mẫu:
 
 ```sql
 DELETE FROM course WHERE credit < 3 LIMIT 5;
@@ -946,7 +991,7 @@ DELETE FROM course WHERE credit < 3 LIMIT 5;
 ERROR 1451 (23000): Cannot delete or update a parent row: a foreign key constraint fails (`school`.`teaches`, CONSTRAINT `teaches_ibfk_2` FOREIGN KEY (`course_id`) REFERENCES `course` (`id`))
 ```
 
-Hai môn 2 tín chỉ (`DS1001`, `SE1001`) đang có giảng viên được phân công trong `teaches`, nên **không xóa được**. Tương tự với ví dụ của slide:
+Hai môn 2 tín chỉ (`DS1001`, `SE1001`) đang có giảng viên được phân công trong `teaches`, nên **không xóa được**. Xóa một giảng viên đang có lớp cũng vậy:
 
 ```sql
 DELETE FROM instructor WHERE id = 1;
@@ -981,7 +1026,7 @@ Query OK, 1 row affected
 2 rows in set
 ```
 
-**Các chiến lược khác** (slide hẹn trình bày ở phần sau) được khai báo ngay trong khóa ngoại bằng `ON DELETE` (và tương tự `ON UPDATE` khi đổi khóa của dòng cha):
+**Các chiến lược khác** được khai báo ngay trong khóa ngoại bằng `ON DELETE` (và tương tự `ON UPDATE` khi đổi khóa của dòng cha):
 
 | Chiến lược | Khi xóa dòng cha | Dùng khi |
 | :--- | :--- | :--- |
@@ -1036,7 +1081,7 @@ Query OK, 1 row affected
 2 rows in set
 ```
 
-![Ba chiến lược khi xóa dòng cha: RESTRICT, CASCADE, SET NULL](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-fk-delete.png)
+![Ba chiến lược khi xóa dòng cha: RESTRICT, CASCADE, SET NULL](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/02-fk-delete.png)
 
 - Xóa tác giả Nguyễn Nhật Ánh thành công (không bị chặn như `RESTRICT`).
 - `book` có `ON DELETE CASCADE` nên hai cuốn của ông **bị xóa theo**.
@@ -1046,6 +1091,8 @@ Query OK, 1 row affected
 > `CASCADE` rất tiện nhưng **nguy hiểm**: xóa một dòng có thể kéo theo xóa hàng nghìn dòng ở nhiều bảng (bảng con lại có bảng cháu cũng `CASCADE`). Chỉ dùng khi chắc chắn dòng con không còn giá trị khi mất dòng cha.
 
 ### 3.7. DELETE, TRUNCATE và DROP
+
+![DELETE rút vài dòng, TRUNCATE đổ hết nhưng giữ bảng, DROP bỏ cả bảng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/02-delete-truncate-drop.png)
 
 | Lệnh | Xóa gì | Có `WHERE` | `AUTO_INCREMENT` | Với bảng được khóa ngoại tham chiếu |
 | :--- | :--- | :---: | :--- | :--- |
@@ -1120,7 +1167,7 @@ SELECT full_name, salary * 12 AS yearly FROM instructor WHERE id IN (1, 14);
 
 ### 4.3. Kiểm tra NULL bằng IS NULL và IS NOT NULL
 
-Slide: tìm giảng viên chưa có lương.
+**Ví dụ:** tìm giảng viên chưa có lương.
 
 ```sql
 SELECT full_name FROM instructor WHERE salary IS NULL;
@@ -1167,6 +1214,8 @@ SELECT customer_name, email FROM customers WHERE email IS NULL;
 
 ### 4.4. Logic ba giá trị
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 Với `NULL`, điều kiện không chỉ có **đúng** (TRUE) và **sai** (FALSE) mà còn **không biết** (NULL):
 
 ```sql
@@ -1184,7 +1233,7 @@ SELECT TRUE AND NULL, FALSE AND NULL, TRUE OR NULL, FALSE OR NULL, NOT NULL;
 1 row in set
 ```
 
-![Bảng chân trị AND, OR, NOT với TRUE, FALSE, NULL](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-null-logic.png)
+![Bảng chân trị AND, OR, NOT với TRUE, FALSE, NULL](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/02-null-logic.png)
 
 **Hệ quả quan trọng:** `WHERE` chỉ giữ dòng có điều kiện **TRUE**, nên dòng có `NULL` bị loại **ở cả điều kiện lẫn phủ định của điều kiện**:
 
@@ -1256,7 +1305,7 @@ WHERE id IN (1, 14);
 | `SUM(cột)` | Tổng các giá trị | Cột số |
 | `COUNT(...)` | Số lượng giá trị (số dòng) | Mọi kiểu |
 
-![Năm hàm gộp biến cột salary 14 dòng thành một giá trị](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-aggregate.png)
+![Năm hàm gộp biến cột salary 14 dòng thành một giá trị](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/02-aggregate.png)
 
 Cú pháp chung, có thể kèm `WHERE` để chỉ gộp các dòng thỏa điều kiện:
 
@@ -1268,7 +1317,7 @@ WHERE condition;
 
 ### 5.2. MIN() và MAX()
 
-`MIN()` trả về **giá trị nhỏ nhất**, `MAX()` trả về **giá trị lớn nhất** của cột được chọn. Slide: tìm lương cao nhất.
+`MIN()` trả về **giá trị nhỏ nhất**, `MAX()` trả về **giá trị lớn nhất** của cột được chọn. Ví dụ: tìm lương cao nhất.
 
 ```sql
 SELECT MAX(salary) AS max_salary
@@ -1287,7 +1336,7 @@ FROM instructor;
 ```
 
 > [!NOTE]
-> **So với slide:** slide ra **33050000.00** vì trước đó đã chạy `UPDATE instructor SET salary = salary + 50000 WHERE id > 10` (mục 3.2), làm lương của Lý Thanh Tùng tăng từ 33 triệu lên 33,05 triệu. Với dữ liệu gốc, kết quả là 33000000.00.
+> Nếu bạn ra **33050000.00** thì cũng đừng lo: đó là do đã chạy câu `UPDATE instructor SET salary = salary + 50000 WHERE id > 10` ở mục 3.2, làm lương của Lý Thanh Tùng tăng từ 33 triệu lên 33,05 triệu. Kết quả truy vấn luôn phụ thuộc vào dữ liệu **đang có** trong bảng.
 
 Dùng nhiều hàm gộp trong một câu, và gộp có điều kiện:
 
@@ -1338,7 +1387,7 @@ SELECT MIN(full_name), MAX(full_name) FROM instructor;
 | `COUNT(cột)` | Các dòng mà cột đó **khác `NULL`** |
 | `COUNT(DISTINCT cột)` | Số **giá trị khác nhau** (khác `NULL`) của cột |
 
-Slide: đếm số khóa học.
+**Ví dụ:** đếm số khóa học.
 
 ```sql
 SELECT COUNT(*) FROM course;
@@ -1372,7 +1421,7 @@ FROM instructor;
 1 row in set
 ```
 
-**Slide: đếm số kỳ học khác nhau đã được đăng ký dạy học.** Cột `term` của `teaches` có 12 dòng nhưng chỉ có hai giá trị `Học kỳ 1 2024-2025` và `Học kỳ 2 2024-2025` lặp lại:
+**Ví dụ: đếm số kỳ học khác nhau đã được đăng ký dạy học.** Cột `term` của `teaches` có 12 dòng nhưng chỉ có hai giá trị `Học kỳ 1 2024-2025` và `Học kỳ 2 2024-2025` lặp lại:
 
 ```sql
 SELECT COUNT(term) AS all_term, COUNT(DISTINCT term) AS total_term
@@ -1390,10 +1439,10 @@ FROM teaches;
 1 row in set
 ```
 
-`COUNT(DISTINCT term)` cho ra **2**, đúng như slide.
+`COUNT(DISTINCT term)` cho ra **2**, đúng bằng số học kỳ khác nhau.
 
 > [!WARNING]
-> **So với slide:** slide viết `select count (*)` có khoảng trắng giữa `count` và `(`. Trên MySQL với cấu hình mặc định, khoảng trắng này làm MySQL **không nhận ra hàm** và báo lỗi cú pháp `ERROR 1064`. Luôn viết liền: `COUNT(*)`.
+> **Đừng viết khoảng trắng** giữa tên hàm và dấu `(`, ví dụ `COUNT (*)`. Trên MySQL với cấu hình mặc định, khoảng trắng này làm MySQL **không nhận ra hàm** và báo lỗi cú pháp `ERROR 1064`. Luôn viết liền: `COUNT(*)`.
 
 ### 5.4. AVG() và SUM()
 
@@ -1512,7 +1561,7 @@ ERROR 1111 (HY000): Invalid use of group function
 `WHERE` xét **từng dòng một**, lúc đó chưa có "trung bình" để so sánh. Cách đúng cũng là truy vấn con: `WHERE salary > (SELECT AVG(salary) FROM instructor)`.
 
 > [!NOTE]
-> Muốn tính hàm gộp **theo từng nhóm** (lương trung bình của **mỗi khoa**, số môn của **mỗi giảng viên**) cần mệnh đề `GROUP BY` và lọc nhóm bằng `HAVING`, học ở [bài 4](./04-sql-sorting-and-grouping.md#3-gom-nhóm-với-group-by).
+> Muốn tính hàm gộp **theo từng nhóm** (lương trung bình của **mỗi khoa**, số môn của **mỗi giảng viên**) cần mệnh đề `GROUP BY` và lọc nhóm bằng `HAVING`, học ở [bài 4](./04-sorting-and-grouping.md#3-gom-nhóm-với-group-by).
 
 ---
 
@@ -1533,7 +1582,7 @@ WHERE columnN LIKE pattern;
 | `%` | **0, 1 hoặc nhiều** ký tự bất kỳ | `'A%'` | `A`, `An`, `Angel` |
 | `_` | **Đúng 1** ký tự bất kỳ | `'_a%'` | `Hanson`, `Mart 24` |
 
-![Cách % và _ khớp với từng ký tự](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-like.png)
+![Cách % và _ khớp với từng ký tự](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/02-like.png)
 
 ### 6.2. Dấu phần trăm %
 
@@ -1649,7 +1698,7 @@ SELECT code, name FROM course WHERE code LIKE 'IT_00_';
 
 ### 6.4. Kết hợp nhiều ký tự đại diện, NOT LIKE
 
-| Mẫu (slide) | Ý nghĩa | Kết quả |
+| Mẫu | Ý nghĩa | Kết quả |
 | :--- | :--- | :--- |
 | `LIKE 'Ang%'` | 3 ký tự đầu là `Ang` | `Angel` |
 | `LIKE '___son%'` | 3 ký tự bất kỳ, sau đó là `son` | `Hanson Trading` |
@@ -1724,7 +1773,7 @@ SELECT 'Giảm 50%' LIKE '%50!%' ESCAPE '!' AS dung_escape_khac;
 
 ### 6.7. Dấu ngoặc vuông [] không dùng được trong MySQL
 
-Slide giới thiệu `[ ]` (một ký tự trong tập) và `[^ ]` (một ký tự không thuộc tập) với ghi chú **"MySQL không hỗ trợ trực tiếp"**. Đây là cú pháp của **SQL Server**. Trên MySQL, `[` và `]` trong `LIKE` chỉ là ký tự thường:
+Nhiều tài liệu trên mạng giới thiệu `[ ]` (một ký tự trong tập) và `[^ ]` (một ký tự không thuộc tập). Đây là cú pháp của **SQL Server**, MySQL **không hỗ trợ**. Trên MySQL, `[` và `]` trong `LIKE` chỉ là ký tự thường:
 
 ```sql
 SELECT customer_name FROM customers WHERE customer_name LIKE '[ABC]%';
@@ -1736,7 +1785,7 @@ Empty set
 
 MySQL hiểu câu trên là "tên bắt đầu bằng 5 ký tự `[ABC]`", không ai có tên như vậy. Trên MySQL, các mẫu này viết bằng **`REGEXP`** (mục 7):
 
-| Ý nghĩa (slide) | SQL Server: `LIKE` | MySQL: `REGEXP` | Kết quả trên dữ liệu mẫu |
+| Ý nghĩa | SQL Server: `LIKE` | MySQL: `REGEXP` | Kết quả trên dữ liệu mẫu |
 | :--- | :--- | :--- | :--- |
 | Bắt đầu bằng A, B hoặc C | `LIKE '[ABC]%'` | `REGEXP '^[ABC]'` | 8 khách hàng |
 | Bắt đầu bằng chữ từ A đến F | `LIKE '[A-F]%'` | `REGEXP '^[A-F]'` | 9 khách hàng |
@@ -1748,6 +1797,8 @@ MySQL hiểu câu trên là "tên bắt đầu bằng 5 ký tự `[ABC]`", khôn
 ---
 
 ## 7. Biểu thức chính quy REGEXP
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 ### 7.1. REGEXP là gì?
 
@@ -1780,7 +1831,7 @@ SELECT * FROM customers WHERE customer_name NOT REGEXP 'pattern';
 | `?` | 0 hoặc 1 lần | `'colou?r'` | `color`, `colour` |
 | `{n}`, `{n,}`, `{n,m}` | Lặp đúng n lần, ít nhất n lần, từ n đến m lần | `'[0-9]{4}'` | Đúng 4 chữ số |
 
-### 7.3. Các mẫu hay dùng (slide)
+### 7.3. Các mẫu hay dùng
 
 ```sql
 -- Chứa từ 'John'
@@ -1807,7 +1858,7 @@ SELECT customer_name FROM customers WHERE customer_name REGEXP 'Mary|Angel';
 +-------------------+
 ```
 
-`'John'` khớp cả `Mary Johnson Shop` vì chuỗi có chứa `John` bên trong `Johnson`. Câu `REGEXP 'John|Mary'` của slide cũng cho ra đúng hai khách hàng này.
+`'John'` khớp cả `Mary Johnson Shop` vì chuỗi có chứa `John` bên trong `Johnson`. Câu `REGEXP 'John|Mary'` cũng cho ra đúng hai khách hàng này.
 
 ```sql
 -- Bắt đầu bằng 'A' (giống LIKE 'A%', ra 5 khách hàng như mục 6.2)
@@ -1917,7 +1968,7 @@ SELECT '1996-07-04' REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' AS dung_dang,
 ```
 
 > [!NOTE]
-> Slide áp dụng mẫu này cho cột `OrderDate`. Mẫu chỉ có ý nghĩa với cột **kiểu chuỗi** chứa ngày (ví dụ dữ liệu nhập từ file Excel chưa chuẩn hóa). Với cột kiểu `DATE`, `DATETIME` thì MySQL đã đảm bảo đúng định dạng, không cần kiểm tra.
+> Mẫu này chỉ có ý nghĩa với cột **kiểu chuỗi** chứa ngày (ví dụ dữ liệu nhập từ file Excel chưa chuẩn hóa). Với cột kiểu `DATE`, `DATETIME` thì MySQL đã đảm bảo đúng định dạng, không cần kiểm tra.
 
 ### 7.5. Một số lưu ý và hàm REGEXP khác
 
@@ -2006,9 +2057,11 @@ WHERE country IN ('Germany', 'France', 'UK');
 7 rows in set
 ```
 
+![IN giữ lại những dòng có country nằm trong danh sách](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/02-in.png)
+
 ### 8.2. NOT IN
 
-Slide: khách hàng **không** đến từ Đức, Pháp, Anh.
+**Ví dụ:** khách hàng **không** đến từ Đức, Pháp, Anh.
 
 ```sql
 SELECT customer_name, country
@@ -2040,7 +2093,7 @@ WHERE country NOT IN ('Germany', 'France', 'UK');
 
 ### 8.3. IN với truy vấn con
 
-Danh sách trong `IN` có thể là **kết quả của một câu `SELECT` khác** (truy vấn con). Slide: tất cả khách hàng đến từ cùng quốc gia với một nhà cung cấp nào đó. Các quốc gia của nhà cung cấp là `UK`, `USA`, `Japan`, `Germany`, `Vietnam`:
+Danh sách trong `IN` có thể là **kết quả của một câu `SELECT` khác** (truy vấn con). Ví dụ: tìm tất cả khách hàng đến từ cùng quốc gia với một nhà cung cấp nào đó. Các quốc gia của nhà cung cấp là `UK`, `USA`, `Japan`, `Germany`, `Vietnam`:
 
 ```sql
 SELECT customer_name, country
@@ -2095,6 +2148,8 @@ WHERE id NOT IN (SELECT instructor_id FROM teaches);
 
 ### 8.4. Bẫy NOT IN khi danh sách có NULL
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 ```sql
 SELECT 3 IN (1, 2, 3), 4 IN (1, 2, 3), 4 IN (1, 2, NULL), 4 NOT IN (1, 2, NULL);
 ```
@@ -2132,7 +2187,7 @@ WHERE id NOT IN (SELECT customer_id FROM orders WHERE customer_id IS NOT NULL);
 Câu này trả về lại đúng **11 khách hàng** chưa đặt hàng. Xóa đơn hàng thử nghiệm trước khi sang mục 9: `DELETE FROM orders WHERE customer_id IS NULL;`.
 
 > [!CAUTION]
-> Đây là câu hỏi phỏng vấn SQL kinh điển. Khi dùng `NOT IN (truy vấn con)`, luôn đảm bảo truy vấn con **không trả về `NULL`**, hoặc dùng `NOT EXISTS` (học ở [bài 3](./03-sql-functions-and-set-operations.md#8-kiểm-tra-tồn-tại-với-exists)).
+> Đây là câu hỏi phỏng vấn SQL kinh điển. Khi dùng `NOT IN (truy vấn con)`, luôn đảm bảo truy vấn con **không trả về `NULL`**, hoặc dùng `NOT EXISTS` (học ở [bài 3](./03-functions-and-set-operations.md#8-kiểm-tra-tồn-tại-với-exists)).
 
 ---
 
@@ -2172,11 +2227,11 @@ WHERE price BETWEEN 10 AND 20;
 6 rows in set
 ```
 
-![BETWEEN 10 AND 20 trên trục số, hai đầu mút được tính](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-between.png)
+![BETWEEN 10 AND 20 trên trục số, hai đầu mút được tính](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/02-between.png)
 
 `Aniseed Syrup` (đúng 10) và `Sữa tươi Vinamilk` (đúng 20) **vẫn được lấy**. `Cranberry Sauce` có giá `NULL` không thuộc khoảng nào.
 
-### 9.2. Kết hợp với điều kiện khác (slide)
+### 9.2. Kết hợp với điều kiện khác
 
 ```sql
 SELECT product_name, price, category_id
@@ -2228,6 +2283,8 @@ Empty set
 
 ### 9.4. BETWEEN với ngày giờ: bẫy giờ cuối ngày
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 Bảng `orders` có cột `order_date` kiểu `DATETIME`:
 
 ```text
@@ -2243,7 +2300,7 @@ Bảng `orders` có cột `order_date` kiểu `DATETIME`:
 +----+-------------+---------------------+
 ```
 
-Slide: lấy các đơn hàng trong tháng 7 năm 1996.
+**Ví dụ:** lấy các đơn hàng trong tháng 7 năm 1996.
 
 ```sql
 SELECT id, customer_id, order_date
@@ -2283,6 +2340,8 @@ Cả hai đều trả về **3 đơn hàng** (số 1, 2, 3). Cách 1 tốt hơn 
 > Với cột **`DATE`** thì `BETWEEN '1996-07-01' AND '1996-07-31'` đúng. Với cột **`DATETIME`, `TIMESTAMP`** thì phải dùng `>= ngày đầu AND < ngày sau ngày cuối`. Lỗi này rất hay gặp trong báo cáo doanh thu theo tháng.
 
 ### 9.5. BETWEEN với chuỗi
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 ```sql
 SELECT product_name FROM products WHERE product_name BETWEEN 'C' AND 'K';
@@ -2534,7 +2593,7 @@ Cả ba đều ra `NULL`, vì `NULL` là giá trị không biết, mọi phép t
 <details>
 <summary><b>Câu 21:</b> Cột <code>term</code> của <code>teaches</code> có 12 dòng với hai học kỳ. <code>COUNT(term)</code> và <code>COUNT(DISTINCT term)</code> cho kết quả gì?</summary>
 
-`COUNT(term)` cho 12 (đếm mọi giá trị khác `NULL`), `COUNT(DISTINCT term)` cho 2 (số học kỳ khác nhau), đúng như kết quả `Output: 2` trong slide.
+`COUNT(term)` cho 12 (đếm mọi giá trị khác `NULL`), `COUNT(DISTINCT term)` cho 2 (số học kỳ khác nhau).
 
 </details>
 
@@ -2553,9 +2612,9 @@ Hàm gộp biến cả bảng thành một dòng, còn `full_name` có nhiều g
 </details>
 
 <details>
-<summary><b>Câu 24:</b> Slide ghi kết quả <code>MAX(salary)</code> là 33050000.00 trong khi lương cao nhất trong dữ liệu là 33000000.00. Vì sao?</summary>
+<summary><b>Câu 24:</b> Bạn A chạy <code>MAX(salary)</code> ra 33050000.00, bạn B chạy ra 33000000.00 trên cùng một script dữ liệu. Vì sao có thể khác nhau?</summary>
 
-Vì trước đó đã chạy `UPDATE instructor SET salary = salary + 50000 WHERE id > 10`, lương của Lý Thanh Tùng (id 11) tăng từ 33 triệu lên 33,05 triệu. Kết quả của hàm gộp phụ thuộc vào dữ liệu tại thời điểm chạy.
+Vì bạn A đã chạy trước đó câu `UPDATE instructor SET salary = salary + 50000 WHERE id > 10`, lương của Lý Thanh Tùng (id 11) tăng từ 33 triệu lên 33,05 triệu. Kết quả của hàm gộp phụ thuộc vào dữ liệu tại thời điểm chạy.
 
 </details>
 
@@ -2569,7 +2628,7 @@ Vì trước đó đã chạy `UPDATE instructor SET salary = salary + 50000 WHE
 </details>
 
 <details>
-<summary><b>Câu 26:</b> <code>LIKE '[ABC]%'</code> trong slide có chạy đúng trên MySQL không? Viết lại thế nào?</summary>
+<summary><b>Câu 26:</b> <code>LIKE '[ABC]%'</code> có chạy đúng trên MySQL không? Viết lại thế nào?</summary>
 
 Không. `[ ]` là cú pháp của SQL Server, trên MySQL dấu ngoặc vuông chỉ là ký tự thường nên câu lệnh không báo lỗi nhưng luôn trả về rỗng. Trên MySQL viết bằng biểu thức chính quy: `REGEXP '^[ABC]'`.
 
@@ -2605,4 +2664,5 @@ Có, `BETWEEN x AND y` tương đương `>= x AND <= y`. Với cột `DATETIME`,
 
 ---
 
-<p align="right"><a href="#ràng-buộc-thao-tác-dữ-liệu-và-toán-tử-lọc-trong-sql-mysql">Về đầu trang</a></p>
+| [« Bài 1: Làm quen với SQL](./01-fundamentals.md) | [Về đầu trang](#bài-2-thao-tác-và-lọc-dữ-liệu-data-manipulation) | [Bài 3: Hàm và phép toán tập hợp »](./03-functions-and-set-operations.md) |
+| :--- | :---: | ---: |

@@ -1,6 +1,6 @@
-# Inheritance (Tính kế thừa) trong Java
+# Bài 3: Tính kế thừa (Inheritance)
 
-> **SESSION 1 · Java Core · OOP**
+> **Java Core · OOP · Bài 3/9**
 >
 > Kế thừa cho phép xây lớp mới dựa trên lớp có sẵn, thay vì viết lại từ đầu. Đây là nền tảng để hiểu [tính đa hình](./06-polymorphism.md), và là chủ đề có nhiều câu hỏi "bẫy" khi phỏng vấn: thứ tự chạy constructor, ghi đè hay nạp chồng, vì sao Java không cho kế thừa nhiều lớp, và khi nào **không nên** dùng kế thừa.
 
@@ -63,6 +63,8 @@ mindmap
 
 ## Mục lục
 
+**[Trước khi bắt đầu: câu chuyện, từ mới, nên đọc gì trước](#trước-khi-bắt-đầu)**
+
 1. [Khái niệm](#1-khái-niệm)
 2. [Ví dụ minh họa](#2-ví-dụ-minh-họa)
 3. [Lớp con nhận được gì từ lớp cha?](#3-lớp-con-nhận-được-gì-từ-lớp-cha)
@@ -82,6 +84,48 @@ mindmap
 
 ---
 
+## Trước khi bắt đầu
+
+### Câu chuyện mở đầu
+
+Trường bạn có ba loại đơn: xin nghỉ học, xin học bổng, xin chuyển lớp. Đơn nào cũng bắt đầu bằng họ tên, mã sinh viên, lớp, số điện thoại. Lúc làm ba mẫu đơn, bạn chép phần đó ba lần.
+
+Rồi trường yêu cầu thêm ô "email". Bạn phải sửa cả ba mẫu, và quên mất mẫu chuyển lớp.
+
+Cách khôn hơn: làm **một mẫu chung** có sẵn phần thông tin cá nhân, ba loại đơn chỉ **viết thêm** phần riêng của mình. Sửa mẫu chung một lần, cả ba đơn cùng thay đổi. Trong Java, mẫu chung là **lớp cha**, ba loại đơn là **lớp con**.
+
+![Ba tờ đơn chép lại cùng một phần thông tin cá nhân, và một mẫu chung được ba đơn dùng lại](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/03-story.png)
+
+### Từ mới trong bài
+
+Chưa cần học thuộc. Khi đọc gặp từ lạ thì quay lại đây tra:
+
+| Từ | Nghĩa đơn giản | Giống như trong đời thường |
+| :--- | :--- | :--- |
+| **Kế thừa (inheritance)** | Lớp con có sẵn những gì lớp cha có | Con thừa hưởng nhà của cha mẹ |
+| **Lớp cha (superclass)** | Lớp chứa phần chung | Mẫu đơn chung |
+| **Lớp con (subclass)** | Lớp dùng lại lớp cha và thêm phần riêng | Đơn xin học bổng |
+| `extends` | "Kế thừa từ" | "Dựa trên mẫu..." |
+| `super` | Phần thuộc về lớp cha | "Như trong mẫu chung đã ghi" |
+| **Ghi đè (override)** | Lớp con làm lại một việc theo cách của mình | Cùng món canh chua, mỗi nhà nấu một kiểu |
+| **Quan hệ IS-A** | "Là một": chó **là một** động vật | Hình vuông là một hình |
+| **Quan hệ HAS-A** | "Có một": xe **có một** động cơ | Nhà có cửa sổ |
+| **Ép kiểu (cast)** | Nói với Java rằng đối tượng này thuộc loại cụ thể hơn | "Đây không chỉ là xe, đây là xe tải" |
+
+### Nên đọc mục nào trước?
+
+Bài khá dài, **không cần đọc hết trong một lần**:
+
+| Lượt đọc | Các mục | Đọc xong bạn sẽ |
+| :--- | :--- | :--- |
+| **Lần đầu** | 1, 2, 3, 4.1, 4.2, 5 | Viết được lớp cha, lớp con, dùng `super` |
+| **Lần hai** | 7, 8, 9, 11, 12 | Biết khi nào **không** nên kế thừa |
+| **Khi ôn phỏng vấn** | 4.3, 4.4, 6, 10 | Thứ tự khởi tạo, che khuất, `final`, `sealed` |
+
+Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+---
+
 ## 1. Khái niệm
 
 ### 1.1. Kế thừa là gì?
@@ -91,7 +135,7 @@ Tính kế thừa (Inheritance) là cơ chế cho phép một lớp **nhận l�
 > [!TIP]
 > **Hình dung dễ nhớ:** mọi điện thoại đều gọi và nhắn tin được. Khi hãng làm **điện thoại thông minh**, họ không phát minh lại việc gọi và nhắn tin, mà lấy nguyên những gì điện thoại đã có, **thêm** chụp ảnh, lướt web, và **làm lại** màn hình gọi cho đẹp hơn. Điện thoại thông minh **là một** điện thoại, chỉ là có nhiều thứ hơn.
 
-![Lớp con Dog nhận name, eat từ Animal, thêm breed và làm lại makeSound](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/inh-idea.png)
+![Lớp con Dog nhận name, eat từ Animal, thêm breed và làm lại makeSound](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/03-idea.png)
 
 Lớp con làm được ba việc:
 
@@ -267,7 +311,7 @@ Mimi: Meow!
 - Trong `Dog` phải dùng `getName()` thay vì `name`, vì `name` là `private` của `Animal`. Đóng gói **vẫn có hiệu lực** giữa cha và con.
 - `cat.bark()` sẽ báo lỗi biên dịch: `Cat` và `Dog` là **anh em**, không nhận được gì của nhau.
 
-![Trước khi kế thừa hai lớp lặp lại name, eat, sleep, sau khi kế thừa phần chung nằm ở Animal](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/inh-before-after.png)
+![Trước khi kế thừa hai lớp lặp lại name, eat, sleep, sau khi kế thừa phần chung nằm ở Animal](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/03-before-after.png)
 
 ---
 
@@ -288,7 +332,7 @@ Mimi: Meow!
 
 Đây là điểm nhiều người hiểu nhầm. `private` chỉ chặn việc **truy cập từ code của lớp con**, chứ không làm thuộc tính biến mất. Trong ví dụ trên, `new Dog("Rex")` có `name` không? **Có**, nếu không thì `eat()` lấy đâu ra tên để in.
 
-![Một đối tượng Dog trên heap gồm phần của Animal và phần của Dog](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/inh-object-memory.png)
+![Một đối tượng Dog trên heap gồm phần của Animal và phần của Dog](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/03-object-memory.png)
 
 Tạo một đối tượng `Dog` thì trên heap chỉ có **một** đối tượng duy nhất, chứa thuộc tính của **cả chuỗi kế thừa**. Không có một đối tượng `Animal` riêng nào được tạo kèm.
 
@@ -375,7 +419,7 @@ public class Main {
 
 Không ai viết `super()`, nhưng constructor của cha vẫn chạy. Lý do: nếu constructor không bắt đầu bằng `super(...)` hay `this(...)`, trình biên dịch **tự chèn `super();`** vào dòng đầu tiên.
 
-![Lời gọi constructor đi từ Puppy lên Object, thân constructor chạy từ Object xuống Puppy](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/inh-constructor-chain.png)
+![Lời gọi constructor đi từ Puppy lên Object, thân constructor chạy từ Object xuống Puppy](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/03-constructor-chain.png)
 
 Lời gọi đi **từ con lên cha**, còn thân constructor chạy **từ cha xuống con**.
 
@@ -474,6 +518,8 @@ Lucky (Unknown)
 
 ### 4.3. Thứ tự khởi tạo đầy đủ
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 Bài 1 đã học thứ tự khởi tạo của một lớp. Khi có kế thừa, thêm phần của lớp cha:
 
 ```java
@@ -540,6 +586,8 @@ public class Main {
 > 3. Thuộc tính và khối khởi tạo của con, rồi **constructor của con**.
 
 ### 4.4. Bẫy: gọi phương thức bị ghi đè trong constructor
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 Kết quả của đoạn code này là câu hỏi phỏng vấn kinh điển:
 
@@ -642,7 +690,7 @@ Woof!
 - `Dog` ghi đè nên chạy bản của `Dog`. `Fish` không ghi đè nên dùng bản của `Animal`.
 - Dòng cuối quan trọng nhất: biến khai báo kiểu `Animal`, nhưng **đối tượng thật là `Dog`**, nên vẫn kêu "Woof!". Java chọn phương thức theo **đối tượng thật lúc chạy**, không theo kiểu của biến. Cơ chế này là cốt lõi của **đa hình**, sẽ học kỹ ở bài sau.
 
-![JVM tìm phương thức từ lớp thật của đối tượng rồi đi ngược lên lớp cha](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/inh-method-lookup.png)
+![JVM tìm phương thức từ lớp thật của đối tượng rồi đi ngược lên lớp cha](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/03-method-lookup.png)
 
 Về mặt ý nghĩa, JVM tìm phương thức **bắt đầu từ lớp thật của đối tượng**, không có thì đi lên lớp cha, cứ thế tới `Object`. Gặp bản nào trước thì chạy bản đó.
 
@@ -885,6 +933,8 @@ Dòng đầu tiên là điểm thú vị: `a` có kiểu khai báo là `Animal` 
 
 ## 6. Che khuất thuộc tính và phương thức static
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 ### 6.1. Thuộc tính không bị ghi đè
 
 Chỉ **phương thức của đối tượng** mới ghi đè được. Lớp con khai báo thuộc tính **trùng tên** với cha thì đối tượng có **cả hai**, và bản của con che khuất bản của cha (field hiding):
@@ -929,7 +979,7 @@ Dog
 Dog / Animal
 ```
 
-![Đối tượng Dog có hai thuộc tính type, thuộc tính chọn theo kiểu biến còn phương thức chọn theo đối tượng thật](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/inh-field-hiding.png)
+![Đối tượng Dog có hai thuộc tính type, thuộc tính chọn theo kiểu biến còn phương thức chọn theo đối tượng thật](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/03-field-hiding.png)
 
 - `a.type` chọn theo **kiểu khai báo của biến** (`Animal`), nên ra `Animal`.
 - `a.getType()` chọn theo **đối tượng thật** (`Dog`), nên ra `Dog`.
@@ -987,7 +1037,7 @@ Animal info
 
 ## 7. Các kiểu kế thừa
 
-![Kế thừa đơn, nhiều cấp, phân nhánh thì được, kế thừa nhiều lớp thì không](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/inh-types.png)
+![Kế thừa đơn, nhiều cấp, phân nhánh thì được, kế thừa nhiều lớp thì không](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/03-types.png)
 
 | Kiểu | Mô tả | Java cho phép với lớp? |
 | :--- | :--- | :---: |
@@ -1174,7 +1224,7 @@ Trong `Animal a = new Dog("Rex");` có **hai kiểu** khác nhau:
 - **Kiểu khai báo** (`Animal`): quyết định được **gọi những gì**, trình biên dịch kiểm tra.
 - **Kiểu thật** (`Dog`): quyết định **chạy bản nào**, JVM xét lúc chạy.
 
-![Biến kiểu Animal chỉ thấy phần Animal của đối tượng Dog, ép kiểu xuống Dog thì thấy đủ](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/inh-casting.png)
+![Biến kiểu Animal chỉ thấy phần Animal của đối tượng Dog, ép kiểu xuống Dog thì thấy đủ](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/03-casting.png)
 
 Hãy hình dung biến là **chiếc điều khiển từ xa**, đối tượng là chiếc TV. Điều khiển loại đơn giản chỉ có vài nút, nên dù TV có nhiều chức năng hơn thì ta cũng không bấm được. TV không hề bị mất chức năng, chỉ là điều khiển không có nút.
 
@@ -1299,6 +1349,8 @@ false
 ---
 
 ## 10. Chặn và giới hạn kế thừa: final, sealed
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 ### 10.1. Từ khóa final
 
@@ -1484,7 +1536,7 @@ public class Main {
 3
 ```
 
-![Kế thừa làm addAll của HashSet gọi ngược về add đã ghi đè, composition thì không](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/inh-composition.png)
+![Kế thừa làm addAll của HashSet gọi ngược về add đã ghi đè, composition thì không](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/03-composition.png)
 
 | | Kế thừa (IS-A) | Composition (HAS-A) |
 | :--- | :--- | :--- |
@@ -1757,7 +1809,7 @@ Total: 43500
 - Thêm loại nhân viên mới (thực tập sinh) chỉ cần viết **một lớp mới**, vòng lặp trong `main` không phải sửa.
 
 > [!NOTE]
-> `Employee.calculateSalary()` trả về `0` là một điểm chưa đẹp: lỡ quên ghi đè thì nhân viên nhận lương 0 mà không ai hay. Cách đúng là khai báo `Employee` là **`abstract class`** và `calculateSalary()` là **phương thức trừu tượng**, khi đó quên ghi đè sẽ báo lỗi biên dịch. Xem [bài 7 về tính trừu tượng](./07-abstraction.md).
+> `Employee.calculateSalary()` trả về `0` là một điểm chưa đẹp: lỡ quên ghi đè thì nhân viên nhận lương 0 mà không ai hay. Cách đúng là khai báo `Employee` là **`abstract class`** và `calculateSalary()` là **phương thức trừu tượng**, khi đó quên ghi đè sẽ báo lỗi biên dịch. Xem [bài 7 về tính trừu tượng](./07-abstract-class.md).
 
 ---
 
@@ -1858,21 +1910,14 @@ Có. Thuộc tính vẫn nằm trong đối tượng trên heap, chỉ là code 
 </details>
 
 <details>
-<summary><b>Câu 6:</b> Tạo một đối tượng <code>Dog</code> thì trên heap có mấy đối tượng, khi <code>Dog extends Animal</code>?</summary>
-
-Một đối tượng `Dog` duy nhất, chứa cả thuộc tính của `Animal` lẫn `Dog`. Không có đối tượng `Animal` riêng nào được tạo kèm (không tính các đối tượng mà thuộc tính trỏ tới, như chuỗi).
-
-</details>
-
-<details>
-<summary><b>Câu 7:</b> Vì sao Java không cho một lớp kế thừa nhiều lớp?</summary>
+<summary><b>Câu 6:</b> Vì sao Java không cho một lớp kế thừa nhiều lớp?</summary>
 
 Để tránh bài toán hình thoi: nếu hai lớp cha cùng có một phương thức với cách làm khác nhau thì không biết lớp con dùng bản nào, và thuộc tính của lớp ông có một hay hai bản. Java thay bằng việc cho `implements` nhiều interface.
 
 </details>
 
 <details>
-<summary><b>Câu 8:</b> Hai interface có phương thức <code>default</code> trùng nhau, một lớp <code>implements</code> cả hai thì sao?</summary>
+<summary><b>Câu 7:</b> Hai interface có phương thức <code>default</code> trùng nhau, một lớp <code>implements</code> cả hai thì sao?</summary>
 
 Lỗi biên dịch, trừ khi lớp tự ghi đè phương thức đó. Trong bản ghi đè có thể gọi bản của từng interface bằng `TênInterface.super.phươngThức()`.
 
@@ -1881,49 +1926,42 @@ Lỗi biên dịch, trừ khi lớp tự ghi đè phương thức đó. Trong b�
 ### Constructor và super
 
 <details>
-<summary><b>Câu 9:</b> Khi tạo đối tượng lớp con, constructor nào chạy trước?</summary>
+<summary><b>Câu 8:</b> Khi tạo đối tượng lớp con, constructor nào chạy trước?</summary>
 
 Thân constructor của lớp cha chạy trước, rồi mới tới lớp con. Phần dữ liệu của cha phải được khởi tạo xong thì con mới dùng được.
 
 </details>
 
 <details>
-<summary><b>Câu 10:</b> Không viết <code>super()</code> thì constructor của lớp cha có chạy không?</summary>
+<summary><b>Câu 9:</b> Không viết <code>super()</code> thì constructor của lớp cha có chạy không?</summary>
 
 Có. Nếu constructor không bắt đầu bằng `super(...)` hoặc `this(...)`, trình biên dịch tự chèn `super()` không tham số vào đầu.
 
 </details>
 
 <details>
-<summary><b>Câu 11:</b> Lớp cha chỉ có constructor <code>Animal(String name)</code>. Lớp con viết <code>Dog() { }</code> thì sao?</summary>
+<summary><b>Câu 10:</b> Lớp cha chỉ có constructor <code>Animal(String name)</code>. Lớp con viết <code>Dog() { }</code> thì sao?</summary>
 
 Lỗi biên dịch, vì `super()` được chèn tự động không tìm thấy constructor không tham số ở `Animal`. Phải gọi rõ, ví dụ `Dog() { super("Unknown"); }`.
 
 </details>
 
 <details>
-<summary><b>Câu 12:</b> Có dùng cả <code>this(...)</code> và <code>super(...)</code> trong một constructor được không?</summary>
-
-Không, vì mỗi constructor chỉ được gọi một constructor khác, và lời gọi phải đứng đầu. Constructor gọi `this(...)` sẽ chuyển việc gọi `super(...)` cho constructor kia.
-
-</details>
-
-<details>
-<summary><b>Câu 13:</b> Nêu thứ tự khởi tạo đầy đủ khi tạo đối tượng lớp con lần đầu tiên.</summary>
+<summary><b>Câu 11:</b> Nêu thứ tự khởi tạo đầy đủ khi tạo đối tượng lớp con lần đầu tiên.</summary>
 
 Khối và thuộc tính `static` của cha, rồi của con (chỉ một lần). Sau đó thuộc tính và khối khởi tạo của cha, constructor của cha. Cuối cùng thuộc tính và khối khởi tạo của con, constructor của con.
 
 </details>
 
 <details>
-<summary><b>Câu 14:</b> Vì sao không nên gọi phương thức có thể bị ghi đè trong constructor?</summary>
+<summary><b>Câu 12:</b> Vì sao không nên gọi phương thức có thể bị ghi đè trong constructor?</summary>
 
 Constructor của cha chạy trước khi thuộc tính của con được khởi tạo. Nếu nó gọi một phương thức bị lớp con ghi đè, bản của lớp con sẽ chạy trên đối tượng chưa khởi tạo xong và thấy thuộc tính là `null` hoặc 0.
 
 </details>
 
 <details>
-<summary><b>Câu 15:</b> Từ khóa <code>super</code> có những cách dùng nào?</summary>
+<summary><b>Câu 13:</b> Từ khóa <code>super</code> có những cách dùng nào?</summary>
 
 `super(...)` gọi constructor của lớp cha, `super.method()` gọi phiên bản của lớp cha khi lớp con đã ghi đè, `super.field` truy cập thuộc tính của lớp cha khi lớp con khai báo trùng tên.
 
@@ -1932,107 +1970,86 @@ Constructor của cha chạy trước khi thuộc tính của con được khở
 ### Ghi đè và che khuất
 
 <details>
-<summary><b>Câu 16:</b> Phân biệt override và overload.</summary>
+<summary><b>Câu 14:</b> Phân biệt override và overload.</summary>
 
 Override là lớp con viết lại phương thức của lớp cha với cùng tên, cùng tham số, bản nào chạy được chọn lúc chạy theo đối tượng thật. Overload là nhiều phương thức cùng tên nhưng khác tham số, bản nào chạy được chọn lúc biên dịch theo kiểu khai báo của tham số.
 
 </details>
 
 <details>
-<summary><b>Câu 17:</b> Vì sao nên luôn viết <code>@Override</code>?</summary>
+<summary><b>Câu 15:</b> Vì sao nên luôn viết <code>@Override</code>?</summary>
 
 Để trình biên dịch kiểm tra có đúng là đang ghi đè không. Nếu gõ sai tên hoặc sai tham số thì báo lỗi ngay, thay vì âm thầm tạo ra một phương thức mới không bao giờ được gọi.
 
 </details>
 
 <details>
-<summary><b>Câu 18:</b> Phương thức ở lớp cha là <code>protected</code>. Lớp con ghi đè thành <code>public</code> được không? Thành <code>private</code> thì sao?</summary>
+<summary><b>Câu 16:</b> Phương thức ở lớp cha là <code>protected</code>. Lớp con ghi đè thành <code>public</code> được không? Thành <code>private</code> thì sao?</summary>
 
 Thành `public` được, vì mở rộng mức truy cập. Thành `private` thì lỗi biên dịch, vì không được thu hẹp: nơi dùng lớp cha phải dùng được lớp con.
 
 </details>
 
 <details>
-<summary><b>Câu 19:</b> Covariant return type là gì?</summary>
+<summary><b>Câu 17:</b> Covariant return type là gì?</summary>
 
 Khi ghi đè, kiểu trả về được phép là lớp con của kiểu trả về ban đầu. Ví dụ `Animal reproduce()` ở cha, `Dog reproduce()` ở con. Nhờ vậy nơi gọi không phải ép kiểu.
 
 </details>
 
 <details>
-<summary><b>Câu 20:</b> Có ghi đè được phương thức <code>static</code>, <code>private</code>, <code>final</code> không?</summary>
+<summary><b>Câu 18:</b> Có ghi đè được phương thức <code>static</code>, <code>private</code>, <code>final</code> không?</summary>
 
 Không. `static` chỉ bị che khuất (method hiding), chọn theo kiểu khai báo. `private` thì lớp con không thấy nên khai báo trùng tên là một phương thức mới. `final` thì báo lỗi biên dịch.
 
 </details>
 
 <details>
-<summary><b>Câu 21:</b> <code>Animal a = new Dog();</code> cả hai lớp đều có thuộc tính <code>type</code> và phương thức ghi đè <code>getType()</code>. <code>a.type</code> và <code>a.getType()</code> lấy của lớp nào?</summary>
+<summary><b>Câu 19:</b> <code>Animal a = new Dog();</code> cả hai lớp đều có thuộc tính <code>type</code> và phương thức ghi đè <code>getType()</code>. <code>a.type</code> và <code>a.getType()</code> lấy của lớp nào?</summary>
 
 `a.type` lấy của `Animal` vì thuộc tính chọn theo kiểu khai báo của biến. `a.getType()` chạy bản của `Dog` vì phương thức chọn theo đối tượng thật.
 
 </details>
 
 <details>
-<summary><b>Câu 22:</b> Viết <code>return describe() + "..."</code> trong phương thức <code>describe()</code> đang ghi đè thì chuyện gì xảy ra?</summary>
+<summary><b>Câu 20:</b> Viết <code>return describe() + "..."</code> trong phương thức <code>describe()</code> đang ghi đè thì chuyện gì xảy ra?</summary>
 
 Phương thức tự gọi chính nó vô hạn và dẫn tới `StackOverflowError`. Phải viết `super.describe()` để gọi bản của lớp cha.
-
-</details>
-
-<details>
-<summary><b>Câu 23:</b> Phương thức ghi đè có được ném thêm checked exception mới không?</summary>
-
-Không. Chỉ được ném cùng loại, loại con, hoặc không ném gì. Nơi gọi qua kiểu cha chỉ chuẩn bị xử lý những exception mà lớp cha khai báo. Unchecked exception thì không bị giới hạn.
 
 </details>
 
 ### Ép kiểu, final, sealed
 
 <details>
-<summary><b>Câu 24:</b> Upcasting và downcasting khác nhau thế nào?</summary>
+<summary><b>Câu 21:</b> Upcasting và downcasting khác nhau thế nào?</summary>
 
 Upcasting là gán đối tượng lớp con cho biến lớp cha, tự động và luôn an toàn. Downcasting là ép từ kiểu cha về kiểu con, phải ghi rõ và có thể ném `ClassCastException` nếu đối tượng thật không phải kiểu đó.
 
 </details>
 
 <details>
-<summary><b>Câu 25:</b> <code>Animal a = new Dog();</code> Vì sao <code>a.bark()</code> báo lỗi dù đối tượng thật là <code>Dog</code>?</summary>
+<summary><b>Câu 22:</b> <code>Animal a = new Dog();</code> Vì sao <code>a.bark()</code> báo lỗi dù đối tượng thật là <code>Dog</code>?</summary>
 
 Vì trình biên dịch chỉ xét kiểu khai báo của biến. `Animal` không có `bark()` nên không cho gọi. Muốn gọi phải ép kiểu về `Dog` sau khi kiểm tra bằng `instanceof`.
 
 </details>
 
 <details>
-<summary><b>Câu 26:</b> Ép kiểu <code>(Dog) a</code> có tạo đối tượng mới không?</summary>
-
-Không. Chỉ tạo một tham chiếu có kiểu khác tới cùng đối tượng đó, đối tượng không bị thay đổi.
-
-</details>
-
-<details>
-<summary><b>Câu 27:</b> <code>null instanceof Animal</code> trả về gì?</summary>
-
-Trả về `false`. Vì vậy không cần kiểm tra `null` riêng trước khi dùng `instanceof`.
-
-</details>
-
-<details>
-<summary><b>Câu 28:</b> Từ khóa <code>final</code> đặt ở lớp, phương thức, biến có ý nghĩa gì?</summary>
+<summary><b>Câu 23:</b> Từ khóa <code>final</code> đặt ở lớp, phương thức, biến có ý nghĩa gì?</summary>
 
 Ở lớp là không cho kế thừa, ở phương thức là không cho ghi đè, ở biến là chỉ được gán một lần.
 
 </details>
 
 <details>
-<summary><b>Câu 29:</b> Vì sao lớp <code>String</code> là <code>final</code>?</summary>
+<summary><b>Câu 24:</b> Vì sao lớp <code>String</code> là <code>final</code>?</summary>
 
 Để không ai tạo được lớp con thay đổi hành vi của chuỗi. Nhờ vậy tính bất biến được bảo đảm, String Pool dùng chung an toàn, và các chỗ cần bảo mật (đường dẫn, tên lớp, mật khẩu kết nối) không bị đánh lừa.
 
 </details>
 
 <details>
-<summary><b>Câu 30:</b> Lớp <code>sealed</code> dùng để làm gì? Lớp con của nó phải khai báo thế nào?</summary>
+<summary><b>Câu 25:</b> Lớp <code>sealed</code> dùng để làm gì? Lớp con của nó phải khai báo thế nào?</summary>
 
 Giới hạn chỉ những lớp trong danh sách `permits` mới được kế thừa. Mỗi lớp con phải khai báo là `final`, `sealed` hoặc `non-sealed`. Có chính thức từ Java 17.
 
@@ -2041,49 +2058,35 @@ Giới hạn chỉ những lớp trong danh sách `permits` mới được kế 
 ### Thiết kế
 
 <details>
-<summary><b>Câu 31:</b> Vì sao nói "ưu tiên composition hơn kế thừa"?</summary>
+<summary><b>Câu 26:</b> Vì sao nói "ưu tiên composition hơn kế thừa"?</summary>
 
 Kế thừa làm lớp con phụ thuộc cả vào cách làm bên trong của lớp cha và lộ ra mọi phương thức công khai của cha. Composition chỉ dùng phương thức công khai của đối tượng thành phần nên phụ thuộc lỏng hơn, chọn được thứ muốn lộ ra, và đổi được lúc chạy.
 
 </details>
 
 <details>
-<summary><b>Câu 32:</b> Lớp <code>CountingSet extends HashSet</code> đếm số lần thêm, gọi <code>addAll</code> với 3 phần tử lại ra 6. Vì sao?</summary>
+<summary><b>Câu 27:</b> Lớp <code>CountingSet extends HashSet</code> đếm số lần thêm, gọi <code>addAll</code> với 3 phần tử lại ra 6. Vì sao?</summary>
 
 `addAll()` đã ghi đè cộng 3, rồi gọi `super.addAll()`. Bên trong, bản của lớp cha gọi `add()` cho từng phần tử, mà `add()` cũng đã bị ghi đè nên cộng thêm 3. Sửa bằng composition: giữ một `HashSet` làm thuộc tính.
 
 </details>
 
 <details>
-<summary><b>Câu 33:</b> Nguyên tắc thay thế Liskov là gì? Cho ví dụ vi phạm.</summary>
+<summary><b>Câu 28:</b> Nguyên tắc thay thế Liskov là gì? Cho ví dụ vi phạm.</summary>
 
 Ở mọi nơi dùng lớp cha, thay bằng lớp con thì chương trình vẫn phải đúng. Ví dụ vi phạm: `Square extends Rectangle` có setter, đặt chiều rộng 5 và chiều cao 4 nhưng diện tích ra 16 thay vì 20.
 
 </details>
 
 <details>
-<summary><b>Câu 34:</b> Vì sao <code>equals</code> dùng <code>instanceof</code> có thể mất tính đối xứng khi có lớp con?</summary>
-
-`point.equals(colorPoint)` có thể đúng vì `ColorPoint` cũng là `Point`, nhưng `colorPoint.equals(point)` sai vì `Point` không phải `ColorPoint`. Dùng `getClass()` để so, hoặc để lớp là `final` thì tránh được.
-
-</details>
-
-<details>
-<summary><b>Câu 35:</b> Thấy một chuỗi dài <code>if (x instanceof A) ... else if (x instanceof B) ...</code>, nên cải tiến thế nào?</summary>
+<summary><b>Câu 29:</b> Thấy một chuỗi dài <code>if (x instanceof A) ... else if (x instanceof B) ...</code>, nên cải tiến thế nào?</summary>
 
 Đưa hành vi đó thành một phương thức ở lớp cha và để từng lớp con ghi đè. Khi thêm loại mới chỉ cần thêm lớp con, không phải sửa chuỗi `if` ở nhiều nơi.
 
 </details>
 
 <details>
-<summary><b>Câu 36:</b> Trong ví dụ tính lương, vì sao <code>printPayslip()</code> là <code>final</code> mà vẫn in đúng lương của từng loại nhân viên?</summary>
-
-`final` chỉ cấm ghi đè chính `printPayslip()`. Bên trong nó gọi `calculateSalary()`, phương thức này được ghi đè nên JVM chọn bản theo đối tượng thật. Lớp cha giữ khung chung, lớp con điền chi tiết, gọi là mẫu Template Method.
-
-</details>
-
-<details>
-<summary><b>Câu 37:</b> Nêu ưu điểm và nhược điểm của kế thừa.</summary>
+<summary><b>Câu 30:</b> Nêu ưu điểm và nhược điểm của kế thừa.</summary>
 
 Ưu điểm: tái sử dụng code, dễ thêm loại mới, là nền tảng của đa hình. Nhược điểm: lớp con phụ thuộc chặt vào lớp cha, đóng gói yếu đi, chỉ có một lớp cha, và cây kế thừa sâu thì khó đọc, khó sửa.
 
@@ -2091,4 +2094,5 @@ Kế thừa làm lớp con phụ thuộc cả vào cách làm bên trong của l
 
 ---
 
-<p align="right"><a href="#inheritance-tính-kế-thừa-trong-java">Về đầu trang</a></p>
+| [« Bài 2: Tính đóng gói](./02-encapsulation.md) | [Về đầu trang](#bài-3-tính-kế-thừa-inheritance) | [Bài 4: Ghi đè phương thức »](./04-method-overriding.md) |
+| :--- | :---: | ---: |

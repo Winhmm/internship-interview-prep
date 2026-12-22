@@ -1,6 +1,6 @@
-# Overload (Nạp chồng phương thức) trong Java
+# Bài 5: Nạp chồng phương thức (Method Overloading)
 
-> **SESSION 1 · Java Core · OOP**
+> **Java Core · OOP · Bài 5/9**
 >
 > [Bài 4](./04-method-overriding.md) nói về ghi đè: lớp con viết lại phương thức của lớp cha. Bài này nói về thứ có tên gần giống nhưng bản chất khác hẳn: **nạp chồng**, tức là nhiều phương thức **cùng tên, khác tham số**. Khai báo thì rất dễ, cái khó là trả lời: *khi có nhiều bản cùng nhận được đối số, trình biên dịch chọn bản nào?* Bài này đi hết quy tắc chọn đó, kèm những cái bẫy có thật trong thư viện Java mà bạn sẽ gặp khi đi làm.
 
@@ -62,6 +62,8 @@ mindmap
 
 ## Mục lục
 
+**[Trước khi bắt đầu: câu chuyện, từ mới, nên đọc gì trước](#trước-khi-bắt-đầu)**
+
 1. [Khái niệm](#1-khái-niệm)
 2. [Thế nào là nạp chồng hợp lệ?](#2-thế-nào-là-nạp-chồng-hợp-lệ)
 3. [Trình biên dịch chọn bản nào?](#3-trình-biên-dịch-chọn-bản-nào)
@@ -81,6 +83,48 @@ mindmap
 
 ---
 
+## Trước khi bắt đầu
+
+### Câu chuyện mở đầu
+
+Ở quầy lễ tân khách sạn, bạn chỉ cần nói "cho tôi gửi đồ". Đưa **vali**, nhân viên cất vào kho. Đưa **áo khoác**, nhân viên treo lên móc. Đưa **chìa khóa**, nhân viên bỏ vào ngăn tủ.
+
+Hãy tưởng tượng nếu phải nhớ ba câu khác nhau: "gửi vali", "gửi áo", "gửi chìa khóa". Phiền hơn hẳn mà chẳng được gì, vì nhân viên **nhìn món đồ là biết** phải làm sao.
+
+Java cũng vậy: nhiều phương thức được phép **trùng tên**, và Java nhìn vào **thứ bạn đưa** để chọn đúng cái.
+
+![Quầy gửi đồ chỉ có một tên gọi là gửi đồ, đưa vali, áo khoác hay chìa khóa thì được xử lý khác nhau](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/05-story.png)
+
+### Từ mới trong bài
+
+Chưa cần học thuộc. Khi đọc gặp từ lạ thì quay lại đây tra:
+
+| Từ | Nghĩa đơn giản | Giống như trong đời thường |
+| :--- | :--- | :--- |
+| **Nạp chồng (overload)** | Nhiều phương thức cùng tên, khác tham số | Một câu "gửi đồ", nhiều cách xử lý |
+| **Tham số (parameter)** | Đầu vào ghi khi khai báo phương thức | Ô trống trên phiếu gửi đồ |
+| **Đối số (argument)** | Giá trị thật truyền vào lúc gọi | Món đồ bạn đưa |
+| **Kiểu nguyên thủy (primitive)** | Kiểu giá trị đơn giản: `int`, `double`, `char`... | Tiền lẻ |
+| **Lớp bọc (wrapper)** | Phiên bản đối tượng của kiểu nguyên thủy: `Integer`, `Double` | Tiền lẻ bỏ trong phong bì |
+| **Nới kiểu (widening)** | Tự đổi sang kiểu lớn hơn: `int` thành `long` | Rót nước từ ly nhỏ sang ly lớn |
+| **Boxing** | Tự đổi `int` thành `Integer` | Bỏ tiền vào phong bì |
+| **Varargs** | Nhận số lượng đầu vào tùy ý | Giỏ hàng, bỏ bao nhiêu món cũng được |
+| **Mơ hồ (ambiguous)** | Java không biết chọn bản nào nên báo lỗi | Đưa một món mà hai nhân viên cùng nhận |
+
+### Nên đọc mục nào trước?
+
+Bài khá dài, **không cần đọc hết trong một lần**:
+
+| Lượt đọc | Các mục | Đọc xong bạn sẽ |
+| :--- | :--- | :--- |
+| **Lần đầu** | 1, 2.1, 2.2, 3.1, 3.2, 8.1, 8.2 | Viết được phương thức nạp chồng, biết ba vòng chọn |
+| **Lần hai** | 2.3, 4, 5, 6, 7, 9, 12 | Đọc hiểu lỗi `ambiguous`, tránh bẫy `List.remove` |
+| **Khi ôn phỏng vấn** | 3.3, 8.3, 8.4, 10, 11, 13 | Câu đố và cách thiết kế |
+
+Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+---
+
 ## 1. Khái niệm
 
 ### 1.1. Nạp chồng là gì?
@@ -90,7 +134,7 @@ mindmap
 > [!TIP]
 > **Hình dung dễ nhớ:** ở quầy lễ tân, bạn chỉ cần nói "gửi đồ". Đưa vali thì nhân viên cất vào kho, đưa áo khoác thì treo lên móc, đưa chìa khóa thì bỏ vào ngăn tủ. Một tên gọi cho **một việc**, cách làm tùy **thứ bạn đưa**.
 
-![Cùng tên add, trình biên dịch nhìn đối số để nối lời gọi tới đúng bản](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/ol-idea.png)
+![Cùng tên add, trình biên dịch nhìn đối số để nối lời gọi tới đúng bản](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/05-idea.png)
 
 ```java
 class Calculator {
@@ -163,6 +207,8 @@ Vì được chốt lúc biên dịch, nạp chồng còn gọi là **đa hình 
 | Khác **thứ tự** kiểu | `find(String name, int limit)` và `find(int limit, String name)` |
 
 Cách thứ ba hợp lệ nhưng **không nên dùng**: người đọc rất khó biết hai bản khác nhau ở đâu.
+
+![Đổi số lượng hoặc kiểu tham số thì được, chỉ đổi tên tham số hoặc kiểu trả về thì lỗi biên dịch](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/05-valid.png)
 
 ### 2.2. Những thứ không tạo ra nạp chồng
 
@@ -294,7 +340,7 @@ Số `5` kiểu `int` nhận được bởi cả bốn bản. Nhiều người �
 
 Trình biên dịch tìm theo **ba vòng**. Vòng nào có ít nhất một bản phù hợp thì **dừng ở vòng đó**, không xét vòng sau:
 
-![Vòng 1 khớp hoặc nới kiểu, vòng 2 cho phép boxing, vòng 3 cho phép varargs](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/ol-three-rounds.png)
+![Vòng 1 khớp hoặc nới kiểu, vòng 2 cho phép boxing, vòng 3 cho phép varargs](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/05-three-rounds.png)
 
 | Vòng | Được phép | Ví dụ với `print(5)` |
 | :---: | :--- | :--- |
@@ -315,6 +361,8 @@ Nếu trong cùng một vòng có nhiều bản phù hợp thì chọn **bản c
 > **Vì sao lại có thứ tự này?** Vì tương thích ngược. Trước Java 5 chưa có boxing và varargs, chỉ có vòng 1. Khi thêm hai tính năng mới, Java đặt chúng ở vòng sau để những chương trình cũ vẫn gọi đúng phương thức như trước.
 
 ### 3.3. Chốt ngay trong bytecode
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 Lựa chọn của trình biên dịch được ghi thẳng vào file `.class`:
 
@@ -346,7 +394,7 @@ invokestatic  Method print:(Ljava/lang/Object;)V
 
 ### 4.1. Nới kiểu nguyên thủy
 
-![byte nới thành short, int, long, float, double, còn char nới thẳng thành int](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/ol-widening.png)
+![byte nới thành short, int, long, float, double, còn char nới thẳng thành int](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/05-widening.png)
 
 Kiểu nhỏ tự chuyển sang kiểu lớn hơn theo chiều mũi tên. Khi không có bản khớp hoàn toàn, trình biên dịch chọn bản **gần nhất** trên đường đi:
 
@@ -467,7 +515,7 @@ Nếu không bản nào cụ thể hơn bản nào, trình biên dịch báo l�
 
 `null` hợp với mọi kiểu tham chiếu, nên là câu đố kinh điển:
 
-![String nằm dưới Object nên cụ thể hơn, còn String và Integer ngang hàng nên trình biên dịch không chọn được](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/ol-specific.png)
+![String nằm dưới Object nên cụ thể hơn, còn String và Integer ngang hàng nên trình biên dịch không chọn được](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/05-specific.png)
 
 ```java
 public class Main {
@@ -590,6 +638,8 @@ public class Main {
 ```
 
 Bên trong phương thức, `numbers` là một mảng `int[]` bình thường. Trình biên dịch tự gói các đối số thành mảng. Không truyền gì thì là mảng **rỗng**, không phải `null`.
+
+![Các đối số được gói vào mảng numbers, không truyền gì thì là mảng rỗng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/05-varargs.png)
 
 **Quy tắc:** mỗi phương thức chỉ có **một** varargs, và phải là tham số **cuối cùng**. `log(String message, Object... args)` thì được, `log(Object... args, String message)` thì không.
 
@@ -728,7 +778,7 @@ Unknown collection
 List
 ```
 
-![Trình biên dịch chỉ thấy kiểu Collection của biến c nên cả hai lần lặp đều gọi bản Collection](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/ol-declared-type.png)
+![Trình biên dịch chỉ thấy kiểu Collection của biến c nên cả hai lần lặp đều gọi bản Collection](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/05-declared-type.png)
 
 Trong vòng lặp, biến `c` có kiểu khai báo là `Collection<?>`. Trình biên dịch chốt `describe(Collection)` **một lần duy nhất**, dùng cho mọi lần lặp. Đối tượng thật là `HashSet` hay `ArrayList` thì cũng không thay đổi gì. Dòng cuối gọi trực tiếp với `ArrayList` nên mới chọn được bản `List`.
 
@@ -895,6 +945,8 @@ Toàn bộ xử lý nằm ở **một** chỗ. Sửa lỗi hay thêm tính năng
 
 ### 8.3. static, private và main
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 - Phương thức `static`, `private`, `final` đều **nạp chồng được**, khác với ghi đè.
 - Một bản `static` và một bản không `static` cũng nạp chồng được với nhau, miễn là khác tham số.
 - `main` cũng nạp chồng được. JVM chỉ khởi động từ `main(String[] args)`, các bản khác phải tự gọi:
@@ -920,6 +972,8 @@ Called with 5
 ```
 
 ### 8.4. Nạp chồng giữa lớp cha và lớp con
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 Lớp con thừa hưởng phương thức của cha, nên thêm một bản khác tham số ở lớp con cũng là nạp chồng. Có một điểm dễ nhầm: trình biên dịch xét **chung** các bản của cả cha lẫn con, không ưu tiên lớp con:
 
@@ -961,7 +1015,7 @@ ColorPrinter double
 
 `List<Integer>` có hai bản: `remove(int index)` xóa theo **vị trí**, `remove(Object o)` xóa theo **giá trị**.
 
-![remove(1) xóa phần tử ở vị trí 1, remove(Integer.valueOf(1)) xóa phần tử có giá trị 1](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/ol-list-remove.png)
+![remove(1) xóa phần tử ở vị trí 1, remove(Integer.valueOf(1)) xóa phần tử có giá trị 1](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/05-list-remove.png)
 
 ```java
 import java.util.ArrayList;
@@ -1075,6 +1129,8 @@ null
 
 ## 10. Nạp chồng và lambda
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 > [!NOTE]
 > Mục này là phần nâng cao, có thể đọc lướt nếu bạn chưa học lambda.
 
@@ -1109,6 +1165,8 @@ Main.java:10: error: reference to handle is ambiguous
 ---
 
 ## 11. Đoán kết quả
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 Hãy tự ghi ra giấy trước khi mở đáp án.
 
@@ -1456,7 +1514,7 @@ Total: 215000
 Error: Quantity must be positive
 ```
 
-![Các bản add ít tham số đều gọi về bản add(Product, int), nơi duy nhất kiểm tra dữ liệu](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/ol-delegate.png)
+![Các bản add ít tham số đều gọi về bản add(Product, int), nơi duy nhất kiểm tra dữ liệu](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/05-delegate.png)
 
 **Các kỹ thuật được dùng:**
 
@@ -1474,6 +1532,8 @@ Error: Quantity must be positive
 ---
 
 ## 13. Khi nào nên và không nên nạp chồng?
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 **Nên nạp chồng khi:**
 
@@ -1624,35 +1684,28 @@ Không. `int` phải nới thành `long` rồi mới boxing thành `Long`, Java 
 </details>
 
 <details>
-<summary><b>Câu 13:</b> Vì sao <code>int</code> truyền được cho tham số <code>Object</code>?</summary>
-
-`int` được boxing thành `Integer`, và `Integer` là lớp con của `Object`. Boxing rồi coi như lớp cha thì được phép.
-
-</details>
-
-<details>
-<summary><b>Câu 14:</b> <code>char</code> có nới thành <code>short</code> được không? Gọi <code>f('a')</code> khi có <code>f(short)</code> và <code>f(long)</code> thì sao?</summary>
+<summary><b>Câu 13:</b> <code>char</code> có nới thành <code>short</code> được không? Gọi <code>f('a')</code> khi có <code>f(short)</code> và <code>f(long)</code> thì sao?</summary>
 
 Không, vì `char` không có số âm còn `short` thì có. `char` nới thẳng thành `int`, ở đây không có bản `int` nên chọn `f(long)`.
 
 </details>
 
 <details>
-<summary><b>Câu 15:</b> Có <code>print(Object)</code> và <code>print(String)</code>. Gọi <code>print(null)</code> chạy bản nào?</summary>
+<summary><b>Câu 14:</b> Có <code>print(Object)</code> và <code>print(String)</code>. Gọi <code>print(null)</code> chạy bản nào?</summary>
 
 Bản `String`, vì `String` là lớp con của `Object` nên cụ thể hơn.
 
 </details>
 
 <details>
-<summary><b>Câu 16:</b> Câu trên, thêm bản <code>print(Integer)</code> thì sao?</summary>
+<summary><b>Câu 15:</b> Câu trên, thêm bản <code>print(Integer)</code> thì sao?</summary>
 
 Lỗi biên dịch `reference to print is ambiguous`. `String` và `Integer` ngang hàng, không bản nào cụ thể hơn.
 
 </details>
 
 <details>
-<summary><b>Câu 17:</b> Có <code>move(int, long)</code> và <code>move(long, int)</code>. Gọi <code>move(1, 2)</code> thì sao? Sửa thế nào?</summary>
+<summary><b>Câu 16:</b> Có <code>move(int, long)</code> và <code>move(long, int)</code>. Gọi <code>move(1, 2)</code> thì sao? Sửa thế nào?</summary>
 
 Lỗi ambiguous, vì mỗi bản cụ thể hơn ở một tham số. Viết `move(1, 2L)`, hoặc thêm bản `move(int, int)`, tốt nhất là đặt lại tên.
 
@@ -1661,28 +1714,21 @@ Lỗi ambiguous, vì mỗi bản cụ thể hơn ở một tham số. Viết `mo
 ### Varargs
 
 <details>
-<summary><b>Câu 18:</b> Varargs là gì? Bên trong phương thức nó là gì?</summary>
+<summary><b>Câu 17:</b> Varargs là gì? Bên trong phương thức nó là gì?</summary>
 
 Là cú pháp `int... numbers` cho phép truyền số lượng đối số tùy ý. Bên trong phương thức, nó là một mảng `int[]`. Không truyền gì thì là mảng rỗng.
 
 </details>
 
 <details>
-<summary><b>Câu 19:</b> Varargs có những giới hạn nào?</summary>
-
-Mỗi phương thức chỉ có một, và phải là tham số cuối cùng. Không khai báo cùng lúc `sum(int[])` và `sum(int...)` được, vì chúng trùng nhau.
-
-</details>
-
-<details>
-<summary><b>Câu 20:</b> Có <code>log(String)</code> và <code>log(String, Object...)</code>. Gọi <code>log("hi")</code> chạy bản nào?</summary>
+<summary><b>Câu 18:</b> Có <code>log(String)</code> và <code>log(String, Object...)</code>. Gọi <code>log("hi")</code> chạy bản nào?</summary>
 
 Bản `log(String)`, vì khớp ngay ở vòng 1, còn varargs tới vòng 3 mới được xét.
 
 </details>
 
 <details>
-<summary><b>Câu 21:</b> Truyền <code>int[]</code> có 3 phần tử vào <code>count(Object... items)</code> thì <code>items.length</code> bằng bao nhiêu?</summary>
+<summary><b>Câu 19:</b> Truyền <code>int[]</code> có 3 phần tử vào <code>count(Object... items)</code> thì <code>items.length</code> bằng bao nhiêu?</summary>
 
 Bằng 1. `int[]` không phải `Object[]` nên cả mảng được coi là một đối số. Truyền `String[]` hoặc `Integer[]` thì ra 3.
 
@@ -1691,42 +1737,35 @@ Bằng 1. `int[]` không phải `Object[]` nên cả mảng được coi là m�
 ### Kiểu khai báo và kế thừa
 
 <details>
-<summary><b>Câu 22:</b> Có <code>greet(Animal)</code> và <code>greet(Dog)</code>. <code>Animal a = new Dog(); greet(a);</code> chạy bản nào?</summary>
+<summary><b>Câu 20:</b> Có <code>greet(Animal)</code> và <code>greet(Dog)</code>. <code>Animal a = new Dog(); greet(a);</code> chạy bản nào?</summary>
 
 Bản `greet(Animal)`. Nạp chồng chọn theo kiểu khai báo của biến là `Animal`, không theo đối tượng thật.
 
 </details>
 
 <details>
-<summary><b>Câu 23:</b> Muốn hành vi thay đổi theo đối tượng thật thì làm thế nào?</summary>
+<summary><b>Câu 21:</b> Muốn hành vi thay đổi theo đối tượng thật thì làm thế nào?</summary>
 
 Dùng ghi đè: đưa phương thức vào trong các lớp. Nếu không sửa được các lớp đó thì viết một phương thức nhận kiểu cha, bên trong kiểm tra bằng `instanceof` hoặc `switch` theo kiểu.
 
 </details>
 
 <details>
-<summary><b>Câu 24:</b> So sánh ngắn gọn overload và override.</summary>
+<summary><b>Câu 22:</b> So sánh ngắn gọn overload và override.</summary>
 
 Overload: cùng tên, khác tham số, trình biên dịch chọn theo kiểu khai báo, không cần kế thừa. Override: cùng chữ ký, cần kế thừa, JVM chọn theo đối tượng thật lúc chạy, kiểu trả về và mức truy cập phải theo quy tắc.
 
 </details>
 
 <details>
-<summary><b>Câu 25:</b> Một lời gọi vừa có overload vừa có override thì thứ tự xử lý ra sao?</summary>
-
-Trình biên dịch chốt chữ ký trước dựa trên kiểu khai báo. Sau đó JVM chọn bản của đúng chữ ký đó theo đối tượng thật. JVM không chọn lại chữ ký khác.
-
-</details>
-
-<details>
-<summary><b>Câu 26:</b> Viết <code>equals(Student s)</code> trong lớp <code>Student</code> là overload hay override?</summary>
+<summary><b>Câu 23:</b> Viết <code>equals(Student s)</code> trong lớp <code>Student</code> là overload hay override?</summary>
 
 Là overload, vì `equals` của `Object` nhận tham số kiểu `Object`. Các lớp như `ArrayList`, `HashSet` vẫn gọi bản `equals(Object)` mặc định nên so sánh sai. Thêm `@Override` sẽ phát hiện ngay.
 
 </details>
 
 <details>
-<summary><b>Câu 27:</b> Lớp cha có <code>print(int)</code>, lớp con thêm <code>print(double)</code>. Gọi <code>print(5)</code> trên đối tượng lớp con chạy bản nào?</summary>
+<summary><b>Câu 24:</b> Lớp cha có <code>print(int)</code>, lớp con thêm <code>print(double)</code>. Gọi <code>print(5)</code> trên đối tượng lớp con chạy bản nào?</summary>
 
 Bản `print(int)` của lớp cha. Trình biên dịch xét chung các bản của cả hai lớp và chọn bản phù hợp nhất, không ưu tiên lớp con.
 
@@ -1735,42 +1774,42 @@ Bản `print(int)` của lớp cha. Trình biên dịch xét chung các bản c�
 ### Bẫy thực tế và thiết kế
 
 <details>
-<summary><b>Câu 28:</b> <code>List&lt;Integer&gt; list</code> chứa 10, 20, 30, 1. Gọi <code>list.remove(1)</code> xóa phần tử nào?</summary>
+<summary><b>Câu 25:</b> <code>List&lt;Integer&gt; list</code> chứa 10, 20, 30, 1. Gọi <code>list.remove(1)</code> xóa phần tử nào?</summary>
 
 Xóa số 20, vì bản `remove(int index)` được chọn. Muốn xóa giá trị 1 thì viết `list.remove(Integer.valueOf(1))`.
 
 </details>
 
 <details>
-<summary><b>Câu 29:</b> Vì sao <code>sb.append(c + 1)</code> với <code>c = 'a'</code> lại nối số 98?</summary>
+<summary><b>Câu 26:</b> Vì sao <code>sb.append(c + 1)</code> với <code>c = 'a'</code> lại nối số 98?</summary>
 
 Phép cộng trên `char` cho ra `int`, nên bản `append(int)` được chọn. Phải ép kiểu: `sb.append((char) (c + 1))`.
 
 </details>
 
 <details>
-<summary><b>Câu 30:</b> Vì sao nên dùng <code>new BigDecimal("0.1")</code> thay cho <code>new BigDecimal(0.1)</code>?</summary>
+<summary><b>Câu 27:</b> Vì sao nên dùng <code>new BigDecimal("0.1")</code> thay cho <code>new BigDecimal(0.1)</code>?</summary>
 
 `0.1` kiểu `double` không chính xác tuyệt đối, và constructor nhận `double` giữ nguyên sai số đó. Bản nhận `String` giữ đúng giá trị viết ra.
 
 </details>
 
 <details>
-<summary><b>Câu 31:</b> Khi viết nhiều bản nạp chồng, nên tổ chức code thế nào?</summary>
+<summary><b>Câu 28:</b> Khi viết nhiều bản nạp chồng, nên tổ chức code thế nào?</summary>
 
 Viết xử lý ở một bản đầy đủ tham số nhất, các bản còn lại chỉ gọi về bản đó. Nhờ vậy việc kiểm tra dữ liệu và sửa lỗi chỉ nằm ở một nơi.
 
 </details>
 
 <details>
-<summary><b>Câu 32:</b> Khi nào nên đặt tên khác thay vì nạp chồng?</summary>
+<summary><b>Câu 29:</b> Khi nào nên đặt tên khác thay vì nạp chồng?</summary>
 
 Khi các bản làm việc khác nhau, khi cùng số lượng tham số mà kiểu là cha con hoặc chuyển qua lại được, khi tham số là lambda, hoặc khi người đọc phải đoán xem bản nào chạy.
 
 </details>
 
 <details>
-<summary><b>Câu 33:</b> Cần tạo <code>Temperature</code> từ độ C hoặc độ F, đều là <code>double</code>. Vì sao không nạp chồng constructor được, và giải quyết thế nào?</summary>
+<summary><b>Câu 30:</b> Cần tạo <code>Temperature</code> từ độ C hoặc độ F, đều là <code>double</code>. Vì sao không nạp chồng constructor được, và giải quyết thế nào?</summary>
 
 Hai constructor cùng nhận một `double` thì trùng chữ ký, mà constructor không đổi tên được. Dùng static factory method: `Temperature.ofCelsius(37)` và `Temperature.ofFahrenheit(98.6)`.
 
@@ -1778,4 +1817,5 @@ Hai constructor cùng nhận một `double` thì trùng chữ ký, mà construct
 
 ---
 
-<p align="right"><a href="#overload-nạp-chồng-phương-thức-trong-java">Về đầu trang</a></p>
+| [« Bài 4: Ghi đè phương thức](./04-method-overriding.md) | [Về đầu trang](#bài-5-nạp-chồng-phương-thức-method-overloading) | [Bài 6: Tính đa hình »](./06-polymorphism.md) |
+| :--- | :---: | ---: |

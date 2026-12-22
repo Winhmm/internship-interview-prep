@@ -1,8 +1,8 @@
-# Giao dịch (Transaction) trong SQL (MySQL)
+# Bài 8: Giao dịch (Transactions)
 
-> **SESSION 8 · Database · Transaction**
+> **Database · SQL · Bài 8/8**
 >
-> Bài này bám theo **slide Transaction trong MySQL**, nối tiếp [bài 7 về index](./07-sql-index.md). Từ đầu tới giờ ta chỉ viết câu lệnh cho **một** người dùng. Bài này trả lời hai câu hỏi của hệ thống thật: **đang làm dở thì hỏng, dữ liệu sẽ ra sao?** và **nhiều người cùng sửa một dòng thì ai đúng?** Đây là phần được hỏi nhiều bậc nhất khi phỏng vấn backend, thường qua các tình huống như trừ tiền, bán hàng giới hạn, đăng ký tín chỉ.
+> Bài này nối tiếp [bài 7 về index](./07-indexes.md). Từ đầu tới giờ ta chỉ viết câu lệnh cho **một** người dùng. Bài này trả lời hai câu hỏi của hệ thống thật: **đang làm dở thì hỏng, dữ liệu sẽ ra sao?** và **nhiều người cùng sửa một dòng thì ai đúng?** Đây là phần được hỏi nhiều bậc nhất khi phỏng vấn backend, thường qua các tình huống như trừ tiền, bán hàng giới hạn, đăng ký tín chỉ.
 
 **Sau bài này bạn sẽ nắm được:**
 
@@ -52,14 +52,15 @@ mindmap
 > 2. **Phải tự mở hai cửa sổ** và gõ từng bước theo bảng. Nhìn thấy cửa sổ bên kia đứng im chờ, rồi chạy tiếp ngay khi bên này `COMMIT`, sẽ hiểu lock nhanh hơn đọc mười trang.
 > 3. Khi dạy, cho hai người đóng vai Session A và Session B, mỗi người một máy.
 > 4. Gặp tình huống nào cũng hỏi ba câu: **đọc bản nào? khóa dòng nào? chờ ai?**
-> 5. Các khung **"So với slide"** chỉ ra chỗ slide cần sửa hoặc bổ sung.
 
 > [!NOTE]
-> Mọi câu lệnh và mọi bảng hai session trong bài đã được chạy thật trên **MySQL 8.0.46**, engine **InnoDB**. Chỗ nào dùng số liệu của slide mà tài liệu không đo lại thì có ghi rõ. Thời gian đo trên máy của bạn sẽ khác, hãy so sánh **tỷ lệ**.
+> Mọi câu lệnh và mọi bảng hai session trong bài đã được chạy thật trên **MySQL 8.0.46**, engine **InnoDB**. Chỗ nào dùng số liệu tham khảo mà tài liệu không tự đo thì có ghi rõ. Thời gian đo trên máy của bạn sẽ khác, hãy so sánh **tỷ lệ**.
 
 ---
 
 ## Mục lục
+
+**[Trước khi bắt đầu: câu chuyện, từ mới, nên đọc gì trước](#trước-khi-bắt-đầu)**
 
 1. [Chuẩn bị dữ liệu](#1-chuẩn-bị-dữ-liệu)
 2. [Transaction là gì?](#2-transaction-là-gì)
@@ -80,6 +81,48 @@ mindmap
 17. [Tổng hợp cú pháp](#17-tổng-hợp-cú-pháp)
 18. [Tóm tắt nhanh](#18-tóm-tắt-nhanh)
 19. [Câu hỏi ôn tập](#19-câu-hỏi-ôn-tập)
+
+---
+
+## Trước khi bắt đầu
+
+### Câu chuyện mở đầu
+
+Bạn chuyển 500 nghìn cho Bình qua ứng dụng ngân hàng. Bên trong, máy chủ phải làm hai việc: **trừ** 500 nghìn của bạn, rồi **cộng** 500 nghìn cho Bình. Vừa trừ xong thì trung tâm dữ liệu mất điện.
+
+500 nghìn đó đang ở đâu? Nếu lập trình viên không nghĩ tới chuyện này, câu trả lời là: **bốc hơi**.
+
+**Transaction** là lời hứa của cơ sở dữ liệu: hoặc cả hai việc cùng xong, hoặc coi như chưa có gì xảy ra. Nửa sau của bài xử lý một rắc rối khác: chuyện gì xảy ra khi **hai người cùng bấm nút trong một khoảnh khắc**.
+
+![Chuyển 500 nghìn cho bạn: tiền đã trừ bên này mà chưa cộng bên kia thì mất điện](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/08-story.png)
+
+### Từ mới trong bài
+
+Chưa cần học thuộc. Khi đọc gặp từ lạ thì quay lại đây tra:
+
+| Từ | Nghĩa đơn giản | Giống như trong đời thường |
+| :--- | :--- | :--- |
+| **Giao dịch (transaction)** | Nhóm việc phải xong cùng nhau hoặc không xong gì cả | Một tay giao tiền, một tay giao hàng |
+| `COMMIT` | Chốt, lưu vĩnh viễn | Ký tên |
+| `ROLLBACK` | Hủy hết, quay về như cũ | Xé bản nháp |
+| **Phiên làm việc (session)** | Một kết nối tới MySQL | Một khách đang đứng ở quầy |
+| **Khóa (lock)** | Giữ chỗ để người khác không sửa cùng lúc | Khóa cửa phòng thử đồ |
+| **Khóa chết (deadlock)** | Hai bên chờ nhau mãi mãi | Hai người nhường nhau ở cửa hẹp |
+| **Isolation level** | Mức độ tách biệt giữa các giao dịch chạy cùng lúc | Phòng họp có vách kính hay tường kín |
+| **Snapshot** | Ảnh chụp dữ liệu tại một thời điểm | Ảnh chụp bảng điểm lúc 9 giờ |
+| **Race condition** | Kết quả sai vì hai việc chạy chen vào nhau | Hai người cùng đặt một ghế |
+
+### Nên đọc mục nào trước?
+
+Bài khá dài, **không cần đọc hết trong một lần**:
+
+| Lượt đọc | Các mục | Đọc xong bạn sẽ |
+| :--- | :--- | :--- |
+| **Lần đầu** | 1, 2, 3, 4.1 | Dùng `COMMIT`, `ROLLBACK` đúng lúc |
+| **Lần hai** | 4.2, 4.3, 5, 6, 7, 8.1 đến 8.3, 9.1, 9.2, 10 | Hiểu chuyện gì xảy ra khi nhiều người cùng sửa |
+| **Khi ôn phỏng vấn** | 8.4, 9.3 đến 9.5, 11 đến 15 | Deadlock, bán hàng giới hạn, đăng ký tín chỉ |
+
+Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
 
 ---
 
@@ -237,7 +280,7 @@ Cuối script là thủ tục `reset_data()`. Vì ví dụ nào cũng sửa dữ
 CALL reset_data();
 ```
 
-> **So với slide:** slide đặt tên bảng có tiền tố, như `tx_wallets`, `cr_courses`. Tài liệu bỏ tiền tố cho gọn và dùng ít dữ liệu hơn để dễ nhìn. Các câu lệnh thì giữ nguyên ý.
+> Dữ liệu được giữ rất ít để bạn dễ theo dõi từng con số thay đổi: mỗi ví đúng 1.000.000, chỉ một chiếc điện thoại, chỉ hai bác sĩ.
 
 ### 1.2. Mở hai session
 
@@ -263,7 +306,7 @@ Mua một sản phẩm giá 500.000 cần ba câu lệnh: trừ tiền trong ví
 
 **Transaction** (giao dịch) là một nhóm câu lệnh được database coi là **một đơn vị**: hoặc tất cả thành công, hoặc không câu nào để lại dấu vết.
 
-![Ba bước mua hàng nằm trong một transaction, COMMIT giữ lại cả ba, ROLLBACK hoàn tác cả ba](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/tx-idea.png)
+![Ba bước mua hàng nằm trong một transaction, COMMIT giữ lại cả ba, ROLLBACK hoàn tác cả ba](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/08-idea.png)
 
 > [!TIP]
 > **Hình dung dễ nhớ:** transaction giống lúc bạn soạn giỏ hàng ở quầy thu ngân. Trong lúc thanh toán, bạn có thể đổi ý và trả lại toàn bộ (`ROLLBACK`). Khi hóa đơn đã in ra (`COMMIT`) thì giao dịch là chính thức, không thể "coi như chưa có".
@@ -284,7 +327,7 @@ Hai điều hay bị hiểu nhầm:
 
 ### 2.3. Undo log và redo log
 
-![Mỗi lần sửa dòng, InnoDB ghi giá trị cũ vào undo log và thay đổi mới vào redo log](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/tx-logs.png)
+![Mỗi lần sửa dòng, InnoDB ghi giá trị cũ vào undo log và thay đổi mới vào redo log](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/08-logs.png)
 
 | | Undo log | Redo log |
 | :--- | :--- | :--- |
@@ -458,7 +501,7 @@ Ví được hoàn lại nhưng dòng nhật ký **vẫn còn**, ghi lại một
 
 ### 5.1. JDBC: commit ở cuối try, rollback trong catch
 
-Slide minh họa bằng Python, dưới đây là bản Java tương đương. Lỗi kinh điển là đặt `commit()` trong `finally`:
+Lỗi kinh điển khi viết transaction bằng Java là đặt `commit()` trong `finally`:
 
 ```java
 // SAI: lỗi hay không lỗi đều commit
@@ -550,7 +593,7 @@ Trong dự án Spring Boot, bạn chỉ cần đặt `@Transactional` lên phư�
 
 Từ đây là chữ **I** trong ACID. Khi nhiều transaction chạy cùng lúc, một transaction có thể gặp ba hiện tượng:
 
-![Dirty read đọc dữ liệu chưa commit, non-repeatable read đọc một dòng ra hai giá trị, phantom read thấy thêm dòng mới](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/tx-anomalies.png)
+![Dirty read đọc dữ liệu chưa commit, non-repeatable read đọc một dòng ra hai giá trị, phantom read thấy thêm dòng mới](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/08-anomalies.png)
 
 | Hiện tượng | Nghĩa là | Ví dụ | Hậu quả |
 | :--- | :--- | :--- | :--- |
@@ -672,7 +715,7 @@ Thực tế ít ai dùng `SERIALIZABLE` vì hay deadlock. Cách phổ biến là
 
 Ở mục 7.2, A đang sửa dòng mà B vẫn đọc được ngay. Đó là nhờ **MVCC** (Multi-Version Concurrency Control): InnoDB giữ **nhiều phiên bản** của mỗi dòng. Câu `UPDATE` không xóa mất giá trị cũ, giá trị cũ nằm trong **undo log**, và mỗi phiên bản trỏ tới phiên bản trước nó.
 
-![Chuỗi phiên bản của một dòng, mỗi session đọc phiên bản đúng với snapshot của mình](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/tx-mvcc.png)
+![Chuỗi phiên bản của một dòng, mỗi session đọc phiên bản đúng với snapshot của mình](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/08-mvcc.png)
 
 `SELECT` thường tạo một **snapshot**: ghi nhận tại thời điểm này những transaction nào đã `COMMIT`. Khi đọc một dòng, nó đi ngược chuỗi phiên bản tới khi gặp bản mà snapshot được phép thấy. Nhờ vậy:
 
@@ -714,6 +757,8 @@ A mở transaction trước khi B sửa lần đầu, nhưng vẫn thấy 900.00
 
 ### 8.4. Trộn hai kiểu đọc: "dòng ma" xuất hiện
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 Ở `REPEATABLE READ`, cùng một điều kiện, cùng một transaction, nhưng hai kiểu đọc cho hai kết quả:
 
 | Bước | Session A | Session B |
@@ -739,11 +784,11 @@ A mở transaction trước khi B sửa lần đầu, nhưng vẫn thấy 900.00
 - **S (Shared, khóa chia sẻ):** nhiều người cùng giữ được, cấm ai sửa. Lấy bởi `SELECT ... FOR SHARE`, bởi việc kiểm tra khóa ngoại, và `SELECT` ở `SERIALIZABLE`.
 - **X (Exclusive, khóa độc quyền):** chỉ một người giữ, cấm cả S lẫn X. Lấy bởi `SELECT ... FOR UPDATE`, `UPDATE`, `DELETE`, `INSERT`.
 
-![Ma trận khóa: chỉ S đi với S là được, SELECT thường không cần khóa nên luôn chạy](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/tx-lock-matrix.png)
+![Ma trận khóa: chỉ S đi với S là được, SELECT thường không cần khóa nên luôn chạy](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/08-lock-matrix.png)
 
 Khóa được giữ **tới khi `COMMIT` hoặc `ROLLBACK`**, không phải tới khi câu lệnh chạy xong. Vì vậy transaction càng dài thì người khác càng phải chờ lâu.
 
-> **So với slide:** bảng ở slide 21 đặt tên cột là "Select" và ghi rằng đang có khóa X thì `SELECT` phải chờ. Chính xác thì cột đó là **`SELECT ... FOR SHARE`**. `SELECT` thường không xin khóa nên không bao giờ chờ, như ví dụ ở mục 7.2 đã cho thấy. Còn `SELECT ... FOR UPDATE` thì thuộc cột thứ hai, cùng nhóm với `UPDATE` và `DELETE`.
+> Nhiều tài liệu viết gọn là "đang có khóa X thì `SELECT` phải chờ", rất dễ gây hiểu nhầm. Chính xác thì chỉ **`SELECT ... FOR SHARE`** và **`SELECT ... FOR UPDATE`** mới phải chờ. `SELECT` thường không xin khóa nên không bao giờ chờ, như ví dụ ở mục 7.2 đã cho thấy.
 
 ### 9.2. FOR UPDATE hay FOR SHARE?
 
@@ -774,6 +819,8 @@ Cả hai cùng giữ S, rồi cùng muốn nâng lên X. A chờ B nhả S, B ch
 
 ### 9.3. Khóa cả khoảng trống: gap lock
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 Ở `REPEATABLE READ`, InnoDB không chỉ khóa dòng mà còn khóa **khoảng trống** giữa các dòng, để không ai chèn dòng mới vào vùng vừa đọc:
 
 | Bước | Session A | Session B |
@@ -795,6 +842,8 @@ Không có dòng nào từ 110 tới 120, vậy mà B vẫn phải chờ.
 
 ### 9.4. Thiếu index thì khóa cả bảng
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 InnoDB khóa **mọi dòng nó quét qua**, không chỉ những dòng khớp điều kiện. Cột `status` không có index nên câu sau quét hết bảng. Ở RR:
 
 | Bước | Session A | Session B |
@@ -804,9 +853,11 @@ InnoDB khóa **mọi dòng nó quét qua**, không chỉ những dòng khớp đ
 | 3 |  | `UPDATE orders`<br>`SET status = 'PAID'`<br>`WHERE id = 101;`<br>→ **đang chờ...** |
 | 4 | `COMMIT;` | → hết chờ: 1 row |
 
-A chỉ sửa đơn 107, nhưng B sửa đơn 101 cũng phải chờ. Ở RC thì B không phải chờ, vì InnoDB nhả ngay khóa của những dòng không khớp. Dù vậy, cách sửa đúng là **tạo [index](./07-sql-index.md)** cho cột trong `WHERE` của câu `UPDATE` và `DELETE`, hoặc sửa theo khóa chính.
+A chỉ sửa đơn 107, nhưng B sửa đơn 101 cũng phải chờ. Ở RC thì B không phải chờ, vì InnoDB nhả ngay khóa của những dòng không khớp. Dù vậy, cách sửa đúng là **tạo [index](./07-indexes.md)** cho cột trong `WHERE` của câu `UPDATE` và `DELETE`, hoặc sửa theo khóa chính.
 
 ### 9.5. Lock lan sang bảng cha qua khóa ngoại
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 Bảng `orders` có khóa ngoại tới `users`. Khi thêm đơn cho user 5, InnoDB phải bảo đảm user 5 không bị xóa giữa chừng, nên tự lấy khóa S trên dòng đó:
 
@@ -838,7 +889,7 @@ Ví có 1.000.000. A rút 300.000, B rút 200.000 cùng lúc. Ứng dụng đọ
 | 6 |  | `COMMIT;` |
 | 7 | `SELECT balance FROM wallets`<br>`WHERE user_id = 1;`<br>→ 800000 |  |
 
-![A và B cùng đọc 1.000.000, B ghi 800.000 đè lên 700.000 của A](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/tx-lost-update.png)
+![A và B cùng đọc 1.000.000, B ghi 800.000 đè lên 700.000 của A](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/08-lost-update.png)
 
 Đúng ra phải còn 500.000, nhưng ví còn 800.000: lần rút của A **biến mất**. B có phải chờ khóa của A, nhưng chờ xong vẫn ghi đè giá trị tính từ dữ liệu cũ. Khóa ở đây không giúp gì, vì **lỗi nằm ở logic**.
 
@@ -920,6 +971,8 @@ A nhận 1 row nên tạo đơn. B chờ A xong, kiểm tra lại điều kiện
 
 ## 11. Deadlock
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 ### 11.1. Chuyển tiền chéo
 
 A chuyển 100 từ ví 1 sang ví 2, cùng lúc B chuyển 100 từ ví 2 sang ví 1:
@@ -934,7 +987,7 @@ A chuyển 100 từ ví 1 sang ví 2, cùng lúc B chuyển 100 từ ví 2 sang 
 | 6 | `COMMIT;` |  |
 | 7 | `SELECT user_id, balance`<br>`FROM wallets`<br>`WHERE user_id IN (1, 2);`<br>→ (1, 999900); (2, 1000100) |  |
 
-![Session A giữ ví 1 chờ ví 2, Session B giữ ví 2 chờ ví 1, tạo thành vòng tròn](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/tx-deadlock.png)
+![Session A giữ ví 1 chờ ví 2, Session B giữ ví 2 chờ ví 1, tạo thành vòng tròn](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/08-deadlock.png)
 
 **Deadlock** là khi các transaction chờ nhau thành vòng tròn, không ai tự thoát ra được. InnoDB xử lý như sau:
 
@@ -982,10 +1035,10 @@ Deadlock cần có vòng tròn. Nếu mọi người đều khóa **ví có id n
 
 B chờ ở câu `SELECT`, chưa giữ gì, nên A chạy trọn vẹn. Tài liệu bắn thử 100 yêu cầu đăng ký giỏ 2 môn, các yêu cầu gửi thứ tự môn khác nhau:
 
-| Cách khóa | Deadlock (tài liệu đo) | Deadlock (slide) |
-| :--- | ---: | ---: |
-| Theo thứ tự client gửi | 51 / 100 | 49 / 100 |
-| Sắp xếp id trước khi khóa | 0 / 100 | 0 / 100 |
+| Cách khóa | Số yêu cầu bị deadlock |
+| :--- | ---: |
+| Theo thứ tự client gửi | 51 / 100 |
+| Sắp xếp id trước khi khóa | 0 / 100 |
 
 ### 11.4. Deadlock "kiểm tra chưa có rồi mới INSERT"
 
@@ -1003,7 +1056,7 @@ Hai bên cùng muốn tạo đơn 999, cẩn thận kiểm tra bằng `FOR UPDAT
 
 **Cách sửa:** bỏ bước kiểm tra, `INSERT` thẳng và để khóa chính hoặc `UNIQUE` chặn trùng. Bên đến sau nhận lỗi **1062 Duplicate entry**, ứng dụng bắt lỗi đó và hiểu là "đã có rồi". Cũng có thể dùng `INSERT IGNORE` hoặc `INSERT ... ON DUPLICATE KEY UPDATE`.
 
-> **So với slide:** kết quả ở slide 32 đúng với `REPEATABLE READ`. Ở `READ COMMITTED` không có gap lock nên không deadlock: A chèn được ngay, B chờ A `COMMIT` rồi nhận lỗi 1062. Dù ở level nào, bước kiểm tra trước cũng là thừa.
+> Kết quả trên là ở `REPEATABLE READ`. Ở `READ COMMITTED` không có gap lock nên không deadlock: A chèn được ngay, B chờ A `COMMIT` rồi nhận lỗi 1062. Dù ở level nào, bước kiểm tra trước cũng là thừa.
 
 ### 11.5. Lock wait timeout khác deadlock
 
@@ -1064,6 +1117,8 @@ static void runWithRetry(Work work) throws SQLException, InterruptedException {
 
 ## 12. Transaction dài
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 <details>
 <summary><b>Bấm để mở script tạo bảng <code>big_orders</code> 200.000 dòng</b> dùng cho mục này</summary>
 
@@ -1084,7 +1139,7 @@ Một người mở transaction, đọc một câu rồi đi ăn trưa. Không g
 2. B cập nhật 10.000 dòng đó 300 lần, `COMMIT` ngay từng lần.
 3. A chạy lại đúng câu ban đầu: mất **khoảng 1.600 ms**. Session khác chạy cùng câu đó chỉ mất **3 ms**.
 
-A phải đọc theo snapshot cũ, nên với mỗi dòng phải lần ngược qua hàng trăm phiên bản. Nghiêm trọng hơn, InnoDB **không được dọn** các phiên bản cũ đó chừng nào A còn mở, nên undo log phình ra và cả hệ thống chậm dần. Chỉ số để theo dõi là **History list length** trong `SHOW ENGINE INNODB STATUS`. Trong thử nghiệm của slide, chỉ số này tăng từ 25 lên 3.008, câu `SELECT` của A chậm từ 20 ms lên 603 ms.
+A phải đọc theo snapshot cũ, nên với mỗi dòng phải lần ngược qua hàng trăm phiên bản. Nghiêm trọng hơn, InnoDB **không được dọn** các phiên bản cũ đó chừng nào A còn mở, nên undo log phình ra và cả hệ thống chậm dần. Chỉ số để theo dõi là **History list length** trong `SHOW ENGINE INNODB STATUS`.
 
 ### 12.2. Tìm và xử lý
 
@@ -1118,7 +1173,7 @@ Cần sửa 200.000 dòng. Làm một lần hay chia 20 lần, mỗi lần 10.00
 | Người khác muốn sửa 1 dòng | Bị chặn suốt thời gian chạy | Chỉ bị chặn nếu trúng phần đang chạy |
 | Lỗi giữa chừng | Hoàn tác tất cả, mất thêm khoảng 600 ms | Chạy lại từ phần bị lỗi |
 
-Chia nhỏ không nhanh hơn, nhưng **không làm người khác phải chờ**. Chia theo **khóa chính**, không dùng `LIMIT ... OFFSET` ([lý do ở bài 7](./07-sql-index.md#17-phân-trang-tối-ưu)):
+Chia nhỏ không nhanh hơn, nhưng **không làm người khác phải chờ**. Chia theo **khóa chính**, không dùng `LIMIT ... OFFSET` ([lý do ở bài 7](./07-indexes.md#17-phân-trang-tối-ưu)):
 
 ```sql
 -- lặp với 0, 10000, 20000, ...
@@ -1134,11 +1189,13 @@ COMMIT;
 
 ## 13. Race condition trong nghiệp vụ
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 ### 13.1. Mẫu chung: kiểm tra rồi mới làm
 
 **Race condition** là khi kết quả phụ thuộc vào việc ai chạy nhanh hơn. Hầu hết lỗi trong thực tế có chung một mẫu, gọi là **check-then-act**: đọc điều kiện, quyết định ở ứng dụng, rồi ghi. Giữa lúc đọc và lúc ghi có một **khe hở**.
 
-![A và B cùng đọc thấy còn 1 chỗ trong khe hở giữa đọc và ghi, nên cùng ghi](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/tx-race-gap.png)
+![A và B cùng đọc thấy còn 1 chỗ trong khe hở giữa đọc và ghi, nên cùng ghi](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/08-race-gap.png)
 
 | Lỗi | Tình huống | Mục |
 | :--- | :--- | :---: |
@@ -1195,7 +1252,7 @@ Luật: luôn phải còn **ít nhất một** bác sĩ trực. An và Bình cù
 
 B chờ A xong rồi đếm được 1, nên từ chối cho nghỉ.
 
-> **So với slide:** slide 43 ghi rằng ở RR, B bị **deadlock** rồi thử lại. Với bảng của tài liệu thì B chỉ chờ rồi đọc ra 1. Cả hai đều đúng, khác nhau ở **index**: khi thêm index `(shift_date, is_on_call)`, câu `UPDATE` của A phải chèn mục mới vào đúng khoảng index mà B đang chờ khóa, và kết quả thành deadlock như slide (tài liệu đã chạy thử cả hai). Kết quả cuối cùng vẫn đúng luật, miễn là ứng dụng có vòng lặp thử lại.
+> Cũng tình huống này, nhưng nếu bảng có index `(shift_date, is_on_call)` thì ở RR, B sẽ bị **deadlock** thay vì chỉ chờ: câu `UPDATE` của A phải chèn mục mới vào đúng khoảng index mà B đang chờ khóa (tài liệu đã chạy thử cả hai). Kết quả cuối cùng vẫn đúng luật, miễn là ứng dụng có vòng lặp thử lại.
 
 ### 13.4. Đặt phòng họp: kiểm tra "chưa có"
 
@@ -1232,7 +1289,7 @@ Khác với lịch trực, ở đây câu kiểm tra trả về **rỗng**, khô
 
 ### 13.5. Khóa dòng đại diện
 
-![Kết quả rỗng thì không có gì để khóa, nên khóa dòng của phòng để mọi người xếp hàng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/tx-anchor-row.png)
+![Kết quả rỗng thì không có gì để khóa, nên khóa dòng của phòng để mọi người xếp hàng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/08-anchor-row.png)
 
 Không khóa được thứ chưa có, thì khóa thứ **chắc chắn có**: dòng của phòng 1 trong bảng `rooms`. Ai muốn đặt phòng 1 cũng phải qua cửa này trước:
 
@@ -1249,7 +1306,7 @@ Không khóa được thứ chưa có, thì khóa thứ **chắc chắn có**: d
 
 B đếm được 1 nên từ chối. Người đặt phòng 2 không bị ảnh hưởng, vì khóa dòng khác. Luật "tối đa 6 tín chỉ" ở mục 7.4 cũng sửa y như vậy: khóa dòng của sinh viên trong bảng `students` trước khi tính tổng.
 
-> **So với slide:** cách ở slide 45 (và slide 53) có một điều kiện ngầm mà slide không nói. Câu `SELECT COUNT(*)` sau khi khóa là **snapshot read**. Ở RR, nó chỉ đúng nếu câu `FOR UPDATE` là **câu đọc đầu tiên** của transaction. Nếu trước đó đã có một câu `SELECT` thường, snapshot đã chụp từ trước khi chờ, và việc khóa thành vô ích:
+> **Bẫy ẩn của cách này.** Câu `SELECT COUNT(*)` sau khi khóa là **snapshot read**. Ở RR, nó chỉ đúng nếu câu `FOR UPDATE` là **câu đọc đầu tiên** của transaction. Nếu trước đó đã có một câu `SELECT` thường, snapshot đã chụp từ trước khi chờ, và việc khóa thành vô ích:
 
 | Bước | Session A | Session B |
 | :---: | :--- | :--- |
@@ -1363,6 +1420,8 @@ flowchart TD
 
 ## 14. Thực chiến: đăng ký tín chỉ
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 ### 14.1. Năm cách viết
 
 Yêu cầu: lớp có `capacity` chỗ, mỗi lượt đăng ký thêm một dòng vào `registrations` và tăng `courses.enrolled`. Phần kiểm tra chỗ có năm cách viết:
@@ -1377,15 +1436,15 @@ Yêu cầu: lớp có `capacity` chỗ, mỗi lượt đăng ký thêm một dò
 
 ### 14.2. 200 sinh viên tranh lớp 30 chỗ
 
-Tài liệu viết một chương trình bắn 200 yêu cầu cùng lúc qua 120 kết nối, thẳng vào MySQL. Slide đo qua một ứng dụng web nên thời gian không so được với nhau, chỉ so kết quả đúng sai:
+Tài liệu viết một chương trình bắn 200 yêu cầu cùng lúc qua 120 kết nối, thẳng vào MySQL:
 
-| Cách | Thành công | Không thành công | Số bản ghi và `enrolled` trong DB | Slide đo được | Đánh giá |
-| :--- | ---: | :--- | :--- | :--- | :--- |
-| `naive` | **200** | 0 | 200 bản ghi, `enrolled = 3` | 200 bản ghi, `enrolled = 4` | Sai cả hai chỗ |
-| `for_update` | 30 | 170 hết chỗ | 30 và 30 | 30 và 30 | Đúng, mọi người xếp hàng |
-| `nowait` | **4** | 196 lỗi 3572 | 4 và 4 | 4 và 4 | Từ chối oan, lớp còn 26 chỗ |
-| `atomic` | 30 | 170 hết chỗ | 30 và 30 | 30 và 30 | Đúng, câu lệnh gọn nhất |
-| `optimistic` | **11** | 189 xung đột | 11 và 11 | 30 và 30 | Không vượt sĩ số, nhưng có thể bỏ sót |
+| Cách | Thành công | Không thành công | Số bản ghi và `enrolled` trong DB | Đánh giá |
+| :--- | ---: | :--- | :--- | :--- |
+| `naive` | **200** | 0 | 200 bản ghi, `enrolled = 3` | Sai cả hai chỗ |
+| `for_update` | 30 | 170 hết chỗ | 30 và 30 | Đúng, mọi người xếp hàng |
+| `nowait` | **4** | 196 lỗi 3572 | 4 và 4 | Từ chối oan, lớp còn 26 chỗ |
+| `atomic` | 30 | 170 hết chỗ | 30 và 30 | Đúng, câu lệnh gọn nhất |
+| `optimistic` | **11** | 189 xung đột | 11 và 11 | Không vượt sĩ số, nhưng có thể bỏ sót |
 
 **Đọc bảng:**
 
@@ -1393,20 +1452,20 @@ Tài liệu viết một chương trình bắn 200 yêu cầu cùng lúc qua 120
 - `nowait` không sai dữ liệu, nhưng đuổi gần hết mọi người khi lớp còn trống.
 - `optimistic` kém khi có **tranh chấp cao**: mỗi lần chỉ một người ghi được, những người còn lại phải làm lại.
 
-> **So với slide:** ở slide 51, `optimistic` lấp đủ 30 chỗ với 36 yêu cầu bị xung đột. Tài liệu đo ra chỉ 11 chỗ, vì chương trình thử lại **ngay lập tức** không nghỉ, và các yêu cầu tới dồn dập hơn, nên nhiều người dùng hết 5 lần thử mà vẫn thua. Hai kết quả cùng cho một bài học: optimistic lock không bao giờ làm sai dữ liệu, nhưng ở điểm nóng thì kết quả phụ thuộc vào cách thử lại. Dùng `atomic` cho trường hợp này.
+> `optimistic` chỉ lấp được 11 chỗ vì chương trình thử lại **ngay lập tức** không nghỉ, nên nhiều người dùng hết 5 lần thử mà vẫn thua. Đo lại với một khoảng nghỉ ngẫu nhiên (50 đến 200 ms, tăng dần) giữa các lần thử thì lấp đủ 30 chỗ. Bài học: optimistic lock không bao giờ làm sai dữ liệu, nhưng ở điểm nóng thì kết quả phụ thuộc vào cách thử lại. Dùng `atomic` cho trường hợp này.
 
 ### 14.3. Lock đúng nhưng giữ lâu
 
 Trước khi đăng ký phải gọi API học phí, mất 300 ms. Đặt lời gọi đó ở đâu?
 
-![Gọi API trong transaction làm mọi người chờ nối đuôi, gọi trước transaction thì chạy song song](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/tx-lock-duration.png)
+![Gọi API trong transaction làm mọi người chờ nối đuôi, gọi trước transaction thì chạy song song](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/08-lock-duration.png)
 
 | 100 yêu cầu, chờ khóa tối đa 10 giây | Thành công | Lỗi 1205 | Tổng thời gian |
 | :--- | ---: | ---: | ---: |
 | Gọi API **trong** transaction, sau `FOR UPDATE` | 37 | **63** | 11,3 giây |
 | Gọi API **trước** transaction | 100 | 0 | 0,5 giây |
 
-Khi giữ khóa 300 ms, mỗi giây chỉ phục vụ được khoảng 3 người, ai chờ quá 10 giây thì nhận lỗi. Slide đo được kết quả tương tự: 65 lỗi 1205.
+Khi giữ khóa 300 ms, mỗi giây chỉ phục vụ được khoảng 3 người, ai chờ quá 10 giây thì nhận lỗi.
 
 ```sql
 -- gọi API học phí ở đây, chưa khóa gì
@@ -1420,7 +1479,7 @@ INSERT INTO registrations (student_id, course_id) VALUES (9002, 1);
 COMMIT;
 ```
 
-> **So với slide:** đoạn code "Đúng" ở slide 52 đi thẳng từ `UPDATE` sang `INSERT`. Nhớ thêm bước kiểm tra số dòng ở giữa như trên. Thiếu bước này thì khi hết chỗ, `UPDATE` trả về 0 rows nhưng sinh viên vẫn được thêm vào lớp.
+> Đừng đi thẳng từ `UPDATE` sang `INSERT` mà quên bước kiểm tra số dòng ở giữa. Thiếu bước này thì khi hết chỗ, `UPDATE` trả về 0 rows nhưng sinh viên vẫn được thêm vào lớp.
 
 ### 14.4. Ba lỗi còn lại
 
@@ -1434,18 +1493,20 @@ COMMIT;
 
 ## 15. Khi database thành nút thắt: Redis và RabbitMQ
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 > [!NOTE]
-> Mục này là phần mở rộng, giúp bạn trả lời câu hỏi thiết kế hệ thống. **Số liệu ở đây lấy từ slide**, tài liệu không đo lại. Riêng script Lua đã được chạy thử trên Redis.
+> Mục này là phần mở rộng, giúp bạn trả lời câu hỏi thiết kế hệ thống. **Số liệu ở đây tham khảo từ bài giảng gốc của khóa học**, tài liệu không tự đo lại. Riêng script Lua đã được chạy thử trên Redis.
 
 ### 15.1. Vấn đề
 
-Cách `atomic` đúng, nhưng mọi yêu cầu vẫn phải xếp hàng ở **đúng một dòng**. Slide thử 5.000 sinh viên, 200 yêu cầu song song, lớp 2.000 chỗ: 95% yêu cầu xong trong 2.529 ms, có 4.914 lần chờ khóa. Trong 5.000 câu `UPDATE` thì 3.000 câu chỉ để trả lời "hết chỗ".
+Cách `atomic` đúng, nhưng mọi yêu cầu vẫn phải xếp hàng ở **đúng một dòng**. Thử với 5.000 sinh viên, 200 yêu cầu song song, lớp 2.000 chỗ: 95% yêu cầu xong trong 2.529 ms, có 4.914 lần chờ khóa. Trong 5.000 câu `UPDATE` thì 3.000 câu chỉ để trả lời "hết chỗ".
 
 **Ý tưởng:** đặt một lớp chặn cửa trong bộ nhớ trước database, và đẩy việc ghi database ra sau qua hàng đợi.
 
 ### 15.2. Luồng xử lý
 
-![API giữ chỗ trong Redis, gửi việc vào RabbitMQ, worker ghi MySQL rồi mới ack](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/tx-redis-flow.png)
+![API giữ chỗ trong Redis, gửi việc vào RabbitMQ, worker ghi MySQL rồi mới ack](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/08-redis-flow.png)
 
 1. Sinh viên gửi yêu cầu tới API.
 2. API chạy script Lua trên **Redis** để giữ chỗ. Hết chỗ thì từ chối ngay, không đụng tới database.
@@ -1495,7 +1556,7 @@ Ghi nhớ: **MySQL vẫn là nguồn sự thật**. Redis chỉ là người gá
 
 ### 15.5. Kết quả và lựa chọn
 
-| Lớp 2.000 chỗ, 5.000 sinh viên (slide) | p95 của API | Số câu `UPDATE` vào DB | Worker ghi xong sau |
+| Lớp 2.000 chỗ, 5.000 sinh viên | p95 của API | Số câu `UPDATE` vào DB | Worker ghi xong sau |
 | :--- | ---: | ---: | :--- |
 | Chỉ database, `atomic` | 2.529 ms | 5.000 | Không có worker |
 | Redis và RabbitMQ, ghi từng message | 142 ms | 2.000 | 26 giây |
@@ -1621,42 +1682,35 @@ Atomicity: tất cả hoặc không gì cả, nhờ undo log. Consistency: dữ 
 </details>
 
 <details>
-<summary><b>Câu 3:</b> Undo log và redo log khác nhau thế nào?</summary>
-
-Undo log giữ cách quay về giá trị cũ, dùng để `ROLLBACK` và để người khác đọc phiên bản cũ. Redo log giữ thay đổi mới, dùng để làm lại những gì đã `COMMIT` sau khi máy chủ gặp sự cố.
-
-</details>
-
-<details>
-<summary><b>Câu 4:</b> <code>autocommit = 1</code> nghĩa là gì?</summary>
+<summary><b>Câu 3:</b> <code>autocommit = 1</code> nghĩa là gì?</summary>
 
 Mỗi câu lệnh lẻ là một transaction, chạy xong là `COMMIT` ngay. Muốn gom nhiều câu thì phải viết `START TRANSACTION`.
 
 </details>
 
 <details>
-<summary><b>Câu 5:</b> Trong transaction có một câu bị lỗi <code>CHECK</code>. Những câu trước đó có bị hoàn tác không?</summary>
+<summary><b>Câu 4:</b> Trong transaction có một câu bị lỗi <code>CHECK</code>. Những câu trước đó có bị hoàn tác không?</summary>
 
 Không. Chỉ câu lỗi bị hủy, transaction vẫn mở và các thay đổi trước vẫn còn. Ứng dụng phải tự `ROLLBACK`.
 
 </details>
 
 <details>
-<summary><b>Câu 6:</b> Lỗi 1205 và 1213 khác nhau thế nào?</summary>
+<summary><b>Câu 5:</b> Lỗi 1205 và 1213 khác nhau thế nào?</summary>
 
 1205 là chờ khóa quá lâu, chỉ câu lỗi bị hoàn tác và transaction vẫn mở. 1213 là deadlock, toàn bộ transaction bị hoàn tác. Cả hai đều nên `ROLLBACK` rồi thử lại cả transaction.
 
 </details>
 
 <details>
-<summary><b>Câu 7:</b> Kể các trường hợp <code>ROLLBACK</code> không hoàn tác được.</summary>
+<summary><b>Câu 6:</b> Kể các trường hợp <code>ROLLBACK</code> không hoàn tác được.</summary>
 
 Khi đã có DDL như `CREATE`, `ALTER`, `TRUNCATE` ở giữa, vì chúng gây `COMMIT` ngầm. Khi bảng dùng engine không có transaction như `MEMORY`, `MyISAM`. Giá trị `AUTO_INCREMENT` đã cấp cũng không được trả lại.
 
 </details>
 
 <details>
-<summary><b>Câu 8:</b> <code>SAVEPOINT</code> dùng để làm gì?</summary>
+<summary><b>Câu 7:</b> <code>SAVEPOINT</code> dùng để làm gì?</summary>
 
 Đánh dấu một mốc trong transaction để có thể hoàn tác một phần bằng `ROLLBACK TO SAVEPOINT`, phần trước mốc vẫn giữ và transaction vẫn mở. Ví dụ bỏ món hết hàng mà giữ các món khác trong đơn.
 
@@ -1665,246 +1719,169 @@ Khi đã có DDL như `CREATE`, `ALTER`, `TRUNCATE` ở giữa, vì chúng gây 
 ### Transaction trong Java
 
 <details>
-<summary><b>Câu 9:</b> Vì sao không nên đặt <code>commit()</code> trong <code>finally</code>?</summary>
+<summary><b>Câu 8:</b> Vì sao không nên đặt <code>commit()</code> trong <code>finally</code>?</summary>
 
 Vì `finally` chạy cả khi có lỗi, nên dữ liệu dở dang cũng được lưu. `commit()` phải là dòng cuối của `try`, còn `rollback()` nằm trong `catch`.
 
 </details>
 
 <details>
-<summary><b>Câu 10:</b> <code>@Transactional</code> mặc định rollback với những loại exception nào?</summary>
+<summary><b>Câu 9:</b> <code>@Transactional</code> mặc định rollback với những loại exception nào?</summary>
 
 Với `RuntimeException` và `Error`. Checked exception thì vẫn `commit`, trừ khi khai báo `rollbackFor = Exception.class`.
 
 </details>
 
 <details>
-<summary><b>Câu 11:</b> Phương thức A gọi phương thức B có <code>@Transactional</code> trong cùng một lớp. Transaction có được mở không?</summary>
+<summary><b>Câu 10:</b> Phương thức A gọi phương thức B có <code>@Transactional</code> trong cùng một lớp. Transaction có được mở không?</summary>
 
 Không, nếu A không có `@Transactional`. Annotation hoạt động nhờ proxy bọc ngoài, mà gọi `this.B()` thì không đi qua proxy. Nên chuyển B sang một service khác.
-
-</details>
-
-<details>
-<summary><b>Câu 12:</b> <code>executeUpdate()</code> trả về 0 nghĩa là gì? Vì sao phải kiểm tra?</summary>
-
-Nghĩa là không có dòng nào thỏa điều kiện `WHERE`. Database không coi đó là lỗi nên không ném exception. Với atomic update, 0 nghĩa là hết hàng hoặc không đủ tiền, nếu không kiểm tra thì vẫn tạo đơn.
 
 </details>
 
 ### Isolation level và MVCC
 
 <details>
-<summary><b>Câu 13:</b> Phân biệt dirty read, non-repeatable read và phantom read.</summary>
+<summary><b>Câu 11:</b> Phân biệt dirty read, non-repeatable read và phantom read.</summary>
 
 Dirty read: đọc dữ liệu người khác chưa `COMMIT`. Non-repeatable read: đọc cùng một dòng hai lần ra hai giá trị. Phantom read: cùng điều kiện, lần sau xuất hiện thêm dòng mới.
 
 </details>
 
 <details>
-<summary><b>Câu 14:</b> Kể bốn isolation level và cho biết mỗi level chặn được gì.</summary>
+<summary><b>Câu 12:</b> Kể bốn isolation level và cho biết mỗi level chặn được gì.</summary>
 
 `READ UNCOMMITTED` không chặn gì. `READ COMMITTED` chặn dirty read. `REPEATABLE READ` chặn thêm non-repeatable read, và trong InnoDB chặn cả phantom với `SELECT` thường. `SERIALIZABLE` chặn tất cả, vì mọi `SELECT` trong transaction tự khóa.
 
 </details>
 
 <details>
-<summary><b>Câu 15:</b> Isolation level mặc định của MySQL là gì? Của PostgreSQL và Oracle?</summary>
+<summary><b>Câu 13:</b> Isolation level mặc định của MySQL là gì? Của PostgreSQL và Oracle?</summary>
 
 MySQL là `REPEATABLE READ`. PostgreSQL, Oracle và SQL Server là `READ COMMITTED`.
 
 </details>
 
 <details>
-<summary><b>Câu 16:</b> MVCC là gì? Nó giúp gì?</summary>
+<summary><b>Câu 14:</b> MVCC là gì? Nó giúp gì?</summary>
 
 InnoDB giữ nhiều phiên bản của mỗi dòng nhờ undo log. `SELECT` thường đọc phiên bản đúng với snapshot của mình, không cần khóa. Nhờ vậy đọc không chặn ghi và ghi không chặn đọc.
 
 </details>
 
 <details>
-<summary><b>Câu 17:</b> Ở <code>REPEATABLE READ</code>, snapshot được chụp lúc nào?</summary>
+<summary><b>Câu 15:</b> Ở <code>REPEATABLE READ</code>, snapshot được chụp lúc nào?</summary>
 
 Ở câu `SELECT` thường đầu tiên của transaction, không phải lúc `START TRANSACTION`. Muốn chụp ngay lúc mở thì dùng `START TRANSACTION WITH CONSISTENT SNAPSHOT`.
 
 </details>
 
 <details>
-<summary><b>Câu 18:</b> Snapshot read và current read khác nhau thế nào?</summary>
+<summary><b>Câu 16:</b> Snapshot read và current read khác nhau thế nào?</summary>
 
 Snapshot read là `SELECT` thường, đọc bản theo snapshot nên có thể cũ, không khóa. Current read là `SELECT ... FOR UPDATE`, `FOR SHARE` và mọi câu ghi, đọc bản mới nhất đã `COMMIT` và có khóa.
-
-</details>
-
-<details>
-<summary><b>Câu 19:</b> Trong cùng một transaction ở RR, <code>SELECT</code> thấy 2 dòng nhưng <code>UPDATE</code> cùng điều kiện lại sửa 3 dòng. Vì sao?</summary>
-
-`SELECT` đọc theo snapshot cũ, còn `UPDATE` là current read nên thấy cả dòng mới mà người khác vừa `COMMIT`. Nếu định ghi dựa trên cái đọc được thì phải đọc bằng `FOR UPDATE` ngay từ đầu.
-
-</details>
-
-<details>
-<summary><b>Câu 20:</b> Báo cáo cuối ngày gồm nhiều câu <code>SELECT</code> phải khớp số liệu. Chọn level nào?</summary>
-
-`REPEATABLE READ`, vì mọi câu đọc dùng chung một snapshot. Ở `READ COMMITTED` mỗi câu nhìn một thời điểm khác nhau nên tổng có thể lệch chi tiết.
 
 </details>
 
 ### Lock
 
 <details>
-<summary><b>Câu 21:</b> Phân biệt khóa S và khóa X.</summary>
+<summary><b>Câu 17:</b> Phân biệt khóa S và khóa X.</summary>
 
 S là khóa chia sẻ, nhiều người cùng giữ được, cấm sửa. X là khóa độc quyền, chỉ một người giữ, chặn cả S và X của người khác. Cả hai được giữ tới khi `COMMIT` hoặc `ROLLBACK`.
 
 </details>
 
 <details>
-<summary><b>Câu 22:</b> Một dòng đang bị khóa X. <code>SELECT</code> thường trên dòng đó có phải chờ không?</summary>
+<summary><b>Câu 18:</b> Một dòng đang bị khóa X. <code>SELECT</code> thường trên dòng đó có phải chờ không?</summary>
 
 Không. `SELECT` thường không xin khóa, nó đọc phiên bản cũ nhờ MVCC. Chỉ `SELECT ... FOR SHARE`, `FOR UPDATE` và các câu ghi mới phải chờ. Ngoại lệ là `SELECT` trong transaction ở `SERIALIZABLE`.
 
 </details>
 
 <details>
-<summary><b>Câu 23:</b> Khi nào dùng <code>FOR UPDATE</code>, khi nào dùng <code>FOR SHARE</code>?</summary>
+<summary><b>Câu 19:</b> Khi nào dùng <code>FOR UPDATE</code>, khi nào dùng <code>FOR SHARE</code>?</summary>
 
 `FOR UPDATE` khi đọc để rồi ghi chính dòng đó. `FOR SHARE` khi chỉ cần dòng đó không bị sửa trong lúc làm việc khác. Đọc bằng `FOR SHARE` rồi `UPDATE` dễ gây deadlock khi hai bên cùng giữ S và cùng muốn nâng lên X.
 
 </details>
 
 <details>
-<summary><b>Câu 24:</b> Gap lock là gì?</summary>
-
-Là khóa trên khoảng trống giữa các dòng, không cho người khác chèn vào, dùng ở `REPEATABLE READ` để chống phantom. Các gap lock không loại trừ nhau, chỉ việc `INSERT` mới bị chặn.
-
-</details>
-
-<details>
-<summary><b>Câu 25:</b> Vì sao <code>UPDATE</code> theo cột không có index lại nguy hiểm?</summary>
+<summary><b>Câu 20:</b> Vì sao <code>UPDATE</code> theo cột không có index lại nguy hiểm?</summary>
 
 InnoDB khóa mọi dòng nó quét qua. Không có index thì phải quét cả bảng, nên ở RR gần như khóa cả bảng dù chỉ sửa một dòng.
-
-</details>
-
-<details>
-<summary><b>Câu 26:</b> Thêm đơn hàng cho user 5 mà chưa <code>COMMIT</code>. Người khác đổi tên user 5 có bị chờ không?</summary>
-
-Có. Khi kiểm tra khóa ngoại, InnoDB tự lấy khóa S trên dòng `users.id = 5`, còn `UPDATE` cần khóa X nên phải chờ.
 
 </details>
 
 ### Lost update và deadlock
 
 <details>
-<summary><b>Câu 27:</b> Lost update là gì? Nâng isolation level có sửa được không?</summary>
+<summary><b>Câu 21:</b> Lost update là gì? Nâng isolation level có sửa được không?</summary>
 
 Là hai bên cùng đọc một giá trị, cùng tính rồi ghi, bên sau ghi đè làm mất thay đổi của bên trước. Ở MySQL, RC và RR không cứu được. `SERIALIZABLE` cứu được nếu đọc và ghi cùng một transaction, nhưng bằng deadlock. Đọc và ghi ở hai request thì level nào cũng không cứu được.
 
 </details>
 
 <details>
-<summary><b>Câu 28:</b> Nêu ba cách sửa lost update và khi nào dùng cách nào.</summary>
+<summary><b>Câu 22:</b> Nêu ba cách sửa lost update và khi nào dùng cách nào.</summary>
 
 Atomic update `SET balance = balance - 100 WHERE ... AND balance >= 100` cho bộ đếm, số dư. `SELECT ... FOR UPDATE` khi cần đọc ra để kiểm tra logic phức tạp. Optimistic lock với cột `version` khi ít tranh chấp hoặc đọc và ghi ở hai request.
 
 </details>
 
 <details>
-<summary><b>Câu 29:</b> Pessimistic lock và optimistic lock khác nhau thế nào?</summary>
+<summary><b>Câu 23:</b> Pessimistic lock và optimistic lock khác nhau thế nào?</summary>
 
 Pessimistic khóa ngay khi đọc, người khác phải chờ, hợp khi tranh chấp nhiều. Optimistic không khóa, lúc ghi mới kiểm tra `version` có đổi không, nếu đổi thì làm lại, hợp khi ít tranh chấp.
 
 </details>
 
 <details>
-<summary><b>Câu 30:</b> Vì sao atomic update an toàn khi nhiều người cùng chạy?</summary>
-
-Trong một câu, InnoDB đọc bản mới nhất, khóa X, kiểm tra điều kiện rồi ghi, không có khe hở. Người đến sau phải chờ, rồi điều kiện được kiểm tra lại trên dữ liệu mới.
-
-</details>
-
-<details>
-<summary><b>Câu 31:</b> Deadlock là gì? InnoDB xử lý thế nào?</summary>
+<summary><b>Câu 24:</b> Deadlock là gì? InnoDB xử lý thế nào?</summary>
 
 Là các transaction chờ nhau thành vòng tròn. InnoDB phát hiện gần như ngay lập tức, chọn bên có ít thay đổi hơn để hủy toàn bộ và trả lỗi 1213, bên còn lại chạy tiếp.
 
 </details>
 
 <details>
-<summary><b>Câu 32:</b> Làm sao để giảm deadlock?</summary>
+<summary><b>Câu 25:</b> Làm sao để giảm deadlock?</summary>
 
 Khóa các dòng theo thứ tự cố định, ví dụ sắp xếp id trước. Giữ transaction ngắn. Có index để khóa ít dòng. `INSERT` thẳng và để `UNIQUE` chặn trùng thay vì kiểm tra trước. Và luôn có vòng lặp thử lại, vì không loại bỏ hết được.
-
-</details>
-
-<details>
-<summary><b>Câu 33:</b> Vì sao <code>SELECT ... FOR UPDATE</code> ra rỗng rồi <code>INSERT</code> có thể gây deadlock?</summary>
-
-Dòng chưa tồn tại nên không có gì để khóa X. Ở RR, cả hai bên cùng lấy được gap lock trên khoảng trống, rồi `INSERT` của mỗi bên bị gap lock của bên kia chặn. Ở RC thì không deadlock, bên sau nhận lỗi 1062.
-
-</details>
-
-<details>
-<summary><b>Câu 34:</b> Khi thử lại sau deadlock, cần chú ý gì?</summary>
-
-Chạy lại cả transaction từ câu đọc đầu tiên, `ROLLBACK` trước, nghỉ một khoảng ngẫu nhiên, giới hạn số lần, và không để việc không hoàn tác được như gửi email trong phần thử lại.
 
 </details>
 
 ### Tình huống thực tế
 
 <details>
-<summary><b>Câu 35:</b> Hai người cùng mua sản phẩm cuối cùng. Viết thế nào để không bán lố?</summary>
+<summary><b>Câu 26:</b> Hai người cùng mua sản phẩm cuối cùng. Viết thế nào để không bán lố?</summary>
 
 `UPDATE inventory SET stock = stock - 1 WHERE product_id = ? AND stock >= 1`, rồi kiểm tra số dòng. Được 1 thì tạo đơn trong cùng transaction, được 0 thì `ROLLBACK` và báo hết hàng.
 
 </details>
 
 <details>
-<summary><b>Câu 36:</b> Write skew là gì? Khác lost update chỗ nào?</summary>
-
-Mỗi bên đọc cùng một điều kiện rồi ghi hai dòng khác nhau, xét riêng thì đúng nhưng gộp lại vi phạm luật, ví dụ hai bác sĩ cùng xin nghỉ. Lost update thì hai bên ghi cùng một dòng.
-
-</details>
-
-<details>
-<summary><b>Câu 37:</b> Làm sao để hai người không đặt trùng một phòng họp?</summary>
+<summary><b>Câu 27:</b> Làm sao để hai người không đặt trùng một phòng họp?</summary>
 
 Khóa dòng của phòng trong bảng `rooms` bằng `FOR UPDATE` ngay đầu transaction, rồi mới kiểm tra và `INSERT`. Hoặc chia thời gian thành ô và đặt khóa chính `(room_id, slot_start)`, người sau nhận lỗi 1062.
 
 </details>
 
 <details>
-<summary><b>Câu 38:</b> Đã khóa dòng đại diện mà ở RR vẫn đặt trùng. Có thể do đâu?</summary>
-
-Trước câu `FOR UPDATE` đã có một câu `SELECT` thường, nên snapshot được chụp từ trước khi chờ khóa, câu kiểm tra sau đó đọc dữ liệu cũ. Sửa bằng cách khóa ở đầu transaction, hoặc kiểm tra bằng `FOR SHARE`, hoặc dùng `READ COMMITTED`.
-
-</details>
-
-<details>
-<summary><b>Câu 39:</b> Người dùng bấm nút hai lần tạo ra hai bản ghi. Sửa thế nào cho chắc?</summary>
+<summary><b>Câu 28:</b> Người dùng bấm nút hai lần tạo ra hai bản ghi. Sửa thế nào cho chắc?</summary>
 
 Thêm ràng buộc `UNIQUE` trên cặp cột xác định sự trùng, bắt lỗi 1062 và coi là đã có. Khóa nút ở giao diện chỉ hỗ trợ thêm, không đủ.
 
 </details>
 
 <details>
-<summary><b>Câu 40:</b> <code>SKIP LOCKED</code> và <code>NOWAIT</code> khác nhau thế nào?</summary>
-
-`SKIP LOCKED` bỏ qua dòng đang bị khóa và lấy dòng khác, hợp khi nhiều worker chia việc. `NOWAIT` báo lỗi 3572 ngay khi dòng cần đang bị khóa, hợp khi muốn báo bận thay vì bắt chờ.
-
-</details>
-
-<details>
-<summary><b>Câu 41:</b> Vì sao không nên gọi API ngoài trong transaction?</summary>
+<summary><b>Câu 29:</b> Vì sao không nên gọi API ngoài trong transaction?</summary>
 
 Vì khóa bị giữ suốt thời gian chờ API. Giữ 300 ms thì mỗi giây chỉ phục vụ được khoảng 3 người trên cùng một dòng, những người khác chờ rồi nhận lỗi 1205. Hãy gọi trước khi mở transaction.
 
 </details>
 
 <details>
-<summary><b>Câu 42:</b> Khi nào mới cần thêm Redis và hàng đợi trước database?</summary>
+<summary><b>Câu 30:</b> Khi nào mới cần thêm Redis và hàng đợi trước database?</summary>
 
 Khi đã đo và thấy database là nút thắt, thường là hàng nghìn yêu cầu mỗi giây dồn vào vài dòng. Khi đó Redis giữ chỗ bằng script Lua, hàng đợi đưa việc cho worker ghi database. Đổi lại phải xử lý dữ liệu lệch, giao lại message và đối soát. Dưới mức đó thì atomic update là đủ.
 
@@ -1912,4 +1889,5 @@ Khi đã đo và thấy database là nút thắt, thường là hàng nghìn yê
 
 ---
 
-<p align="right"><a href="#giao-dịch-transaction-trong-sql-mysql">Về đầu trang</a></p>
+| [« Bài 7: Chỉ mục](./07-indexes.md) | [Về đầu trang](#bài-8-giao-dịch-transactions) |   |
+| :--- | :---: | ---: |

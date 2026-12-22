@@ -1,8 +1,8 @@
-# Truy vấn con (Subquery) trong SQL (MySQL)
+# Bài 6: Truy vấn con (Subqueries)
 
-> **SESSION 6 · Database · Truy vấn con**
+> **Database · SQL · Bài 6/8**
 >
-> Bài này bám theo **Slide B12**, nối tiếp [bài 5 về JOIN](./05-sql-join.md). **Truy vấn con** là câu `SELECT` nằm bên trong một câu lệnh khác. Bài phân loại truy vấn con theo **kết quả trả về** (một giá trị, một cột, nhiều cột, bảng ảo) và theo **sự phụ thuộc** vào truy vấn cha, chỉ ra các lỗi hay gặp, và khi nào nên thay bằng `JOIN`. Bài tiếp theo: [Chỉ mục (Index)](./07-sql-index.md).
+> Bài này nối tiếp [bài 5 về JOIN](./05-joins.md). **Truy vấn con** là câu `SELECT` nằm bên trong một câu lệnh khác. Bài phân loại truy vấn con theo **kết quả trả về** (một giá trị, một cột, nhiều cột, bảng ảo) và theo **sự phụ thuộc** vào truy vấn cha, chỉ ra các lỗi hay gặp, và khi nào nên thay bằng `JOIN`. Bài tiếp theo: [Chỉ mục (Index)](./07-indexes.md).
 
 **Sau bài này bạn sẽ nắm được:**
 
@@ -42,7 +42,6 @@ mindmap
 > 1. Chạy script ở [mục 1](#1-chuẩn-bị-dữ-liệu). Các ví dụ có sửa dữ liệu ở mục 9 đều được đặt trong `START TRANSACTION ... ROLLBACK` nên dữ liệu không bị thay đổi.
 > 2. Gặp câu có truy vấn con, hãy **đọc từ trong ra ngoài**: bôi đen riêng phần trong ngoặc, chạy thử xem nó ra cái gì, rồi mới đọc phần ngoài.
 > 3. Luôn tự hỏi hai câu: "truy vấn con trả về **bao nhiêu dòng, bao nhiêu cột**?" và "nó **chạy một mình được không**?". Trả lời được là biết ngay dùng toán tử nào và có nguy cơ chậm hay không.
-> 4. Các khung **"So với slide"** chỉ ra chỗ slide viết nhầm hoặc cần bổ sung.
 
 > [!NOTE]
 > Mọi câu lệnh và kết quả trong bài đã được chạy thật trên **MySQL 8.0.46**. Nếu câu truy vấn không có `ORDER BY`, thứ tự dòng trên máy bạn có thể khác nhưng tập các dòng thì giống.
@@ -50,6 +49,8 @@ mindmap
 ---
 
 ## Mục lục
+
+**[Trước khi bắt đầu: câu chuyện, từ mới, nên đọc gì trước](#trước-khi-bắt-đầu)**
 
 1. [Chuẩn bị dữ liệu](#1-chuẩn-bị-dữ-liệu)
 2. [Truy vấn con là gì?](#2-truy-vấn-con-là-gì)
@@ -65,6 +66,47 @@ mindmap
 12. [Tổng hợp cú pháp](#12-tổng-hợp-cú-pháp)
 13. [Tóm tắt nhanh](#13-tóm-tắt-nhanh)
 14. [Câu hỏi ôn tập](#14-câu-hỏi-ôn-tập)
+
+---
+
+## Trước khi bắt đầu
+
+### Câu chuyện mở đầu
+
+Thầy thể dục hỏi: *"Trong lớp, ai cao hơn mức trung bình?"* Bạn không trả lời ngay được, vì trong đầu phải làm **hai việc theo thứ tự**: tính chiều cao trung bình của cả lớp trước (ra 1m65), rồi mới so từng người với 1m65.
+
+Câu hỏi thứ nhất nằm **bên trong** câu hỏi thứ hai. Trong SQL, câu hỏi nằm bên trong đó gọi là **truy vấn con**.
+
+Mỗi khi đọc đề mà bạn tự nói *"khoan, muốn biết cái này thì phải biết cái kia trước đã"*, đó là lúc cần dùng truy vấn con.
+
+![Muốn biết ai cao hơn trung bình thì phải tính chiều cao trung bình trước, rồi mới so từng người](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/06-story.png)
+
+### Từ mới trong bài
+
+Chưa cần học thuộc. Khi đọc gặp từ lạ thì quay lại đây tra:
+
+| Từ | Nghĩa đơn giản | Giống như trong đời thường |
+| :--- | :--- | :--- |
+| **Truy vấn con (subquery)** | Câu `SELECT` nằm trong một câu lệnh khác | Câu hỏi phụ phải trả lời trước |
+| **Truy vấn cha (outer query)** | Câu lệnh chứa truy vấn con | Câu hỏi chính |
+| **Độc lập** | Truy vấn con chạy một mình được | Tính chiều cao trung bình cả lớp |
+| **Phụ thuộc (correlated)** | Truy vấn con cần thông tin từ dòng đang xét | "Cao hơn trung bình của **tổ mình**" |
+| **Bảng ảo (derived table)** | Kết quả của truy vấn con, dùng như một bảng tạm | Tờ nháp ghi kết quả trung gian |
+| `WITH` (CTE) | Đặt tên cho tờ nháp để dùng lại | "Gọi kết quả này là bảng A" |
+| `IN` | Có nằm trong danh sách không | Tên có trong danh sách mời không |
+| **Hiệu năng (performance)** | Chạy nhanh hay chậm | Đi đường tắt hay đường vòng |
+
+### Nên đọc mục nào trước?
+
+Bài khá dài, **không cần đọc hết trong một lần**:
+
+| Lượt đọc | Các mục | Đọc xong bạn sẽ |
+| :--- | :--- | :--- |
+| **Lần đầu** | 1, 2, 3.1, 3.2, 4.1, 4.2 | Viết truy vấn con trả về một giá trị và một danh sách |
+| **Lần hai** | 3.3, 3.4, 5, 6, 7 | Dùng bảng ảo, `WITH`, truy vấn con phụ thuộc |
+| **Khi ôn phỏng vấn** | 4.3, 4.4, 8, 9, 10 | Lương cao thứ hai, so với `JOIN` |
+
+Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
 
 ---
 
@@ -195,7 +237,7 @@ Ghi nhớ vài điểm để dễ theo dõi các ví dụ:
 - Hoàng Văn Nam **chưa có phòng** (`department_id` là `NULL`), phòng Marketing **chưa có ai**.
 
 > [!NOTE]
-> **So với slide:** bốn phòng ban và năm nhân viên đầu lấy đúng theo slide 2. Tài liệu thêm Đỗ Thị Mai và Vũ Minh Tú để minh họa trường hợp đồng hạng mà đề bài slide 8 nhắc tới, lương được chọn để trung bình công ty vẫn là 13 triệu như slide. Các bảng còn lại do tài liệu tự đặt vì slide chỉ cho câu lệnh.
+> Dữ liệu có vài chi tiết được cài sẵn: hai người **đồng hạng lương cao nhất** trong một phòng, một người **chưa thuộc phòng nào**, một phòng **chưa có ai**. Lương trung bình toàn công ty đúng bằng 13 triệu cho dễ nhẩm.
 
 ---
 
@@ -212,11 +254,11 @@ Ta cần nó khi câu trả lời phải tìm qua **hai bước**. Ví dụ "ai 
 
 Làm hai lần thì phải chép tay con số, và lương thay đổi là sai. Truy vấn con gộp hai bước làm một: đặt thẳng câu ở bước 1 vào chỗ con số.
 
-![Truy vấn con chạy trước ra 13 triệu, kết quả được thay vào truy vấn cha](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-subquery-steps.png)
+![Truy vấn con chạy trước ra 13 triệu, kết quả được thay vào truy vấn cha](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/06-subquery-steps.png)
 
 ### 2.2. Phân loại theo kết quả trả về
 
-![Bốn dạng kết quả của truy vấn con: một ô, một cột, nhiều cột, và bảng ảo](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-subquery-types.png)
+![Bốn dạng kết quả của truy vấn con: một ô, một cột, nhiều cột, và bảng ảo](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/06-subquery-types.png)
 
 | Kết quả | Dùng với | Ví dụ |
 | :--- | :--- | :--- |
@@ -240,7 +282,7 @@ Các mục 3, 4, 5, 6 là loại độc lập, mục 7 là loại phụ thuộc.
 
 ### 3.1. So sánh trong WHERE
 
-**Ví dụ (slide):** tìm nhân viên có lương cao hơn mức lương trung bình.
+**Ví dụ:** tìm nhân viên có lương cao hơn mức lương trung bình.
 
 ```sql
 SELECT name, salary
@@ -263,7 +305,7 @@ WHERE salary > (SELECT AVG(salary) FROM employees);
 
 - `(SELECT AVG(salary) FROM employees)` trả về **đúng một giá trị** nên so sánh được bằng `>`.
 - Lê Quốc Cường lương đúng 13 triệu, bằng mức trung bình nên không được chọn.
-- Không viết được `WHERE salary > AVG(salary)`, vì `WHERE` chạy trước khi có hàm gộp, báo `ERROR 1111` ([bài 4, mục 5](./04-sql-sorting-and-grouping.md#5-thứ-tự-thực-thi-câu-lệnh-sql)). Truy vấn con chính là cách giải quyết.
+- Không viết được `WHERE salary > AVG(salary)`, vì `WHERE` chạy trước khi có hàm gộp, báo `ERROR 1111` ([bài 4, mục 5](./04-sorting-and-grouping.md#5-thứ-tự-thực-thi-câu-lệnh-sql)). Truy vấn con chính là cách giải quyết.
 
 ### 3.2. Khi truy vấn con trả về nhiều hơn một dòng, hoặc không có dòng nào
 
@@ -300,7 +342,7 @@ Empty set
 
 ### 3.3. Tìm khách hàng có tổng giá trị đơn hàng lớn nhất
 
-**Ví dụ (slide):** truy vấn con tính tổng tiền của từng khách, sắp xếp giảm dần, lấy mã của người đứng đầu. Truy vấn cha dùng mã đó để lấy tên.
+**Ví dụ:** truy vấn con tính tổng tiền của từng khách, sắp xếp giảm dần, lấy mã của người đứng đầu. Truy vấn cha dùng mã đó để lấy tên.
 
 ```sql
 SELECT customer_id, customer_name
@@ -328,7 +370,7 @@ WHERE customer_id = (
 Khách A có hai đơn 300 và 450, tổng 750, cao hơn khách B (500) và khách C (550). `LIMIT 1` bảo đảm truy vấn con chỉ ra một dòng.
 
 > [!WARNING]
-> **So với slide:** nếu có **hai khách cùng tổng cao nhất**, `LIMIT 1` chỉ lấy một người và âm thầm bỏ người kia. Cách lấy đủ là so tổng của từng khách với tổng lớn nhất. Thử thêm một đơn 200 cho khách C để tổng cũng thành 750:
+> Nếu có **hai khách cùng tổng cao nhất**, `LIMIT 1` chỉ lấy một người và âm thầm bỏ người kia. Cách lấy đủ là so tổng của từng khách với tổng lớn nhất. Thử thêm một đơn 200 cho khách C để tổng cũng thành 750:
 
 ```sql
 START TRANSACTION;
@@ -361,7 +403,7 @@ ROLLBACK;
 
 ### 3.4. So sánh trong HAVING
 
-**Ví dụ (slide):** tìm phòng ban có lương trung bình lớn hơn mức trung bình của tất cả nhân viên trong công ty.
+**Ví dụ:** tìm phòng ban có lương trung bình lớn hơn mức trung bình của tất cả nhân viên trong công ty.
 
 ```sql
 SELECT department_id, AVG(salary) AS avg_department
@@ -392,7 +434,7 @@ HAVING AVG(salary) > (SELECT AVG(salary) FROM employees);
 
 ### 4.1. Dùng IN
 
-**Ví dụ (slide):** một phòng ban có thể có từ 0 tới nhiều nhân viên. Lọc ra các phòng ban **đã có** nhân viên.
+**Ví dụ:** một phòng ban có thể có từ 0 tới nhiều nhân viên. Lọc ra các phòng ban **đã có** nhân viên.
 
 ```sql
 SELECT *
@@ -416,7 +458,7 @@ WHERE id IN (SELECT department_id FROM employees);
 Truy vấn con ra danh sách `(1, 2, 2, 3, NULL, 2, 3)`. Phòng 4 (Marketing) không có trong danh sách nên bị loại.
 
 > [!WARNING]
-> **So với slide:** slide viết `WHERE dept_id IN (SELECT DISTINCT dept_id FROM employees)`. Theo chính script tạo bảng ở slide 2 thì không có cột nào tên `dept_id`: ở `departments` là `id`, ở `employees` là `department_id`. Chạy y nguyên sẽ báo `ERROR 1054: Unknown column 'dept_id'`. Ngoài ra `DISTINCT` trong truy vấn con của `IN` là **không cần thiết**, vì `IN` chỉ hỏi có hay không, danh sách trùng cũng ra cùng kết quả.
+> Nhiều người viết thêm `DISTINCT` trong truy vấn con của `IN`. Điều đó **không cần thiết**, vì `IN` chỉ hỏi có hay không, danh sách trùng cũng ra cùng kết quả. Cũng để ý tên cột: ở `departments` là `id`, còn ở `employees` là `department_id`.
 
 ### 4.2. Tìm phòng chưa có nhân viên: bẫy NOT IN
 
@@ -434,7 +476,9 @@ WHERE id NOT IN (SELECT department_id FROM employees);
 Empty set
 ```
 
-Kết quả rỗng, dù rõ ràng Marketing chưa có ai. Thủ phạm là Nam: danh sách có một giá trị `NULL`, mà `4 NOT IN (..., NULL)` ra `NULL` chứ không phải đúng ([bài 2, mục 8.4](./02-sql-data-manipulation.md#84-bẫy-not-in-khi-danh-sách-có-null)). Hai cách sửa:
+![4 khác 1, 2, 3 đều đúng nhưng 4 khác NULL là không biết nên cả điều kiện không đúng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/06-not-in-null.png)
+
+Kết quả rỗng, dù rõ ràng Marketing chưa có ai. Thủ phạm là Nam: danh sách có một giá trị `NULL`, mà `4 NOT IN (..., NULL)` ra `NULL` chứ không phải đúng ([bài 2, mục 8.4](./02-data-manipulation.md#84-bẫy-not-in-khi-danh-sách-có-null)). Hai cách sửa:
 
 ```sql
 -- Cách 1: loại NULL khỏi danh sách
@@ -462,6 +506,8 @@ WHERE NOT EXISTS (SELECT 1 FROM employees AS e WHERE e.department_id = d.id);
 ```
 
 ### 4.3. Bẫy gõ nhầm tên cột trong truy vấn con
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 Câu dưới muốn tìm nhân viên có phòng ban hợp lệ, nhưng gõ nhầm: bảng `departments` **không có** cột `department_id` (cột đúng là `id`). Ta mong đợi một lỗi, nhưng:
 
@@ -494,6 +540,8 @@ WHERE department_id IN (SELECT department_id FROM departments);
 
 ### 4.4. Dùng ANY, ALL
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 Ngoài `IN`, danh sách nhiều dòng còn dùng được với `ANY` và `ALL`. Ví dụ tìm người có lương cao hơn **tất cả** nhân viên phòng Tài chính:
 
 ```sql
@@ -517,7 +565,7 @@ WHERE salary > ALL (SELECT salary FROM employees WHERE department_id = 3);
 5 rows in set
 ```
 
-Chi tiết về `ANY`, `ALL` đã học ở [bài 3, mục 7](./03-sql-functions-and-set-operations.md#7-so-sánh-với-any-và-all).
+Chi tiết về `ANY`, `ALL` đã học ở [bài 3, mục 7](./03-functions-and-set-operations.md#7-so-sánh-với-any-và-all).
 
 ---
 
@@ -525,7 +573,7 @@ Chi tiết về `ANY`, `ALL` đã học ở [bài 3, mục 7](./03-sql-functions
 
 ### 5.1. Người có lương cao nhất mỗi phòng
 
-**Ví dụ (slide):** tìm những nhân viên có lương cao nhất của **mỗi phòng ban**. Trong một phòng có nhiều người cùng lương cao nhất thì liệt kê tất cả.
+**Ví dụ:** tìm những nhân viên có lương cao nhất của **mỗi phòng ban**. Trong một phòng có nhiều người cùng lương cao nhất thì liệt kê tất cả.
 
 Bước một, tìm mức lương cao nhất của mỗi phòng:
 
@@ -576,7 +624,7 @@ WHERE (department_id, salary) IN (
 5 rows in set
 ```
 
-![So từng cặp phòng và lương của nhân viên với danh sách lương cao nhất mỗi phòng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-subquery-row.png)
+![So từng cặp phòng và lương của nhân viên với danh sách lương cao nhất mỗi phòng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/06-subquery-row.png)
 
 **Giải thích:**
 
@@ -587,11 +635,11 @@ WHERE (department_id, salary) IN (
 **Vì sao không so riêng cột lương?** Viết `WHERE salary IN (SELECT MAX(salary) ... GROUP BY department_id)` thì nếu phòng 2 có người lương 12 triệu, người đó cũng được chọn, chỉ vì 12 triệu tình cờ là mức cao nhất của phòng 1. Phải so **cả cặp** mới đúng.
 
 > [!NOTE]
-> **So với slide:** gạch đầu dòng của slide 8 ghi "trả về **một dòng** với nhiều cột", nhưng tiêu đề và ví dụ là **nhiều dòng** với nhiều cột. Đúng phải theo tiêu đề. Truy vấn con chỉ ra một dòng nhiều cột thì mới dùng được dấu `=`.
+> Dấu `=` chỉ dùng được khi truy vấn con trả về **đúng một dòng**. Ở đây truy vấn con trả về **nhiều dòng** (mỗi phòng một dòng), nên phải dùng `IN`.
 
 ### 5.2. Dùng = thay cho IN thì sao?
 
-Slide 9 đưa thêm một cách viết với dấu `=`:
+Thử thay `IN` bằng dấu `=`:
 
 ```sql
 SELECT name, department_id, salary
@@ -608,7 +656,7 @@ ERROR 1242 (21000): Subquery returns more than 1 row
 ```
 
 > [!WARNING]
-> **So với slide:** câu này **không chạy được**. Có nhiều phòng nên truy vấn con ra nhiều dòng, phải dùng `IN` như mục 5.1. Câu trong slide còn hai lỗi nữa: dùng `e.name` nhưng không đặt bí danh `e` cho bảng, và dùng cột `dept_id` không tồn tại.
+> Có nhiều phòng nên truy vấn con ra nhiều dòng, dấu `=` không biết so với dòng nào. Phải dùng `IN` như mục 5.1.
 
 ---
 
@@ -616,9 +664,9 @@ ERROR 1242 (21000): Subquery returns more than 1 row
 
 ### 6.1. Đặt truy vấn con trong FROM hoặc JOIN
 
-Kết quả của `SELECT` cũng có dòng, có cột, nên dùng được **như một bảng**. Bảng này chỉ tồn tại trong lúc câu lệnh chạy, gọi là **bảng dẫn xuất** (derived table), slide gọi là **bảng ảo**.
+Kết quả của `SELECT` cũng có dòng, có cột, nên dùng được **như một bảng**. Bảng này chỉ tồn tại trong lúc câu lệnh chạy, gọi là **bảng dẫn xuất** (derived table), tài liệu này còn gọi là **bảng ảo**.
 
-**Ví dụ (slide):** cũng bài toán lương cao nhất mỗi phòng, giải bằng cách nối với bảng ảo.
+**Ví dụ:** cũng bài toán lương cao nhất mỗi phòng, giải bằng cách nối với bảng ảo.
 
 ```sql
 SELECT e.name, e.department_id, e.salary, sub.max_salary
@@ -708,6 +756,8 @@ INNER JOIN dept_max AS m
 5 rows in set
 ```
 
+![Bước 1 tạo tờ nháp dept_max, bước 2 ghép nhân viên với tờ nháp ra 5 người](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/06-cte.png)
+
 Kết quả giống mục 6.1, nhưng đọc được **từ trên xuống** thay vì từ trong ra ngoài, và dùng lại `dept_max` nhiều lần trong câu được. Câu có từ hai tầng truy vấn con trở lên thì nên dùng cách này.
 
 ---
@@ -716,7 +766,7 @@ Kết quả giống mục 6.1, nhưng đọc được **từ trên xuống** tha
 
 ### 7.1. So với trung bình của chính phòng mình
 
-**Ví dụ (slide):** tìm các nhân viên có lương thấp hơn lương trung bình **theo phòng ban của họ**.
+**Ví dụ:** tìm các nhân viên có lương thấp hơn lương trung bình **theo phòng ban của họ**.
 
 Khác với mục 3.1, mốc so sánh **thay đổi theo từng người**: người phòng 2 so với trung bình phòng 2, người phòng 3 so với trung bình phòng 3. Truy vấn con phải biết đang xét ai, nên nó dùng cột của truy vấn cha:
 
@@ -741,7 +791,7 @@ WHERE a.salary < (
 1 row in set
 ```
 
-![Với mỗi nhân viên, truy vấn con tính lại lương trung bình của phòng người đó](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-subquery-correlated.png)
+![Với mỗi nhân viên, truy vấn con tính lại lương trung bình của phòng người đó](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/06-subquery-correlated.png)
 
 **MySQL làm như vòng lặp:**
 
@@ -759,7 +809,7 @@ Hai bí danh `a` và `b` là bắt buộc vì cả trong lẫn ngoài đều dù
 
 ### 7.2. Truy vấn con trong SELECT
 
-**Ví dụ (slide):** hiển thị ngày đặt hàng gần nhất của mỗi khách hàng.
+**Ví dụ:** hiển thị ngày đặt hàng gần nhất của mỗi khách hàng.
 
 ```sql
 SELECT c.customer_id, c.customer_name,
@@ -787,7 +837,7 @@ FROM customers AS c;
 - Khách D chưa có đơn nào, `MAX` trên tập rỗng ra `NULL`, nhưng khách D **vẫn xuất hiện**. Truy vấn con trong `SELECT` không làm mất dòng của truy vấn cha, giống như `LEFT JOIN`.
 
 > [!NOTE]
-> **So với slide:** slide ghi truy vấn con trong `SELECT` "phải trả về **chính xác một giá trị**". Chính xác hơn là **tối đa một dòng**, một cột. Không có dòng nào thì được `NULL`, không lỗi. Có từ hai dòng trở lên thì báo `ERROR 1242`.
+> Truy vấn con trong `SELECT` phải trả về **tối đa một dòng**, một cột. Không có dòng nào thì được `NULL`, không lỗi. Có từ hai dòng trở lên thì báo `ERROR 1242`.
 
 ```sql
 SELECT c.customer_name,
@@ -802,6 +852,8 @@ ERROR 1242 (21000): Subquery returns more than 1 row
 ---
 
 ## 8. Hiệu năng và thay thế bằng JOIN
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 ### 8.1. Vì sao truy vấn con phụ thuộc có thể chậm?
 
@@ -838,13 +890,13 @@ WHERE a.salary < t.avg_salary;
 1 row in set
 ```
 
-![Truy vấn con phụ thuộc tính lại cho từng dòng, JOIN với bảng ảo chỉ tính một lần cho mỗi phòng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-subquery-vs-join.png)
+![Truy vấn con phụ thuộc tính lại cho từng dòng, JOIN với bảng ảo chỉ tính một lần cho mỗi phòng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/06-subquery-vs-join.png)
 
 ### 8.2. Không phải lúc nào JOIN cũng nhanh hơn
 
 > [!NOTE]
-> **So với slide:** slide ghi truy vấn con bị chạy lặp cho mỗi dòng, còn `JOIN` "được thực thi một lần duy nhất". Điều này đúng với truy vấn con **phụ thuộc**, nhưng không đúng cho **mọi** truy vấn con trên MySQL 8:
-> - `IN (SELECT ...)` và `EXISTS (...)` thường được MySQL **tự chuyển** thành phép nối, nên nhanh tương đương ([bài 5, mục 11.2](./05-sql-join.md#112-khách-hàng-từng-đặt-hàng-trong-năm-khác-2007)).
+> Hay có người nói "truy vấn con luôn chạy lặp cho mỗi dòng, `JOIN` thì chỉ chạy một lần". Điều này đúng với truy vấn con **phụ thuộc**, nhưng không đúng cho **mọi** truy vấn con trên MySQL 8:
+> - `IN (SELECT ...)` và `EXISTS (...)` thường được MySQL **tự chuyển** thành phép nối, nên nhanh tương đương ([bài 5, mục 11.2](./05-joins.md#112-khách-hàng-từng-đặt-hàng-trong-năm-khác-2007)).
 > - Truy vấn con **độc lập** ra một giá trị thì chỉ tính một lần, không có lý do gì để đổi.
 > - Loại đáng lo là truy vấn con **phụ thuộc** có hàm gộp, chạy trên nhiều dòng, nhất là khi thiếu chỉ mục.
 >
@@ -852,7 +904,7 @@ WHERE a.salary < t.avg_salary;
 
 ### 8.3. Đếm số đơn hàng của mỗi khách: hai cách viết
 
-**Cách 1 (slide): truy vấn con trong `SELECT`**
+**Cách 1: truy vấn con trong `SELECT`**
 
 ```sql
 SELECT c.customer_id, c.customer_name,
@@ -874,7 +926,7 @@ FROM customers AS c;
 4 rows in set
 ```
 
-**Cách 2 (slide): thay bằng `JOIN`**
+**Cách 2: thay bằng `JOIN`**
 
 ```sql
 SELECT c.customer_id, c.customer_name, COUNT(o.order_id) AS order_count
@@ -900,10 +952,10 @@ GROUP BY c.customer_id, c.customer_name;
 Khi chuyển từ truy vấn con sang `JOIN`, có **hai điều dễ sai**:
 
 - Phải dùng **`LEFT JOIN`**, nếu dùng `INNER JOIN` thì khách D biến mất.
-- Phải dùng **`COUNT(o.order_id)`**, nếu dùng `COUNT(*)` thì khách D ra 1 thay vì 0 ([bài 5, mục 4.3](./05-sql-join.md#43-đếm-với-left-join-count-hay-countcột)).
+- Phải dùng **`COUNT(o.order_id)`**, nếu dùng `COUNT(*)` thì khách D ra 1 thay vì 0 ([bài 5, mục 4.3](./05-joins.md#43-đếm-với-left-join-count-hay-countcột)).
 
 > [!NOTE]
-> **So với slide:** slide nối với bảng ảo `(SELECT customer_id, order_id FROM orders)`. Bảng ảo này không lọc hay tính gì thêm nên không cần thiết, nối thẳng với `orders` ra cùng kết quả và gọn hơn.
+> Không cần bọc bảng vào truy vấn con nếu không lọc hay tính gì thêm. Viết `LEFT JOIN (SELECT customer_id, order_id FROM orders) AS o` cho cùng kết quả với `LEFT JOIN orders AS o`, chỉ dài hơn.
 
 ### 8.4. Bẫy cộng thừa khi JOIN nhiều bảng
 
@@ -933,7 +985,7 @@ GROUP BY c.customer_id, c.customer_name;
 
 Khách A thực ra chỉ đặt 750 và trả 500, nhưng kết quả ra **1500** và **1000**, gấp đôi. Lý do: khách A có 2 đơn hàng và 2 lần trả tiền, nối lại thành 2 x 2 = 4 dòng, mỗi số bị cộng hai lần.
 
-![2 đơn hàng nối với 2 lần trả tiền thành 4 dòng, mỗi số bị cộng hai lần](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-join-fanout.png)
+![2 đơn hàng nối với 2 lần trả tiền thành 4 dòng, mỗi số bị cộng hai lần](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/06-join-fanout.png)
 
 Cách đúng là **tính tổng riêng từng bảng trước** bằng bảng ảo, rồi mới nối:
 
@@ -967,7 +1019,7 @@ LEFT JOIN (SELECT customer_id, SUM(amount) AS paid FROM payments GROUP BY custom
 
 ### 8.5. Lưu kết quả vào biến
 
-**Ví dụ (slide):** liệt kê đơn có phí vận chuyển cao hơn trung bình, kèm mức chênh lệch. Giá trị trung bình cần dùng hai chỗ, slide lưu vào **biến** `@a`:
+**Ví dụ:** liệt kê đơn có phí vận chuyển cao hơn trung bình, kèm mức chênh lệch. Giá trị trung bình cần dùng hai chỗ, nên lưu vào **biến** `@a`:
 
 ```sql
 SET @a = (SELECT ROUND(AVG(freight), 2) FROM sales_order);
@@ -1020,7 +1072,9 @@ Bảng ảo `t` chỉ có một dòng nên `CROSS JOIN` không làm tăng số d
 
 ## 9. Truy vấn con trong INSERT, UPDATE, DELETE
 
-Truy vấn con không chỉ dùng trong `SELECT`. `INSERT INTO ... SELECT` đã học ở [bài 2, mục 3.1](./02-sql-data-manipulation.md#31-insert-into-select). Dưới đây là `UPDATE` và `DELETE`.
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
+Truy vấn con không chỉ dùng trong `SELECT`. `INSERT INTO ... SELECT` đã học ở [bài 2, mục 3.1](./02-data-manipulation.md#31-insert-into-select). Dưới đây là `UPDATE` và `DELETE`.
 
 **`UPDATE`:** tăng 10% lương cho nhân viên phòng "Tài chính", chỉ biết tên phòng chứ không biết mã.
 
@@ -1117,7 +1171,7 @@ ROLLBACK;
 7 rows in set
 ```
 
-An, Đăng và Tú (dưới 13 triệu) được tăng 10%. Nếu chạy trong MySQL Workbench mà gặp `Error 1175`, đó là safe update mode vì điều kiện không dùng khóa, xem cách xử lý ở [bài 2, mục 3.3](./02-sql-data-manipulation.md#33-chế-độ-cập-nhật-an-toàn-safe-update-mode).
+An, Đăng và Tú (dưới 13 triệu) được tăng 10%. Nếu chạy trong MySQL Workbench mà gặp `Error 1175`, đó là safe update mode vì điều kiện không dùng khóa, xem cách xử lý ở [bài 2, mục 3.3](./02-data-manipulation.md#33-chế-độ-cập-nhật-an-toàn-safe-update-mode).
 
 > [!TIP]
 > Trước khi chạy `UPDATE`, `DELETE` có truy vấn con, hãy đổi thành `SELECT` với **cùng điều kiện** để xem những dòng nào sẽ bị tác động. Bẫy gõ nhầm tên cột ở [mục 4.3](#43-bẫy-gõ-nhầm-tên-cột-trong-truy-vấn-con) nguy hiểm nhất chính là ở đây.
@@ -1125,6 +1179,8 @@ An, Đăng và Tú (dưới 13 triệu) được tăng 10%. Nếu chạy trong M
 ---
 
 ## 10. Ví dụ phỏng vấn: lương cao thứ hai
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 > Tìm **mức lương cao thứ hai** trong bảng `employees`. Nếu không có thì trả về `NULL`.
 
@@ -1144,6 +1200,8 @@ SELECT salary FROM employees ORDER BY salary DESC LIMIT 1 OFFSET 1;
 +-------------+
 1 row in set
 ```
+
+![Bảy mức lương giảm dần, dòng thứ hai vẫn là 15, mức thứ hai là 14](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/06-second-highest.png)
 
 **Cách 1:** mức cao nhất trong số các mức **nhỏ hơn mức cao nhất**.
 
@@ -1522,4 +1580,5 @@ Biến cần một câu `SET` riêng nên chỉ hợp khi chạy nhiều lệnh 
 
 ---
 
-<p align="right"><a href="#truy-vấn-con-subquery-trong-sql-mysql">Về đầu trang</a></p>
+| [« Bài 5: Kết hợp nhiều bảng](./05-joins.md) | [Về đầu trang](#bài-6-truy-vấn-con-subqueries) | [Bài 7: Chỉ mục »](./07-indexes.md) |
+| :--- | :---: | ---: |

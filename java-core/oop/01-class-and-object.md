@@ -1,6 +1,6 @@
-# Class và Object trong Java
+# Bài 1: Lớp và đối tượng (Class and Object)
 
-> **SESSION 1 · Java Core · OOP**
+> **Java Core · OOP · Bài 1/9**
 >
 > Lớp (class) và đối tượng (object) là nền móng của lập trình hướng đối tượng. Mọi chủ đề phía sau như đóng gói, kế thừa, đa hình hay trừu tượng đều xây dựng trên hai khái niệm này.
 
@@ -52,6 +52,8 @@ mindmap
 
 ## Mục lục
 
+**[Trước khi bắt đầu: câu chuyện, từ mới, nên đọc gì trước](#trước-khi-bắt-đầu)**
+
 1. [Khái niệm](#1-khái-niệm)
 2. [Khai báo lớp](#2-khai-báo-lớp)
 3. [Tạo và sử dụng đối tượng](#3-tạo-và-sử-dụng-đối-tượng)
@@ -72,6 +74,130 @@ mindmap
 
 ---
 
+## Trước khi bắt đầu
+
+### Câu chuyện mở đầu
+
+Bạn viết chương trình quản lý điểm cho lớp 40 người. Cách nghĩ ra đầu tiên là tạo ba mảng: một mảng tên, một mảng tuổi, một mảng điểm. Bạn An nằm ở vị trí số 0 của cả ba mảng.
+
+Tuần sau thầy yêu cầu sắp xếp theo điểm. Bạn sắp xếp mảng điểm, quên sắp xếp mảng tên, và thế là điểm 9.5 của An chạy sang tên của Bình. Chương trình không báo lỗi gì cả.
+
+Vấn đề nằm ở chỗ: tên, tuổi, điểm của **cùng một người** lại nằm ở **ba nơi khác nhau**. Lập trình hướng đối tượng giải quyết đúng chuyện này: gom mọi thứ thuộc về một sinh viên vào **một chỗ**.
+
+![Bên trái: dữ liệu sinh viên nằm rải ở ba mảng, bên phải: mỗi sinh viên là một đối tượng gom đủ thông tin](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/01-why-oop.png)
+
+### Lập trình hướng đối tượng (OOP) là gì?
+
+**OOP** (Object-Oriented Programming, lập trình hướng đối tượng) là cách viết chương trình dưới dạng các **đối tượng**. Mỗi đối tượng gom hai thứ vào một chỗ: **dữ liệu** của nó, và **những việc nó làm được**. Cách nghĩ này gần với đời thật: một chiếc xe *có* màu sắc, tốc độ, và *biết* tăng tốc, phanh.
+
+So sánh hai cách viết cùng một bài toán:
+
+```java
+class Student {
+    String name;
+    double score;
+
+    boolean isPassed() {
+        return score >= 5;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        // Cách 1: mỗi loại thông tin một mảng, phải tự nhớ vị trí nào của ai
+        String[] names = {"An", "Binh"};
+        double[] scores = {9.5, 4.0};
+        System.out.println(names[0] + " passed: " + (scores[0] >= 5));
+
+        // Cách 2 (OOP): mọi thứ của An nằm trong một đối tượng
+        Student an = new Student();
+        an.name = "An";
+        an.score = 9.5;
+        System.out.println(an.name + " passed: " + an.isPassed());
+    }
+}
+```
+
+**Kết quả:**
+
+```text
+An passed: true
+An passed: true
+```
+
+Kết quả giống nhau, nhưng ở cách 2, tên và điểm của An **không thể bị lệch nhau**, và quy định "từ 5 điểm là đậu" chỉ viết một lần trong `isPassed()`. Chưa cần hiểu hết từng dòng, bài này sẽ giải thích lần lượt.
+
+### Bạn cần biết gì trước?
+
+Chỉ cần những kiến thức Java cơ bản sau. Dòng nào còn lạ thì ôn lại dòng đó, không cần giỏi:
+
+| Kiến thức | Ví dụ | Nghĩa là |
+| :--- | :--- | :--- |
+| Biến và kiểu dữ liệu | `int age = 20;` `String name = "An";` | Một chiếc hộp có tên, chứa một giá trị |
+| In ra màn hình | `System.out.println("Hi");` | Hiện chữ `Hi` rồi xuống dòng |
+| Điều kiện | `if (age >= 18) { ... }` | Chỉ làm khi điều kiện đúng |
+| Vòng lặp | `for (int i = 0; i < 3; i++) { ... }` | Làm lại 3 lần |
+| Mảng | `int[] a = {7, 8, 9};` `a[0]` | Dãy giá trị cùng loại, vị trí đầu tiên là 0 |
+| Hàm (phương thức) | `static int add(int a, int b) { return a + b; }` | Nhận đầu vào, trả về kết quả |
+| Hàm `main` | `public static void main(String[] args)` | Nơi chương trình bắt đầu chạy |
+
+### Cài đặt và chạy thử
+
+1. Tải **JDK 21** (bộ công cụ để biên dịch và chạy Java) ở [adoptium.net](https://adoptium.net) và cài như phần mềm bình thường.
+2. Cài **IntelliJ IDEA** (các tính năng cơ bản dùng miễn phí), chọn **New Project**, ngôn ngữ **Java**.
+3. Trong thư mục `src`, tạo file `Main.java`, dán code vào, bấm nút **Run**.
+
+Không muốn cài gì thì có thể dùng một trang chạy Java trực tuyến, chọn phiên bản 21. Nếu quen dòng lệnh: `javac Main.java` để biên dịch, `java Main` để chạy.
+
+### Lộ trình 9 bài OOP
+
+![Lộ trình 9 bài: nền tảng, bốn tính chất và công cụ](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/01-roadmap.png)
+
+| Bài | Bạn sẽ trả lời được |
+| :--- | :--- |
+| **1. Lớp và đối tượng** | Đối tượng là gì, nằm ở đâu trong bộ nhớ? |
+| [2. Tính đóng gói](./02-encapsulation.md) | Làm sao để không ai sửa bậy dữ liệu của tôi? |
+| [3. Tính kế thừa](./03-inheritance.md) | Làm sao để không phải chép lại code giống nhau? |
+| [4. Ghi đè phương thức](./04-method-overriding.md) | Lớp con làm khác lớp cha bằng cách nào? |
+| [5. Nạp chồng phương thức](./05-method-overloading.md) | Vì sao nhiều hàm được trùng tên? |
+| [6. Tính đa hình](./06-polymorphism.md) | Làm sao bỏ được chuỗi `if/else` dài ngoằng? |
+| [7. Lớp trừu tượng](./07-abstract-class.md) | Làm sao bắt lớp con phải viết đủ? |
+| [8. Giao diện](./08-interface.md) | Làm sao để các lớp không họ hàng cùng làm một việc? |
+| [9. Tính trừu tượng](./09-abstraction.md) | Nên cho người khác thấy gì, giấu gì? |
+
+Mỗi bài dựa trên bài trước, nên hãy học **theo thứ tự**.
+
+### Từ mới trong bài
+
+Chưa cần học thuộc. Khi đọc gặp từ lạ thì quay lại đây tra:
+
+| Từ | Nghĩa đơn giản | Giống như trong đời thường |
+| :--- | :--- | :--- |
+| **Lớp (class)** | Bản thiết kế | Bản vẽ ngôi nhà |
+| **Đối tượng (object, instance)** | Thứ cụ thể làm ra từ bản thiết kế | Căn nhà số 12 đã xây xong |
+| **Thuộc tính (field)** | Thông tin mà đối tượng có | Màu sơn, số phòng |
+| **Phương thức (method)** | Việc mà đối tượng làm được | Mở cửa, bật đèn |
+| **Constructor** | Đoạn code chạy lúc tạo đối tượng | Nghi thức bàn giao nhà: ghi tên chủ, giao chìa khóa |
+| **Tham chiếu (reference)** | Địa chỉ dẫn tới đối tượng, không phải chính đối tượng | Tờ giấy ghi địa chỉ nhà |
+| `null` | Chưa trỏ tới đối tượng nào | Tờ giấy địa chỉ để trống |
+| `static` | Của chung cả lớp, không của riêng ai | Quy định chung của khu phố |
+| **Biên dịch (compile)** | Dịch code sang dạng máy chạy được, đồng thời kiểm tra lỗi | Biên tập viên soát lỗi trước khi in sách |
+| **JVM** | Chương trình chạy code Java sau khi biên dịch | Đầu đọc đĩa |
+
+### Nên đọc mục nào trước?
+
+Bài khá dài, **không cần đọc hết trong một lần**:
+
+| Lượt đọc | Các mục | Đọc xong bạn sẽ |
+| :--- | :--- | :--- |
+| **Lần đầu** | 1, 2, 3, 5.1 đến 5.3, 8 | Tạo và dùng được đối tượng |
+| **Lần hai** | 4.1 đến 4.3, 4.9 đến 4.12, 5.4, 6, 7, 9, 10 | Hiểu tham chiếu và bộ nhớ, tránh lỗi `null` |
+| **Khi ôn phỏng vấn** | 4.4 đến 4.8, 4.13, 5.5 | Trả lời được câu hỏi sâu |
+
+Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+---
+
 ## 1. Khái niệm
 
 ### 1.1. Lớp (Class)
@@ -85,7 +211,7 @@ Lớp là **bản thiết kế (khuôn mẫu)** mô tả một loại đối tư
 > [!TIP]
 > **Hình dung dễ nhớ:** lớp giống **bản vẽ thiết kế ngôi nhà**, ghi rõ nhà có mấy phòng, cửa ở đâu, sơn màu gì, nhưng không ai ở được trong bản vẽ. Từ một bản vẽ có thể xây **nhiều ngôi nhà thật** (đối tượng), mỗi nhà có địa chỉ riêng, sơn màu khác nhau, sửa nhà này không ảnh hưởng nhà kia.
 
-![Lớp Car là bản thiết kế, ba đối tượng car1, car2, car3 có dữ liệu riêng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop-class-objects.png)
+![Lớp Car là bản thiết kế, ba đối tượng car1, car2, car3 có dữ liệu riêng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/01-class-objects.png)
 
 Một số ví dụ khác để thấy rõ mối quan hệ "một lớp, nhiều đối tượng":
 
@@ -239,13 +365,13 @@ Câu lệnh `Car car1 = new Car();` thực chất gồm **ba bước**:
 | 2. Cấp phát | `new` | Xin vùng nhớ mới trên **heap**, gán giá trị mặc định cho thuộc tính (xem [mục 6](#6-giá-trị-mặc-định)) |
 | 3. Khởi tạo | `Car()` | Constructor chạy để gán giá trị ban đầu, `new` trả về tham chiếu và gán cho `car1` |
 
-![Ba bước của Car car1 = new Car(): khai báo trên stack, cấp phát trên heap, khởi tạo và gán tham chiếu](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop-new-steps.png)
+![Ba bước của Car car1 = new Car(): khai báo trên stack, cấp phát trên heap, khởi tạo và gán tham chiếu](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/01-new-steps.png)
 
 Mục 4 sẽ phân tích chi tiết ba bước này ở mức bộ nhớ và bytecode.
 
 ### 3.2. Truy cập thuộc tính và gọi phương thức
 
-Dùng **toán tử dấu chấm** (`.`) để truy cập thuộc tính và gọi phương thức của một đối tượng:
+Dùng **toán tử dấu chấm** (`.`) để truy cập thuộc tính và gọi phương thức của một đối tượng. Muốn chạy thử, hãy dán đoạn này cùng với lớp `Car` ở [mục 2.3](#23-ví-dụ-lớp-car) vào một file `Main.java`:
 
 ```java
 public class Main {
@@ -292,7 +418,7 @@ Muốn hiểu thật sự lớp và đối tượng, cần biết khi chương t
 
 Khi chạy lệnh `java Main`, hệ điều hành cấp cho **JVM** (Java Virtual Machine, máy ảo Java) một vùng bộ nhớ, JVM tự chia vùng nhớ đó thành các khu vực có nhiệm vụ khác nhau:
 
-![Các vùng nhớ của JVM: stack riêng từng thread, heap và metaspace dùng chung](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop-jvm-memory.png)
+![Các vùng nhớ của JVM: stack riêng từng thread, heap và metaspace dùng chung](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/01-jvm-memory.png)
 
 | Vùng nhớ | Riêng hay chung | Chứa gì | Lỗi khi đầy |
 | :--- | :--- | :--- | :--- |
@@ -310,7 +436,7 @@ Với lập trình hằng ngày và phỏng vấn, cần nắm chắc ba vùng: 
 
 **Mỗi lần gọi một phương thức**, JVM đẩy (push) lên đỉnh stack một **khung** (stack frame) dành riêng cho lần gọi đó. **Khi phương thức kết thúc** (chạy hết, gặp `return` hoặc ném ngoại lệ), khung đó bị lấy ra (pop) và **toàn bộ biến trong khung biến mất ngay lập tức**, không cần bộ thu gom rác.
 
-![Các khung được đẩy lên khi gọi phương thức và lấy ra khi phương thức kết thúc](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop-stack-frames.png)
+![Các khung được đẩy lên khi gọi phương thức và lấy ra khi phương thức kết thúc](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/01-stack-frames.png)
 
 Một khung gồm ba phần chính:
 
@@ -422,7 +548,7 @@ Do sau > 1000: true
 
 **Bên trong một đối tượng có gì?** Trên HotSpot 64-bit, mỗi đối tượng gồm ba phần:
 
-![Bố cục bộ nhớ của Point, Car và int[3]: header, thuộc tính, phần đệm](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop-object-layout.png)
+![Bố cục bộ nhớ của Point, Car và int[3]: header, thuộc tính, phần đệm](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/01-object-layout.png)
 
 | Phần | Kích thước | Ý nghĩa |
 | :--- | :--- | :--- |
@@ -491,6 +617,8 @@ So mang 1MB da tao duoc: true
 
 ### 4.4. Metaspace và biến static
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 **Metaspace** lưu **thông tin về lớp** (class metadata), được nạp khi lớp được dùng lần đầu: tên lớp, lớp cha, danh sách thuộc tính và kiểu của chúng, danh sách phương thức, **bytecode của từng phương thức**, constant pool.
 
 Điều này dẫn tới một ý rất quan trọng:
@@ -515,6 +643,8 @@ So mang 1MB da tao duoc: true
 
 ### 4.5. Bảng tra: thứ gì được lưu ở đâu
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 | Thứ cần lưu | Ví dụ | Nằm ở đâu | Sống bao lâu |
 | :--- | :--- | :--- | :--- |
 | Biến cục bộ kiểu nguyên thủy | `int x = 5;` trong `main` | **Stack**, ô chứa trực tiếp giá trị `5` | Đến khi phương thức kết thúc |
@@ -533,6 +663,8 @@ So mang 1MB da tao duoc: true
 > **Hiểu sai thường gặp:** "kiểu nguyên thủy nằm trên stack, đối tượng nằm trên heap". Câu đúng là: **biến cục bộ** nằm trên stack, **đối tượng** nằm trên heap. Một biến `int` vẫn nằm trên **heap** nếu nó là **thuộc tính** của đối tượng (như `speed` của `Car`) hoặc là phần tử của mảng (`new int[3]`). Vị trí phụ thuộc vào **biến được khai báo ở đâu**, không phụ thuộc vào kiểu của nó.
 
 ### 4.6. Theo dõi bộ nhớ từng bước qua một chương trình
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 ```java
 class Student {
@@ -631,7 +763,7 @@ An 20 8.5
 
 Cùng thời điểm ở bước 2, vẽ bằng mũi tên cho dễ hình dung:
 
-![Bộ nhớ khi constructor Student đang chạy: ba khung trên stack, đối tượng Student, mảng double và chuỗi An trên heap](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop-memory-walkthrough.png)
+![Bộ nhớ khi constructor Student đang chạy: ba khung trên stack, đối tượng Student, mảng double và chuỗi An trên heap](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/01-memory-walkthrough.png)
 
 **Bước 3:** constructor chạy xong, `create` gán `s = @A`, sửa `s.scores[0] = 8.5`, chạy `return s;` rồi kết thúc, `main` nhận kết quả vào `st`.
 
@@ -667,6 +799,8 @@ Cùng thời điểm ở bước 2, vẽ bằng mũi tên cho dễ hình dung:
 
 ### 4.7. So sánh stack và heap
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 | Tiêu chí | Stack | Heap |
 | :--- | :--- | :--- |
 | Chứa | Khung phương thức: biến cục bộ, tham số, `this` | Đối tượng, mảng, thuộc tính instance, biến `static`, String Pool |
@@ -682,6 +816,8 @@ Cùng thời điểm ở bước 2, vẽ bằng mũi tên cho dễ hình dung:
 > **Vì sao phải chia hai vùng?** Biến cục bộ có vòng đời rất rõ ràng (gắn với lần gọi phương thức) nên đặt trên stack để cấp phát và xóa gần như miễn phí. Còn đối tượng có thể cần sống lâu hơn phương thức tạo ra nó, có thể được nhiều phương thức, nhiều thread cùng dùng, nên phải đặt ở vùng chung (heap) và để GC quyết định khi nào xóa.
 
 ### 4.8. String và String Pool
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 `String` là đối tượng nên luôn nằm trên heap, nhưng chuỗi viết trực tiếp trong code (**literal**, như `"Java"`) được JVM gom vào một khu riêng trên heap gọi là **String Pool**: mỗi nội dung chỉ lưu **một bản**, mọi literal giống nhau dùng chung bản đó.
 
@@ -709,7 +845,7 @@ true
 true
 ```
 
-![s1 và s2 cùng trỏ một chuỗi trong String Pool, s3 trỏ chuỗi mới ngoài Pool](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop-string-pool.png)
+![s1 và s2 cùng trỏ một chuỗi trong String Pool, s3 trỏ chuỗi mới ngoài Pool](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/01-string-pool.png)
 
 **Giải thích:**
 
@@ -757,7 +893,7 @@ false
 
 **Sơ đồ bộ nhớ:**
 
-![p1 và p2 cùng trỏ một Point, p3 trỏ Point khác](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop-reference-assign.png)
+![p1 và p2 cùng trỏ một Point, p3 trỏ Point khác](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/01-reference-assign.png)
 
 **Giải thích:**
 
@@ -807,7 +943,7 @@ public class Main {
 
 **Sơ đồ bộ nhớ** bên trong `replace()`, sau lệnh `b = new Box()`:
 
-![Trong replace(), b là bản sao tham chiếu, gán b sang Box mới không ảnh hưởng box của main](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop-pass-by-value.png)
+![Trong replace(), b là bản sao tham chiếu, gán b sang Box mới không ảnh hưởng box của main](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/01-pass-by-value.png)
 
 **Giải thích:**
 
@@ -832,6 +968,8 @@ car.showInfo();
 
 > [!WARNING]
 > `new Car[3]` **không** tạo ra ba chiếc xe. Lệnh này chỉ tạo một mảng gồm **ba ô tham chiếu có giá trị `null`**.
+
+Ví dụ dưới dùng lại lớp `Car` ở [mục 2.3](#23-ví-dụ-lớp-car), dán cả hai vào một file để chạy:
 
 ```java
 public class Main {
@@ -890,6 +1028,8 @@ So với mảng kiểu nguyên thủy như `new int[3]`, các ô chứa **trực
 
 ### 4.13. Thu gom rác (Garbage Collection)
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 Java **không** yêu cầu lập trình viên tự giải phóng bộ nhớ như `free()` trong C hay `delete` trong C++. Việc dọn heap do **Garbage Collector** (GC, bộ thu gom rác) của JVM tự làm.
 
 **GC dựa vào đâu để biết đối tượng nào là rác?** GC bắt đầu từ một tập điểm xuất phát gọi là **GC roots**, rồi đi theo mọi tham chiếu để đánh dấu những đối tượng **còn với tới được** (reachable). Đối tượng nào không được đánh dấu là rác.
@@ -900,7 +1040,7 @@ Java **không** yêu cầu lập trình viên tự giải phóng bộ nhớ như
 | Biến `static` của các lớp đã nạp | `static List<String> cache` |
 | Thread đang chạy, tham chiếu do JVM hoặc code native giữ | Đối tượng `Thread` của luồng `main` |
 
-![GC đi từ GC roots theo tham chiếu, đối tượng không với tới được là rác](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop-gc-roots.png)
+![GC đi từ GC roots theo tham chiếu, đối tượng không với tới được là rác](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/01-gc-roots.png)
 
 **Giải thích:**
 
@@ -1069,6 +1209,8 @@ false
 ---
 
 ### 5.5. Thứ tự khởi tạo một đối tượng
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 Ngoài constructor, Java còn hai chỗ khác có thể chạy code khi khởi tạo: **khởi tạo thuộc tính tại chỗ** (`int a = 10;`) và **khối khởi tạo** (initializer block, một khối `{ ... }` viết thẳng trong lớp). Thêm `static` phía trước thì thành **khối static**, chạy cho lớp chứ không cho từng đối tượng.
 
@@ -1239,7 +1381,7 @@ public class Main {
 
 **Sơ đồ bộ nhớ** sau khi tạo ba đối tượng:
 
-![Mỗi đối tượng Counter có id riêng, static count chỉ có một bản](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop-static-instance.png)
+![Mỗi đối tượng Counter có id riêng, static count chỉ có một bản](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/01-static-instance.png)
 
 Ba đối tượng mỗi cái có `id` **riêng nằm bên trong nó**, còn `count` **không nằm trong đối tượng nào** mà thuộc về lớp, cả ba cùng đọc và sửa chung một ô đó.
 
@@ -1458,7 +1600,7 @@ true
 - `a == b` vẫn false vì đó là hai đối tượng khác nhau.
 - `equals()` giờ so sánh theo `x` và `y` nên trả về true, và hai đối tượng bằng nhau có cùng `hashCode()`.
 
-![a và b trỏ hai đối tượng Point khác nhau có cùng nội dung](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop-equals.png)
+![a và b trỏ hai đối tượng Point khác nhau có cùng nội dung](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/01-equals.png)
 
 | Phép so sánh | So sánh cái gì | Kết quả |
 | :--- | :--- | :---: |
@@ -1729,49 +1871,35 @@ Tim sach khong co: null
 ### Khái niệm và khai báo lớp
 
 <details>
-<summary><b>Câu 1:</b> Lớp (class) là gì?</summary>
+<summary><b>Câu 1:</b> Lập trình hướng đối tượng (OOP) là gì? Khác gì so với viết các hàm rời rạc?</summary>
+
+Là cách tổ chức chương trình thành các **đối tượng**, mỗi đối tượng gom dữ liệu và các việc làm trên dữ liệu đó vào một chỗ. Viết hàm rời rạc thì dữ liệu nằm một nơi, hàm nằm một nơi, chương trình lớn lên là khó biết hàm nào được sửa dữ liệu nào.
+
+</details>
+
+<details>
+<summary><b>Câu 2:</b> Lớp (class) là gì?</summary>
 
 Là bản thiết kế (khuôn mẫu) mô tả một loại đối tượng gồm những thuộc tính (dữ liệu) và phương thức (hành vi) nào, bản thân lớp chưa phải là thực thể cụ thể để sử dụng.
 
 </details>
 
 <details>
-<summary><b>Câu 2:</b> Đối tượng (object) là gì?</summary>
+<summary><b>Câu 3:</b> Đối tượng (object) là gì?</summary>
 
 Là một thực thể cụ thể được tạo ra từ lớp, còn gọi là thể hiện (instance) của lớp, có vùng nhớ riêng để lưu dữ liệu của chính nó.
 
 </details>
 
 <details>
-<summary><b>Câu 3:</b> Mỗi đối tượng có ba đặc điểm nào?</summary>
+<summary><b>Câu 4:</b> Mỗi đối tượng có ba đặc điểm nào?</summary>
 
 Trạng thái (dữ liệu lưu trong thuộc tính), hành vi (các phương thức) và định danh (mỗi đối tượng là một thực thể riêng biệt trong bộ nhớ).
 
 </details>
 
 <details>
-<summary><b>Câu 4:</b> Từ một lớp có thể tạo ra bao nhiêu đối tượng?</summary>
-
-Bao nhiêu cũng được (chỉ giới hạn bởi bộ nhớ), mỗi đối tượng có dữ liệu độc lập với các đối tượng khác.
-
-</details>
-
-<details>
-<summary><b>Câu 5:</b> Một lớp thường gồm những thành phần nào?</summary>
-
-Thuộc tính (field) để lưu trạng thái, constructor để khởi tạo đối tượng và phương thức (method) để thể hiện hành vi.
-
-</details>
-
-<details>
-<summary><b>Câu 6:</b> Quy ước đặt tên lớp, thuộc tính, phương thức và hằng số trong Java như thế nào?</summary>
-
-Tên lớp viết theo PascalCase (ví dụ `BankAccount`), tên thuộc tính và phương thức viết theo camelCase (ví dụ `studentName`, `getBalance()`), hằng số viết hoa toàn bộ và nối bằng dấu gạch dưới (ví dụ `MAX_SPEED`).
-
-</details>
-
-<details>
-<summary><b>Câu 7:</b> Khi đọc một đề bài, làm sao để tìm ra lớp, thuộc tính và phương thức?</summary>
+<summary><b>Câu 5:</b> Khi đọc một đề bài, làm sao để tìm ra lớp, thuộc tính và phương thức?</summary>
 
 Danh từ chung chỉ một loại sự vật thường là **lớp** (sinh viên, tài khoản), đặc điểm hay số liệu mô tả sự vật là **thuộc tính** (mã số, số dư), động từ chỉ hành động của sự vật là **phương thức** (đăng ký, rút tiền), còn danh từ riêng chỉ một cá thể cụ thể là **đối tượng** (sinh viên An).
 
@@ -1780,77 +1908,56 @@ Danh từ chung chỉ một loại sự vật thường là **lớp** (sinh viê
 ### Tạo đối tượng và bộ nhớ
 
 <details>
-<summary><b>Câu 8:</b> Câu lệnh <code>Car car1 = new Car();</code> gồm những bước nào?</summary>
+<summary><b>Câu 6:</b> Câu lệnh <code>Car car1 = new Car();</code> gồm những bước nào?</summary>
 
 Khai báo biến tham chiếu `car1`, toán tử `new` cấp phát vùng nhớ trên heap và gán giá trị mặc định cho thuộc tính, constructor được gọi để khởi tạo, cuối cùng tham chiếu tới đối tượng được gán cho `car1`.
 
 </details>
 
 <details>
-<summary><b>Câu 9:</b> Toán tử dấu chấm (<code>.</code>) dùng để làm gì?</summary>
-
-Dùng để truy cập thuộc tính và gọi phương thức của một đối tượng thông qua biến tham chiếu, ví dụ `car1.brand` hoặc `car1.showInfo()`.
-
-</details>
-
-<details>
-<summary><b>Câu 10:</b> Trong ví dụ mục 3.2, vì sao gọi <code>car2.accelerate(40)</code> không làm thay đổi tốc độ của <code>car1</code>?</summary>
-
-Vì mỗi đối tượng có bộ thuộc tính riêng, trong phương thức `accelerate()` biến `speed` là thuộc tính của đối tượng đang gọi, nên chỉ `speed` của `car2` bị thay đổi.
-
-</details>
-
-<details>
-<summary><b>Câu 11:</b> Đối tượng và biến tham chiếu được lưu ở đâu trong bộ nhớ?</summary>
+<summary><b>Câu 7:</b> Đối tượng và biến tham chiếu được lưu ở đâu trong bộ nhớ?</summary>
 
 Đối tượng tạo bằng `new` luôn nằm trên heap, kể cả khi lệnh `new` viết trong một phương thức. Biến tham chiếu là biến cục bộ hoặc tham số thì nằm trên stack, trong khung của phương thức, và chỉ chứa tham chiếu trỏ tới đối tượng trên heap. Biến tham chiếu là thuộc tính của một đối tượng thì nằm bên trong đối tượng đó trên heap.
 
 </details>
 
 <details>
-<summary><b>Câu 12:</b> Sau lệnh <code>Point p2 = p1;</code> thì có mấy đối tượng <code>Point</code>?</summary>
+<summary><b>Câu 8:</b> Sau lệnh <code>Point p2 = p1;</code> thì có mấy đối tượng <code>Point</code>?</summary>
 
 Vẫn chỉ có một đối tượng, lệnh gán chỉ sao chép tham chiếu nên `p1` và `p2` cùng trỏ tới một đối tượng, sửa qua `p2` thì `p1` cũng thấy thay đổi. Muốn có bản sao thực sự thì dùng copy constructor như `new Point(p1)`.
 
 </details>
 
 <details>
-<summary><b>Câu 13:</b> Toán tử <code>==</code> khi dùng với hai biến tham chiếu so sánh điều gì?</summary>
+<summary><b>Câu 9:</b> Toán tử <code>==</code> khi dùng với hai biến tham chiếu so sánh điều gì?</summary>
 
 So sánh hai biến có trỏ tới cùng một đối tượng hay không, chứ không so sánh nội dung bên trong đối tượng.
 
 </details>
 
 <details>
-<summary><b>Câu 14:</b> Java truyền đối tượng vào phương thức theo tham chiếu hay theo giá trị?</summary>
+<summary><b>Câu 10:</b> Java truyền đối tượng vào phương thức theo tham chiếu hay theo giá trị?</summary>
 
 Theo giá trị, giá trị được truyền là bản sao của tham chiếu nên phương thức sửa được dữ liệu bên trong đối tượng nhưng không làm biến bên ngoài trỏ sang đối tượng khác được.
 
 </details>
 
 <details>
-<summary><b>Câu 15:</b> Trong ví dụ <code>Box</code>, vì sao sau khi gọi <code>replace(box)</code> giá trị in ra vẫn là 100?</summary>
-
-Vì lệnh `b = new Box();` chỉ làm bản sao tham chiếu `b` trong phương thức trỏ sang đối tượng mới, biến `box` bên ngoài vẫn trỏ tới đối tượng cũ có `value` là 100.
-
-</details>
-
-<details>
-<summary><b>Câu 16:</b> Lệnh <code>Car[] cars = new Car[3];</code> tạo ra bao nhiêu đối tượng <code>Car</code>?</summary>
+<summary><b>Câu 11:</b> Lệnh <code>Car[] cars = new Car[3];</code> tạo ra bao nhiêu đối tượng <code>Car</code>?</summary>
 
 Không tạo đối tượng `Car` nào, lệnh này chỉ tạo một mảng gồm ba tham chiếu có giá trị `null`, phải dùng `new Car()` cho từng phần tử thì mới có đối tượng.
 
 </details>
 
 <details>
-<summary><b>Câu 17:</b> Gọi phương thức qua một biến tham chiếu đang là <code>null</code> thì chuyện gì xảy ra?</summary>
+<summary><b>Câu 12:</b> Gọi phương thức qua một biến tham chiếu đang là <code>null</code> thì chuyện gì xảy ra?</summary>
 
 Chương trình vẫn biên dịch được nhưng khi chạy sẽ ném `NullPointerException` vì không có đối tượng nào để gọi phương thức.
 
 </details>
 
 <details>
-<summary><b>Câu 18:</b> Khi nào một đối tượng trở thành rác và ai giải phóng vùng nhớ của nó?</summary>
+<summary><b>Câu 13:</b> Khi nào một đối tượng trở thành rác và ai giải phóng vùng nhớ của nó?</summary>
 
 Khi không còn biến tham chiếu nào trỏ tới đối tượng đó, Garbage Collector của JVM sẽ tự động thu hồi vùng nhớ, lập trình viên không cần tự giải phóng.
 
@@ -1859,84 +1966,49 @@ Khi không còn biến tham chiếu nào trỏ tới đối tượng đó, Garba
 ### Bộ nhớ stack, heap và metaspace
 
 <details>
-<summary><b>Câu 19:</b> JVM chia bộ nhớ thành những vùng chính nào? Vùng nào riêng cho từng thread, vùng nào dùng chung?</summary>
+<summary><b>Câu 14:</b> JVM chia bộ nhớ thành những vùng chính nào? Vùng nào riêng cho từng thread, vùng nào dùng chung?</summary>
 
 Ba vùng quan trọng nhất là stack, heap và metaspace (hiện thực của method area trên HotSpot), ngoài ra còn PC register và native method stack. Stack, PC register và native method stack là riêng của từng thread. Heap và metaspace dùng chung cho mọi thread.
 
 </details>
 
 <details>
-<summary><b>Câu 20:</b> Stack frame là gì, chứa những gì, được tạo và xóa khi nào?</summary>
-
-Là khung bộ nhớ trên stack dành cho **một lần gọi** phương thức, gồm mảng biến cục bộ (tham số, biến cục bộ, ô số 0 là `this` với phương thức instance), ngăn xếp toán hạng để tính toán và dữ liệu để quay về phương thức gọi. Khung được đẩy lên đỉnh stack khi phương thức được gọi và bị lấy ra khi phương thức kết thúc, mọi biến trong khung biến mất theo.
-
-</details>
-
-<details>
-<summary><b>Câu 21:</b> "Biến kiểu <code>int</code> luôn nằm trên stack" đúng hay sai?</summary>
+<summary><b>Câu 15:</b> "Biến kiểu <code>int</code> luôn nằm trên stack" đúng hay sai?</summary>
 
 Sai. Vị trí phụ thuộc vào **biến được khai báo ở đâu** chứ không phụ thuộc kiểu. `int` là biến cục bộ hoặc tham số thì nằm trên stack, nhưng `int` là thuộc tính của đối tượng (như `speed` của `Car`) hoặc phần tử của mảng (`new int[3]`) thì nằm trên heap, bên trong đối tượng hoặc mảng đó.
 
 </details>
 
 <details>
-<summary><b>Câu 22:</b> Đối tượng tạo bằng <code>new</code> bên trong một phương thức có bị xóa khi phương thức đó kết thúc không?</summary>
+<summary><b>Câu 16:</b> Đối tượng tạo bằng <code>new</code> bên trong một phương thức có bị xóa khi phương thức đó kết thúc không?</summary>
 
 Không bị xóa ngay. Khi phương thức kết thúc chỉ có **khung** của nó (các biến cục bộ, tham số) bị xóa khỏi stack, còn đối tượng nằm trên heap. Nếu phương thức trả tham chiếu ra ngoài hoặc gán vào thuộc tính, biến `static` thì đối tượng tiếp tục được dùng. Nếu không còn tham chiếu nào tới nó thì nó trở thành rác và GC sẽ thu hồi sau.
 
 </details>
 
 <details>
-<summary><b>Câu 23:</b> <code>this</code> được truyền vào phương thức instance như thế nào?</summary>
-
-`this` là một **tham số ẩn** do JVM tự truyền, nằm ở ô số 0 trong mảng biến cục bộ của khung (bytecode dùng `aload_0` để nạp nó). Gọi `car1.accelerate(50)` thì `this` trong khung của `accelerate` chứa tham chiếu tới đối tượng của `car1`.
-
-</details>
-
-<details>
-<summary><b>Câu 24:</b> Có 1000 đối tượng <code>Car</code> thì phương thức <code>accelerate()</code> có bao nhiêu bản trong bộ nhớ và nằm ở đâu?</summary>
-
-Chỉ một bản. Bytecode của phương thức thuộc thông tin lớp, nằm ở metaspace và dùng chung cho mọi đối tượng. Mỗi đối tượng chỉ có bộ **thuộc tính** riêng trên heap, khi gọi phương thức JVM truyền `this` để phương thức biết làm việc với đối tượng nào.
-
-</details>
-
-<details>
-<summary><b>Câu 25:</b> Biến <code>static</code> được lưu ở đâu?</summary>
+<summary><b>Câu 17:</b> Biến <code>static</code> được lưu ở đâu?</summary>
 
 Theo đặc tả JVM, biến `static` thuộc method area. Trên HotSpot từ Java 7, giá trị của biến `static` được lưu trên **heap**, bên trong đối tượng `java.lang.Class` đại diện cho lớp, còn từ Java 8 thông tin lớp nằm ở **metaspace** (thay cho PermGen). Biến `static` chỉ có một bản cho cả lớp và tồn tại chừng nào lớp còn được nạp.
 
 </details>
 
 <details>
-<summary><b>Câu 26:</b> Trên HotSpot 64-bit, đối tượng <code>new Point()</code> với hai thuộc tính <code>int x, y</code> chiếm bao nhiêu byte? Vì sao?</summary>
-
-24 byte: header 12 byte (mark word 8 byte, class pointer 4 byte khi bật compressed oops) cộng hai `int` 8 byte được 20 byte, rồi làm tròn lên bội số của 8 là 24 byte. Biến tham chiếu trỏ tới nó trên stack còn tốn thêm 4 byte nữa.
-
-</details>
-
-<details>
-<summary><b>Câu 27:</b> <code>StackOverflowError</code> và <code>OutOfMemoryError: Java heap space</code> xảy ra khi nào?</summary>
+<summary><b>Câu 18:</b> <code>StackOverflowError</code> và <code>OutOfMemoryError: Java heap space</code> xảy ra khi nào?</summary>
 
 `StackOverflowError` xảy ra khi stack của một thread hết chỗ, thường do đệ quy không có điểm dừng làm các khung chồng lên mãi (kích thước stack chỉnh bằng `-Xss`). `OutOfMemoryError: Java heap space` xảy ra khi heap hết chỗ mà GC không dọn được gì thêm, thường do chương trình giữ tham chiếu tới quá nhiều đối tượng (kích thước heap chỉnh bằng `-Xmx`).
 
 </details>
 
 <details>
-<summary><b>Câu 28:</b> Vì sao biến cục bộ luôn an toàn khi chạy nhiều thread, còn đối tượng trên heap thì không?</summary>
-
-Mỗi thread có stack riêng, nên biến cục bộ của thread này thread khác không nhìn thấy và không sửa được. Heap dùng chung cho mọi thread, nếu hai thread cùng giữ tham chiếu tới một đối tượng thì có thể cùng đọc ghi thuộc tính của nó cùng lúc, gây sai dữ liệu nếu không đồng bộ.
-
-</details>
-
-<details>
-<summary><b>Câu 29:</b> Với <code>String s1 = "Java"; String s2 = "Java"; String s3 = new String("Java");</code> thì <code>s1 == s2</code> và <code>s1 == s3</code> cho kết quả gì?</summary>
+<summary><b>Câu 19:</b> Với <code>String s1 = "Java"; String s2 = "Java"; String s3 = new String("Java");</code> thì <code>s1 == s2</code> và <code>s1 == s3</code> cho kết quả gì?</summary>
 
 `s1 == s2` là `true` vì hai literal giống nhau dùng chung một đối tượng trong String Pool (nằm trên heap). `s1 == s3` là `false` vì `new String(...)` luôn tạo đối tượng mới ngoài Pool. Muốn so sánh nội dung chuỗi phải dùng `equals()`.
 
 </details>
 
 <details>
-<summary><b>Câu 30:</b> GC xác định đối tượng nào là rác như thế nào? Hai đối tượng trỏ lẫn nhau nhưng không còn ai khác trỏ tới thì có bị dọn không?</summary>
+<summary><b>Câu 20:</b> GC xác định đối tượng nào là rác như thế nào? Hai đối tượng trỏ lẫn nhau nhưng không còn ai khác trỏ tới thì có bị dọn không?</summary>
 
 GC bắt đầu từ các GC root (biến cục bộ và tham số trong các khung đang có trên stack, biến `static`, thread đang chạy...) và đi theo tham chiếu để đánh dấu đối tượng còn với tới được, đối tượng không được đánh dấu là rác. Hai đối tượng trỏ lẫn nhau mà không đi tới được từ GC root nào thì **vẫn bị dọn**, vì Java không dùng cách đếm số tham chiếu.
 
@@ -1945,63 +2017,42 @@ GC bắt đầu từ các GC root (biến cục bộ và tham số trong các kh
 ### Constructor và giá trị mặc định
 
 <details>
-<summary><b>Câu 31:</b> Constructor là gì và có những đặc điểm nào?</summary>
+<summary><b>Câu 21:</b> Constructor là gì và có những đặc điểm nào?</summary>
 
 Là khối lệnh được gọi tự động khi tạo đối tượng bằng `new` để khởi tạo thuộc tính, có tên trùng với tên lớp, không có kiểu trả về (kể cả `void`) và chỉ chạy một lần cho mỗi đối tượng.
 
 </details>
 
 <details>
-<summary><b>Câu 32:</b> Nếu viết <code>void Student() {}</code> trong lớp <code>Student</code> thì đó có phải constructor không?</summary>
-
-Không, vì có kiểu trả về `void` nên Java coi đó là một phương thức bình thường trùng tên lớp, phương thức này không tự chạy khi dùng `new`.
-
-</details>
-
-<details>
-<summary><b>Câu 33:</b> Khi nào Java tự tạo constructor mặc định?</summary>
+<summary><b>Câu 22:</b> Khi nào Java tự tạo constructor mặc định?</summary>
 
 Chỉ khi lớp không khai báo constructor nào, nếu lớp đã khai báo ít nhất một constructor thì Java không tự tạo constructor mặc định nữa.
 
 </details>
 
 <details>
-<summary><b>Câu 34:</b> Lệnh <code>this(...)</code> trong constructor dùng để làm gì và có quy tắc gì?</summary>
+<summary><b>Câu 23:</b> Lệnh <code>this(...)</code> trong constructor dùng để làm gì và có quy tắc gì?</summary>
 
 Dùng để gọi một constructor khác của cùng lớp nhằm tránh lặp code, lệnh `this(...)` bắt buộc phải là câu lệnh đầu tiên trong constructor và các constructor không được gọi nhau thành vòng tròn.
 
 </details>
 
 <details>
-<summary><b>Câu 35:</b> Copy constructor là gì?</summary>
-
-Là constructor nhận vào một đối tượng cùng lớp và tạo ra đối tượng mới có dữ liệu giống hệt, ví dụ `Point(Point other)`, dùng để tạo bản sao thực sự thay vì chỉ sao chép tham chiếu.
-
-</details>
-
-<details>
-<summary><b>Câu 36:</b> Giá trị mặc định của thuộc tính kiểu <code>int</code>, <code>double</code>, <code>boolean</code> và kiểu tham chiếu là gì?</summary>
+<summary><b>Câu 24:</b> Giá trị mặc định của thuộc tính kiểu <code>int</code>, <code>double</code>, <code>boolean</code> và kiểu tham chiếu là gì?</summary>
 
 Lần lượt là `0`, `0.0`, `false` và `null`.
 
 </details>
 
 <details>
-<summary><b>Câu 37:</b> Biến cục bộ trong phương thức có giá trị mặc định không?</summary>
+<summary><b>Câu 25:</b> Biến cục bộ trong phương thức có giá trị mặc định không?</summary>
 
 Không, biến cục bộ phải được gán giá trị trước khi dùng, nếu không chương trình báo lỗi `variable might not have been initialized`.
 
 </details>
 
 <details>
-<summary><b>Câu 38:</b> Khối khởi tạo (initializer block) và khối <code>static</code> khác nhau thế nào?</summary>
-
-Khối khởi tạo `{ ... }` chạy **mỗi lần** tạo đối tượng bằng `new`, trước thân constructor. Khối `static { ... }` chạy **đúng một lần** khi lớp được nạp (lần đầu chương trình dùng tới lớp), dùng để khởi tạo dữ liệu `static`.
-
-</details>
-
-<details>
-<summary><b>Câu 39:</b> Thứ tự các bước khi tạo một đối tượng bằng <code>new</code> là gì?</summary>
+<summary><b>Câu 26:</b> Thứ tự các bước khi tạo một đối tượng bằng <code>new</code> là gì?</summary>
 
 Nếu lớp chưa được nạp thì nạp lớp và chạy khối `static` (một lần). Sau đó cấp phát đối tượng trên heap, mọi thuộc tính nhận giá trị mặc định, rồi chạy các lệnh khởi tạo thuộc tính tại chỗ và khối khởi tạo theo thứ tự viết trong lớp, cuối cùng chạy thân constructor và `new` trả về tham chiếu. Khi có kế thừa, constructor lớp cha chạy trước các bước của lớp con.
 
@@ -2010,54 +2061,34 @@ Nếu lớp chưa được nạp thì nạp lớp và chạy khối `static` (m�
 ### static, this, toString() và equals()
 
 <details>
-<summary><b>Câu 40:</b> Thuộc tính <code>static</code> khác thuộc tính instance ở điểm nào?</summary>
+<summary><b>Câu 27:</b> Thuộc tính <code>static</code> khác thuộc tính instance ở điểm nào?</summary>
 
 Thuộc tính instance mỗi đối tượng có một bản riêng, còn thuộc tính `static` thuộc về lớp, chỉ có một bản duy nhất dùng chung cho mọi đối tượng và tồn tại ngay cả khi chưa tạo đối tượng nào.
 
 </details>
 
 <details>
-<summary><b>Câu 41:</b> Trong ví dụ <code>Counter</code>, sau khi tạo ba đối tượng thì <code>Counter.getCount()</code> trả về bao nhiêu và vì sao?</summary>
-
-Trả về 3, vì `count` là biến `static` dùng chung, mỗi lần tạo đối tượng constructor đều tăng `count` lên 1.
-
-</details>
-
-<details>
-<summary><b>Câu 42:</b> Vì sao trong phương thức <code>static</code> không dùng được <code>this</code> và thuộc tính instance?</summary>
+<summary><b>Câu 28:</b> Vì sao trong phương thức <code>static</code> không dùng được <code>this</code> và thuộc tính instance?</summary>
 
 Vì phương thức `static` thuộc về lớp và có thể được gọi khi chưa có đối tượng nào, nên không có "đối tượng hiện tại" để `this` trỏ tới hay để lấy thuộc tính instance. Đây cũng là lý do `main` được khai báo `static`, để JVM gọi được khi chưa có đối tượng nào.
 
 </details>
 
 <details>
-<summary><b>Câu 43:</b> Từ khóa <code>this</code> là gì và thường dùng trong những trường hợp nào?</summary>
+<summary><b>Câu 29:</b> Từ khóa <code>this</code> là gì và thường dùng trong những trường hợp nào?</summary>
 
 Là tham chiếu tới đối tượng hiện tại, thường dùng để phân biệt thuộc tính với tham số trùng tên, gọi constructor khác bằng `this(...)`, truyền đối tượng hiện tại làm đối số và trả về chính đối tượng (`return this;`) để gọi phương thức nối tiếp.
 
 </details>
 
 <details>
-<summary><b>Câu 44:</b> Khi in một đối tượng bằng <code>System.out.println(obj)</code> thì Java làm gì?</summary>
+<summary><b>Câu 30:</b> Khi in một đối tượng bằng <code>System.out.println(obj)</code> thì Java làm gì?</summary>
 
 Java tự gọi `obj.toString()`, nếu lớp không ghi đè `toString()` thì kết quả là tên lớp kèm mã băm, ví dụ `Point@1b6d3586`.
 
 </details>
 
-<details>
-<summary><b>Câu 45:</b> Hai đối tượng <code>Point</code> có cùng <code>x</code> và <code>y</code> thì <code>a.equals(b)</code> trả về gì?</summary>
-
-Nếu lớp chưa ghi đè `equals()` thì trả về false, vì `equals()` mặc định của lớp `Object` so sánh giống `==`. Nếu lớp đã ghi đè `equals()` để so sánh theo `x` và `y` thì trả về true, khi đó cũng phải ghi đè `hashCode()` để hai đối tượng bằng nhau có cùng mã băm.
-
-</details>
-
-<details>
-<summary><b>Câu 46:</b> Method chaining là gì? Làm sao để một phương thức gọi nối tiếp được?</summary>
-
-Là cách gọi nhiều phương thức liên tiếp trên cùng một đối tượng trong một câu lệnh, ví dụ `p.addScore(10).addScore(5)`. Muốn vậy phương thức phải **trả về `this`** (kiểu trả về là chính lớp đó), để lời gọi tiếp theo vẫn làm việc trên cùng đối tượng.
-
-</details>
-
 ---
 
-<p align="right"><a href="#class-và-object-trong-java">Về đầu trang</a></p>
+|   | [Về đầu trang](#bài-1-lớp-và-đối-tượng-class-and-object) | [Bài 2: Tính đóng gói »](./02-encapsulation.md) |
+| :--- | :---: | ---: |

@@ -1,6 +1,6 @@
-# Abstraction (Trừu tượng) và Abstract Class trong Java
+# Bài 7: Lớp trừu tượng (Abstract Class)
 
-> **SESSION 1 · Java Core · OOP**
+> **Java Core · OOP · Bài 7/9**
 >
 > Đây là tính chất cuối cùng trong bốn tính chất của OOP, sau [đóng gói](./02-encapsulation.md), [kế thừa](./03-inheritance.md) và [đa hình](./06-polymorphism.md). Bài gồm hai phần gắn liền nhau: **trừu tượng** là một cách nghĩ (chỉ giữ lại điều quan trọng, giấu cách làm), còn **abstract class** là công cụ Java cho bạn để viết cách nghĩ đó thành code. Câu hỏi "abstract class khác interface thế nào?" gần như chắc chắn xuất hiện khi phỏng vấn Java, và bài này trả lời đầy đủ.
 
@@ -60,6 +60,8 @@ mindmap
 
 ## Mục lục
 
+**[Trước khi bắt đầu: câu chuyện, từ mới, nên đọc gì trước](#trước-khi-bắt-đầu)**
+
 1. [Trừu tượng là gì?](#1-trừu-tượng-là-gì)
 2. [Vấn đề: lớp cha không biết trả lời](#2-vấn-đề-lớp-cha-không-biết-trả-lời)
 3. [Abstract class](#3-abstract-class)
@@ -78,6 +80,47 @@ mindmap
 
 ---
 
+## Trước khi bắt đầu
+
+### Câu chuyện mở đầu
+
+Bạn ra phường xin một tờ đơn. Trên đơn đã **in sẵn** quốc hiệu, tiêu đề, lời cam đoan. Có vài chỗ **chừa trống** ghi "bắt buộc điền": họ tên, lý do, chữ ký.
+
+Tờ đơn trống đó chưa dùng được. Không ai nộp một tờ đơn chưa điền gì. Nhưng nó rất có ích: ai cũng có sẵn phần chung, và **không thể quên** những ô bắt buộc, vì thiếu là bị trả lại ngay tại quầy.
+
+**Abstract class** là tờ đơn đó: phần chung viết sẵn, phần riêng chừa trống, và "cán bộ ở quầy" là trình biên dịch.
+
+![Mẫu đơn in sẵn phần chung và chừa các ô trống bắt buộc phải điền](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/07-story.png)
+
+### Từ mới trong bài
+
+Chưa cần học thuộc. Khi đọc gặp từ lạ thì quay lại đây tra:
+
+| Từ | Nghĩa đơn giản | Giống như trong đời thường |
+| :--- | :--- | :--- |
+| **Trừu tượng (abstract)** | Mới có ý tưởng chung, chưa cụ thể | "Một món ăn" (chưa biết món gì) |
+| **Lớp trừu tượng (abstract class)** | Lớp viết dở, không tạo đối tượng trực tiếp được | Tờ đơn chưa điền |
+| **Phương thức trừu tượng** | Có tên, chưa có cách làm, lớp con phải viết | Ô "bắt buộc điền" |
+| **Lớp cụ thể (concrete class)** | Lớp đã viết đủ, tạo đối tượng được | Tờ đơn đã điền xong |
+| **Interface** | Danh sách việc phải làm được, học kỹ ở bài 8 | Bản mô tả công việc |
+| **Template Method** | Lớp cha viết các bước, lớp con điền chi tiết | Công thức ghi "nêm gia vị tùy khẩu vị" |
+| **Hook** | Bước tùy chọn, có sẵn cách làm mặc định | Ô "ghi chú (nếu có)" |
+| **Rò rỉ (leaky)** | Chi tiết đáng lẽ phải giấu lại bị lộ ra | Đồng hồ bị hở mặt sau |
+
+### Nên đọc mục nào trước?
+
+Bài khá dài, **không cần đọc hết trong một lần**:
+
+| Lượt đọc | Các mục | Đọc xong bạn sẽ |
+| :--- | :--- | :--- |
+| **Lần đầu** | 1, 2, 3, 4.1, 4.2, 5.1, 5.2 | Viết được abstract class và lớp con |
+| **Lần hai** | 6, 7, 12 | Dùng Template Method, chọn giữa abstract class và interface |
+| **Khi ôn phỏng vấn** | 4.3, 4.4, 5.3, 8, 9, 10, 11 | Câu hỏi so sánh và câu đố |
+
+Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+---
+
 ## 1. Trừu tượng là gì?
 
 ### 1.1. Khái niệm
@@ -87,7 +130,7 @@ mindmap
 > [!TIP]
 > **Hình dung dễ nhớ:** cây ATM. Bạn thấy bốn việc: xem số dư, rút tiền, chuyển khoản, đổi PIN. Phía sau là đếm tiền bằng cảm biến, mã hóa, gọi về ngân hàng, ghi nhật ký. Bạn không cần biết những thứ đó để rút được tiền, và ngân hàng thay toàn bộ hệ thống phía sau thì bạn **vẫn bấm như cũ**.
 
-![Người dùng ATM chỉ thấy các nút chức năng, mọi xử lý phức tạp nằm phía sau](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/ab-idea.png)
+![Người dùng ATM chỉ thấy các nút chức năng, mọi xử lý phức tạp nằm phía sau](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/07-idea.png)
 
 Bạn đã dùng trừu tượng từ ngày đầu học Java: `System.out.println("Hi")` in ra màn hình, còn việc chuyển chữ thành byte và gọi hệ điều hành thì không ai phải nghĩ tới.
 
@@ -258,7 +301,7 @@ Red Square, area = 9.0
 Blue Rectangle, area = 20.0
 ```
 
-![Shape viết sẵn color và describe, chừa trống area cho từng lớp con điền vào](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/ab-half-built.png)
+![Shape viết sẵn color và describe, chừa trống area cho từng lớp con điền vào](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/07-half-built.png)
 
 `describe()` viết **một lần** ở lớp cha và gọi `area()`, dù lúc viết chưa ai biết `area()` tính thế nào. Lớp cha yên tâm gọi, vì Java bảo đảm mọi đối tượng thật đều có `area()`.
 
@@ -345,6 +388,8 @@ Thuộc tính `name` là `private` ở `Animal`, chỉ `Animal` gán được. V
 > [!TIP]
 > Constructor của abstract class nên để `protected`. Để `public` không sai, nhưng gây hiểu nhầm là gọi được từ bên ngoài.
 
+![Constructor của Animal gán name trước, rồi constructor của Dog mới chạy](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/07-constructor.png)
+
 ### 3.4. Abstract class chứa được những gì?
 
 | Thành phần | Có được không? |
@@ -413,6 +458,8 @@ Lỗi được phát hiện ngay khi biên dịch, trước khi có ai nhìn th�
 
 ### 4.3. Những từ khóa không đi cùng abstract
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 `abstract` nghĩa là "**phải** được lớp con viết lại". Từ khóa nào ngăn việc đó thì không đi cùng được:
 
 | Viết | Vì sao mâu thuẫn |
@@ -444,6 +491,8 @@ Tương tự, một lớp không thể vừa `abstract` vừa `final`: một bê
 
 ### 4.4. Mức truy cập và quy tắc ghi đè
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 Khi viết phần thân cho phương thức trừu tượng, mọi [quy tắc ghi đè](./04-method-overriding.md#4-các-quy-tắc-ghi-đè) vẫn áp dụng: cùng tham số, kiểu trả về giống hoặc là lớp con, không thu hẹp mức truy cập. Phương thức trừu tượng thường để `protected` (chỉ dùng trong nội bộ cây kế thừa) hoặc `public` (cho cả bên ngoài gọi).
 
 Không gọi được bản trừu tượng bằng `super`, vì không có gì để chạy: `super.area()` báo lỗi `abstract method area() in Shape cannot be accessed directly`.
@@ -463,7 +512,7 @@ Lớp con của một abstract class chỉ có hai đường:
 
 Đường thứ hai rất hữu ích: mỗi tầng điền thêm một phần, tầng cuối cùng điền nốt.
 
-![Vehicle chừa trống hai phương thức, MotorVehicle điền một, ElectricCar điền nốt phần còn lại](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/ab-chain.png)
+![Vehicle chừa trống hai phương thức, MotorVehicle điền một, ElectricCar điền nốt phần còn lại](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/07-chain.png)
 
 ```java
 abstract class Vehicle {
@@ -530,6 +579,8 @@ Bicycle: 2 wheels, runs on human power
 `Car` biết chắc ô tô có 4 bánh, nhưng chưa biết chạy bằng gì, nên vẫn là `abstract`.
 
 ### 5.3. Bắt lớp con viết lại phương thức đã có
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 Ít người biết: abstract class có thể khai báo **lại** một phương thức đã có phần thân ở lớp cha thành trừu tượng. Ví dụ `toString()` của `Object` in ra thứ vô dụng, ta muốn **ép** mọi lớp con phải viết bản tử tế:
 
@@ -639,6 +690,10 @@ Binh
 </ul>
 ```
 
+Cùng một khung ba bước, mỗi lớp con điền một kiểu:
+
+![export gọi header, formatRow, footer theo thứ tự cố định, CsvExporter và HtmlExporter điền nội dung khác nhau](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/07-template.png)
+
 | Loại bước | Khai báo | Ví dụ |
 | :--- | :--- | :--- |
 | Khung, không ai được đổi | `public final` | `export()` |
@@ -654,7 +709,7 @@ Binh
 
 ### 7.1. Bảng so sánh
 
-![Abstract class trả lời câu hỏi "là gì", interface trả lời câu hỏi "làm được gì"](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/ab-vs-interface.png)
+![Abstract class trả lời câu hỏi "là gì", interface trả lời câu hỏi "làm được gì"](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/07-vs-interface.png)
 
 | | Abstract class | Interface |
 | :--- | :--- | :--- |
@@ -721,9 +776,11 @@ flowchart TD
 
 ## 8. Kết hợp cả hai: bài học từ AbstractList
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 Thư viện Java dùng mẫu này khắp nơi: `List` là interface, `AbstractList` là abstract class viết sẵn gần hết, và `ArrayList` kế thừa `AbstractList`. Nhờ vậy, muốn có một loại `List` của riêng mình, bạn chỉ cần viết **hai phương thức**:
 
-![Chỉ viết get và size, AbstractList lo toàn bộ các phương thức còn lại của List](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/ab-skeletal.png)
+![Chỉ viết get và size, AbstractList lo toàn bộ các phương thức còn lại của List](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/07-skeletal.png)
 
 ```java
 import java.util.AbstractList;
@@ -793,6 +850,8 @@ Khi abstract class `implements` một interface, nó **không bắt buộc** ph�
 ---
 
 ## 9. Abstract ở những nơi khác
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 ### 9.1. Lớp vô danh
 
@@ -893,11 +952,13 @@ Thêm `DIVIDE` mà quên viết `apply()` thì không biên dịch được. (Kh
 
 ## 10. Thiết kế mức trừu tượng tốt
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 ### 10.1. Trừu tượng bị rò rỉ
 
 Trừu tượng tốt giấu được cách làm. Khi chi tiết bên trong **lộ ra** ở phần khai báo, ta gọi là **rò rỉ** (leaky abstraction):
 
-![Khai báo trả về ResultSet và ném SQLException làm lộ ra bên trong dùng SQL](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/ab-leaky.png)
+![Khai báo trả về ResultSet và ném SQLException làm lộ ra bên trong dùng SQL](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/07-leaky.png)
 
 ```java
 // Rò rỉ: ai nhìn vào cũng biết bên trong là SQL
@@ -928,6 +989,8 @@ Chỉ có **một** lớp con và chưa thấy lớp thứ hai ở đâu, thì k
 ---
 
 ## 11. Đoán kết quả
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 Hãy tự ghi ra giấy trước khi mở đáp án.
 
@@ -1105,6 +1168,10 @@ Hai lớp vô danh là **hai lớp con khác nhau** của `Task`, dù nội dung
 - **Quy định rút tiền khác nhau:** tài khoản thanh toán được rút tới 0, tài khoản tiết kiệm phải giữ lại tối thiểu 50.000, tài khoản tín dụng được **âm** tới hạn mức.
 - Cuối tháng mỗi loại xử lý một kiểu: tiết kiệm được cộng lãi, tín dụng bị tính lãi trên khoản nợ, thanh toán bị trừ phí duy trì.
 - **Chuyển tiền** được giữa mọi loại tài khoản. Bên ngoài chỉ cần biết "chuyển đi được" và "nhận vào được".
+
+Điểm khác nhau giữa ba loại chỉ là **mức sàn** của số dư:
+
+![Tài khoản thanh toán có sàn 0, tiết kiệm có sàn 50.000, tín dụng có sàn âm hạn mức](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/07-minimum-balance.png)
 
 ```mermaid
 classDiagram
@@ -1316,7 +1383,7 @@ CreditAccount CRD-1: -306000
 - `TransferService` nhận `Transferable`, nên sau này chuyển tiền sang ví điện tử, vốn không phải `Account`, vẫn dùng được.
 
 > [!NOTE]
-> Trong hệ thống thật, rút và nạp phải nằm trong một **transaction** của database, để không có chuyện trừ tiền rồi mà bên kia không nhận được. Xem [bài Transaction](../../database/08-sql-transaction.md).
+> Trong hệ thống thật, rút và nạp phải nằm trong một **transaction** của database, để không có chuyện trừ tiền rồi mà bên kia không nhận được. Xem [bài Transaction](../../database/sql/08-transactions.md).
 
 ---
 
@@ -1434,14 +1501,7 @@ Không. `abstract` cần có lớp con để dùng được, còn `final` cấm 
 </details>
 
 <details>
-<summary><b>Câu 11:</b> Abstract class có phương thức <code>static</code> và <code>main</code> được không?</summary>
-
-Được. Phương thức `static` thuộc về lớp, không cần đối tượng, nên gọi bình thường. `main` trong abstract class cũng chạy được.
-
-</details>
-
-<details>
-<summary><b>Câu 12:</b> <code>new Shape() { ... }</code> có phải là tạo đối tượng từ abstract class không?</summary>
+<summary><b>Câu 11:</b> <code>new Shape() { ... }</code> có phải là tạo đối tượng từ abstract class không?</summary>
 
 Không. Nó tạo một lớp con vô danh, viết đủ các phương thức trừu tượng trong cặp ngoặc, rồi tạo đối tượng từ lớp con đó.
 
@@ -1450,49 +1510,49 @@ Không. Nó tạo một lớp con vô danh, viết đủ các phương thức tr
 ### Abstract method
 
 <details>
-<summary><b>Câu 13:</b> Abstract method khác phương thức có phần thân rỗng <code>void draw() { }</code> thế nào?</summary>
+<summary><b>Câu 12:</b> Abstract method khác phương thức có phần thân rỗng <code>void draw() { }</code> thế nào?</summary>
 
 Abstract method không có phần thân, lớp con bắt buộc phải viết, quên là lỗi biên dịch. Phương thức rỗng là phương thức bình thường không làm gì, lớp con quên ghi đè thì không ai báo.
 
 </details>
 
 <details>
-<summary><b>Câu 14:</b> Vì sao abstract method không thể là <code>private</code>, <code>static</code> hay <code>final</code>?</summary>
+<summary><b>Câu 13:</b> Vì sao abstract method không thể là <code>private</code>, <code>static</code> hay <code>final</code>?</summary>
 
 Vì abstract method phải được lớp con ghi đè. `private` thì lớp con không thấy, `static` thì không ghi đè được, `final` thì cấm ghi đè.
 
 </details>
 
 <details>
-<summary><b>Câu 15:</b> Lớp con không viết đủ các abstract method thì sao?</summary>
+<summary><b>Câu 14:</b> Lớp con không viết đủ các abstract method thì sao?</summary>
 
 Lỗi biên dịch, trừ khi lớp con cũng khai báo là `abstract`. Khi đó phần còn thiếu được chuyển xuống lớp kế thừa tiếp theo.
 
 </details>
 
 <details>
-<summary><b>Câu 16:</b> Có gọi <code>super.area()</code> được không nếu <code>area()</code> ở lớp cha là abstract?</summary>
+<summary><b>Câu 15:</b> Có gọi <code>super.area()</code> được không nếu <code>area()</code> ở lớp cha là abstract?</summary>
 
 Không, lỗi biên dịch, vì bản ở lớp cha không có phần thân để chạy.
 
 </details>
 
 <details>
-<summary><b>Câu 17:</b> Vì sao dùng <code>abstract</code> tốt hơn là cho lớp cha <code>return 0</code>?</summary>
+<summary><b>Câu 16:</b> Vì sao dùng <code>abstract</code> tốt hơn là cho lớp cha <code>return 0</code>?</summary>
 
 Lớp con quên ghi đè hoặc viết sai tên thì `abstract` báo lỗi ngay khi biên dịch. Với `return 0`, chương trình chạy ra kết quả sai mà không ai biết.
 
 </details>
 
 <details>
-<summary><b>Câu 18:</b> Phương thức thường trong abstract class gọi abstract method được không?</summary>
+<summary><b>Câu 17:</b> Phương thức thường trong abstract class gọi abstract method được không?</summary>
 
 Được, và đó là điểm mạnh nhất. Khi chạy, đối tượng thật luôn là lớp con đã viết đủ, nên lời gọi chạy bản của lớp con. Mẫu Template Method dựa trên điều này.
 
 </details>
 
 <details>
-<summary><b>Câu 19:</b> Vì sao không nên gọi abstract method trong constructor của lớp cha?</summary>
+<summary><b>Câu 18:</b> Vì sao không nên gọi abstract method trong constructor của lớp cha?</summary>
 
 Vì constructor của cha chạy trước khi thuộc tính của lớp con được khởi tạo. Bản của lớp con sẽ đọc ra `null` hoặc `0`.
 
@@ -1501,42 +1561,42 @@ Vì constructor của cha chạy trước khi thuộc tính của lớp con đư
 ### So với interface
 
 <details>
-<summary><b>Câu 20:</b> So sánh abstract class và interface.</summary>
+<summary><b>Câu 19:</b> So sánh abstract class và interface.</summary>
 
 Abstract class có thuộc tính, constructor, phương thức với mọi mức truy cập, lớp con chỉ `extends` được một. Interface chỉ có hằng số, không có constructor, lớp cài đặt được nhiều interface. Về ý nghĩa, abstract class là quan hệ 'là một', interface là 'làm được gì'.
 
 </details>
 
 <details>
-<summary><b>Câu 21:</b> Từ Java 8, interface có phương thức <code>default</code>. Vậy còn cần abstract class không?</summary>
+<summary><b>Câu 20:</b> Từ Java 8, interface có phương thức <code>default</code>. Vậy còn cần abstract class không?</summary>
 
 Vẫn cần. Interface không lưu được trạng thái riêng của từng đối tượng và không có constructor. Khi các lớp có thuộc tính chung hoặc cần kiểm tra dữ liệu lúc tạo thì phải dùng abstract class.
 
 </details>
 
 <details>
-<summary><b>Câu 22:</b> Khi nào chọn abstract class, khi nào chọn interface?</summary>
+<summary><b>Câu 21:</b> Khi nào chọn abstract class, khi nào chọn interface?</summary>
 
 Abstract class khi các lớp cùng họ, có trạng thái hoặc phần lớn code chung. Interface khi chỉ cần cam kết về khả năng, khi các lớp không liên quan nhau, hoặc khi lớp đã kế thừa lớp khác. Chưa chắc thì bắt đầu bằng interface.
 
 </details>
 
 <details>
-<summary><b>Câu 23:</b> Abstract class <code>implements</code> một interface có phải viết đủ các phương thức không?</summary>
+<summary><b>Câu 22:</b> Abstract class <code>implements</code> một interface có phải viết đủ các phương thức không?</summary>
 
 Không. Phần chưa viết được chuyển cho lớp con. Lớp thường đầu tiên trong cây kế thừa phải viết đủ.
 
 </details>
 
 <details>
-<summary><b>Câu 24:</b> Vì sao thư viện Java có cả <code>List</code> và <code>AbstractList</code>?</summary>
+<summary><b>Câu 23:</b> Vì sao thư viện Java có cả <code>List</code> và <code>AbstractList</code>?</summary>
 
 `List` là interface để bên ngoài sử dụng và cho phép mọi cách cài đặt. `AbstractList` viết sẵn hầu hết phương thức dựa trên `get()` và `size()`, giúp người muốn tạo một loại `List` mới viết rất ít code.
 
 </details>
 
 <details>
-<summary><b>Câu 25:</b> Abstract class chỉ có một abstract method thì viết bằng lambda được không?</summary>
+<summary><b>Câu 24:</b> Abstract class chỉ có một abstract method thì viết bằng lambda được không?</summary>
 
 Không. Lambda chỉ dùng cho interface có đúng một phương thức trừu tượng. Với abstract class thì dùng lớp vô danh.
 
@@ -1545,42 +1605,42 @@ Không. Lambda chỉ dùng cho interface có đúng một phương thức trừu
 ### Thiết kế và tình huống
 
 <details>
-<summary><b>Câu 26:</b> Template Method gồm những loại bước nào? Khai báo mỗi loại ra sao?</summary>
+<summary><b>Câu 25:</b> Template Method gồm những loại bước nào? Khai báo mỗi loại ra sao?</summary>
 
 Phương thức khung là `final`. Bước bắt buộc là `protected abstract`. Bước tùy chọn (hook) là `protected` có sẵn phần thân mặc định.
 
 </details>
 
 <details>
-<summary><b>Câu 27:</b> Trừu tượng bị rò rỉ là gì? Cho ví dụ.</summary>
+<summary><b>Câu 26:</b> Trừu tượng bị rò rỉ là gì? Cho ví dụ.</summary>
 
 Là khi chi tiết bên trong lộ ra ở phần khai báo. Ví dụ repository trả về `ResultSet` và ném `SQLException`: nơi dùng biết bên trong là SQL, nên không đổi sang cách lưu khác được mà không sửa nơi dùng.
 
 </details>
 
 <details>
-<summary><b>Câu 28:</b> Các loại tài khoản có quy định rút tiền khác nhau. Thiết kế thế nào?</summary>
+<summary><b>Câu 27:</b> Các loại tài khoản có quy định rút tiền khác nhau. Thiết kế thế nào?</summary>
 
 Abstract class `Account` giữ số dư và viết khung `withdraw()` là `final`, trong đó gọi abstract method `minimumBalance()`. Mỗi loại tài khoản chỉ trả về mức số dư thấp nhất được phép.
 
 </details>
 
 <details>
-<summary><b>Câu 29:</b> Muốn ép mọi lớp con phải viết <code>toString()</code> thì làm sao?</summary>
+<summary><b>Câu 28:</b> Muốn ép mọi lớp con phải viết <code>toString()</code> thì làm sao?</summary>
 
 Khai báo lại trong abstract class: `public abstract String toString();`. Lớp con không viết sẽ bị lỗi biên dịch, dù `Object` đã có sẵn bản mặc định.
 
 </details>
 
 <details>
-<summary><b>Câu 30:</b> Khi nào không nên tạo abstract class?</summary>
+<summary><b>Câu 29:</b> Khi nào không nên tạo abstract class?</summary>
 
 Khi mới có một lớp con và chưa rõ phần chung, khi chỉ muốn gom vài hàm tiện ích, hoặc khi các lớp chỉ giống nhau về khả năng chứ không cùng họ.
 
 </details>
 
 <details>
-<summary><b>Câu 31:</b> Enum có abstract method được không? Dùng để làm gì?</summary>
+<summary><b>Câu 30:</b> Enum có abstract method được không? Dùng để làm gì?</summary>
 
 Được. Mỗi hằng số phải tự viết phần thân, nên mỗi giá trị có hành vi riêng mà không cần `switch`. Thêm hằng số mới mà quên viết là lỗi biên dịch.
 
@@ -1588,4 +1648,5 @@ Khi mới có một lớp con và chưa rõ phần chung, khi chỉ muốn gom v
 
 ---
 
-<p align="right"><a href="#abstraction-trừu-tượng-và-abstract-class-trong-java">Về đầu trang</a></p>
+| [« Bài 6: Tính đa hình](./06-polymorphism.md) | [Về đầu trang](#bài-7-lớp-trừu-tượng-abstract-class) | [Bài 8: Giao diện »](./08-interface.md) |
+| :--- | :---: | ---: |

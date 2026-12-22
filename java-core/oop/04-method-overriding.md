@@ -1,6 +1,6 @@
-# Override (Ghi đè phương thức) trong Java
+# Bài 4: Ghi đè phương thức (Method Overriding)
 
-> **SESSION 1 · Java Core · OOP**
+> **Java Core · OOP · Bài 4/9**
 >
 > [Bài 3](./03-inheritance.md#5-ghi-đè-phương-thức-override) đã giới thiệu ghi đè như một phần của kế thừa. Bài này đi sâu vào riêng chủ đề đó: JVM chọn phương thức để chạy như thế nào, **vì sao** có từng quy tắc, cách ghi đè đúng `equals`, `hashCode`, `toString` (việc bạn sẽ làm hằng ngày), và các đoạn code "đoán kết quả" hay gặp khi phỏng vấn. Hiểu chắc bài này thì bài đa hình tiếp theo gần như chỉ còn là gọi tên lại những gì đã biết.
 
@@ -66,6 +66,8 @@ mindmap
 
 ## Mục lục
 
+**[Trước khi bắt đầu: câu chuyện, từ mới, nên đọc gì trước](#trước-khi-bắt-đầu)**
+
 1. [Khái niệm](#1-khái-niệm)
 2. [JVM chọn phương thức như thế nào?](#2-jvm-chọn-phương-thức-như-thế-nào)
 3. [Annotation @Override](#3-annotation-override)
@@ -85,6 +87,48 @@ mindmap
 
 ---
 
+## Trước khi bắt đầu
+
+### Câu chuyện mở đầu
+
+Một chuỗi quán cà phê phát cho mọi chi nhánh cùng một cuốn sách công thức. Chi nhánh Huế thấy khách thích uống đậm hơn, nên **dán một trang mới đè lên** đúng trang "cà phê sữa". Các trang khác giữ nguyên.
+
+Khách bước vào quán nào cũng chỉ gọi "cho ly cà phê sữa". Ở Huế thì nhận ly pha kiểu Huế, nơi khác thì nhận ly pha kiểu chuẩn. Khách không cần biết có trang nào bị dán đè.
+
+"Dán đè" chính là nghĩa đen của **ghi đè**. Câu hỏi thú vị của bài này là: khi chương trình chạy, Java lật trang nào?
+
+![Sách công thức chung ghi món cà phê sữa, chi nhánh Huế dán trang mới đè lên đúng trang đó](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/04-story.png)
+
+### Từ mới trong bài
+
+Chưa cần học thuộc. Khi đọc gặp từ lạ thì quay lại đây tra:
+
+| Từ | Nghĩa đơn giản | Giống như trong đời thường |
+| :--- | :--- | :--- |
+| **Ghi đè (override)** | Lớp con viết lại phần thân của phương thức đã có ở lớp cha | Dán trang mới đè lên trang cũ |
+| **Chữ ký (signature)** | Tên phương thức cộng với kiểu và thứ tự tham số | Tên món và nguyên liệu |
+| `@Override` | Ghi chú nhờ Java kiểm tra xem có đúng là đang ghi đè không | Nhờ bạn soát lại số trang trước khi dán |
+| **Kiểu khai báo** | Kiểu ghi khi tạo biến: `Animal a` | Biển hiệu ngoài cửa |
+| **Kiểu thật** | Đối tượng thật sự được tạo: `new Dog()` | Người đang đứng sau quầy |
+| **Lúc biên dịch** | Khi Java dịch và soát lỗi code | Duyệt kịch bản |
+| **Lúc chạy (runtime)** | Khi chương trình đang hoạt động | Diễn trên sân khấu |
+| **Mã băm (hash code)** | Con số đại diện cho đối tượng, dùng để tìm nhanh | Số thứ tự ngăn tủ gửi đồ |
+| **Bytecode** | Dạng code sau khi biên dịch, JVM đọc được | Bản dịch cho máy |
+
+### Nên đọc mục nào trước?
+
+Bài khá dài, **không cần đọc hết trong một lần**:
+
+| Lượt đọc | Các mục | Đọc xong bạn sẽ |
+| :--- | :--- | :--- |
+| **Lần đầu** | 1, 2.1, 3, 4.1 đến 4.3, 5 | Ghi đè đúng cách, luôn dùng `@Override` |
+| **Lần hai** | 6, 7, 8, 9, 12 | Ghi đè `equals`, `hashCode`; phân biệt với nạp chồng |
+| **Khi ôn phỏng vấn** | 2.2, 2.3, 4.4, 4.5, 10, 11, 13 | Cơ chế bên trong JVM và câu đố |
+
+Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+---
+
 ## 1. Khái niệm
 
 ### 1.1. Ghi đè là gì?
@@ -94,7 +138,7 @@ mindmap
 > [!TIP]
 > **Hình dung dễ nhớ:** một chuỗi cà phê có sách hướng dẫn chung, trong đó mục "pha cà phê sữa" ghi cách làm chuẩn. Chi nhánh Huế viết lại **đúng mục đó** theo khẩu vị địa phương. Khách vẫn gọi "cà phê sữa" như mọi nơi, nhưng ở Huế thì được ly pha kiểu Huế. Tên món (chữ ký) không đổi, cách pha (phần thân) thay đổi, và nhận được ly nào là tùy **bạn đang ở chi nhánh nào** (đối tượng thật).
 
-![Khách gọi cùng một món, mỗi chi nhánh pha theo cách riêng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/ov-idea.png)
+![Khách gọi cùng một món, mỗi chi nhánh pha theo cách riêng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/04-idea.png)
 
 ```java
 class CoffeeShop {
@@ -162,7 +206,7 @@ Open at 7:00
 
 Dòng `a.makeSound()` được xử lý qua **hai giai đoạn**, ở hai thời điểm khác nhau, bởi hai "người" khác nhau:
 
-![Trình biên dịch kiểm tra theo kiểu Animal của biến, JVM chọn bản theo đối tượng thật là Dog](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/ov-two-phases.png)
+![Trình biên dịch kiểm tra theo kiểu Animal của biến, JVM chọn bản theo đối tượng thật là Dog](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/04-two-phases.png)
 
 | | Lúc biên dịch (`javac`) | Lúc chạy (JVM) |
 | :--- | :--- | :--- |
@@ -220,6 +264,8 @@ Meow!
 
 ### 2.2. Nhìn vào bytecode
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 Có thể thấy tận mắt sự khác biệt bằng lệnh `javap -c`, nó cho xem những lệnh mà trình biên dịch tạo ra:
 
 ```java
@@ -275,9 +321,11 @@ Ba dòng đầu nằm trong `main`, dòng cuối nằm trong `Dog.makeSound()`. 
 
 ### 2.3. Bảng phương thức
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 Nếu mỗi lần gọi đều phải dò từ lớp con ngược lên lớp cha thì rất chậm. JVM (HotSpot) chuẩn bị sẵn cho mỗi lớp một **bảng phương thức** (virtual method table, viết tắt **vtable**) khi nạp lớp:
 
-![Bảng phương thức của Dog giữ nguyên vị trí của Animal, chỉ ô makeSound được thay bằng bản của Dog](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/ov-vtable.png)
+![Bảng phương thức của Dog giữ nguyên vị trí của Animal, chỉ ô makeSound được thay bằng bản của Dog](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/04-vtable.png)
 
 - Bảng của lớp con bắt đầu bằng **bản sao bảng của lớp cha**, cùng thứ tự.
 - Ghi đè phương thức nào thì **ô đó được thay** bằng địa chỉ bản mới. Không ghi đè thì ô vẫn trỏ về bản của cha.
@@ -371,7 +419,7 @@ Main.java:4: error: method does not override or implement a method from a supert
 > [!IMPORTANT]
 > Mọi quy tắc dưới đây đều suy ra từ một ý: người cầm biến kiểu `Animal` chỉ biết **những gì `Animal` hứa**. Đối tượng thật có là `Dog` thì cũng phải **giữ đúng lời hứa đó**. Lớp con được **hứa nhiều hơn**, không được **hứa ít hơn**.
 
-![Kiểu trả về được hẹp lại, mức truy cập được mở rộng ra, exception được bớt đi](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/ov-rules.png)
+![Kiểu trả về được hẹp lại, mức truy cập được mở rộng ra, exception được bớt đi](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/04-rules.png)
 
 ### 4.1. Danh sách tham số phải giống hệt
 
@@ -460,6 +508,8 @@ Main.java:7: error: hello() in English cannot implement hello() in Greeting
 ```
 
 ### 4.4. Exception
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 Quy tắc chỉ áp dụng cho **checked exception** (loại bắt buộc phải xử lý, như `IOException`):
 
@@ -550,6 +600,8 @@ Cùng một đối tượng, nhưng trình biên dịch đòi `try/catch` hay kh
 
 ### 4.5. Phương thức nào không ghi đè được?
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 | Loại | Chuyện gì xảy ra khi lớp con viết cùng chữ ký |
 | :--- | :--- |
 | `final` | Lỗi biên dịch: `overridden method is final` |
@@ -622,6 +674,8 @@ Total: 120
 
 Dùng `super.total()` thay vì chép lại công thức của cha thì khi lớp cha đổi cách tính (thêm thuế chẳng hạn), lớp con tự đúng theo.
 
+![Không gọi super thì mất dòng giá, gọi super thì phần cũ vẫn do lớp cha in ra](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/04-super-extend.png)
+
 ### 5.2. Gọi super ở đầu, ở cuối, hay ở giữa?
 
 Khác với `super(...)` của constructor, `super.method()` đặt ở **bất kỳ đâu** trong phương thức. Chọn theo ý nghĩa:
@@ -679,7 +733,7 @@ Sales: 1500
 == End ==
 ```
 
-![generate viết ở Report nhưng this là SalesReport nên body chạy bản của SalesReport](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/ov-self-call.png)
+![generate viết ở Report nhưng this là SalesReport nên body chạy bản của SalesReport](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/04-self-call.png)
 
 **Giải thích:** `body()` là viết tắt của `this.body()`. Khi gọi từ `new SalesReport()`, `this` là một đối tượng `SalesReport`, dù dòng code đang nằm trong lớp `Report`. JVM hỏi đối tượng thật, nên chạy bản của `SalesReport`.
 
@@ -815,7 +869,7 @@ size: 2
 
 Hai sinh viên **bằng nhau** nhưng `HashSet` vẫn giữ cả hai. `HashSet` và `HashMap` tìm phần tử qua hai bước: dùng `hashCode()` để biết **vào ngăn nào**, rồi mới dùng `equals()` so với các phần tử **trong ngăn đó**. Hai đối tượng có mã băm khác nhau thường rơi vào hai ngăn. Mà dù tình cờ chung ngăn, `HashSet` cũng so mã băm trước, thấy khác là bỏ qua, nên `equals()` không bao giờ được gọi tới.
 
-![Thiếu hashCode thì hai sinh viên bằng nhau rơi vào hai ngăn, có hashCode thì cùng ngăn và được so bằng equals](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/ov-equals-hashcode.png)
+![Thiếu hashCode thì hai sinh viên bằng nhau rơi vào hai ngăn, có hashCode thì cùng ngăn và được so bằng equals](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/04-equals-hashcode.png)
 
 > [!IMPORTANT]
 > **Giao ước:** `a.equals(b)` là `true` thì `a.hashCode() == b.hashCode()` **bắt buộc**. Chiều ngược lại thì **không**: mã băm bằng nhau chưa chắc đối tượng bằng nhau, vì số giá trị `int` có hạn (gọi là đụng độ).
@@ -1089,7 +1143,7 @@ Dog eats object
 Dog eats string
 ```
 
-![Trình biên dịch chốt chữ ký eat(Object) theo kiểu Animal, rồi JVM chọn bản eat(Object) của Dog](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/ov-overload-override.png)
+![Trình biên dịch chốt chữ ký eat(Object) theo kiểu Animal, rồi JVM chọn bản eat(Object) của Dog](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/04-overload-override.png)
 
 **Giải thích `a.eat("bone")`:**
 
@@ -1204,6 +1258,8 @@ Thêm `@Override` vào `Dog.makeSound()` sẽ báo lỗi ngay. Phương thức m
 
 ## 10. Ghi đè với generics và bridge method
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 > [!NOTE]
 > Mục này là phần nâng cao, có thể đọc lướt ở lần đầu.
 
@@ -1256,6 +1312,8 @@ Ta chỉ viết một phương thức nhưng lớp có **hai**. Bản `set(Objec
 ---
 
 ## 11. Đoán kết quả
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 Các đoạn code sau hay được dùng khi phỏng vấn. Hãy tự ghi ra giấy kết quả trước khi mở đáp án.
 
@@ -1636,7 +1694,7 @@ Push  -> device-01: Your order has been shipped
 [SKIP] EmailNotification to wrong-address
 ```
 
-![send là khung cố định ở lớp cha, các bước bên trong do từng lớp con ghi đè](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/ov-template.png)
+![send là khung cố định ở lớp cha, các bước bên trong do từng lớp con ghi đè](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/04-template.png)
 
 **Các kỹ thuật được dùng:**
 
@@ -1657,6 +1715,8 @@ Push  -> device-01: Your order has been shipped
 ---
 
 ## 13. Thiết kế để ghi đè an toàn
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 Khi viết một lớp cho người khác kế thừa, hãy chủ động quyết định từng phương thức thuộc loại nào:
 
@@ -1760,14 +1820,7 @@ Là bảng JVM chuẩn bị cho mỗi lớp, mỗi ô trỏ tới bản phương
 </details>
 
 <details>
-<summary><b>Câu 6:</b> <code>invokevirtual</code>, <code>invokespecial</code>, <code>invokestatic</code> khác nhau thế nào?</summary>
-
-`invokevirtual` chọn bản lúc chạy theo đối tượng thật. `invokespecial` dùng cho `super.method()` và constructor, `invokestatic` dùng cho phương thức `static`, cả hai đều cố định từ lúc biên dịch.
-
-</details>
-
-<details>
-<summary><b>Câu 7:</b> <code>@Override</code> có bắt buộc không? Bỏ đi thì chương trình có chạy khác không?</summary>
+<summary><b>Câu 6:</b> <code>@Override</code> có bắt buộc không? Bỏ đi thì chương trình có chạy khác không?</summary>
 
 Không bắt buộc, và bỏ đi thì chương trình chạy như cũ nếu phương thức đúng là ghi đè. Tác dụng của nó là nhờ trình biên dịch kiểm tra, báo lỗi khi gõ sai tên, sai tham số, hoặc khi lớp cha đổi phương thức.
 
@@ -1776,93 +1829,79 @@ Không bắt buộc, và bỏ đi thì chương trình chạy như cũ nếu ph�
 ### Quy tắc
 
 <details>
-<summary><b>Câu 8:</b> Nêu các quy tắc về kiểu trả về khi ghi đè.</summary>
+<summary><b>Câu 7:</b> Nêu các quy tắc về kiểu trả về khi ghi đè.</summary>
 
 `void` thì phải là `void`. Kiểu nguyên thủy phải giữ đúng kiểu đó. Kiểu tham chiếu được giữ nguyên hoặc đổi thành lớp con của nó (covariant return).
 
 </details>
 
 <details>
-<summary><b>Câu 9:</b> Lớp cha trả về <code>int</code>, lớp con ghi đè trả về <code>Integer</code> được không?</summary>
+<summary><b>Câu 8:</b> Lớp cha trả về <code>int</code>, lớp con ghi đè trả về <code>Integer</code> được không?</summary>
 
 Không, lỗi biên dịch. `Integer` không phải kiểu con của `int`, covariant return chỉ áp dụng cho kiểu tham chiếu.
 
 </details>
 
 <details>
-<summary><b>Câu 10:</b> Vì sao không được thu hẹp mức truy cập khi ghi đè?</summary>
+<summary><b>Câu 9:</b> Vì sao không được thu hẹp mức truy cập khi ghi đè?</summary>
 
 Vì nơi nào dùng được lớp cha thì phải dùng được lớp con. Nếu cha hứa phương thức là `public` mà con thu lại thành `private`, code đang gọi qua kiểu cha sẽ gọi vào thứ không được phép.
 
 </details>
 
 <details>
-<summary><b>Câu 11:</b> Vì sao cài đặt phương thức của interface mà quên <code>public</code> lại báo lỗi?</summary>
+<summary><b>Câu 10:</b> Vì sao cài đặt phương thức của interface mà quên <code>public</code> lại báo lỗi?</summary>
 
 Phương thức trong interface mặc định là `public`. Không ghi gì ở lớp nghĩa là mức `default`, hẹp hơn `public`, vi phạm quy tắc không được thu hẹp.
 
 </details>
 
 <details>
-<summary><b>Câu 12:</b> Lớp cha khai báo <code>throws IOException</code>. Lớp con được ném những gì?</summary>
+<summary><b>Câu 11:</b> Lớp cha khai báo <code>throws IOException</code>. Lớp con được ném những gì?</summary>
 
 Được ném `IOException`, lớp con của nó như `FileNotFoundException`, hoặc không ném gì. Được ném mọi unchecked exception. Không được ném checked exception rộng hơn như `Exception` hoặc loại không liên quan như `SQLException`.
 
 </details>
 
 <details>
-<summary><b>Câu 13:</b> Lớp con ghi đè và bỏ <code>throws IOException</code>. Gọi qua biến kiểu cha có phải viết <code>try/catch</code> không?</summary>
-
-Có. Trình biên dịch chỉ nhìn kiểu khai báo là lớp cha, vẫn thấy `throws IOException`. Gọi qua biến kiểu lớp con thì không cần.
-
-</details>
-
-<details>
-<summary><b>Câu 14:</b> Những phương thức nào không ghi đè được?</summary>
+<summary><b>Câu 12:</b> Những phương thức nào không ghi đè được?</summary>
 
 `final`, `static` (chỉ che khuất), `private`, constructor, và phương thức mức `default` khi lớp con ở package khác.
-
-</details>
-
-<details>
-<summary><b>Câu 15:</b> Lớp con ghi đè phương thức và thêm <code>final</code> được không?</summary>
-
-Được. Khi đó các lớp kế thừa tiếp từ lớp con không ghi đè được nữa.
 
 </details>
 
 ### super và lời gọi từ lớp cha
 
 <details>
-<summary><b>Câu 16:</b> Khi nào dùng <code>super.method()</code>, khi nào viết lại hoàn toàn?</summary>
+<summary><b>Câu 13:</b> Khi nào dùng <code>super.method()</code>, khi nào viết lại hoàn toàn?</summary>
 
 Dùng `super.method()` khi muốn làm thêm trên nền cách cũ, để không phải chép lại code và tự đúng khi lớp cha thay đổi. Viết lại hoàn toàn khi cách làm của lớp con khác hẳn.
 
 </details>
 
 <details>
-<summary><b>Câu 17:</b> Đối tượng thật là <code>Dog</code>, ép kiểu <code>((Animal) dog).makeSound()</code> có chạy bản của <code>Animal</code> không?</summary>
+<summary><b>Câu 14:</b> Đối tượng thật là <code>Dog</code>, ép kiểu <code>((Animal) dog).makeSound()</code> có chạy bản của <code>Animal</code> không?</summary>
 
 Không, vẫn chạy bản của `Dog`. Ép kiểu chỉ đổi kiểu của tham chiếu, không đổi đối tượng. Chỉ có `super.makeSound()` viết bên trong lớp `Dog` mới gọi được bản của `Animal`.
 
 </details>
 
 <details>
-<summary><b>Câu 18:</b> Lớp <code>Report</code> có <code>generate()</code> gọi <code>body()</code>. Lớp con chỉ ghi đè <code>body()</code>. Gọi <code>generate()</code> trên đối tượng lớp con thì <code>body()</code> nào chạy?</summary>
+<summary><b>Câu 15:</b> Lớp <code>Report</code> có <code>generate()</code> gọi <code>body()</code>. Lớp con chỉ ghi đè <code>body()</code>. Gọi <code>generate()</code> trên đối tượng lớp con thì <code>body()</code> nào chạy?</summary>
 
 Bản của lớp con. `body()` là `this.body()`, và `this` là đối tượng lớp con, dù dòng code nằm trong lớp cha.
 
 </details>
 
 <details>
-<summary><b>Câu 19:</b> Cũng câu trên, nếu <code>body()</code> ở lớp cha là <code>private</code> thì sao?</summary>
+<summary><b>Câu 16:</b> Cũng câu trên, nếu <code>body()</code> ở lớp cha là <code>private</code> thì sao?</summary>
 
 Chạy bản của lớp cha. Phương thức `private` không bị ghi đè, phương thức cùng tên ở lớp con là một phương thức riêng.
 
 </details>
 
 <details>
-<summary><b>Câu 20:</b> Mẫu Template Method là gì?</summary>
+<summary><b>Câu 17:</b> Mẫu Template Method là gì?</summary>
 
 Lớp cha viết một phương thức khung, thường là `final`, gọi lần lượt các bước. Các bước đó là phương thức `abstract` hoặc `protected` để lớp con ghi đè. Quy trình chung được bảo đảm, chi tiết thì mỗi lớp con một khác.
 
@@ -1871,49 +1910,49 @@ Lớp cha viết một phương thức khung, thường là `final`, gọi lần
 ### toString, equals, hashCode
 
 <details>
-<summary><b>Câu 21:</b> Mặc định <code>equals</code> của <code>Object</code> so sánh gì? Khi nào cần ghi đè?</summary>
+<summary><b>Câu 18:</b> Mặc định <code>equals</code> của <code>Object</code> so sánh gì? Khi nào cần ghi đè?</summary>
 
 So sánh tham chiếu, giống `==`. Ghi đè khi hai đối tượng khác nhau trên heap nhưng cùng nội dung cần được coi là bằng nhau.
 
 </details>
 
 <details>
-<summary><b>Câu 22:</b> Viết <code>public boolean equals(Student s)</code> sai ở đâu?</summary>
+<summary><b>Câu 19:</b> Viết <code>public boolean equals(Student s)</code> sai ở đâu?</summary>
 
 Tham số phải là `Object`. Viết `Student` thì thành nạp chồng, các lớp như `ArrayList`, `HashSet` gọi `equals(Object)` nên vẫn dùng bản mặc định. Thêm `@Override` thì trình biên dịch báo lỗi ngay.
 
 </details>
 
 <details>
-<summary><b>Câu 23:</b> Vì sao ghi đè <code>equals</code> thì phải ghi đè <code>hashCode</code>?</summary>
+<summary><b>Câu 20:</b> Vì sao ghi đè <code>equals</code> thì phải ghi đè <code>hashCode</code>?</summary>
 
 Giao ước của Java yêu cầu hai đối tượng bằng nhau phải có cùng mã băm. `HashSet`, `HashMap` dùng mã băm để chọn ngăn trước, rồi mới dùng `equals` trong ngăn. Thiếu `hashCode` thì hai đối tượng bằng nhau rơi vào hai ngăn khác nhau và không bao giờ được so.
 
 </details>
 
 <details>
-<summary><b>Câu 24:</b> Hai đối tượng có cùng <code>hashCode</code> thì có chắc bằng nhau không?</summary>
+<summary><b>Câu 21:</b> Hai đối tượng có cùng <code>hashCode</code> thì có chắc bằng nhau không?</summary>
 
 Không. Số giá trị `int` có hạn nên các đối tượng khác nhau có thể trùng mã băm, gọi là đụng độ. Vì vậy vẫn cần `equals` để kết luận.
 
 </details>
 
 <details>
-<summary><b>Câu 25:</b> Nêu năm tính chất của <code>equals</code>.</summary>
+<summary><b>Câu 22:</b> Nêu năm tính chất của <code>equals</code>.</summary>
 
 Phản xạ, đối xứng, bắc cầu, nhất quán, và `a.equals(null)` luôn là `false`.
 
 </details>
 
 <details>
-<summary><b>Câu 26:</b> Vì sao nên để các thuộc tính dùng trong <code>hashCode</code> là <code>final</code>?</summary>
+<summary><b>Câu 23:</b> Vì sao nên để các thuộc tính dùng trong <code>hashCode</code> là <code>final</code>?</summary>
 
 Nếu chúng thay đổi sau khi đối tượng đã vào `HashSet`, mã băm đổi theo và việc tìm kiếm sẽ vào nhầm ngăn, đối tượng vẫn nằm trong tập nhưng không tìm ra được.
 
 </details>
 
 <details>
-<summary><b>Câu 27:</b> <code>System.out.println(student)</code> gọi phương thức nào?</summary>
+<summary><b>Câu 24:</b> <code>System.out.println(student)</code> gọi phương thức nào?</summary>
 
 Gọi `toString()` của đối tượng thật. Chưa ghi đè thì in ra tên lớp kèm mã băm. Nếu `student` là `null` thì in chữ `null`, không ném lỗi.
 
@@ -1922,49 +1961,42 @@ Gọi `toString()` của đối tượng thật. Chưa ghi đè thì in ra tên 
 ### Trường hợp đặc biệt
 
 <details>
-<summary><b>Câu 28:</b> Phân biệt override, overload và hiding.</summary>
+<summary><b>Câu 25:</b> Phân biệt override, overload và hiding.</summary>
 
 Override: cùng chữ ký, cha và con, chọn bản lúc chạy theo đối tượng thật. Overload: cùng tên khác tham số, chọn lúc biên dịch theo kiểu khai báo của tham số. Hiding: phương thức `static` hoặc thuộc tính trùng tên giữa cha và con, chọn lúc biên dịch theo kiểu khai báo của biến.
 
 </details>
 
 <details>
-<summary><b>Câu 29:</b> <code>Animal</code> có <code>eat(Object)</code>. <code>Dog</code> ghi đè <code>eat(Object)</code> và thêm <code>eat(String)</code>. <code>Animal a = new Dog(); a.eat("bone")</code> chạy bản nào?</summary>
+<summary><b>Câu 26:</b> <code>Animal</code> có <code>eat(Object)</code>. <code>Dog</code> ghi đè <code>eat(Object)</code> và thêm <code>eat(String)</code>. <code>Animal a = new Dog(); a.eat("bone")</code> chạy bản nào?</summary>
 
 Chạy `eat(Object)` của `Dog`. Trình biên dịch nhìn kiểu `Animal` chỉ thấy `eat(Object)` nên chốt chữ ký đó. JVM sau đó chọn bản của `Dog` cho đúng chữ ký ấy, không chọn lại `eat(String)`.
 
 </details>
 
 <details>
-<summary><b>Câu 30:</b> Phương thức mức <code>default</code> ở lớp cha có được ghi đè bởi lớp con ở package khác không?</summary>
+<summary><b>Câu 27:</b> Phương thức mức <code>default</code> ở lớp cha có được ghi đè bởi lớp con ở package khác không?</summary>
 
 Không, vì lớp con không nhìn thấy nó. Phương thức cùng tên ở lớp con là phương thức mới. Muốn cho ghi đè thì khai báo `protected` hoặc `public`.
 
 </details>
 
 <details>
-<summary><b>Câu 31:</b> Lớp cha và interface cùng có phương thức <code>hello()</code> (ở interface là <code>default</code>). Lớp con kế thừa cả hai thì dùng bản nào?</summary>
+<summary><b>Câu 28:</b> Lớp cha và interface cùng có phương thức <code>hello()</code> (ở interface là <code>default</code>). Lớp con kế thừa cả hai thì dùng bản nào?</summary>
 
 Dùng bản của lớp cha. Quy tắc là lớp thắng interface. Nếu hai interface trùng nhau thì lớp con phải tự ghi đè.
 
 </details>
 
 <details>
-<summary><b>Câu 32:</b> Lớp vô danh liên quan gì tới ghi đè?</summary>
+<summary><b>Câu 29:</b> Lớp vô danh liên quan gì tới ghi đè?</summary>
 
 `new Animal() { ... }` tạo một lớp con không tên và ghi đè phương thức ngay tại chỗ. Với interface chỉ có một phương thức trừu tượng thì viết gọn bằng lambda.
 
 </details>
 
 <details>
-<summary><b>Câu 33:</b> Bridge method là gì?</summary>
-
-Là phương thức trình biên dịch tự sinh để việc ghi đè vẫn đúng sau khi xóa kiểu generics, hoặc khi dùng covariant return. Nó có chữ ký giống lớp cha và chỉ chuyển lời gọi sang phương thức bạn đã viết.
-
-</details>
-
-<details>
-<summary><b>Câu 34:</b> Khi thiết kế lớp cha, khi nào dùng <code>abstract</code>, <code>protected</code>, <code>final</code>, <code>private</code> cho phương thức?</summary>
+<summary><b>Câu 30:</b> Khi thiết kế lớp cha, khi nào dùng <code>abstract</code>, <code>protected</code>, <code>final</code>, <code>private</code> cho phương thức?</summary>
 
 `abstract` cho việc lớp con bắt buộc phải tự làm, `protected` có sẵn phần thân cho việc lớp con có thể làm khác, `final` cho quy trình không được đổi, `private` cho chuyện nội bộ.
 
@@ -1972,4 +2004,5 @@ Là phương thức trình biên dịch tự sinh để việc ghi đè vẫn đ
 
 ---
 
-<p align="right"><a href="#override-ghi-đè-phương-thức-trong-java">Về đầu trang</a></p>
+| [« Bài 3: Tính kế thừa](./03-inheritance.md) | [Về đầu trang](#bài-4-ghi-đè-phương-thức-method-overriding) | [Bài 5: Nạp chồng phương thức »](./05-method-overloading.md) |
+| :--- | :---: | ---: |

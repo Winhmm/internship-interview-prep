@@ -1,8 +1,8 @@
-# Tính trừu tượng (Abstraction) trong OOP
+# Bài 9: Tính trừu tượng (Abstraction)
 
-> **SESSION 1 · Java Core · OOP**
+> **Java Core · OOP · Bài 9/9**
 >
-> Đây là bài về **tính chất**, không phải về cú pháp. [Bài 7](./07-abstraction.md) đã dạy cách viết abstract class, [bài 8](./08-interface.md) đã dạy cách viết interface. Nhưng biết dùng hai công cụ đó chưa có nghĩa là biết trừu tượng hóa, cũng như biết cầm bút chưa có nghĩa là biết viết văn. Bài này trả lời những câu hỏi khó hơn: **nên giấu cái gì, để lộ cái gì, ở mức nào là đủ**, và cuối bài ghép cả bốn tính chất của OOP lại với nhau.
+> Đây là bài về **tính chất**, không phải về cú pháp. [Bài 7](./07-abstract-class.md) đã dạy cách viết abstract class, [bài 8](./08-interface.md) đã dạy cách viết interface. Nhưng biết dùng hai công cụ đó chưa có nghĩa là biết trừu tượng hóa, cũng như biết cầm bút chưa có nghĩa là biết viết văn. Bài này trả lời những câu hỏi khó hơn: **nên giấu cái gì, để lộ cái gì, ở mức nào là đủ**, và cuối bài ghép cả bốn tính chất của OOP lại với nhau.
 
 **Sau bài này bạn sẽ nắm được:**
 
@@ -49,13 +49,15 @@ mindmap
 > 4. [Mục 9](#9-bốn-tính-chất-của-oop-phối-hợp-với-nhau) là phần tổng kết cả chương OOP, rất hợp để ôn ngay trước buổi phỏng vấn.
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [Encapsulation](./02-encapsulation.md), [Polymorphism](./06-polymorphism.md), [abstract class](./07-abstraction.md) và [interface](./08-interface.md).
+> **Kiến thức cần có trước:** [Encapsulation](./02-encapsulation.md), [Polymorphism](./06-polymorphism.md), [abstract class](./07-abstract-class.md) và [interface](./08-interface.md).
 >
 > **Cách chạy thử code:** mỗi ví dụ lưu thành một file `Main.java` riêng. Mọi ví dụ hoàn chỉnh đã được biên dịch và chạy thật bằng JDK 21.
 
 ---
 
 ## Mục lục
+
+**[Trước khi bắt đầu: câu chuyện, từ mới, nên đọc gì trước](#trước-khi-bắt-đầu)**
 
 1. [Trừu tượng là gì?](#1-trừu-tượng-là-gì)
 2. [Các tầng trừu tượng](#2-các-tầng-trừu-tượng)
@@ -74,6 +76,47 @@ mindmap
 
 ---
 
+## Trước khi bắt đầu
+
+### Câu chuyện mở đầu
+
+Bạn nhắn cho em trai cách nấu mì gói. Bản thứ nhất: *"Bỏ mì vào tô, chế nước sôi, đậy nắp 3 phút."* Em trai làm được ngay.
+
+Bản thứ hai: *"Đi 4 bước tới kệ, giơ tay phải lên 1 mét rưỡi, dùng ngón cái và ngón trỏ kẹp mép gói mì..."* Mọi chữ đều đúng, nhưng đọc tới dòng thứ năm là em trai bỏ cuộc.
+
+Hai bản nói về **cùng một việc**, chỉ khác **mức độ chi tiết**. Bản đầu dễ dùng vì đã giấu đi những thứ người đọc không cần nghĩ tới. Biết giấu cái gì, để lộ cái gì chính là kỹ năng **trừu tượng hóa**.
+
+![Cùng hướng dẫn pha mì, một bên ghi ba bước dễ hiểu, một bên ghi hai mươi thao tác nhỏ](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/09-story.png)
+
+### Từ mới trong bài
+
+Chưa cần học thuộc. Khi đọc gặp từ lạ thì quay lại đây tra:
+
+| Từ | Nghĩa đơn giản | Giống như trong đời thường |
+| :--- | :--- | :--- |
+| **Tính trừu tượng (abstraction)** | Giữ điều quan trọng, giấu chi tiết | Bản đồ tàu điện: bỏ hết tên đường |
+| **Mô hình hóa** | Chọn ra những thông tin cần cho bài toán | Hồ sơ bệnh án chỉ ghi điều bác sĩ cần |
+| **Tầng (layer)** | Mỗi lớp công việc dựa trên lớp bên dưới | Khách gọi món, phục vụ, bếp, kho |
+| **Nghiệp vụ (business logic)** | Quy định của bài toán thật | "Đơn trên 500 nghìn được giảm 10%" |
+| **Phụ thuộc (dependency)** | Thứ mà lớp này cần có để chạy | Quán cà phê cần nhà cung cấp hạt |
+| **Tái cấu trúc (refactor)** | Viết lại cho gọn mà kết quả không đổi | Sắp xếp lại tủ quần áo |
+| **Rò rỉ (leaky abstraction)** | Người dùng vẫn phải biết chi tiết bên trong mới dùng đúng | Vòi nước phải đập ba cái mới chảy |
+| **Repository** | Nơi lo việc lưu và lấy dữ liệu | Thủ kho |
+
+### Nên đọc mục nào trước?
+
+Bài khá dài, **không cần đọc hết trong một lần**:
+
+| Lượt đọc | Các mục | Đọc xong bạn sẽ |
+| :--- | :--- | :--- |
+| **Lần đầu** | 1, 2, 3, 4 | Đặt tên và tách phương thức cho dễ đọc |
+| **Lần hai** | 5, 6, 7, 8, 11 | Trừu tượng hóa từng bước, nhận ra chỗ thừa |
+| **Khi ôn phỏng vấn** | 9, 10 | Trình bày trọn vẹn bốn tính chất của OOP |
+
+Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+---
+
 ## 1. Trừu tượng là gì?
 
 **Trừu tượng** (abstraction) là **giữ lại điều quan trọng, bỏ qua hoặc giấu đi phần còn lại**, để người dùng chỉ phải nghĩ về thứ họ cần. Trong lập trình, nó có hai nghĩa đi liền nhau.
@@ -82,7 +125,7 @@ mindmap
 
 Thế giới thật có vô số chi tiết. Khi viết một lớp, ta chỉ chọn những chi tiết **phục vụ bài toán**.
 
-![Cùng một chiếc xe, phần mềm gửi xe, bán xe và sửa xe giữ lại những thông tin khác nhau](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/abs-model.png)
+![Cùng một chiếc xe, phần mềm gửi xe, bán xe và sửa xe giữ lại những thông tin khác nhau](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/09-model.png)
 
 ```java
 // Phần mềm giữ xe
@@ -128,7 +171,7 @@ Trí nhớ ngắn hạn của con người chỉ giữ được vài thứ cùng
 
 Trừu tượng không phải có hoặc không, mà có **nhiều mức**. Mỗi tầng dùng tầng ngay dưới nó và giấu tầng đó khỏi tầng trên:
 
-![Người dùng bấm nút Đặt hàng, bên dưới là controller, service, repository, JDBC, MySQL, mỗi tầng chỉ biết tầng ngay dưới](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/abs-layers.png)
+![Người dùng bấm nút Đặt hàng, bên dưới là controller, service, repository, JDBC, MySQL, mỗi tầng chỉ biết tầng ngay dưới](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/09-layers.png)
 
 | Đi lên | Đi xuống |
 | :--- | :--- |
@@ -202,7 +245,7 @@ Người đọc phải tự suy ra "à, mấy dòng này là kiểm tra email", 
 
 ### 3.2. Tách ra cho cùng một mức
 
-![Bên trái trộn lẫn chi tiết thấp với ý nghĩa cao, bên phải mỗi dòng của checkout là một bước](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/abs-levels.png)
+![Bên trái trộn lẫn chi tiết thấp với ý nghĩa cao, bên phải mỗi dòng của checkout là một bước](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/09-levels.png)
 
 ```java
 import java.util.List;
@@ -375,6 +418,8 @@ Error: Please add beans
 
 **Câu trả lời ngắn khi phỏng vấn:** *"Trừu tượng là quyết định cho người dùng thấy những gì, giúp dễ dùng. Đóng gói là bảo vệ phần không cho thấy, giúp an toàn. `makeCoffee()` là trừu tượng, còn `private int beans` là đóng gói."*
 
+![Ba chiếc máy pha cà phê: chỉ đóng gói thì khó dùng, chỉ trừu tượng thì dễ hỏng, có cả hai thì vừa dễ dùng vừa an toàn](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/09-coffee-machine.png)
+
 ---
 
 ## 5. Công cụ để trừu tượng hóa trong Java
@@ -383,12 +428,12 @@ Error: Please add beans
 | :--- | :--- | :--- |
 | Phương thức có tên rõ ràng | Đặt tên cho một nhóm lệnh | [Mục 3](#3-mỗi-phương-thức-một-mức-trừu-tượng) |
 | Lớp thường | Gom dữ liệu và việc liên quan sau vài phương thức `public` | [Bài 1](./01-class-and-object.md) |
-| **Abstract class** | Các lớp cùng họ, có phần code và trạng thái chung | [Bài 7](./07-abstraction.md) |
+| **Abstract class** | Các lớp cùng họ, có phần code và trạng thái chung | [Bài 7](./07-abstract-class.md) |
 | **Interface** | Chỉ cần cam kết khả năng, có nhiều cách cài đặt | [Bài 8](./08-interface.md) |
 | Generics | Cùng cách làm cho nhiều kiểu dữ liệu, như `List<T>` | |
 | Package, module | Giấu cả một nhóm lớp, chỉ mở vài lớp `public` | |
 
-Đi từ trên xuống là từ đơn giản tới phức tạp. Hãy dùng **công cụ nhỏ nhất đủ giải quyết vấn đề**: tách được phương thức là xong thì chưa cần tới interface. Bảng so sánh và sơ đồ chọn giữa abstract class và interface nằm ở [bài 7, mục 7](./07-abstraction.md#7-abstract-class-và-interface).
+Đi từ trên xuống là từ đơn giản tới phức tạp. Hãy dùng **công cụ nhỏ nhất đủ giải quyết vấn đề**: tách được phương thức là xong thì chưa cần tới interface. Bảng so sánh và sơ đồ chọn giữa abstract class và interface nằm ở [bài 7, mục 7](./07-abstract-class.md#7-abstract-class-và-interface).
 
 ---
 
@@ -443,7 +488,7 @@ Tham số cũng đổi: từ `String phone` thành `Customer`, vì mỗi kênh c
 
 ### 6.4. Bước 3: đảo chiều phụ thuộc
 
-![Trước: AppointmentService phụ thuộc SmsClient. Sau: cả hai phía cùng phụ thuộc vào CustomerNotifier](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/abs-dip.png)
+![Trước: AppointmentService phụ thuộc SmsClient. Sau: cả hai phía cùng phụ thuộc vào CustomerNotifier](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/09-dip.png)
 
 ```java
 import java.util.Map;
@@ -519,13 +564,15 @@ Trước đây `AppointmentService` (nghiệp vụ, mức cao) phụ thuộc và
 3. Đặt tên cho phần thay đổi theo **mục đích**, không theo công nghệ.
 4. Cho phần giữ nguyên chỉ phụ thuộc vào cái tên đó.
 
+![Bốn bước: viết cụ thể, tìm chỗ thay đổi, đặt tên theo mục đích, đảo chiều phụ thuộc](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/09-steps.png)
+
 ---
 
 ## 7. Khi trừu tượng bị rò rỉ
 
-**Rò rỉ** (leaky abstraction) là khi người dùng vẫn phải biết chi tiết bên trong thì mới dùng đúng được. Rò rỉ qua **khai báo** như trả về `ResultSet` đã có ở [bài 7, mục 10.1](./07-abstraction.md#101-trừu-tượng-bị-rò-rỉ). Dưới đây là ba kiểu khó thấy hơn.
+**Rò rỉ** (leaky abstraction) là khi người dùng vẫn phải biết chi tiết bên trong thì mới dùng đúng được. Rò rỉ qua **khai báo** như trả về `ResultSet` đã có ở [bài 7, mục 10.1](./07-abstract-class.md#101-trừu-tượng-bị-rò-rỉ). Dưới đây là ba kiểu khó thấy hơn.
 
-![Ba kiểu rò rỉ: qua exception, qua thứ tự gọi, và qua hiệu năng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/abs-leaks.png)
+![Ba kiểu rò rỉ: qua exception, qua thứ tự gọi, và qua hiệu năng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/09-leaks.png)
 
 ### 7.1. Rò rỉ qua exception
 
@@ -644,6 +691,8 @@ close sales.txt
 
 ### 8.1. Thiếu và thừa đều có hại
 
+![Quá ít hoặc quá nhiều trừu tượng đều làm code khó hiểu, khó sửa](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/09-how-much.png)
+
 | | Thiếu trừu tượng | Thừa trừu tượng |
 | :--- | :--- | :--- |
 | Biểu hiện | Phương thức 300 dòng, code trùng lặp khắp nơi | Mở 6 file mới tìm ra một dòng thật sự làm việc |
@@ -676,9 +725,11 @@ Những tham số `boolean` như vậy là dấu hiệu hai thứ khác nhau b�
 
 ## 9. Bốn tính chất của OOP phối hợp với nhau
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 ### 9.1. Mỗi tính chất lo một việc
 
-![Trừu tượng quyết định mặt trước, đóng gói bảo vệ phía sau, kế thừa chia sẻ phần chung, đa hình cho phép thay thế](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/abs-four-pillars.png)
+![Trừu tượng quyết định mặt trước, đóng gói bảo vệ phía sau, kế thừa chia sẻ phần chung, đa hình cho phép thay thế](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/09-four-pillars.png)
 
 | Tính chất | Một câu | Công cụ | Thiếu nó thì |
 | :--- | :--- | :--- | :--- |
@@ -773,6 +824,8 @@ Một ví dụ xuyên suốt cho thấy bạn đã **dùng** chứ không chỉ 
 ---
 
 ## 10. Nhìn code, tìm chỗ chưa tốt
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 Dạng câu hỏi hay gặp khi phỏng vấn: đưa một đoạn code và hỏi "em thấy có vấn đề gì?". Hãy nghĩ trước khi mở đáp án.
 
@@ -1293,4 +1346,5 @@ Viết test hoặc ít nhất ghi lại kết quả hiện tại để so sánh,
 
 ---
 
-<p align="right"><a href="#tính-trừu-tượng-abstraction-trong-oop">Về đầu trang</a></p>
+| [« Bài 8: Giao diện](./08-interface.md) | [Về đầu trang](#bài-9-tính-trừu-tượng-abstraction) |   |
+| :--- | :---: | ---: |

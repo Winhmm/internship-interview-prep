@@ -1,8 +1,8 @@
-# Kết hợp nhiều bảng với JOIN trong SQL (MySQL)
+# Bài 5: Kết hợp nhiều bảng (Joins)
 
-> **SESSION 5 · Database · JOIN**
+> **Database · SQL · Bài 5/8**
 >
-> Bài này bám theo **Slide B11**, nối tiếp [bài 4 về sắp xếp và nhóm dữ liệu](./04-sql-sorting-and-grouping.md). Dữ liệu thực tế luôn nằm rải ở nhiều bảng, `JOIN` là cách ghép chúng lại. Nội dung gồm các loại `INNER`, `LEFT`, `RIGHT`, `FULL OUTER`, `CROSS`, `SELF JOIN`, câu hỏi kinh điển "điều kiện đặt ở `ON` hay `WHERE`", nối ba bảng, và bài toán tìm kiếm tồn tại. Bài tiếp theo: [Truy vấn con](./06-sql-subquery.md).
+> Bài này nối tiếp [bài 4 về sắp xếp và nhóm dữ liệu](./04-sorting-and-grouping.md). Dữ liệu thực tế luôn nằm rải ở nhiều bảng, `JOIN` là cách ghép chúng lại. Nội dung gồm các loại `INNER`, `LEFT`, `RIGHT`, `FULL OUTER`, `CROSS`, `SELF JOIN`, câu hỏi kinh điển "điều kiện đặt ở `ON` hay `WHERE`", nối ba bảng, và bài toán tìm kiếm tồn tại. Bài tiếp theo: [Truy vấn con](./06-subqueries.md).
 
 **Sau bài này bạn sẽ nắm được:**
 
@@ -41,7 +41,6 @@ mindmap
 > 1. Chạy script ở [mục 1](#1-chuẩn-bị-dữ-liệu), chỉ cần một lần vì bài này không sửa dữ liệu.
 > 2. Ghi nhớ hai nhân vật đặc biệt: **Hoàng Văn Nam** (nhân viên chưa có phòng) và **Marketing** (phòng chưa có nhân viên). Với mỗi loại `JOIN`, hãy tự hỏi "Nam có xuất hiện không? Marketing có xuất hiện không?". Trả lời được hai câu đó là hiểu loại `JOIN` ấy.
 > 3. Trước khi chạy câu nào, hãy **đoán số dòng** của kết quả.
-> 4. Các khung **"So với slide"** chỉ ra chỗ slide viết nhầm hoặc cần bổ sung.
 
 > [!NOTE]
 > Mọi câu lệnh và kết quả trong bài đã được chạy thật trên **MySQL 8.0.46**. Nếu câu truy vấn không có `ORDER BY`, thứ tự dòng trên máy bạn có thể khác nhưng tập các dòng thì giống.
@@ -49,6 +48,8 @@ mindmap
 ---
 
 ## Mục lục
+
+**[Trước khi bắt đầu: câu chuyện, từ mới, nên đọc gì trước](#trước-khi-bắt-đầu)**
 
 1. [Chuẩn bị dữ liệu](#1-chuẩn-bị-dữ-liệu)
 2. [JOIN là gì và hoạt động thế nào?](#2-join-là-gì-và-hoạt-động-thế-nào)
@@ -65,6 +66,47 @@ mindmap
 13. [Tổng hợp cú pháp](#13-tổng-hợp-cú-pháp)
 14. [Tóm tắt nhanh](#14-tóm-tắt-nhanh)
 15. [Câu hỏi ôn tập](#15-câu-hỏi-ôn-tập)
+
+---
+
+## Trước khi bắt đầu
+
+### Câu chuyện mở đầu
+
+Bạn phụ đón khách ở đám cưới. Tờ thứ nhất ghi *tên khách* và *số bàn*. Tờ thứ hai ghi *số bàn* và *tầng*. Khách hỏi: "Tôi ngồi ở tầng mấy?"
+
+Không tờ nào trả lời được một mình. Bạn dò tên khách ở tờ một, thấy "bàn 5", rồi dò "bàn 5" ở tờ hai, thấy "tầng 2". Bạn vừa **nối hai bảng** bằng thông tin chung là số bàn.
+
+Rồi có những chuyện rắc rối: một khách chưa được xếp bàn, một bàn chưa có khách nào. Họ có xuất hiện trong danh sách cuối cùng không? Các loại `JOIN` khác nhau chính là các câu trả lời khác nhau cho câu hỏi này.
+
+![Danh sách khách ghi số bàn, sơ đồ ghi số bàn ở tầng nào, ghép theo số bàn để biết khách ngồi tầng nào](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/05-story.png)
+
+### Từ mới trong bài
+
+Chưa cần học thuộc. Khi đọc gặp từ lạ thì quay lại đây tra:
+
+| Từ | Nghĩa đơn giản | Giống như trong đời thường |
+| :--- | :--- | :--- |
+| `JOIN` (nối, kết hợp) | Ghép dòng của hai bảng theo thông tin chung | Dò hai tờ giấy theo số bàn |
+| **Điều kiện nối (`ON`)** | Hai dòng nào thì được ghép với nhau | "Cùng số bàn" |
+| **Khớp (match)** | Tìm được dòng tương ứng ở bảng kia | Bàn 5 có ở cả hai tờ |
+| `INNER JOIN` | Chỉ giữ những cặp khớp | Chỉ khách đã có bàn |
+| `LEFT JOIN` | Giữ hết bảng bên trái, thiếu thì để trống | Mọi khách, ai chưa có bàn thì ghi trống |
+| **Bí danh bảng** | Tên ngắn đặt cho bảng trong câu lệnh | Gọi tắt "e" cho `employees` |
+| **Tự nối (`SELF JOIN`)** | Ghép một bảng với chính nó | Trong một danh sách, tìm ai là sếp của ai |
+| **Tích Đề-các (`CROSS JOIN`)** | Ghép mọi dòng với mọi dòng | 3 áo và 2 quần ra 6 bộ |
+
+### Nên đọc mục nào trước?
+
+Bài khá dài, **không cần đọc hết trong một lần**:
+
+| Lượt đọc | Các mục | Đọc xong bạn sẽ |
+| :--- | :--- | :--- |
+| **Lần đầu** | 1, 2, 3, 4.1, 4.2 | Ghép được hai bảng, biết khi nào dùng `LEFT JOIN` |
+| **Lần hai** | 4.3, 5, 7, 9, 10 | Phân biệt `ON` với `WHERE`, nối ba bảng |
+| **Khi ôn phỏng vấn** | 6, 8, 11 | `FULL OUTER JOIN`, `SELF JOIN`, ghế liền nhau |
+
+Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
 
 ---
 
@@ -270,7 +312,7 @@ SELECT * FROM departments;
 ```
 
 > [!NOTE]
-> **So với slide:** dữ liệu `departments`, `employees` lấy đúng theo slide 3, `salesperson` và `orders` đúng theo slide 7. Tài liệu thêm cột `com_id` cho `orders` để chạy được ví dụ công ty `RED` ở slide 6, thêm bảng `staff`, và tự đặt dữ liệu cho `cinema`, `customer`, `sales_order` vì slide chỉ cho câu lệnh.
+> Dữ liệu có hai "nhân vật" đặc biệt được cài sẵn: một nhân viên **chưa thuộc phòng nào** và một phòng **chưa có ai**. Hãy để mắt tới họ, vì mỗi loại `JOIN` đối xử với họ một kiểu.
 
 ---
 
@@ -298,13 +340,13 @@ với mỗi dòng e trong employees:
         nếu e.department_id = d.id  thì ghép e và d thành một dòng kết quả
 ```
 
-![JOIN so từng nhân viên với từng phòng ban, cặp nào thỏa điều kiện ON thì được ghép](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-join-how.png)
+![JOIN so từng nhân viên với từng phòng ban, cặp nào thỏa điều kiện ON thì được ghép](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/05-join-how.png)
 
 Từ cách hoạt động này rút ra ba điều quan trọng:
 
 1. **Một dòng có thể được ghép nhiều lần.** Phòng Công nghệ thông tin có 2 nhân viên nên xuất hiện ở 2 dòng kết quả.
 2. **Dòng không ghép được với ai** (Nam, Marketing) thì bị bỏ hay được giữ là tùy **loại `JOIN`**.
-3. **`NULL` không ghép được với gì cả**, vì `NULL = 1` hay `NULL = NULL` đều không cho kết quả đúng ([bài 2, mục 4](./02-sql-data-manipulation.md#4-giá-trị-null)).
+3. **`NULL` không ghép được với gì cả**, vì `NULL = 1` hay `NULL = NULL` đều không cho kết quả đúng ([bài 2, mục 4](./02-data-manipulation.md#4-giá-trị-null)).
 
 Đây là cách hiểu về mặt ý nghĩa. Bên trong, MySQL dùng chỉ mục và nhiều kỹ thuật khác để không phải so từng cặp.
 
@@ -320,11 +362,11 @@ Từ cách hoạt động này rút ra ba điều quan trọng:
 
 (Cột "Có Nam?", "Có Marketing?" tính với `employees` là bảng trái, `departments` là bảng phải.)
 
-![Bốn loại JOIN minh họa bằng nhân viên và phòng ban, vùng tô màu là phần được giữ lại](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-join-types.png)
+![Bốn loại JOIN minh họa bằng nhân viên và phòng ban, vùng tô màu là phần được giữ lại](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/05-join-types.png)
 
 Còn đây là các dòng thật mà mỗi loại trả về, bạn có thể đối chiếu khi học các mục sau:
 
-![INNER JOIN ra 4 dòng, LEFT JOIN 5 dòng, RIGHT JOIN 5 dòng, FULL OUTER JOIN 6 dòng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-join-results.png)
+![INNER JOIN ra 4 dòng, LEFT JOIN 5 dòng, RIGHT JOIN 5 dòng, FULL OUTER JOIN 6 dòng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/05-join-results.png)
 
 > [!NOTE]
 > Hình tròn giao nhau giúp dễ nhớ **dòng nào được giữ lại**, nhưng không thể hiện được việc một dòng bị ghép nhiều lần. Muốn biết chính xác kết quả có bao nhiêu dòng, hãy quay lại cách hiểu "hai vòng lặp" ở mục 2.2.
@@ -376,7 +418,7 @@ INNER JOIN departments AS d ON e.department_id = d.id;
 
 `INNER JOIN` chỉ lấy các dòng **khớp ở cả hai bảng**. Đây là loại dùng nhiều nhất. Chữ `INNER` có thể bỏ, viết `JOIN` là đủ.
 
-**Ví dụ (slide):** danh sách nhân viên và phòng ban của họ.
+**Ví dụ:** danh sách nhân viên và phòng ban của họ.
 
 ```sql
 SELECT employees.name, employees.salary, departments.department_name
@@ -408,7 +450,7 @@ INNER JOIN departments ON employees.department_id = departments.id;
 
 ### 3.2. JOIN kết hợp WHERE, GROUP BY, ORDER BY
 
-`JOIN` là một phần của `FROM`, nên chạy **đầu tiên**. Kết quả ghép được xem như một bảng lớn, sau đó `WHERE`, `GROUP BY`, `HAVING`... hoạt động như đã học ở [bài 4, mục 5](./04-sql-sorting-and-grouping.md#5-thứ-tự-thực-thi-câu-lệnh-sql).
+`JOIN` là một phần của `FROM`, nên chạy **đầu tiên**. Kết quả ghép được xem như một bảng lớn, sau đó `WHERE`, `GROUP BY`, `HAVING`... hoạt động như đã học ở [bài 4, mục 5](./04-sorting-and-grouping.md#5-thứ-tự-thực-thi-câu-lệnh-sql).
 
 ```sql
 SELECT d.department_name, COUNT(*) AS employees, AVG(e.salary) AS avg_salary
@@ -467,7 +509,7 @@ Kết quả giống `INNER JOIN`. Nhưng nên dùng `JOIN ... ON` vì tách rõ 
 
 `LEFT JOIN` trả về **tất cả các dòng của bảng bên trái** (bảng viết sau `FROM`). Dòng nào không khớp với bảng phải thì các cột của bảng phải được điền `NULL`.
 
-**Ví dụ (slide):**
+**Ví dụ:**
 
 ```sql
 SELECT employees.name, employees.salary, departments.department_name
@@ -501,7 +543,7 @@ Lần này có đủ 5 nhân viên. Nam vẫn có mặt, cột `department_name`
 
 Dòng không khớp thì cột bên phải là `NULL`. Tận dụng điều đó, ta tìm được những dòng "**không có**" ở bảng kia.
 
-**Ví dụ (slide):** tìm những nhân viên chưa tham gia phòng ban nào.
+**Ví dụ:** tìm những nhân viên chưa tham gia phòng ban nào.
 
 ```sql
 SELECT e.name, d.department_name
@@ -520,6 +562,8 @@ WHERE d.id IS NULL;
 +-----------------+-----------------+
 1 row in set
 ```
+
+![LEFT JOIN giữ đủ 5 nhân viên, lọc d.id IS NULL còn lại Nam](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/05-left-join-null.png)
 
 Mẫu này gọi là **anti join**. Đổi vai trò hai bảng để tìm phòng ban chưa có nhân viên:
 
@@ -542,7 +586,7 @@ WHERE e.id IS NULL;
 ```
 
 > [!NOTE]
-> **So với slide:** slide kiểm tra `d.department_name IS NULL`. Ở đây vẫn đúng vì cột đó khai báo `NOT NULL`. Nhưng nên tập thói quen kiểm tra **khóa chính** (`d.id IS NULL`): khóa chính không bao giờ `NULL`, nên hễ thấy `NULL` thì chắc chắn là không khớp. Nếu kiểm tra một cột vốn cho phép `NULL`, dòng có khớp mà cột đó trống cũng bị lấy nhầm.
+> Khi tìm dòng không khớp, hãy tập thói quen kiểm tra **khóa chính** (`d.id IS NULL`): khóa chính không bao giờ `NULL`, nên hễ thấy `NULL` thì chắc chắn là không khớp. Nếu kiểm tra một cột vốn cho phép `NULL`, dòng có khớp mà cột đó trống cũng bị lấy nhầm.
 
 ### 4.3. Đếm với LEFT JOIN: COUNT(*) hay COUNT(cột)?
 
@@ -611,6 +655,8 @@ Lần này `Marketing` xuất hiện với `name` là `NULL`, còn Nam thì bi�
 
 ## 6. FULL OUTER JOIN
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 ### 6.1. MySQL không có FULL OUTER JOIN
 
 `FULL OUTER JOIN` giữ đủ dòng của **cả hai** bảng, bằng `LEFT JOIN` cộng với `RIGHT JOIN`. PostgreSQL, SQL Server, Oracle có lệnh này, còn **MySQL thì không**:
@@ -625,7 +671,7 @@ FULL OUTER JOIN departments AS d ON e.department_id = d.id;
 ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'FULL OUTER JOIN departments AS d ON e.department_id = d.id' at line 3
 ```
 
-**Cách thay thế (slide):** lấy kết quả `LEFT JOIN` gộp với kết quả `RIGHT JOIN` bằng `UNION`.
+**Cách thay thế:** lấy kết quả `LEFT JOIN` gộp với kết quả `RIGHT JOIN` bằng `UNION`.
 
 ```sql
 SELECT employees.name, employees.salary, departments.department_name
@@ -653,10 +699,10 @@ RIGHT JOIN departments ON employees.department_id = departments.id;
 6 rows in set
 ```
 
-Có cả Nam lẫn Marketing. Các dòng khớp có mặt ở cả hai phần, `UNION` tự loại phần lặp ([bài 3, mục 6.2](./03-sql-functions-and-set-operations.md#62-union)).
+Có cả Nam lẫn Marketing. Các dòng khớp có mặt ở cả hai phần, `UNION` tự loại phần lặp ([bài 3, mục 6.2](./03-functions-and-set-operations.md#62-union)).
 
 > [!WARNING]
-> **So với slide:** cách dùng `UNION` có một điểm yếu là loại **mọi** dòng giống nhau, kể cả hai nhân viên **khác nhau** nhưng trùng tên, trùng lương, cùng phòng. Cách chính xác hơn là dùng `UNION ALL` và chỉ lấy thêm phần **không khớp** từ bảng phải:
+> Cách dùng `UNION` có một điểm yếu là loại **mọi** dòng giống nhau, kể cả hai nhân viên **khác nhau** nhưng trùng tên, trùng lương, cùng phòng. Cách chính xác hơn là dùng `UNION ALL` và chỉ lấy thêm phần **không khớp** từ bảng phải:
 >
 > ```sql
 > SELECT e.name, e.salary, d.department_name
@@ -667,11 +713,11 @@ Có cả Nam lẫn Marketing. Các dòng khớp có mặt ở cả hai phần, `
 > WHERE e.id IS NULL;
 > ```
 >
-> Hoặc đơn giản là chọn thêm khóa chính `e.id` vào `SELECT` thì `UNION` không gộp nhầm nữa. Ngoài ra, hình tròn ở góc slide 9 đang ghi `RIGHT JOIN`, hình đúng của `FULL OUTER JOIN` phải tô màu cả hai vòng tròn.
+> Hoặc đơn giản là chọn thêm khóa chính `e.id` vào `SELECT` thì `UNION` không gộp nhầm nữa.
 
 ### 6.2. Chỉ lấy phần không khớp ở cả hai bên
 
-**Ví dụ (slide 15):** lấy các dòng của A không có trong B **và** các dòng của B không có trong A. Trên hệ quản trị có `FULL OUTER JOIN`:
+**Ví dụ:** lấy các dòng của A không có trong B **và** các dòng của B không có trong A. Trên hệ quản trị có `FULL OUTER JOIN`:
 
 ```sql
 SELECT * FROM TableA A
@@ -705,10 +751,10 @@ WHERE e.id IS NULL;
 
 Ra đúng hai nhân vật đặc biệt: Nam chưa có phòng và Marketing chưa có người.
 
-**Slide hỏi: chuyển điều kiện `IS NULL` từ `WHERE` sang `ON` thì sao?** Sẽ ra kết quả hoàn toàn khác. Khi đó điều kiện ghép là `A.key = B.key AND (A.key IS NULL OR B.key IS NULL)`. Đã bằng nhau thì không thể là `NULL`, nên điều kiện này **không bao giờ đúng**, không cặp nào ghép được, và mọi dòng của cả hai bảng đều bị coi là "không khớp" rồi trả ra hết. Lý do sâu hơn ở [mục 9](#9-điều-kiện-đặt-ở-on-hay-where).
+**Chuyển điều kiện `IS NULL` từ `WHERE` sang `ON` thì sao?** Sẽ ra kết quả hoàn toàn khác. Khi đó điều kiện ghép là `A.key = B.key AND (A.key IS NULL OR B.key IS NULL)`. Đã bằng nhau thì không thể là `NULL`, nên điều kiện này **không bao giờ đúng**, không cặp nào ghép được, và mọi dòng của cả hai bảng đều bị coi là "không khớp" rồi trả ra hết. Lý do sâu hơn ở [mục 9](#9-điều-kiện-đặt-ở-on-hay-where).
 
 > [!NOTE]
-> **So với slide:** `key` là **từ khóa** của MySQL, dùng làm tên cột phải bọc trong dấu nháy ngược: `` A.`key` ``. Tốt nhất là đặt tên khác.
+> `key` là **từ khóa** của MySQL, dùng làm tên cột phải bọc trong dấu nháy ngược: `` A.`key` ``. Tốt nhất là đặt tên khác.
 
 ---
 
@@ -716,7 +762,7 @@ Ra đúng hai nhân vật đặc biệt: Nam chưa có phòng và Marketing chư
 
 `CROSS JOIN` ghép **mỗi** dòng bảng này với **mọi** dòng bảng kia, không có điều kiện. Số dòng kết quả bằng **tích** số dòng hai bảng.
 
-**Ví dụ (slide):** 5 nhân viên và 4 phòng ban ra 5 x 4 = 20 dòng.
+**Ví dụ:** 5 nhân viên và 4 phòng ban ra 5 x 4 = 20 dòng.
 
 ```sql
 SELECT COUNT(*) AS total_rows
@@ -759,9 +805,9 @@ ORDER BY departments.id;
 4 rows in set
 ```
 
-![Bảng 5 nhân viên và 4 phòng ban tạo thành 20 ô, chỉ 4 ô là đúng thực tế](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-cross-join.png)
+![Bảng 5 nhân viên và 4 phòng ban tạo thành 20 ô, chỉ 4 ô là đúng thực tế](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/05-cross-join.png)
 
-An được ghép với cả 4 phòng, dù thực tế chỉ thuộc phòng Nhân sự. Vì vậy phần lớn các tổ hợp này **không có nghĩa**, đúng như cảnh báo của slide.
+An được ghép với cả 4 phòng, dù thực tế chỉ thuộc phòng Nhân sự. Vì vậy phần lớn các tổ hợp này **không có nghĩa**.
 
 > [!CAUTION]
 > Trong MySQL, viết `JOIN` mà **quên `ON`** thì không báo lỗi, câu lệnh lặng lẽ trở thành `CROSS JOIN`. Hai bảng 10.000 dòng sẽ ra **100 triệu** dòng, đủ làm treo máy chủ. Thấy kết quả nhiều dòng bất thường, hãy kiểm tra `ON` đầu tiên. (`LEFT JOIN` thiếu `ON` thì báo `ERROR 1064`.)
@@ -794,11 +840,13 @@ CROSS JOIN (SELECT 'S' AS size UNION SELECT 'M' UNION SELECT 'L') AS s;
 
 ## 8. SELF JOIN
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 ### 8.1. Ghép một bảng với chính nó
 
 `SELF JOIN` **không phải một lệnh riêng**, mà là `JOIN` bình thường nhưng cả hai bên là **cùng một bảng**. Dùng khi cần so sánh các dòng trong cùng bảng với nhau. Bắt buộc đặt **hai bí danh khác nhau**, coi như có hai bản sao của bảng.
 
-**Ví dụ (slide):** tìm các cặp nhân viên cùng phòng ban.
+**Ví dụ:** tìm các cặp nhân viên cùng phòng ban.
 
 ```sql
 SELECT e1.name AS employee_1, e2.name AS employee_2, d.department_name
@@ -843,12 +891,12 @@ WHERE e1.department_id = 2;
 4 rows in set
 ```
 
-![Bảng 2 x 2 của phòng Công nghệ thông tin, chỉ giữ ô có e1.id nhỏ hơn e2.id](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-self-join-pairs.png)
+![Bảng 2 x 2 của phòng Công nghệ thông tin, chỉ giữ ô có e1.id nhỏ hơn e2.id](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/05-self-join-pairs.png)
 
 Có người tự ghép với chính mình (Bình, Bình) và mỗi cặp bị lặp hai lần (Bình, Cường), (Cường, Bình). Điều kiện `e1.id < e2.id` loại cả hai trường hợp, chỉ giữ một lần cho mỗi cặp. Dùng `<>` thì chỉ loại được trường hợp tự ghép, cặp vẫn bị lặp.
 
 > [!NOTE]
-> **So với slide:** câu thứ hai của slide lấy tên phòng bằng truy vấn con trong `SELECT`, và viết `JOIN` không có `ON`, điều kiện để ở `WHERE`. MySQL chạy được và ra cùng kết quả, nhưng nối thêm bảng `departments` như trên gọn hơn, và luôn viết `ON` để câu lệnh chạy được trên hệ quản trị khác. Cặp nhân viên chưa có phòng sẽ không được tìm thấy vì `NULL = NULL` không đúng.
+> Luôn viết điều kiện nối ở `ON`. MySQL vẫn chạy khi viết `JOIN` không có `ON` rồi đặt điều kiện ở `WHERE`, nhưng hệ quản trị khác thì báo lỗi. Cặp nhân viên chưa có phòng sẽ không được tìm thấy, vì `NULL = NULL` không đúng.
 
 ### 8.2. Nhân viên và người quản lý
 
@@ -883,7 +931,7 @@ LEFT JOIN staff AS m ON s.manager_id = m.id;
 
 ### 9.1. Thử với cùng một điều kiện
 
-**Ví dụ (slide):** cho biết các nhân viên bán hàng tham gia vào đơn hàng phía Bắc (`North`) như thế nào, dùng `LEFT JOIN` để thấy cả người **không** liên quan.
+**Ví dụ:** cho biết các nhân viên bán hàng tham gia vào đơn hàng phía Bắc (`North`) như thế nào, dùng `LEFT JOIN` để thấy cả người **không** liên quan.
 
 **Cách 1:** đặt điều kiện ở `WHERE`.
 
@@ -928,7 +976,7 @@ LEFT JOIN orders AS o ON s.sales_id = o.sales_id AND o.region = 'North';
 4 rows in set
 ```
 
-![ON lọc trong lúc ghép nên vẫn giữ đủ bảng trái, WHERE lọc sau khi ghép nên loại mất Charlie và Diana](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-join-on-vs-where.png)
+![ON lọc trong lúc ghép nên vẫn giữ đủ bảng trái, WHERE lọc sau khi ghép nên loại mất Charlie và Diana](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/05-join-on-vs-where.png)
 
 ### 9.2. Vì sao khác nhau?
 
@@ -950,7 +998,7 @@ Với **`INNER JOIN`** thì đặt ở `ON` hay `WHERE` đều **ra kết quả 
 
 ### 9.3. Nhận xét một câu lệnh
 
-**Slide yêu cầu nhận xét** câu sau, với mục đích "tìm những nhân viên có hoặc không thuộc phòng IT":
+Một người viết câu sau với mục đích "tìm những nhân viên có hoặc không thuộc phòng IT". Bạn thấy có vấn đề gì?
 
 ```sql
 SELECT e.name, d.department_name
@@ -1011,7 +1059,7 @@ flowchart LR
     O -- "com_id" --> C["company<br/>(com_id, name)"]
 ```
 
-**Câu trong slide:**
+**Thử viết câu đầu tiên nghĩ ra:**
 
 ```sql
 SELECT p.name
@@ -1037,7 +1085,7 @@ LEFT JOIN company AS c ON c.com_id = o.com_id AND c.name = 'RED';
 ```
 
 > [!WARNING]
-> **So với slide:** câu này **không giải được đề bài** "tìm nhân viên có liên quan đến đơn hàng của công ty RED". Theo đúng quy tắc ở mục 9, `LEFT JOIN` với điều kiện ở `ON` giữ lại **mọi** nhân viên, nên Charlie và Diana (không liên quan tới RED) vẫn xuất hiện, còn Alice, Bob bị lặp vì mỗi người có hai đơn.
+> Câu này **không giải được đề bài** "tìm nhân viên có liên quan đến đơn hàng của công ty RED". Theo đúng quy tắc ở mục 9, `LEFT JOIN` với điều kiện ở `ON` giữ lại **mọi** nhân viên, nên Charlie và Diana (không liên quan tới RED) vẫn xuất hiện, còn Alice, Bob bị lặp vì mỗi người có hai đơn.
 
 **Cách đúng:** cần người **có** đơn với RED thì dùng `INNER JOIN`, thêm `DISTINCT` phòng khi một người bán nhiều đơn cho RED:
 
@@ -1060,6 +1108,10 @@ WHERE c.name = 'RED';
 +----------+-------+
 2 rows in set
 ```
+
+Dò trên ba bảng thật thì đường đi như sau:
+
+![Từ salesperson qua orders tới company, đơn 101 và 104 dẫn tới Alice và Bob](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/05-three-tables.png)
 
 ### 10.2. Câu ngược lại: người không có đơn nào với RED
 
@@ -1097,13 +1149,15 @@ Diana chưa bán đơn nào cũng được tính là "không có đơn với RED
 
 ## 11. Bài toán tìm kiếm tồn tại
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 Dạng bài: "tìm những A mà **có ít nhất một** B thỏa điều kiện". Ta chỉ cần biết **có hay không**, không cần thông tin của B.
 
 ### 11.1. Ghế trống liền nhau
 
-**Ví dụ (slide):** bảng `cinema` ghi ghế nào còn trống (`free = 1`). Tìm các ghế trống mà ghế **ngay bên cạnh** cũng trống.
+**Ví dụ:** bảng `cinema` ghi ghế nào còn trống (`free = 1`). Tìm các ghế trống mà ghế **ngay bên cạnh** cũng trống.
 
-![Hàng ghế 1 tới 8, ghế 3, 4, 5, 7, 8 thỏa điều kiện](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-cinema-seats.png)
+![Hàng ghế 1 tới 8, ghế 3, 4, 5, 7, 8 thỏa điều kiện](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/05-cinema-seats.png)
 
 **Cách 1: `SELF JOIN`.** Ghép mỗi ghế với ghế có số lớn hơn hoặc nhỏ hơn 1 đơn vị:
 
@@ -1167,7 +1221,7 @@ ORDER BY c1.seat_id;
 
 ### 11.2. Khách hàng từng đặt hàng trong năm khác 2007
 
-**Ví dụ (slide):** tìm khách hàng đã từng đặt hàng trong một năm **khác 2007**. Dữ liệu: khách A đặt năm 2006 và 2007, khách B chỉ đặt năm 2007, khách C đặt **hai đơn** năm 2008, khách D chưa đặt lần nào.
+**Ví dụ:** tìm khách hàng đã từng đặt hàng trong một năm **khác 2007**. Dữ liệu: khách A đặt năm 2006 và 2007, khách B chỉ đặt năm 2007, khách C đặt **hai đơn** năm 2008, khách D chưa đặt lần nào.
 
 **Cách 1: `IN`**
 
@@ -1574,4 +1628,5 @@ Thuộc bước `FROM`, chạy đầu tiên. Các bảng được ghép xong r�
 
 ---
 
-<p align="right"><a href="#kết-hợp-nhiều-bảng-với-join-trong-sql-mysql">Về đầu trang</a></p>
+| [« Bài 4: Sắp xếp và gom nhóm dữ liệu](./04-sorting-and-grouping.md) | [Về đầu trang](#bài-5-kết-hợp-nhiều-bảng-joins) | [Bài 6: Truy vấn con »](./06-subqueries.md) |
+| :--- | :---: | ---: |

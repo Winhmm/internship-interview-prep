@@ -1,8 +1,8 @@
-# Chỉ mục (Index) trong SQL (MySQL)
+# Bài 7: Chỉ mục (Indexes)
 
-> **SESSION 7 · Database · Index**
+> **Database · SQL · Bài 7/8**
 >
-> Bài này bám theo **Slide B19**, nối tiếp [bài 6 về truy vấn con](./06-sql-subquery.md). **Index** là cách hiệu quả nhất để tăng tốc câu truy vấn, và cũng là chủ đề được hỏi nhiều nhất về database khi phỏng vấn backend. Bài đi từ cấu trúc bên trong (B+ tree, clustered, secondary) tới các loại index (composite, covering, prefix, functional, full-text, hash), rồi cách đọc `EXPLAIN` để biết index có được dùng hay không.
+> Bài này nối tiếp [bài 6 về truy vấn con](./06-subqueries.md). **Index** là cách hiệu quả nhất để tăng tốc câu truy vấn, và cũng là chủ đề được hỏi nhiều nhất về database khi phỏng vấn backend. Bài đi từ cấu trúc bên trong (B+ tree, clustered, secondary) tới các loại index (composite, covering, prefix, functional, full-text, hash), rồi cách đọc `EXPLAIN` để biết index có được dùng hay không.
 
 **Sau bài này bạn sẽ nắm được:**
 
@@ -51,7 +51,6 @@ mindmap
 > 2. Khi dạy, dùng ví dụ **danh bạ điện thoại** xếp theo họ rồi tới tên. Tìm người họ "Trần" thì nhanh, tìm người tên "An" thì phải đọc cả cuốn. Đó chính là leftmost prefix.
 > 3. Script ở [mục 1](#1-chuẩn-bị-dữ-liệu) tạo 700.000 dòng để bạn **tự thấy** sự khác biệt. Bảng nhỏ vài dòng thì có index hay không cũng như nhau.
 > 4. Các ví dụ tạo index rồi **xóa đi ở cuối mục** để không ảnh hưởng mục sau. Hãy chạy theo đúng thứ tự.
-> 5. Các khung **"So với slide"** chỉ ra chỗ slide viết nhầm hoặc cần bổ sung.
 
 > [!NOTE]
 > Mọi câu lệnh trong bài đã được chạy thật trên **MySQL 8.0.46**, engine **InnoDB**. Hai điều cần biết khi so với máy bạn:
@@ -61,6 +60,8 @@ mindmap
 ---
 
 ## Mục lục
+
+**[Trước khi bắt đầu: câu chuyện, từ mới, nên đọc gì trước](#trước-khi-bắt-đầu)**
 
 1. [Chuẩn bị dữ liệu](#1-chuẩn-bị-dữ-liệu)
 2. [Index là gì?](#2-index-là-gì)
@@ -86,13 +87,55 @@ mindmap
 
 ---
 
+## Trước khi bắt đầu
+
+### Câu chuyện mở đầu
+
+Bạn cần tìm đoạn nói về "đa hình" trong một cuốn sách 500 trang. Cách một: lật từ trang 1, đọc lướt từng trang. Cách hai: mở **mục lục tra cứu ở cuối sách**, dò vần Đ, thấy ghi "đa hình: trang 312", lật thẳng tới đó.
+
+Mục lục chỉ dày vài trang nhưng tiết kiệm cho bạn cả tiếng đồng hồ. Đổi lại, nó **tốn giấy**, và mỗi lần sách thêm nội dung thì mục lục cũng **phải in lại**.
+
+**Index** trong cơ sở dữ liệu là mục lục đó. Bài này cho thấy cùng một câu hỏi trên 200.000 người, có mục lục và không có mục lục, chênh nhau hàng trăm lần.
+
+![Tìm một chữ trong cuốn sách 500 trang: lật từng trang hoặc tra mục lục cuối sách](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/07-story.png)
+
+### Từ mới trong bài
+
+Chưa cần học thuộc. Khi đọc gặp từ lạ thì quay lại đây tra:
+
+| Từ | Nghĩa đơn giản | Giống như trong đời thường |
+| :--- | :--- | :--- |
+| **Chỉ mục (index)** | Danh sách đã sắp xếp, giúp tìm nhanh | Mục lục tra cứu cuối sách |
+| **Quét toàn bảng (full table scan)** | Đọc từ dòng đầu tới dòng cuối | Lật từng trang sách |
+| **Trang (page)** | Khối dữ liệu 16 KB, MySQL đọc mỗi lần một khối | Một trang giấy |
+| **B+ tree** | Cách tổ chức index theo nhiều tầng chỉ đường | Bảng chỉ dẫn: tầng nào, khu nào, kệ nào |
+| **Clustered index** | Bản thân bảng, xếp theo khóa chính | Sách xếp trên kệ theo mã |
+| **Secondary index** | Index phụ, chỉ ghi giá trị và khóa chính | Danh sách tên sách kèm mã |
+| `EXPLAIN` | Hỏi MySQL "định chạy câu này thế nào?" | Xem trước đường đi trên bản đồ |
+| **Selectivity (độ chọn lọc)** | Cột có nhiều giá trị khác nhau hay không | Số căn cước: cao. Giới tính: thấp |
+| **Bộ tối ưu (optimizer)** | Phần của MySQL tự chọn cách chạy nhanh nhất | Ứng dụng chỉ đường |
+
+### Nên đọc mục nào trước?
+
+Bài khá dài, **không cần đọc hết trong một lần**:
+
+| Lượt đọc | Các mục | Đọc xong bạn sẽ |
+| :--- | :--- | :--- |
+| **Lần đầu** | 1, 2, 4, 5, 15 | Hiểu index là gì, tạo khi nào |
+| **Lần hai** | 3, 6, 8, 9, 10, 16 | Đọc `EXPLAIN`, đặt đúng thứ tự cột |
+| **Khi ôn phỏng vấn** | 7, 11 đến 14, 17 | Các loại index đặc biệt, phân trang |
+
+Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+---
+
 ## 1. Chuẩn bị dữ liệu
 
 Bài dùng một CSDL mới tên `index_demo`:
 
 | Bảng | Số dòng | Dùng cho |
 | :--- | ---: | :--- |
-| `users` | 9 | Vẽ cây (dữ liệu của slide 6) |
+| `users` | 9 | Vẽ cây, đủ nhỏ để nhìn bằng mắt |
 | `people` | 200.000 | Họ tên, email, ngày sinh, giới thiệu |
 | `orders` | 500.000 | Đơn hàng từ 2018 đến 2024 của 5.000 khách |
 | `articles` | 6 | Tìm kiếm toàn văn |
@@ -212,7 +255,7 @@ ANALYZE TABLE people, orders;
 Script dùng `WITH RECURSIVE` để đếm từ 1 tới 500.000, và hàm băm `CRC32` để sinh dữ liệu trông ngẫu nhiên nhưng **ai chạy cũng ra giống nhau**. Bạn không cần hiểu hết script, chỉ cần chạy nó.
 
 > [!NOTE]
-> **So với slide:** slide chỉ cho dữ liệu của bảng `users`. Các bảng lớn do tài liệu tự tạo, tên bảng và tên cột chọn theo các câu lệnh trong slide.
+> Muốn thấy index có tác dụng thì bảng phải **đủ lớn**. Vì vậy bài này sinh tự động hàng trăm nghìn dòng, thay vì vài dòng như các bài trước.
 
 ---
 
@@ -276,7 +319,7 @@ EXPLAIN SELECT * FROM people WHERE email = 'user150000@example.com';
 
 Nhanh hơn khoảng **470 lần**. Bảng càng lớn thì chênh lệch càng nhiều, vì quét bảng tăng theo số dòng còn tìm trong index gần như không đổi.
 
-![Quét bảng đọc 200.000 dòng, dùng index chỉ đi vài bước](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-index-lookup.png)
+![Quét bảng đọc 200.000 dòng, dùng index chỉ đi vài bước](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/07-index-lookup.png)
 
 ```sql
 DROP INDEX idx_email ON people;
@@ -347,7 +390,7 @@ Cây nhị phân tìm kiếm mà bạn học ở môn cấu trúc dữ liệu c�
 
 Bảng `orders` với 500.000 dòng có cây khóa chính cao đúng **3 tầng**. Tìm bất kỳ đơn hàng nào theo `id` chỉ cần đọc **3 trang**.
 
-![B+ tree của 9 người dùng theo id, đường đi tới id 8 là Suzanne](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-bplus-tree.png)
+![B+ tree của 9 người dùng theo id, đường đi tới id 8 là Suzanne](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/07-bplus-tree.png)
 
 **Tìm `id = 8`:** ở nút gốc `[4 | 7]`, 8 lớn hơn 7 nên đi nhánh phải, tới nút lá `[7, 8, 9]`, tìm thấy 8. Hai bước cho 9 dòng.
 
@@ -362,14 +405,14 @@ Bảng `orders` với 500.000 dòng có cây khóa chính cao đúng **3 tầng*
 
 Khi thêm vào một nút đã đầy, nút đó phải **tách làm hai** (page split), và đẩy một khóa lên nút cha. Trong các hình dưới, mỗi nút chứa tối đa 3 khóa.
 
-![Tách nút lá khi thêm 40, và tách lan lên nút cha khi thêm 35](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-bplus-split.png)
+![Tách nút lá khi thêm 40, và tách lan lên nút cha khi thêm 35](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/07-bplus-split.png)
 
 **Ví dụ 1:** nút lá `[10, 20, 30]` đã đầy, thêm 40 thì tách thành `[10, 20]` và `[30, 40]`. Khóa 30 được đưa lên làm nút cha.
 
 **Ví dụ 2:** thêm 35 vào nút lá `[30, 40, 50]` đã đầy. Nút lá tách thành `[30, 35]` và `[40, 50]`, cần đưa 40 lên cha. Nhưng cha `[10, 20, 30]` **cũng đầy**, nên cha tiếp tục tách, đưa 20 lên thành **gốc mới**. Cây cao thêm một tầng.
 
 > [!NOTE]
-> **So với slide:** ở slide 13, nút trong bên phải ghi `30 | 35`. Đúng phải là **`30 | 40`**: nhánh cuối cùng là nút lá `[40, 50]`, nên khóa chỉ đường tới nó phải là 40. Nếu ghi 35 thì khi tìm chính số 35, cây sẽ dẫn sang nút `[40, 50]` và kết luận là không có, trong khi 35 đang nằm ở nút `[30, 35]`.
+> Khóa ở nút trong là **biển chỉ đường**: nhánh bên phải khóa chứa các giá trị **lớn hơn hoặc bằng** khóa đó. Ví dụ nút lá cuối là `[40, 50]` thì khóa chỉ đường tới nó phải là 40. Nếu ghi 35, khi tìm chính số 35 cây sẽ dẫn nhầm sang nút `[40, 50]` và kết luận là không có.
 
 ### 3.4. Khóa tăng dần và khóa ngẫu nhiên
 
@@ -387,7 +430,7 @@ Thử thêm 300.000 dòng giống hệt nhau, chỉ khác kiểu khóa chính:
 | UUID v4 ngẫu nhiên, lưu `BINARY(16)` | 1,9 giây | 48,6 MB |
 | UUID v4 ngẫu nhiên, lưu `CHAR(36)` | 3,1 giây | 59,8 MB |
 
-![Khóa tăng dần lấp đầy từng trang, khóa ngẫu nhiên làm các trang bị thưa và bảng phình to](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-index-uuid.png)
+![Khóa tăng dần lấp đầy từng trang, khóa ngẫu nhiên làm các trang bị thưa và bảng phình to](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/07-index-uuid.png)
 
 Hai dòng giữa cùng kiểu `BINARY(16)`, chỉ khác thứ tự: ngẫu nhiên tốn hơn **khoảng 60% dung lượng**. Khi bảng lớn hơn bộ nhớ RAM, chênh lệch thời gian còn tăng mạnh hơn nữa.
 
@@ -395,7 +438,7 @@ Hai dòng giữa cùng kiểu `BINARY(16)`, chỉ khác thứ tự: ngẫu nhiê
 > Nếu cần mã không đoán được để đưa lên URL, có thể giữ khóa chính `AUTO_INCREMENT` và thêm một cột UUID riêng có unique index. Nếu cần sinh mã từ nhiều máy, dùng **UUID v7** hoặc **ULID**, là loại có phần đầu tăng theo thời gian.
 
 > [!NOTE]
-> **So với slide:** ví dụ ở slide 14 không minh họa đúng ý. Thêm ngẫu nhiên `30, 10, 50, 20, 40` theo quy tắc mỗi nút 3 khóa thực ra cũng chỉ tách **một** lần, và hình trong slide còn có khóa 25 không hề được thêm. Ở slide 16, nút `[10 | 20]` mới có 2 trên 3 khóa nên thêm 25 chưa phải tách. Với vài dòng thì không thấy khác biệt, phải thử với nhiều dòng như bảng trên. **Kết luận của slide thì đúng.**
+> Với vài dòng thì gần như không thấy khác biệt giữa khóa tăng dần và khóa ngẫu nhiên, vì cây chỉ có vài nút. Phải thử với nhiều dòng như bảng trên mới thấy rõ.
 
 ---
 
@@ -413,7 +456,7 @@ Trong InnoDB, **bản thân bảng được lưu dưới dạng một B+ tree** 
 
 ### 4.2. Secondary index: index phụ trỏ về khóa chính
 
-Mọi index khác đều là **secondary index** (slide gọi là non-clustered index). Nút lá của nó chỉ chứa **giá trị cột được đánh index** và **giá trị khóa chính** của dòng tương ứng.
+Mọi index khác đều là **secondary index**, còn gọi là non-clustered index. Nút lá của nó chỉ chứa **giá trị cột được đánh index** và **giá trị khóa chính** của dòng tương ứng.
 
 ```sql
 CREATE INDEX idx_name ON users (name);
@@ -434,13 +477,13 @@ SELECT * FROM users WHERE name = 'Suzanne';
 
 MySQL thực hiện câu này qua **hai lần tìm**:
 
-![Tìm Suzanne trong index theo tên được id 8, rồi tìm id 8 trong clustered index để lấy cả dòng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-clustered-secondary.png)
+![Tìm Suzanne trong index theo tên được id 8, rồi tìm id 8 trong clustered index để lấy cả dòng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/07-clustered-secondary.png)
 
 1. Tìm `'Suzanne'` trong cây `idx_name`, được khóa chính `id = 8`.
 2. Tìm `id = 8` trong clustered index để lấy đủ các cột. Bước này gọi là **tra ngược về bảng** (table lookup).
 
 > [!NOTE]
-> **So với slide:** hình ở slide 22 và 26 gắn sai mã. Theo dữ liệu ở slide 6 thì `Suzanne` là **id 8** (slide 22 ghi 7), `Phillip` là id 1, `Simon` là id 6, `Macy` là id 5 (slide 26 ghi lần lượt 5, 1 và gộp chung với Jennifer ở id 4). Hình trên đã sửa lại theo đúng dữ liệu.
+> Hãy tự kiểm tra hình trên bằng dữ liệu ở mục 1: `Suzanne` là id 8, `Phillip` là id 1, `Simon` là id 6, `Macy` là id 5. Nút lá của secondary index chỉ giữ tên và id, muốn có email thì phải đi tiếp sang clustered index.
 
 ```sql
 DROP INDEX idx_name ON users;
@@ -512,7 +555,7 @@ ERROR 1062 (23000): Duplicate entry 'Zoe@example.com' for key 'users.uq_email'
 DROP INDEX uq_email ON users;
 ```
 
-- `CREATE UNIQUE INDEX` và ràng buộc `UNIQUE` ở [bài 2, mục 2.3](./02-sql-data-manipulation.md#23-unique) là **một**: MySQL thực hiện ràng buộc bằng chính unique index.
+- `CREATE UNIQUE INDEX` và ràng buộc `UNIQUE` ở [bài 2, mục 2.3](./02-data-manipulation.md#23-unique) là **một**: MySQL thực hiện ràng buộc bằng chính unique index.
 - Unique index cho phép **nhiều dòng `NULL`**.
 - Kiểm tra trùng bằng code Java (`existsByEmail` rồi mới `save`) là **chưa đủ**: hai yêu cầu tới cùng lúc có thể cùng thấy "chưa có". Unique index mới là chốt chặn cuối cùng.
 
@@ -557,7 +600,7 @@ Có index ở `gender`, tìm `gender = 'male'` phải:
 - tìm trong index được khoảng 100.000 khóa chính,
 - rồi **tra ngược về bảng 100.000 lần**, mỗi lần nhảy tới một chỗ khác nhau (**random access**).
 
-Trong khi quét bảng chỉ cần đọc tuần tự các trang từ đầu tới cuối (**sequential access**), mỗi trang được luôn cả trăm dòng. Slide đề nghị "thử xem", đây là số đo khi tính `MAX(birthday)` của nam giới:
+Trong khi quét bảng chỉ cần đọc tuần tự các trang từ đầu tới cuối (**sequential access**), mỗi trang được luôn cả trăm dòng. Đây là số đo khi tính `MAX(birthday)` của nam giới:
 
 | Cách | Thời gian |
 | :--- | ---: |
@@ -579,7 +622,7 @@ Dùng index lại **chậm hơn 2,5 lần**.
 | 50% | 324 ms | **72 ms** | Quét bảng |
 | 80% | 543 ms | **74 ms** | Quét bảng |
 
-![Thời gian dùng index tăng theo tỷ lệ dòng lấy ra, vượt quét bảng ở khoảng 10%](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-index-selectivity.png)
+![Thời gian dùng index tăng theo tỷ lệ dòng lấy ra, vượt quét bảng ở khoảng 10%](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/07-index-selectivity.png)
 
 Điểm hòa vốn ở đây khoảng **10%**. Con số này thay đổi theo dữ liệu và phần cứng, nhưng ý chính thì luôn đúng: lấy **ít** dòng thì index thắng, lấy **nhiều** dòng thì quét bảng thắng. Bộ phận **tối ưu truy vấn** (query optimizer) của MySQL ước lượng chi phí hai cách rồi tự chọn, nên thấy MySQL không dùng index thì **chưa chắc là lỗi**.
 
@@ -598,6 +641,8 @@ Xem cardinality mà MySQL ước lượng cho từng index bằng `SHOW INDEX FR
 ---
 
 ## 7. Prefix index
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 ### 7.1. Chỉ đánh index phần đầu của chuỗi
 
@@ -674,11 +719,11 @@ FROM people;
 `N = 6` đã đạt 86%, `N = 7` đạt 95%. Tăng thêm nữa lợi không đáng kể.
 
 > [!NOTE]
-> **So với slide:** slide chia cho `COUNT(*)`, tức là so với **tổng số dòng**. Cách đó cũng dùng được, nhưng phải tính thêm selectivity của **cả cột** để có mốc so sánh. Chia thẳng cho `COUNT(DISTINCT first_name)` thì ra ngay tỷ lệ so với index đầy đủ, đúng với nguyên tắc "80 đến 90%".
+> Có tài liệu chia cho `COUNT(*)`, tức là so với **tổng số dòng**. Cách đó cũng dùng được, nhưng phải tính thêm selectivity của **cả cột** để có mốc so sánh. Chia thẳng cho `COUNT(DISTINCT first_name)` thì ra ngay tỷ lệ so với index đầy đủ, đúng với nguyên tắc "80 đến 90%".
 
 ### 7.3. Có nên dùng prefix index cho họ tên tiếng Việt?
 
-Đây là câu hỏi ở slide 45. **Câu trả lời là không**, vì họ của người Việt trùng nhau rất nhiều và nằm ngay **ở đầu** chuỗi:
+**Câu trả lời là không**, vì họ của người Việt trùng nhau rất nhiều và nằm ngay **ở đầu** chuỗi:
 
 ```sql
 SELECT LEFT(full_name, 6) AS prefix, COUNT(*) AS total,
@@ -723,7 +768,7 @@ Riêng `Nguyễn` đã chiếm 40% bảng (dữ liệu mẫu được tạo gầ
 CREATE INDEX idx_multi ON people (first_name, last_name, birthday);
 ```
 
-![Index sắp theo first_name rồi last_name rồi birthday, tìm theo first_name thì liền nhau, tìm theo last_name thì rải rác](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-composite-order.png)
+![Index sắp theo first_name rồi last_name rồi birthday, tìm theo first_name thì liền nhau, tìm theo last_name thì rải rác](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/07-composite-order.png)
 
 Hãy nghĩ tới **danh bạ** xếp theo họ, rồi tên đệm, rồi tên. Tìm mọi người họ "Trần" thì họ nằm liền một chỗ. Tìm mọi người tên "An" thì họ nằm rải rác khắp cuốn danh bạ.
 
@@ -866,7 +911,7 @@ EXPLAIN SELECT * FROM people WHERE first_name = 'Aaron' ORDER BY last_name DESC,
 - Câu 4: **một cột giảm, một cột tăng** thì không đọc xuôi hay ngược đều được, phải `filesort`. MySQL 8 cho tạo index có chiều riêng cho từng cột để giải quyết: `CREATE INDEX i ON people (first_name, last_name DESC, birthday ASC);`.
 
 > [!NOTE]
-> **So với slide:** slide 42 ghi "index chỉ di chuyển theo **một chiều**". Hiểu đúng là: trong **một lần quét**, mọi cột phải cùng đi theo một hướng, nên trường hợp tăng giảm lẫn lộn không dùng được. Còn index vẫn đọc ngược được như câu 2.
+> Hay nghe nói "index chỉ di chuyển theo **một chiều**". Hiểu đúng là: trong **một lần quét**, mọi cột phải cùng đi theo một hướng, nên trường hợp tăng giảm lẫn lộn không dùng được. Còn index vẫn đọc ngược được như câu 2.
 
 `GROUP BY` cũng vậy, các dòng cùng nhóm nằm liền nhau trong index nên không cần bảng tạm:
 
@@ -913,7 +958,7 @@ WHERE user_id = 108 AND order_date BETWEEN '2023-01-01' AND '2023-12-31';
 > Khi thử nghiệm với `FORCE INDEX`, đừng so cột `rows` của `EXPLAIN`: MySQL 8 bỏ qua bước ước lượng kỹ nên hai index trên đều hiện `rows: 1`. Hãy so bằng thời gian, hoặc dùng `EXPLAIN ANALYZE`.
 
 > [!NOTE]
-> **So với slide:** slide 54 đặt "cột có selectivity cao nhất ở bên trái nhất" lên đầu. Quy tắc này hay bị hiểu quá mức. Nếu mọi cột đều so sánh bằng thì thứ tự **không ảnh hưởng** tới số dòng phải đọc, vì cả bộ khóa được tìm cùng lúc. Theo ví dụ trên, `order_date` có selectivity cao hơn `user_id` rất nhiều nhưng đặt trước lại **tệ hơn**. Hãy ưu tiên "bằng trước, khoảng sau" và các câu truy vấn thật của ứng dụng.
+> Quy tắc "cột có selectivity cao nhất đứng bên trái nhất" hay bị hiểu quá mức. Nếu mọi cột đều so sánh bằng thì thứ tự **không ảnh hưởng** tới số dòng phải đọc, vì cả bộ khóa được tìm cùng lúc. Theo ví dụ trên, `order_date` có selectivity cao hơn `user_id` rất nhiều nhưng đặt trước lại **tệ hơn**. Hãy ưu tiên "bằng trước, khoảng sau" và các câu truy vấn thật của ứng dụng.
 
 ### 8.5. Các tình huống hay gặp
 
@@ -925,7 +970,7 @@ WHERE user_id = 108 AND order_date BETWEEN '2023-01-01' AND '2023-12-31';
 | `WHERE customer_id = ? AND order_date BETWEEN ? AND ?` | `(customer_id, order_date)` |
 | `WHERE customer_id = ? AND status = ?` | `(customer_id, status)` |
 
-**Tình huống ở slide 58:** ứng dụng thường xuyên tìm nhân viên theo **mã phòng ban**, và cũng thường xuyên tìm theo **mã phòng ban kèm chức vụ**. Cần mấy index? Chỉ cần **một** index `(department_id, position)`. Nhờ leftmost prefix, nó phục vụ được cả hai câu. Tạo thêm index `(department_id)` riêng là thừa. Ngược lại nếu tạo `(position, department_id)` thì câu chỉ tìm theo phòng ban không dùng được.
+**Tình huống:** ứng dụng thường xuyên tìm nhân viên theo **mã phòng ban**, và cũng thường xuyên tìm theo **mã phòng ban kèm chức vụ**. Cần mấy index? Chỉ cần **một** index `(department_id, position)`. Nhờ leftmost prefix, nó phục vụ được cả hai câu. Tạo thêm index `(department_id)` riêng là thừa. Ngược lại nếu tạo `(position, department_id)` thì câu chỉ tìm theo phòng ban không dùng được.
 
 ### 8.6. So với nhiều index một cột
 
@@ -945,7 +990,7 @@ WHERE user_id = 108 AND order_date BETWEEN '2023-01-01' AND '2023-12-31';
 
 Bước tốn kém nhất là tra ngược về bảng để lấy các cột còn thiếu. Nếu **mọi cột mà câu truy vấn cần đều có sẵn trong index** thì không cần về bảng nữa. Khi đó index được gọi là **covering index** cho câu truy vấn ấy.
 
-![Index thường phải tra về bảng cho từng dòng, covering index có đủ cột nên trả kết quả ngay](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-covering-index.png)
+![Index thường phải tra về bảng cho từng dòng, covering index có đủ cột nên trả kết quả ngay](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/07-covering-index.png)
 
 Covering index **không phải một loại index riêng**. Vẫn là index bình thường, chỉ là tình cờ (hoặc cố ý) chứa đủ cột cho **một câu truy vấn cụ thể**. Dấu hiệu nhận biết là **`Using index`** ở cột `Extra`.
 
@@ -1015,7 +1060,7 @@ Câu thứ hai cần thêm `email`, không có trong index, nên mất `Using in
 DROP INDEX idx_name ON users;
 ```
 
-### 9.3. Ví dụ của slide
+### 9.3. Ví dụ với nhiều điều kiện
 
 Tìm đơn của khách 108, trạng thái khác "Đang xử lý", đặt sau ngày 01/01/2022:
 
@@ -1052,7 +1097,7 @@ DROP INDEX idx_user_status_date ON orders;
 ```
 
 > [!NOTE]
-> **So với slide:** slide thêm `SQL_NO_CACHE` để kết quả đo không bị ảnh hưởng bởi bộ nhớ đệm truy vấn. MySQL 8 **đã bỏ** hẳn tính năng đệm đó, nên từ khóa này không còn tác dụng và bị cảnh báo là sẽ xóa trong tương lai.
+> Trong tài liệu cũ bạn có thể gặp `SQL_NO_CACHE`, dùng để kết quả đo không bị ảnh hưởng bởi bộ nhớ đệm truy vấn. MySQL 8 **đã bỏ** hẳn tính năng đệm đó, nên từ khóa này không còn tác dụng và bị cảnh báo là sẽ xóa trong tương lai.
 
 ### 9.4. Đừng nhét mọi cột vào index
 
@@ -1066,7 +1111,7 @@ Thêm cột vào index để "bao phủ" sẽ làm index to ra và ghi chậm h�
 
 Index lưu giá trị gốc của `birthday`, sắp theo **năm, tháng, ngày**. Hỏi "ai sinh tháng 6" thì các dòng thỏa điều kiện **nằm rải rác** ở mọi năm:
 
-![Index theo birthday không giúp tìm theo tháng, index theo MONTH thì gom các tháng giống nhau lại](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-function-index.png)
+![Index theo birthday không giúp tìm theo tháng, index theo MONTH thì gom các tháng giống nhau lại](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/07-function-index.png)
 
 ```sql
 CREATE INDEX idx_birthday ON people (birthday);
@@ -1126,7 +1171,7 @@ DROP INDEX idx_month_day ON people;
 ```
 
 > [!WARNING]
-> Chỉ đánh index `((MONTH(birthday)))` như slide 68 thì **gần như vô ích**: chỉ có 12 tháng, mỗi tháng chiếm hơn 8% bảng. Đo thử thì có index và không có index đều mất khoảng **72 ms**. Nhớ lại điểm hòa vốn khoảng 10% ở [mục 6.3](#63-ngưỡng-nào-thì-nên-dùng-index). Thêm `DAY` vào mới đủ chọn lọc.
+> Chỉ đánh index `((MONTH(birthday)))` thì **gần như vô ích**: chỉ có 12 tháng, mỗi tháng chiếm hơn 8% bảng. Đo thử thì có index và không có index đều mất khoảng **72 ms**. Nhớ lại điểm hòa vốn khoảng 10% ở [mục 6.3](#63-ngưỡng-nào-thì-nên-dùng-index). Thêm `DAY` vào mới đủ chọn lọc.
 
 **Với MySQL cũ hơn 8.0.13**, thêm một **cột sinh tự động** (generated column) rồi đánh index lên cột đó:
 
@@ -1136,14 +1181,14 @@ CREATE INDEX idx_birth_month ON people (birth_month);
 ```
 
 > [!NOTE]
-> **So với slide:** slide khai báo cột này là `VARCHAR(255)`, trong khi `MONTH` trả về số từ 1 tới 12, nên dùng `TINYINT` (1 byte). Slide còn gõ nhầm `birtday`, và dùng dấu `–` thay cho `--` ở dòng chú thích nên chép về sẽ lỗi.
+> `MONTH` trả về số từ 1 tới 12, nên khai báo cột này là `TINYINT` (1 byte) là đủ, không cần `VARCHAR`. Chọn kiểu nhỏ thì index cũng nhỏ theo.
 
 ```sql
 DROP INDEX idx_birth_month ON people;
 ALTER TABLE people DROP COLUMN birth_month;
 ```
 
-**Ví dụ mã sinh viên ở slide 70:** mã có dạng cố định `SV_001`, slide tạo index trên `SUBSTRING(student_id, 4)` để tìm phần số lớn hơn `'500'`. Chạy được, nhưng **không cần thiết**: vì phần đầu `SV_` luôn giống nhau, điều kiện `student_id > 'SV_500'` cho cùng kết quả và dùng được index thường trên `student_id`. Đây đúng là tinh thần của slide 71: ưu tiên index trên dữ liệu gốc.
+**Ví dụ mã sinh viên:** mã có dạng cố định `SV_001`, có người tạo index trên `SUBSTRING(student_id, 4)` để tìm phần số lớn hơn `'500'`. Chạy được, nhưng **không cần thiết**: vì phần đầu `SV_` luôn giống nhau, điều kiện `student_id > 'SV_500'` cho cùng kết quả và dùng được index thường trên `student_id`. Bài học: ưu tiên index trên dữ liệu gốc, chỉ dùng functional index khi không còn cách nào khác.
 
 ### 10.3. LIKE và ký tự đại diện
 
@@ -1236,11 +1281,13 @@ DROP INDEX idx_email ON people;
 
 ## 11. Full-text index
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 ### 11.1. Tìm từ trong văn bản
 
 `LIKE '%từ%'` phải đọc hết mọi dòng. **Full-text index** làm khác: tách văn bản thành **từng từ**, rồi lưu mỗi từ kèm danh sách các dòng chứa nó, gọi là **inverted index** (chỉ mục đảo ngược), giống phần tra cứu thuật ngữ ở cuối sách.
 
-![Full-text index lưu mỗi từ kèm danh sách bài viết chứa từ đó](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-fulltext-inverted.png)
+![Full-text index lưu mỗi từ kèm danh sách bài viết chứa từ đó](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/07-fulltext-inverted.png)
 
 ```sql
 CREATE FULLTEXT INDEX ft_title_content ON articles (title, content);
@@ -1325,18 +1372,20 @@ Tìm từ `rare` trong cột `bio` của 200.000 người, có 40 dòng thỏa �
 | `MATCH(bio) AGAINST('rare' IN BOOLEAN MODE)` | **0,6 ms** |
 
 > [!WARNING]
-> **So với slide:** slide 82 coi `AGAINST('*Something*' IN BOOLEAN MODE)` là cách thay cho `LIKE '%Something%'`. **Hai câu này không tương đương.** Dấu `*` chỉ có tác dụng ở **cuối** từ, full-text **không tìm được phần giữa** của một từ. Thử trên `people`: `LIKE '%ook%'` ra 46.973 dòng (khớp cả `books`, `cooking`), còn `AGAINST('*ook*' IN BOOLEAN MODE)` ra **0 dòng**. Muốn tìm từ **bắt đầu** bằng "cook" thì viết `cook*`.
+> `AGAINST('*Something*' IN BOOLEAN MODE)` **không tương đương** với `LIKE '%Something%'`. Dấu `*` chỉ có tác dụng ở **cuối** từ, full-text **không tìm được phần giữa** của một từ. Thử trên `people`: `LIKE '%ook%'` ra 46.973 dòng (khớp cả `books`, `cooking`), còn `AGAINST('*ook*' IN BOOLEAN MODE)` ra **0 dòng**. Muốn tìm từ **bắt đầu** bằng "cook" thì viết `cook*`.
 
 ### 11.5. Những điều cần biết
 
 - Mặc định InnoDB **bỏ qua từ ngắn hơn 3 ký tự** (`innodb_ft_min_token_size`) và các từ quá phổ biến như `the`, `in`, `for` (stopword).
-- Nó so khớp **từ**, không hiểu **nghĩa**. Slide 75 ghi hỗ trợ "tìm kiếm ngữ nghĩa", thực tế tìm `car` sẽ không ra `automobile`.
+- Nó so khớp **từ**, không hiểu **nghĩa**. Tìm `car` sẽ không ra `automobile`.
 - Tốn dung lượng và làm ghi chậm hơn index thường khá nhiều.
 - Tiếng Việt vẫn dùng được vì các âm tiết cách nhau bằng dấu cách, nhưng nhiều âm tiết ngắn dưới 3 ký tự sẽ bị bỏ qua, và "sinh viên" bị tách thành hai từ. Dùng ngoặc kép để tìm cả cụm. Hệ thống tìm kiếm lớn thường dùng công cụ riêng như Elasticsearch.
 
 ---
 
 ## 12. Partial index
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 **Partial index** (SQL Server gọi là filtered index) chỉ đánh index **một phần các dòng** thỏa điều kiện `WHERE`:
 
@@ -1350,7 +1399,7 @@ CREATE INDEX idx_coupon   ON orders (coupon_code) WHERE coupon_code IS NOT NULL;
 Rất hợp khi ta **chỉ quan tâm một nhóm nhỏ**. Trong `orders`, đơn "Đang giao" chỉ chiếm 5% nhưng lại là thứ nhân viên giao hàng tra cứu cả ngày. Index chỉ chứa 5% số dòng thì nhỏ gọn, và 95% đơn còn lại khi thêm không phải sửa index.
 
 > [!NOTE]
-> **MySQL không hỗ trợ partial index**, đúng như slide ghi. PostgreSQL, SQL Server, SQLite thì có. Trên MySQL có vài cách gần giống:
+> **MySQL không hỗ trợ partial index.** PostgreSQL, SQL Server, SQLite thì có. Trên MySQL có vài cách gần giống:
 > - Composite index đặt cột trạng thái lên đầu: `(status, user_id)`. Đơn giản và thường là đủ.
 > - Tách dữ liệu cũ sang bảng lưu trữ riêng, để bảng chính luôn nhỏ.
 > - Functional index trên biểu thức `CASE WHEN status = 'Đang giao' THEN user_id END`. Các dòng khác nhận `NULL`, nhưng **vẫn nằm trong index**, nên không tiết kiệm dung lượng như partial index thật.
@@ -1358,6 +1407,8 @@ Rất hợp khi ta **chỉ quan tâm một nhóm nhỏ**. Trong `orders`, đơn 
 ---
 
 ## 13. Index trùng lặp
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 ### 13.1. Khi nào index bị thừa?
 
@@ -1388,7 +1439,7 @@ WHERE table_schema = 'index_demo';
 
 ### 13.2. Nhưng đôi khi không thừa
 
-Vì sao slide để chữ "Duplicate" trong ngoặc kép? Xem câu này:
+Có những index trông thừa mà không thừa. Xem câu này:
 
 ```sql
 EXPLAIN SELECT * FROM people FORCE INDEX (first_name) WHERE first_name = 'Aaron' ORDER BY id DESC;
@@ -1429,9 +1480,11 @@ DROP INDEX full_name ON people;
 
 ## 14. Hash index
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 **Hash index** dùng **hàm băm** để tính ra vị trí của giá trị, giống `HashMap` trong Java. Tìm bằng `=` gần như chỉ mất một bước.
 
-![Hàm băm đưa token về một ngăn, tìm bằng thì nhanh nhưng các giá trị gần nhau lại nằm rải rác](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-hash-index.png)
+![Hàm băm đưa token về một ngăn, tìm bằng thì nhanh nhưng các giá trị gần nhau lại nằm rải rác](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/07-hash-index.png)
 
 ```sql
 CREATE TABLE audit_logs (
@@ -1495,7 +1548,7 @@ Thêm 200.000 đơn hàng vào một bảng giống `orders`:
 | 1 (`user_id`) | 1,2 giây | 23,6 MB | 5,5 MB |
 | 5 (mỗi cột một index) | **3,0 giây** | 23,6 MB | **43,7 MB** |
 
-![Càng nhiều index thì thêm dữ liệu càng chậm, dung lượng index có thể vượt cả dữ liệu](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-index-write-cost.png)
+![Càng nhiều index thì thêm dữ liệu càng chậm, dung lượng index có thể vượt cả dữ liệu](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/07-index-write-cost.png)
 
 Đánh index mọi cột khiến việc ghi **chậm hơn 3 lần**, và phần index **nặng gần gấp đôi dữ liệu**. Mà phần lớn index đó không câu truy vấn nào dùng tới.
 
@@ -1516,7 +1569,7 @@ Thêm 200.000 đơn hàng vào một bảng giống `orders`:
 
 ### 15.4. Bắt đầu từ câu truy vấn, không bắt đầu từ cột
 
-Đây là thông điệp quan trọng nhất của slide 31 tới 34. Đừng hỏi "bảng này nên đánh index cột nào?", hãy hỏi "**ứng dụng chạy những câu truy vấn nào, câu nào nhiều nhất, câu nào chậm nhất?**".
+Đây là lời khuyên quan trọng nhất của cả bài. Đừng hỏi "bảng này nên đánh index cột nào?", hãy hỏi "**ứng dụng chạy những câu truy vấn nào, câu nào nhiều nhất, câu nào chậm nhất?**".
 
 ```mermaid
 flowchart TD
@@ -1591,9 +1644,11 @@ Sau khi có index:
 
 ## 17. Phân trang tối ưu
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 ### 17.1. Vì sao OFFSET lớn thì chậm?
 
-**Ví dụ (slide):** lấy 50 đơn hàng trong khoảng 2018 tới 2022, mới nhất trước, bỏ qua 150.000 đơn đầu. Đã có index ở `order_date`:
+**Ví dụ:** lấy 50 đơn hàng trong khoảng 2018 tới 2022, mới nhất trước, bỏ qua 150.000 đơn đầu. Đã có index ở `order_date`:
 
 ```sql
 CREATE INDEX idx_order_date ON orders (order_date);
@@ -1619,7 +1674,7 @@ LIMIT 50 OFFSET 150000;
 
 ### 17.2. Cách 1: chỉ lấy id trước, tra bảng sau
 
-**Ví dụ (slide):** truy vấn con chỉ lấy `id`, nên `idx_order_date` là **covering index** (có sẵn khóa chính). Bỏ qua 150.000 dòng chỉ là đi trên index, rất nhẹ. Sau đó mới tra về bảng đúng **50 lần**:
+**Ví dụ:** truy vấn con chỉ lấy `id`, nên `idx_order_date` là **covering index** (có sẵn khóa chính). Bỏ qua 150.000 dòng chỉ là đi trên index, rất nhẹ. Sau đó mới tra về bảng đúng **50 lần**:
 
 ```sql
 EXPLAIN SELECT o.*
@@ -1648,7 +1703,7 @@ ORDER BY o.order_date DESC, o.id DESC;
 Kỹ thuật này gọi là **deferred join**.
 
 > [!NOTE]
-> **So với slide:** slide thiếu `ORDER BY` ở câu **bên ngoài**. Sau khi `JOIN`, thứ tự của bảng ảo **không được bảo đảm** giữ nguyên, nên phải sắp xếp lại 50 dòng cuối cùng (rất nhanh). Tài liệu cũng thêm `id` vào `ORDER BY` để các đơn trùng thời điểm luôn theo một thứ tự cố định, tránh lặp dòng giữa các trang ([bài 4, mục 2.7](./04-sql-sorting-and-grouping.md#27-limit-và-offset)). Lưu ý thêm: `order_date` kiểu `DATETIME` nên `BETWEEN ... AND '2022-12-31'` chỉ lấy tới 0 giờ ngày 31.
+> **Đừng quên `ORDER BY` ở câu bên ngoài.** Sau khi `JOIN`, thứ tự của bảng ảo **không được bảo đảm** giữ nguyên, nên phải sắp xếp lại 50 dòng cuối cùng (rất nhanh). Cũng nên thêm `id` vào `ORDER BY` để các đơn trùng thời điểm luôn theo một thứ tự cố định, tránh lặp dòng giữa các trang ([bài 4, mục 2.7](./04-sorting-and-grouping.md#27-limit-và-offset)). Lưu ý thêm: `order_date` kiểu `DATETIME` nên `BETWEEN ... AND '2022-12-31'` chỉ lấy tới 0 giờ ngày 31.
 
 ### 17.3. Cách 2: nhớ vị trí cuối, không dùng OFFSET
 
@@ -1685,7 +1740,7 @@ MySQL dùng index nhảy thẳng tới vị trí cần, đọc đúng 50 dòng. 
 | Deferred join | 60 ms | Vẫn nhảy được tới trang bất kỳ | Vẫn chậm dần, chỉ là chậm ít hơn |
 | Keyset | **1,2 ms** | Trang nào cũng nhanh như nhau | Chỉ đi được trang trước, trang sau |
 
-![OFFSET thường tra bảng quá nhiều, deferred join chỉ đi trên index, keyset nhảy thẳng tới vị trí](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-pagination-offset.png)
+![OFFSET thường tra bảng quá nhiều, deferred join chỉ đi trên index, keyset nhảy thẳng tới vị trí](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/07-pagination-offset.png)
 
 Trang web có số trang (1, 2, 3...) thì dùng deferred join. Danh sách cuộn vô hạn như mạng xã hội thì dùng keyset. Trong Spring Data, `Pageable` tương ứng với `OFFSET`, còn `ScrollPosition.keyset()` tương ứng với keyset.
 
@@ -1822,14 +1877,7 @@ Tìm `'Suzanne'` trong secondary index để lấy khóa chính `id = 8`, rồi 
 </details>
 
 <details>
-<summary><b>Câu 9:</b> Bảng InnoDB không khai báo khóa chính thì sao?</summary>
-
-InnoDB lấy unique index đầu tiên có mọi cột `NOT NULL` làm clustered index. Nếu không có thì tự tạo một khóa ẩn. Nên luôn khai báo khóa chính rõ ràng.
-
-</details>
-
-<details>
-<summary><b>Câu 10:</b> Có cần unique index khi đã kiểm tra email trùng trong code Java không?</summary>
+<summary><b>Câu 9:</b> Có cần unique index khi đã kiểm tra email trùng trong code Java không?</summary>
 
 Có. Hai yêu cầu gửi cùng lúc có thể cùng kiểm tra thấy chưa có rồi cùng thêm. Unique index ở database mới bảo đảm chắc chắn không trùng.
 
@@ -1838,200 +1886,151 @@ Có. Hai yêu cầu gửi cùng lúc có thể cùng kiểm tra thấy chưa có
 ### Chọn index
 
 <details>
-<summary><b>Câu 11:</b> Selectivity là gì? Cột nào nên và không nên đánh index theo tiêu chí này?</summary>
+<summary><b>Câu 10:</b> Selectivity là gì? Cột nào nên và không nên đánh index theo tiêu chí này?</summary>
 
 Là số giá trị khác nhau chia cho tổng số dòng. Cột có selectivity cao như email, mã đơn hàng thì nên đánh index. Cột có selectivity thấp như giới tính thì không nên đánh index một mình.
 
 </details>
 
 <details>
-<summary><b>Câu 12:</b> Vì sao có index mà MySQL vẫn quét toàn bộ bảng?</summary>
+<summary><b>Câu 11:</b> Vì sao có index mà MySQL vẫn quét toàn bộ bảng?</summary>
 
 Có thể vì câu truy vấn lấy quá nhiều dòng (thường trên khoảng 10 tới 20%), khi đó tra ngược về bảng từng dòng đắt hơn đọc tuần tự cả bảng. Hoặc vì cách viết làm mất index (đặt hàm lên cột, `LIKE '%abc'`, khác kiểu dữ liệu), hoặc thống kê đã cũ, hoặc bảng quá nhỏ.
 
 </details>
 
 <details>
-<summary><b>Câu 13:</b> Prefix index là gì? Ưu và nhược điểm?</summary>
+<summary><b>Câu 12:</b> Prefix index là gì? Ưu và nhược điểm?</summary>
 
 Là index chỉ lưu `N` ký tự đầu của cột, ví dụ `email(10)`. Ưu điểm là nhỏ hơn. Nhược điểm là kém chọn lọc hơn, phải về bảng kiểm tra lại, không dùng được cho `ORDER BY`, `GROUP BY` và covering index.
 
 </details>
 
 <details>
-<summary><b>Câu 14:</b> Chọn độ dài prefix thế nào? Có nên dùng prefix index cho họ tên tiếng Việt?</summary>
-
-Tăng dần độ dài tới khi số giá trị khác nhau của phần đầu đạt khoảng 80 đến 90% so với cả cột. Không nên dùng cho họ tên tiếng Việt, vì phần đầu là họ, trùng nhau rất nhiều (riêng họ Nguyễn chiếm khoảng 40%).
-
-</details>
-
-<details>
-<summary><b>Câu 15:</b> Quy tắc leftmost prefix là gì? Index <code>(a, b, c)</code> dùng được cho những điều kiện nào?</summary>
+<summary><b>Câu 13:</b> Quy tắc leftmost prefix là gì? Index <code>(a, b, c)</code> dùng được cho những điều kiện nào?</summary>
 
 Index chỉ dùng được từ cột trái nhất, theo thứ tự, không bỏ qua cột. `(a, b, c)` phục vụ được điều kiện trên `a`, trên `a, b`, và trên `a, b, c`. Điều kiện chỉ trên `b`, chỉ trên `c`, hoặc `b, c` thì không thu hẹp được.
 
 </details>
 
 <details>
-<summary><b>Câu 16:</b> Với index <code>(a, b, c)</code>, câu <code>WHERE a = 1 AND b &gt; 5 AND c = 3</code> dùng được tới cột nào?</summary>
+<summary><b>Câu 14:</b> Với index <code>(a, b, c)</code>, câu <code>WHERE a = 1 AND b &gt; 5 AND c = 3</code> dùng được tới cột nào?</summary>
 
 Thu hẹp phạm vi bằng `a` và `b`, dừng ở `b` vì là điều kiện khoảng. Cột `c` không thu hẹp thêm được, chỉ dùng để lọc bớt ngay trên index trước khi tra về bảng (index condition pushdown). Nếu câu này chạy nhiều, index `(a, c, b)` tốt hơn.
 
 </details>
 
 <details>
-<summary><b>Câu 17:</b> Thứ tự các điều kiện viết trong <code>WHERE</code> có ảnh hưởng tới việc dùng composite index không?</summary>
+<summary><b>Câu 15:</b> Thứ tự các điều kiện viết trong <code>WHERE</code> có ảnh hưởng tới việc dùng composite index không?</summary>
 
 Không. MySQL tự sắp xếp lại điều kiện. Chỉ thứ tự các cột khai báo trong index mới quan trọng.
 
 </details>
 
 <details>
-<summary><b>Câu 18:</b> Xếp thứ tự cột trong composite index theo nguyên tắc nào?</summary>
+<summary><b>Câu 16:</b> Xếp thứ tự cột trong composite index theo nguyên tắc nào?</summary>
 
 Cột so sánh bằng đứng trước, cột so sánh khoảng đứng sau cùng. Ưu tiên cột dùng chung cho nhiều câu truy vấn, và các câu chạy thường xuyên. Cột trong `ORDER BY` đặt ngay sau các cột so sánh bằng.
 
 </details>
 
 <details>
-<summary><b>Câu 19:</b> Ứng dụng hay tìm theo phòng ban, và theo phòng ban kèm chức vụ. Cần tạo mấy index?</summary>
+<summary><b>Câu 17:</b> Ứng dụng hay tìm theo phòng ban, và theo phòng ban kèm chức vụ. Cần tạo mấy index?</summary>
 
 Một index `(department_id, position)` là đủ. Nhờ leftmost prefix, nó phục vụ cả câu chỉ tìm theo phòng ban.
 
 </details>
 
 <details>
-<summary><b>Câu 20:</b> Vì sao <code>ORDER BY a DESC, b ASC</code> không tận dụng được index <code>(a, b)</code>?</summary>
-
-Index `(a, b)` sắp cả hai cột tăng dần. Đọc xuôi được `a ASC, b ASC`, đọc ngược được `a DESC, b DESC`, còn lẫn lộn thì không chiều nào khớp nên phải `filesort`. MySQL 8 cho tạo index `(a DESC, b ASC)`.
-
-</details>
-
-<details>
-<summary><b>Câu 21:</b> Covering index là gì? Nhận biết trong <code>EXPLAIN</code> thế nào?</summary>
+<summary><b>Câu 18:</b> Covering index là gì? Nhận biết trong <code>EXPLAIN</code> thế nào?</summary>
 
 Là index chứa đủ mọi cột mà câu truy vấn cần, nên MySQL trả kết quả ngay từ index, không phải tra ngược về bảng. Nhận biết bằng `Using index` ở cột `Extra`.
-
-</details>
-
-<details>
-<summary><b>Câu 22:</b> Index chỉ có cột <code>name</code>. Vì sao <code>SELECT id, name ... WHERE name = 'Zoe'</code> vẫn là covering index?</summary>
-
-Vì secondary index của InnoDB luôn chứa kèm khóa chính, nên `id` có sẵn trong index.
 
 </details>
 
 ### Cách viết truy vấn
 
 <details>
-<summary><b>Câu 23:</b> Vì sao <code>WHERE YEAR(order_date) = 2024</code> không dùng được index ở <code>order_date</code>? Viết lại thế nào?</summary>
+<summary><b>Câu 19:</b> Vì sao <code>WHERE YEAR(order_date) = 2024</code> không dùng được index ở <code>order_date</code>? Viết lại thế nào?</summary>
 
 Index sắp theo giá trị gốc của cột, không theo kết quả của hàm, nên MySQL phải tính hàm cho từng dòng. Viết lại: `WHERE order_date >= '2024-01-01' AND order_date < '2025-01-01'`.
 
 </details>
 
 <details>
-<summary><b>Câu 24:</b> Functional index là gì? Khi nào cần dùng?</summary>
+<summary><b>Câu 20:</b> Functional index là gì? Khi nào cần dùng?</summary>
 
 Là index trên kết quả của một biểu thức, có từ MySQL 8.0.13, ví dụ `CREATE INDEX i ON people ((MONTH(birthday)), (DAY(birthday)))`. Dùng khi không thể viết lại điều kiện để cột đứng một mình, như tìm người có sinh nhật hôm nay.
 
 </details>
 
 <details>
-<summary><b>Câu 25:</b> <code>LIKE 'abc%'</code>, <code>LIKE '%abc'</code>, <code>LIKE 'a%c'</code> dùng index thế nào?</summary>
+<summary><b>Câu 21:</b> <code>LIKE 'abc%'</code>, <code>LIKE '%abc'</code>, <code>LIKE 'a%c'</code> dùng index thế nào?</summary>
 
 `'abc%'` dùng được index. `'%abc'` không dùng được vì không biết ký tự đầu. `'a%c'` chỉ dùng được phần trước dấu `%` đầu tiên, tức là `a`.
 
 </details>
 
 <details>
-<summary><b>Câu 26:</b> Cột <code>phone</code> kiểu <code>VARCHAR</code> có index. Vì sao <code>WHERE phone = 0900000123</code> vẫn quét bảng?</summary>
+<summary><b>Câu 22:</b> Cột <code>phone</code> kiểu <code>VARCHAR</code> có index. Vì sao <code>WHERE phone = 0900000123</code> vẫn quét bảng?</summary>
 
 So chuỗi với số thì MySQL đổi từng giá trị `phone` thành số, tương đương đặt hàm lên cột nên không dùng được index. Phải viết `phone = '0900000123'`.
 
 </details>
 
 <details>
-<summary><b>Câu 27:</b> Full-text index khác <code>LIKE '%từ%'</code> thế nào?</summary>
+<summary><b>Câu 23:</b> Full-text index khác <code>LIKE '%từ%'</code> thế nào?</summary>
 
 Full-text tách văn bản thành từ và lưu mỗi từ kèm danh sách dòng chứa nó, nên tìm rất nhanh và xếp hạng được theo độ liên quan. Nhưng nó chỉ khớp cả từ hoặc phần đầu của từ (`cook*`), không tìm được chuỗi nằm giữa từ như `LIKE`.
 
 </details>
 
 <details>
-<summary><b>Câu 28:</b> Trong boolean mode, <code>'database +performance -cloud'</code> nghĩa là gì?</summary>
-
-Bắt buộc có `performance`, không được có `cloud`, còn `database` thì có cũng được, có thì điểm cao hơn.
-
-</details>
-
-<details>
-<summary><b>Câu 29:</b> Partial index là gì? MySQL có hỗ trợ không?</summary>
-
-Là index chỉ gồm các dòng thỏa một điều kiện, ví dụ chỉ các đơn đang giao, nên nhỏ hơn nhiều. PostgreSQL, SQL Server, SQLite hỗ trợ, MySQL thì không. Trên MySQL thường thay bằng composite index `(status, user_id)`.
-
-</details>
-
-<details>
-<summary><b>Câu 30:</b> Đã có index <code>(first_name, last_name, birthday)</code> thì index <code>(first_name)</code> có thừa không?</summary>
+<summary><b>Câu 24:</b> Đã có index <code>(first_name, last_name, birthday)</code> thì index <code>(first_name)</code> có thừa không?</summary>
 
 Thường là thừa. Ngoại lệ là câu `WHERE first_name = ? ORDER BY id`: index ngắn thực chất là `(first_name, id)` nên có sẵn thứ tự `id`, còn index dài thì phải `filesort`.
-
-</details>
-
-<details>
-<summary><b>Câu 31:</b> Hash index mạnh và yếu ở điểm nào? InnoDB có cho tạo không?</summary>
-
-Tìm bằng `=` rất nhanh, trung bình O(1), nhưng không dùng được cho khoảng, `ORDER BY`, hay phần đầu của khóa. Trên InnoDB viết `USING HASH` không lỗi nhưng MySQL vẫn tạo B+ tree. Hash index thật dùng được với engine `MEMORY`.
 
 </details>
 
 ### Thực hành và tối ưu
 
 <details>
-<summary><b>Câu 32:</b> Trong <code>EXPLAIN</code>, cần nhìn những cột nào trước?</summary>
+<summary><b>Câu 25:</b> Trong <code>EXPLAIN</code>, cần nhìn những cột nào trước?</summary>
 
 `type` (tránh `ALL` trên bảng lớn), `key` (index nào được chọn), `rows` (ước lượng số dòng phải đọc), và `Extra` (`Using index` là tốt, `Using filesort`, `Using temporary` là cần xem lại). `key_len` cho biết composite index được dùng tới cột nào.
 
 </details>
 
 <details>
-<summary><b>Câu 33:</b> <code>EXPLAIN</code> và <code>EXPLAIN ANALYZE</code> khác nhau thế nào?</summary>
-
-`EXPLAIN` chỉ ước lượng, không chạy câu truy vấn. `EXPLAIN ANALYZE` chạy thật rồi báo thời gian và số dòng thực tế của từng bước, nên phải cẩn thận với câu nặng trên máy chủ thật.
-
-</details>
-
-<details>
-<summary><b>Câu 34:</b> <code>ANALYZE TABLE</code> dùng để làm gì? Khi nào cần chạy?</summary>
+<summary><b>Câu 26:</b> <code>ANALYZE TABLE</code> dùng để làm gì? Khi nào cần chạy?</summary>
 
 Cập nhật thống kê để bộ tối ưu ước lượng đúng. Chạy sau khi thêm, xóa nhiều dữ liệu, thêm index, hoặc khi `EXPLAIN` cho số `rows` lệch xa thực tế.
 
 </details>
 
 <details>
-<summary><b>Câu 35:</b> Vì sao <code>LIMIT 50 OFFSET 150000</code> chậm?</summary>
+<summary><b>Câu 27:</b> Vì sao <code>LIMIT 50 OFFSET 150000</code> chậm?</summary>
 
 MySQL phải đi qua đủ 150.050 dòng rồi bỏ 150.000 dòng đầu, không nhảy thẳng được. Nếu lấy `*` thì mỗi dòng còn phải tra về bảng.
 
 </details>
 
 <details>
-<summary><b>Câu 36:</b> Nêu hai cách tối ưu phân trang với <code>OFFSET</code> lớn.</summary>
+<summary><b>Câu 28:</b> Nêu hai cách tối ưu phân trang với <code>OFFSET</code> lớn.</summary>
 
 Deferred join: truy vấn con chỉ lấy `id` trên covering index rồi nối lại với bảng để lấy đủ cột cho 50 dòng. Keyset pagination: nhớ giá trị của dòng cuối trang trước và viết `WHERE order_date < ...` thay cho `OFFSET`, trang nào cũng nhanh, nhưng không nhảy tới trang bất kỳ được.
 
 </details>
 
 <details>
-<summary><b>Câu 37:</b> Muốn xóa một index đang có trên hệ thống thật mà chưa chắc có ai dùng, nên làm thế nào?</summary>
+<summary><b>Câu 29:</b> Muốn xóa một index đang có trên hệ thống thật mà chưa chắc có ai dùng, nên làm thế nào?</summary>
 
 Đổi index sang `INVISIBLE` trước để bộ tối ưu không dùng tới, theo dõi vài ngày. Không có vấn đề thì xóa, có vấn đề thì đổi lại `VISIBLE` ngay mà không phải tạo lại.
 
 </details>
 
 <details>
-<summary><b>Câu 38:</b> Một câu truy vấn chạy chậm, bạn xử lý theo các bước nào?</summary>
+<summary><b>Câu 30:</b> Một câu truy vấn chạy chậm, bạn xử lý theo các bước nào?</summary>
 
 Chạy `EXPLAIN` để xem có quét bảng không, kiểm tra cách viết có làm mất index không và viết lại nếu được. Nếu câu chỉ lấy ít dòng thì tạo hoặc mở rộng composite index phù hợp. Sau đó chạy lại `EXPLAIN` và đo thời gian trên dữ liệu đủ lớn để xác nhận.
 
@@ -2039,4 +2038,5 @@ Chạy `EXPLAIN` để xem có quét bảng không, kiểm tra cách viết có 
 
 ---
 
-<p align="right"><a href="#chỉ-mục-index-trong-sql-mysql">Về đầu trang</a></p>
+| [« Bài 6: Truy vấn con](./06-subqueries.md) | [Về đầu trang](#bài-7-chỉ-mục-indexes) | [Bài 8: Giao dịch »](./08-transactions.md) |
+| :--- | :---: | ---: |

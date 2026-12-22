@@ -1,8 +1,8 @@
-# SQL cơ bản (MySQL)
+# Bài 1: Làm quen với SQL (SQL Fundamentals)
 
-> **SESSION 1 · Database · SQL cơ bản**
+> **Database · SQL · Bài 1/8**
 >
-> SQL là kỹ năng gần như bắt buộc với mọi vị trí lập trình viên backend, kể cả thực tập sinh. Bài này bám theo **Slide B6: SQL (phần 1)**, đi từ kiểu dữ liệu, toán tử so sánh, ràng buộc toàn vẹn, thay đổi cấu trúc bảng đến câu truy vấn `SELECT ... FROM ... WHERE`, đổi tên bằng `AS` và thêm dữ liệu bằng `INSERT INTO`. Bài tiếp theo: [SQL nâng cao về ràng buộc, thao tác dữ liệu và toán tử lọc](./02-sql-data-manipulation.md).
+> SQL là kỹ năng gần như bắt buộc với mọi vị trí lập trình viên backend, kể cả thực tập sinh. Bài này dành cho người **chưa biết gì về cơ sở dữ liệu**: bắt đầu từ việc cài đặt và chạy câu lệnh đầu tiên, sau đó đi từ kiểu dữ liệu, toán tử so sánh, ràng buộc toàn vẹn, thay đổi cấu trúc bảng đến câu truy vấn `SELECT ... FROM ... WHERE`, đổi tên bằng `AS` và thêm dữ liệu bằng `INSERT INTO`. Bài tiếp theo: [SQL nâng cao về ràng buộc, thao tác dữ liệu và toán tử lọc](./02-data-manipulation.md).
 
 **Sau bài này bạn sẽ nắm được:**
 
@@ -50,7 +50,6 @@ mindmap
 > **Cách học (và cách dạy) bài này hiệu quả:**
 > 1. Cài MySQL rồi chạy **script dữ liệu mẫu** ở [mục 2](#2-dữ-liệu-mẫu-dùng-trong-bài) trước tiên, mọi ví dụ trong bài đều dùng chung dữ liệu này.
 > 2. Với mỗi câu truy vấn, **đoán kết quả trước** rồi mới chạy và so với phần **Kết quả**.
-> 3. Các khung **"So với slide"** chỉ ra chỗ slide viết theo giáo trình chung hoặc bị lỗi đánh máy, còn tài liệu này viết đúng cú pháp chạy được trên MySQL 8.
 > 4. Cuối bài tự trả lời 30 câu hỏi ôn tập, câu nào sai thì quay lại mục tương ứng.
 
 > [!NOTE]
@@ -59,6 +58,8 @@ mindmap
 ---
 
 ## Mục lục
+
+**[Trước khi bắt đầu: câu chuyện, từ mới, nên đọc gì trước](#trước-khi-bắt-đầu)**
 
 1. [Làm quen với cơ sở dữ liệu và SQL](#1-làm-quen-với-cơ-sở-dữ-liệu-và-sql)
 2. [Dữ liệu mẫu dùng trong bài](#2-dữ-liệu-mẫu-dùng-trong-bài)
@@ -75,6 +76,110 @@ mindmap
 13. [Tổng hợp các câu lệnh](#13-tổng-hợp-các-câu-lệnh)
 14. [Tóm tắt nhanh](#14-tóm-tắt-nhanh)
 15. [Câu hỏi ôn tập](#15-câu-hỏi-ôn-tập)
+
+---
+
+## Trước khi bắt đầu
+
+### Câu chuyện mở đầu
+
+Phòng đào tạo của một trường quản lý điểm bằng file Excel. Cô Lan gửi file cho thầy Minh qua email, thầy sửa rồi gửi lại, trong lúc đó cô Lan cũng đã sửa bản của mình. Cuối kỳ có bốn file: `diem.xlsx`, `diem_moi.xlsx`, `diem_moi_final.xlsx`, `diem_final_that.xlsx`. Không ai biết bản nào đúng.
+
+Tệ hơn, có người gõ điểm `80` thay vì `8.0`, và Excel vẫn vui vẻ nhận.
+
+**Cơ sở dữ liệu** giải quyết cả hai chuyện: chỉ có **một nơi** lưu duy nhất, nhiều người cùng dùng một lúc, và nó **từ chối** những dữ liệu sai quy định. **SQL** là ngôn ngữ để bạn ra lệnh cho nó.
+
+![Bốn người cùng sửa một file Excel nên có bốn phiên bản khác nhau, còn cơ sở dữ liệu là một nơi duy nhất mọi người cùng dùng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/01-story.png)
+
+### Cài đặt MySQL
+
+| Hệ điều hành | Cách cài |
+| :--- | :--- |
+| **Windows** | Vào [dev.mysql.com/downloads](https://dev.mysql.com/downloads/), tải **MySQL Community Server** và **MySQL Workbench**, cài như phần mềm bình thường. Khi được hỏi, đặt mật khẩu cho tài khoản `root` và **ghi lại** |
+| **macOS** | Tải hai phần mềm trên từ cùng trang, hoặc dùng Homebrew: `brew install mysql` |
+| **Đã quen Docker** | `docker run --name mysql-learn -e MYSQL_ROOT_PASSWORD=123456 -p 3306:3306 -d mysql:8.4` |
+
+Phân biệt hai thứ vừa cài: **MySQL Server** là phần mềm chạy ngầm, giữ dữ liệu và làm việc thật. **MySQL Workbench** chỉ là cửa sổ để bạn gõ lệnh và xem kết quả. Bài học chạy trên MySQL 8.0, bản 8.4 cũng dùng được.
+
+### 5 phút đầu tiên: tạo bảng và lấy dữ liệu
+
+Mở Workbench, bấm vào kết nối **Local instance**, dán đoạn sau vào ô soạn thảo rồi bấm biểu tượng tia sét để chạy:
+
+```sql
+CREATE DATABASE first_try;          -- 1. tạo một cơ sở dữ liệu
+USE first_try;                      -- 2. chọn nó để làm việc
+
+CREATE TABLE friends (              -- 3. kẻ một bảng có hai cột
+    name VARCHAR(50),
+    age INT
+);
+
+INSERT INTO friends VALUES ('An', 20), ('Bình', 19), ('Chi', 21);   -- 4. ghi ba dòng
+
+SELECT name, age FROM friends WHERE age >= 20;                      -- 5. hỏi: ai từ 20 tuổi trở lên?
+```
+
+**Kết quả:**
+
+```text
++------+------+
+| name | age  |
++------+------+
+| An   |   20 |
+| Chi  |   21 |
++------+------+
+2 rows in set
+```
+
+Bạn vừa dùng SQL để làm ba việc quan trọng nhất: **tạo** bảng, **thêm** dữ liệu và **hỏi** dữ liệu. Câu cuối đọc gần như tiếng Anh: *lấy tên và tuổi, từ bảng friends, với điều kiện tuổi từ 20 trở lên*. Phần chữ sau `--` là chú thích cho người đọc, MySQL bỏ qua.
+
+Workbench hiện kết quả dạng lưới thay vì khung `+---+` như trên, nội dung thì giống nhau. Xem xong hãy xóa đi cho gọn: `DROP DATABASE first_try;`. Nếu chạy lại mà gặp lỗi `database exists` thì cũng chạy câu này trước.
+
+### Lộ trình 8 bài SQL
+
+![Lộ trình 8 bài: hỏi một bảng, hỏi nhiều bảng, chạy nhanh và chạy đúng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/01-roadmap.png)
+
+| Bài | Bạn sẽ trả lời được |
+| :--- | :--- |
+| **1. Làm quen với SQL** | Tạo bảng và lấy dữ liệu thế nào? |
+| [2. Thao tác và lọc dữ liệu](./02-data-manipulation.md) | Sửa, xóa, đếm, tìm theo tên thế nào? |
+| [3. Hàm và phép toán tập hợp](./03-functions-and-set-operations.md) | Tính tuổi, định dạng ngày, gộp hai danh sách thế nào? |
+| [4. Sắp xếp và gom nhóm](./04-sorting-and-grouping.md) | Mỗi khoa có bao nhiêu người, khoa nào đông nhất? |
+| [5. Kết hợp nhiều bảng](./05-joins.md) | Thông tin nằm ở hai bảng thì ghép lại thế nào? |
+| [6. Truy vấn con](./06-subqueries.md) | Ai có lương cao hơn mức trung bình? |
+| [7. Chỉ mục](./07-indexes.md) | Vì sao câu này chạy 5 giây, làm sao còn 5 mili giây? |
+| [8. Giao dịch](./08-transactions.md) | Đang chuyển tiền mà mất điện thì tiền có mất không? |
+
+Mỗi bài dựa trên bài trước, nên hãy học **theo thứ tự**.
+
+### Từ mới trong bài
+
+Chưa cần học thuộc. Khi đọc gặp từ lạ thì quay lại đây tra:
+
+| Từ | Nghĩa đơn giản | Giống như trong đời thường |
+| :--- | :--- | :--- |
+| **Dữ liệu (data)** | Thông tin cần lưu lại | Tên, tuổi, điểm |
+| **Cơ sở dữ liệu (database)** | Nơi lưu dữ liệu có tổ chức | Tủ hồ sơ |
+| **Bảng (table)** | Dữ liệu về một loại đối tượng | Một ngăn: "Hồ sơ giảng viên" |
+| **Cột (column)** | Một loại thông tin | Mục "Họ tên" trên mẫu hồ sơ |
+| **Dòng (row)** | Thông tin của một đối tượng cụ thể | Một tờ hồ sơ |
+| **Truy vấn (query)** | Câu hỏi gửi cho cơ sở dữ liệu | "Cho tôi xem hồ sơ khoa Toán" |
+| **Khóa chính (primary key)** | Cột phân biệt dòng này với dòng khác, không trùng | Số căn cước |
+| **Khóa ngoại (foreign key)** | Cột trỏ tới dòng ở bảng khác | Ghi "thuộc phòng 3" trong hồ sơ nhân viên |
+| **Ràng buộc (constraint)** | Quy định mà dữ liệu phải tuân theo | "Ô này không được để trống" |
+| `NULL` | Chưa biết, chưa có | Ô để trống trên đơn |
+
+### Nên đọc mục nào trước?
+
+Bài khá dài, **không cần đọc hết trong một lần**:
+
+| Lượt đọc | Các mục | Đọc xong bạn sẽ |
+| :--- | :--- | :--- |
+| **Lần đầu** | 1, 2, 4.1, 4.2, 7, 8.1 đến 8.4, 11.1 đến 11.3 | Viết được câu `SELECT ... FROM ... WHERE` |
+| **Lần hai** | 3, 4.3, 4.4, 5.1, 5.2, 5.4, 8.5, 9, 10.1, 10.2, 10.4 | Tạo bảng đúng kiểu, lấy dữ liệu từ hai bảng |
+| **Khi ôn phỏng vấn** | 5.3, 6, 8.6, 10.3, 11.4 | Chi tiết dễ bị hỏi |
+
+Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
 
 ---
 
@@ -95,6 +200,10 @@ flowchart LR
     B -- "kết quả hoặc thông báo lỗi" --> A
 ```
 
+Nếu các từ trên còn lạ, hãy nghĩ tới một quán ăn:
+
+![Người dùng gửi câu SQL cho MySQL Server, MySQL Server đọc ghi các bảng rồi trả kết quả](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/01-client-server.png)
+
 | Hệ quản trị | Ghi chú |
 | :--- | :--- |
 | **MySQL** | Mã nguồn mở, rất phổ biến trong web, **được dùng trong bài này** |
@@ -107,7 +216,7 @@ flowchart LR
 
 Trong **cơ sở dữ liệu quan hệ**, dữ liệu nằm trong các **bảng** trông giống trang tính Excel:
 
-![Bảng instructor: cột là thuộc tính, dòng là bản ghi, cả bảng là quan hệ](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-table-anatomy.png)
+![Bảng instructor: cột là thuộc tính, dòng là bản ghi, cả bảng là quan hệ](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/01-table-anatomy.png)
 
 | Thuật ngữ thực hành | Thuật ngữ lý thuyết | Ý nghĩa |
 | :--- | :--- | :--- |
@@ -148,15 +257,15 @@ WHERE dept_name = 'Khoa An toàn Thông tin';
 ```
 
 > [!WARNING]
-> **So với slide:** slide viết `'CNTT1'` bằng **dấu nháy cong** `‘ ’` do phần mềm trình chiếu tự đổi. Chép nguyên văn dấu nháy cong vào MySQL sẽ bị hiểu thành tên cột và báo lỗi `ERROR 1054 (42S22): Unknown column '‘CNTT1’' in 'where clause'`. Khi chép code từ slide hay Word, luôn kiểm tra lại dấu nháy.
+> **Coi chừng dấu nháy cong:** khi chép code từ Word, PowerPoint hay trang web, dấu nháy thẳng `'` có thể bị tự đổi thành **dấu nháy cong** `‘ ’`. MySQL sẽ hiểu `‘CNTT’` thành tên cột và báo lỗi `ERROR 1054 (42S22): Unknown column '‘CNTT’' in 'where clause'`. Gặp lỗi lạ này thì hãy kiểm tra lại dấu nháy.
 
 ---
 
 ## 2. Dữ liệu mẫu dùng trong bài
 
-Toàn bộ bài dùng chung CSDL `school` dưới đây. Danh sách 13 giảng viên lấy đúng từ slide (trang `INSERT INTO`), các bảng khác được thêm để minh họa đủ các câu lệnh.
+Toàn bộ bài dùng chung CSDL `school` dưới đây, mô phỏng một trường đại học nhỏ: các khoa, giảng viên, môn học, phân công giảng dạy và sinh viên.
 
-![Sơ đồ CSDL mẫu school gồm department, instructor, course, teaches và students](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-school-schema.png)
+![Sơ đồ CSDL mẫu school gồm department, instructor, course, teaches và students](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/01-school-schema.png)
 
 | Bảng | Ý nghĩa | Khóa chính | Khóa ngoại |
 | :--- | :--- | :--- | :--- |
@@ -305,7 +414,7 @@ SELECT * FROM instructor;
 Bảng `course` có 8 môn (cột `id` tự tăng từ 1 đến 8 theo đúng thứ tự thêm): `IT1001` Nhập môn lập trình, `IT1002` Cấu trúc dữ liệu và giải thuật, `IT2001` Cơ sở dữ liệu, `IT2002` Lập trình hướng đối tượng, `ET1001` Điện tử số, `DS1001` Nhập môn khoa học dữ liệu, `SE1001` An toàn mạng, `CE1001` Kiến trúc máy tính. Bảng `teaches` có 12 dòng phân công trong hai học kỳ, trong đó ba giảng viên **chưa được phân công** là Hoàng Ngọc Em (id 5), Ngô Lan Hương (id 8) và Mai Thị Hoa (id 12).
 
 > [!TIP]
-> **Lương trong slide là lương tháng** (25 triệu, 28 triệu...), khác với giáo trình gốc tiếng Anh nơi `salary` là lương năm. Vì vậy ở mục 8.5, ví dụ tính toán của bài dùng `salary * 12` để ra lương năm.
+> **Cột `salary` là lương tháng** (25 triệu, 28 triệu...). Vì vậy ở mục 8.6, ví dụ tính toán của bài dùng `salary * 12` để ra lương năm.
 
 ---
 
@@ -313,7 +422,7 @@ Bảng `course` có 8 môn (cột `id` tự tăng từ 1 đến 8 theo đúng th
 
 Khi tạo bảng, **mỗi cột phải có một kiểu dữ liệu**. Kiểu quyết định cột lưu được giá trị gì (số, chữ, ngày), lớn tới đâu và tốn bao nhiêu bộ nhớ. Đưa giá trị sai kiểu hay vượt giới hạn vào thì MySQL báo lỗi. Nguyên tắc chọn kiểu: **vừa đủ dùng**.
 
-![Bốn nhóm kiểu dữ liệu: số nguyên, số thực, chuỗi, ngày giờ](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-data-types.png)
+![Bốn nhóm kiểu dữ liệu: số nguyên, số thực, chuỗi, ngày giờ](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/01-data-types.png)
 
 ### 3.1. Số nguyên (Integer Types)
 
@@ -328,7 +437,7 @@ Dùng cho giá trị **không có phần thập phân**: mã số, số lượng
 | `BIGINT` | 8 byte | khoảng -9,2 × 10<sup>18</sup> đến 9,2 × 10<sup>18</sup> | 0 đến khoảng 1,8 × 10<sup>19</sup> |
 
 - `UNSIGNED` nghĩa là **không dấu**: cột chỉ nhận giá trị từ 0 trở lên, bù lại giới hạn dương tăng khoảng gấp đôi. Tuổi không âm và không quá 255 nên có thể khai báo `age TINYINT UNSIGNED`.
-- Ví dụ trong slide: `quantity SMALLINT`, số lượng một mặt hàng trong đơn không vượt quá 32,767.
+- Ví dụ: `quantity SMALLINT`, vì số lượng một mặt hàng trong đơn không vượt quá 32,767.
 - `INT` là kiểu dùng nhiều nhất, `BIGINT` dùng khi số rất lớn (mã đơn hàng của sàn thương mại điện tử, số lượt xem).
 
 ### 3.2. Số thực (Floating-Point và Fixed-Point)
@@ -343,7 +452,7 @@ Trong `DECIMAL(M,D)`, **`M` là tổng số chữ số** (cả phần nguyên l�
 
 | Khai báo | Phần nguyên | Giá trị lớn nhất | Ví dụ dùng |
 | :--- | :---: | :--- | :--- |
-| `DECIMAL(10,2)` (ví dụ slide: `amount`) | 8 chữ số | 99,999,999.99 | Thành tiền một đơn hàng |
+| `DECIMAL(10,2)`, ví dụ cột `amount` | 8 chữ số | 99,999,999.99 | Thành tiền một đơn hàng |
 | `DECIMAL(12,2)` (cột `salary`) | 10 chữ số | 9,999,999,999.99 | Lương, ngân sách |
 | `DECIMAL(3,1)` | 2 chữ số | 99.9 | Điểm thang 10 như 8.5 |
 | `DECIMAL(4,0)` | 4 chữ số | 9999 | Năm như 2026 |
@@ -372,7 +481,7 @@ SELECT 0.1e0 + 0.2e0 = 0.3e0 AS double_bang,
 MySQL dùng `1` cho **đúng**, `0` cho **sai**. Với `DOUBLE`, `0.1 + 0.2` thực chất là `0.30000000000000004` nên khác `0.3`, còn `DECIMAL` thì đúng bằng `0.3`.
 
 > [!WARNING]
-> **So với slide:** slide ghi `FLOAT(M,D)` và `DOUBLE(M,D)`. Cách viết này đã **lỗi thời** từ MySQL 8.0.17, chạy `CREATE TABLE t (f FLOAT(7,2));` vẫn được nhưng kèm cảnh báo:
+> Trong sách cũ bạn có thể gặp `FLOAT(M,D)` và `DOUBLE(M,D)`. Cách viết này đã **lỗi thời** từ MySQL 8.0.17, chạy `CREATE TABLE t (f FLOAT(7,2));` vẫn được nhưng kèm cảnh báo:
 >
 > ```text
 > Warning 1681: Specifying number of digits for floating point data types is deprecated and will be removed in a future release.
@@ -385,8 +494,8 @@ MySQL dùng `1` cho **đúng**, `0` cho **sai**. Với `DOUBLE`, `0.1 + 0.2` th�
 | Kiểu | Độ dài | Bộ nhớ | Ví dụ dùng |
 | :--- | :--- | :--- | :--- |
 | `CHAR(N)` | **Cố định** N ký tự, N tối đa 255 | Luôn tốn đủ N ký tự (đệm khoảng trắng ở cuối) | Mã tỉnh, số điện thoại di động 10 số |
-| `VARCHAR(N)` | **Thay đổi**, tối đa N ký tự | Chỉ tốn theo độ dài thật, cộng 1 đến 2 byte lưu độ dài | Họ tên, email, ví dụ slide `username VARCHAR(50)` |
-| `TEXT` | Tối đa 65,535 byte (khoảng 64 KB) | Theo độ dài thật | Mô tả, ví dụ slide `about TEXT` |
+| `VARCHAR(N)` | **Thay đổi**, tối đa N ký tự | Chỉ tốn theo độ dài thật, cộng 1 đến 2 byte lưu độ dài | Họ tên, email, ví dụ `username VARCHAR(50)` |
+| `TEXT` | Tối đa 65,535 byte (khoảng 64 KB) | Theo độ dài thật | Mô tả, ví dụ `about TEXT` |
 | `MEDIUMTEXT` | Tối đa khoảng 16 MB | Theo độ dài thật | Bài viết dài |
 | `LONGTEXT` | Tối đa khoảng 4 GB | Theo độ dài thật | Nội dung rất lớn |
 
@@ -423,9 +532,9 @@ ERROR 1406 (22001): Data too long for column 'c' at row 1
 ```
 
 > [!WARNING]
-> **So với slide:**
-> - Slide ghi `VARCHAR(N)` tối đa **65,535 ký tự**. Thực tế 65,535 là số **byte**, và là giới hạn **chung cho tổng các cột của một dòng**. Với bảng mã `utf8mb4` (mỗi ký tự tối đa 4 byte), một cột `VARCHAR` chứa được khoảng 16,383 ký tự.
-> - Slide ghi `TEXT` tối đa **4GB**. Thực tế `TEXT` chỉ khoảng **64 KB**, kiểu tới 4 GB là `LONGTEXT`.
+> **Hai con số hay bị nhớ nhầm:**
+> - `VARCHAR(N)` không phải lúc nào cũng tới được 65,535 **ký tự**. 65,535 là số **byte**, và là giới hạn **chung cho tổng các cột của một dòng**. Với bảng mã `utf8mb4` (mỗi ký tự tối đa 4 byte), một cột `VARCHAR` chứa được khoảng 16,383 ký tự.
+> - `TEXT` chỉ chứa khoảng **64 KB**, không phải 4 GB. Kiểu tới 4 GB là `LONGTEXT`.
 
 > [!TIP]
 > **Số điện thoại luôn lưu bằng kiểu chuỗi**, không dùng `INT`: lưu số thì mất số 0 ở đầu (`0901234567` thành `901234567`) và không chứa được `+84` hay dấu gạch nối.
@@ -448,10 +557,10 @@ ERROR 1406 (22001): Data too long for column 'c' at row 1
 | Phạm vi | Năm 1000 đến 9999 | 1970 đến **2038** |
 | Múi giờ | Lưu nguyên giá trị đã nhập | Đổi về UTC khi lưu, đổi theo múi giờ phiên làm việc khi đọc |
 | Dung lượng | 5 byte | 4 byte |
-| Thường dùng cho | Ngày sinh, ngày đặt hàng (ví dụ slide `order_date DATETIME`) | Thời điểm tạo, sửa dòng (`created_at`, `updated_at`) |
+| Thường dùng cho | Ngày sinh, ngày đặt hàng (ví dụ `order_date DATETIME`) | Thời điểm tạo, sửa dòng (`created_at`, `updated_at`) |
 
 > [!WARNING]
-> **So với slide:** slide ghi `TIMESTAMP` "được cập nhật tự động khi có thay đổi dữ liệu". Trên MySQL 8, **chỉ khi khai báo `ON UPDATE CURRENT_TIMESTAMP`** thì cột mới tự cập nhật, và khai báo này dùng được cho **cả `DATETIME`**. Kiểm chứng:
+> Nhiều người nghĩ cột `TIMESTAMP` luôn tự cập nhật khi dòng bị sửa. Trên MySQL 8, **chỉ khi khai báo `ON UPDATE CURRENT_TIMESTAMP`** thì cột mới tự cập nhật, và khai báo này dùng được cho **cả `DATETIME`**. Kiểm chứng:
 >
 > ```sql
 > CREATE TABLE t_ts (
@@ -493,7 +602,7 @@ Toán tử so sánh dùng để viết **điều kiện lọc**, thường đặ
 | `!=` hoặc `<>` | Khác | `credit <> 3` |
 | `>` | Lớn hơn | `salary > 30000000` |
 | `<` | Nhỏ hơn | `credit < 3` |
-| `>=` | Lớn hơn hoặc bằng | `age >= 18` (ví dụ slide) |
+| `>=` | Lớn hơn hoặc bằng | `age >= 18` |
 | `<=` | Nhỏ hơn hoặc bằng | `salary <= 26000000` |
 
 > [!IMPORTANT]
@@ -672,7 +781,9 @@ SELECT NULL = NULL, NULL IS NULL, 5 + NULL;
 1 row in set
 ```
 
-`WHERE` chỉ giữ dòng có điều kiện **đúng**, điều kiện cho ra `NULL` bị coi như không đúng. Vì vậy muốn tìm dòng có giá trị `NULL` phải dùng **`IS NULL`** hoặc **`IS NOT NULL`**, viết `= NULL` không bao giờ trả về dòng nào. Phần `NULL` được học kỹ ở [bài 2](./02-sql-data-manipulation.md).
+`WHERE` chỉ giữ dòng có điều kiện **đúng**, điều kiện cho ra `NULL` bị coi như không đúng. Vì vậy muốn tìm dòng có giá trị `NULL` phải dùng **`IS NULL`** hoặc **`IS NOT NULL`**, viết `= NULL` không bao giờ trả về dòng nào. Phần `NULL` được học kỹ ở [bài 2](./02-data-manipulation.md).
+
+![Số 0 là biết rõ bằng không, chuỗi rỗng là có trả lời nhưng trống, NULL là chưa biết](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/01-null.png)
 
 ---
 
@@ -680,7 +791,7 @@ SELECT NULL = NULL, NULL IS NULL, 5 + NULL;
 
 ### 5.1. Ràng buộc toàn vẹn là gì?
 
-**Ràng buộc toàn vẹn** (integrity constraint) là các **quy tắc đặt lên bảng** để dữ liệu luôn đúng và nhất quán. Khi đã khai báo, **SQL tự động chặn mọi thao tác thêm, sửa, xóa vi phạm ràng buộc**, người lập trình không phải tự kiểm tra bằng tay. Slide giới thiệu ba ràng buộc cơ bản:
+**Ràng buộc toàn vẹn** (integrity constraint) là các **quy tắc đặt lên bảng** để dữ liệu luôn đúng và nhất quán. Khi đã khai báo, **SQL tự động chặn mọi thao tác thêm, sửa, xóa vi phạm ràng buộc**, người lập trình không phải tự kiểm tra bằng tay. Có ba ràng buộc cơ bản:
 
 | Ràng buộc | Cú pháp | Ý nghĩa |
 | :--- | :--- | :--- |
@@ -695,11 +806,11 @@ flowchart LR
     C -- "Không" --> OK["Thực hiện thành công"]
 ```
 
-Ngoài ba ràng buộc trên còn có `UNIQUE` (không trùng nhưng cho phép `NULL`), `DEFAULT` (giá trị mặc định) và `CHECK` (điều kiện giá trị phải thỏa), được học kỹ ở [bài 2](./02-sql-data-manipulation.md). Bảng `course` của CSDL mẫu đã dùng `UNIQUE` cho cột `code`.
+Ngoài ba ràng buộc trên còn có `UNIQUE` (không trùng nhưng cho phép `NULL`), `DEFAULT` (giá trị mặc định) và `CHECK` (điều kiện giá trị phải thỏa), được học kỹ ở [bài 2](./02-data-manipulation.md). Bảng `course` của CSDL mẫu đã dùng `UNIQUE` cho cột `code`.
 
-### 5.2. Ví dụ trong slide và cách viết đúng trên MySQL
+### 5.2. Khai báo ràng buộc khi tạo bảng
 
-Slide viết theo giáo trình gốc (Database System Concepts):
+Nhiều giáo trình (ví dụ cuốn *Database System Concepts*) viết như sau:
 
 ```sql
 create table instructor (
@@ -712,7 +823,7 @@ create table instructor (
 ```
 
 > [!CAUTION]
-> **So với slide:** câu trên **không chạy được trên MySQL** vì `references department` thiếu tên cột được tham chiếu. MySQL báo:
+> Câu trên **không chạy được trên MySQL** vì `references department` thiếu tên cột được tham chiếu. MySQL báo:
 >
 > ```text
 > ERROR 1239 (42000): Incorrect foreign key definition for 'foreign key without name': Key reference and table reference don't match
@@ -744,6 +855,10 @@ CREATE TABLE instructor (
 | `PRIMARY KEY (id)` | `id` là khóa chính: không trùng, không `NULL` |
 | `FOREIGN KEY (dept_name) REFERENCES department(dept_name)` | Nếu có ghi khoa thì khoa đó **phải có** trong bảng `department` |
 
+Nhìn hai bảng đặt cạnh nhau sẽ dễ hiểu hơn:
+
+![Khóa ngoại dept_name của instructor trỏ tới khóa chính của department, khoa không tồn tại thì bị từ chối](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/01-keys.png)
+
 > [!NOTE]
 > **Khi viết khóa ngoại cần nhớ:**
 > - Cột khóa ngoại và cột được tham chiếu phải **cùng kiểu dữ liệu**: `INT` với `INT`, cùng có hoặc cùng không có `UNSIGNED`, chuỗi thì cùng bảng mã. Sai kiểu thì MySQL báo `ERROR 3780` và không tạo bảng.
@@ -772,9 +887,11 @@ DESCRIBE instructor;
 
 Cột `Key` cho biết `id` là khóa chính (`PRI`), `dept_name` có chỉ mục cho phép trùng (`MUL`), MySQL tự tạo chỉ mục này cho cột khóa ngoại. Với bảng `course`, cột `code` hiện `UNI` vì có ràng buộc `UNIQUE`.
 
-### 5.3. Ví dụ thêm trong slide: student, course, section, takes
+### 5.3. Ví dụ thêm: student, course, section, takes
 
-Slide có thêm các bảng của hệ thống đăng ký học phần. Dưới đây là phiên bản **chạy được trên MySQL** (đã ghi rõ cột tham chiếu và bổ sung bảng `section` mà `takes` cần tham chiếu tới):
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
+Đây là các bảng của một hệ thống đăng ký học phần, cho thấy khóa chính có thể gồm **nhiều cột** và một bảng có thể có **nhiều khóa ngoại**:
 
 ```sql
 CREATE TABLE student (
@@ -887,6 +1004,8 @@ ERROR 1062 (23000): Duplicate entry 'IT1001' for key 'course.code'
 
 ## 6. Thay đổi cấu trúc bảng
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 ### 6.1. Xóa bảng với DROP TABLE
 
 ```sql
@@ -985,14 +1104,14 @@ WHERE P;
 
 **Kết quả của câu truy vấn là một quan hệ**, tức là một bảng mới gồm các cột và các dòng. Bảng kết quả chỉ được **hiển thị**, không được lưu vào CSDL và **không làm thay đổi** dữ liệu gốc.
 
-![Thứ tự thực hiện: FROM lấy bảng, WHERE lọc dòng, SELECT chọn cột](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-query-order.png)
+![Thứ tự thực hiện: FROM lấy bảng, WHERE lọc dòng, SELECT chọn cột](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/01-query-order.png)
 
 Câu truy vấn viết theo thứ tự `SELECT → FROM → WHERE` nhưng **thực hiện** theo thứ tự `FROM → WHERE → SELECT`: lấy bảng, gạch bỏ dòng không thỏa điều kiện, rồi chép lại các cột cần lấy.
 
 > [!NOTE]
 > **Hai điểm khác giữa bảng SQL và "quan hệ" trong lý thuyết:**
 > 1. Quan hệ trong toán học là **tập hợp** nên không có phần tử trùng. Bảng SQL là **túi** (multiset): **được phép có dòng trùng**, muốn loại trùng phải dùng `DISTINCT` ([mục 8.3](#83-loại-bỏ-trùng-lặp-với-distinct)).
-> 2. Các dòng trong kết quả **không có thứ tự cố định** nếu không dùng `ORDER BY` (học ở [bài 4](./04-sql-sorting-and-grouping.md#2-sắp-xếp-với-order-by)). MySQL thường trả về theo chỉ mục mà nó chọn để đọc, nên thứ tự có thể khác thứ tự thêm dữ liệu.
+> 2. Các dòng trong kết quả **không có thứ tự cố định** nếu không dùng `ORDER BY` (học ở [bài 4](./04-sorting-and-grouping.md#2-sắp-xếp-với-order-by)). MySQL thường trả về theo chỉ mục mà nó chọn để đọc, nên thứ tự có thể khác thứ tự thêm dữ liệu.
 
 > [!TIP]
 > Vì `WHERE` chạy **trước** `SELECT`, tên mới đặt cho cột trong `SELECT` (bằng `AS`) **không dùng được trong `WHERE`**. Viết `SELECT salary * 12 AS yearly FROM instructor WHERE yearly > 370000000;` sẽ báo `ERROR 1054 (42S22): Unknown column 'yearly' in 'where clause'`, phải viết lại biểu thức: `WHERE salary * 12 > 370000000`.
@@ -1033,12 +1152,9 @@ FROM instructor;
 13 rows in set
 ```
 
-> [!WARNING]
-> **So với slide:** ở trang "Mệnh đề Select" đầu tiên, slide ghi yêu cầu "Tìm **tên** của tất cả các giảng viên" nhưng ô code lại là `select distinct dept_name from instructor` (câu của trang sau). Câu đúng cho yêu cầu này là `SELECT full_name FROM instructor;` như trên (giáo trình gốc dùng cột `name`).
-
 ### 8.2. Tên trong SQL không phân biệt hoa thường
 
-Tên cột và từ khóa **không phân biệt hoa thường**: `SELECT FULL_NAME FROM instructor` và `select full_name from instructor` cho cùng kết quả, giống ý slide `Name ≡ NAME ≡ name`. Tiêu đề cột trong kết quả lấy đúng cách bạn viết trong câu `SELECT`.
+Tên cột và từ khóa **không phân biệt hoa thường**: `SELECT FULL_NAME FROM instructor` và `select full_name from instructor` cho cùng kết quả. Tiêu đề cột trong kết quả lấy đúng cách bạn viết trong câu `SELECT`.
 
 ### 8.3. Loại bỏ trùng lặp với DISTINCT
 
@@ -1093,7 +1209,7 @@ SELECT DISTINCT dept_name FROM instructor;
 6 rows in set
 ```
 
-![DISTINCT giữ lại mỗi giá trị một lần, các dòng trùng bị loại](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-distinct.png)
+![DISTINCT giữ lại mỗi giá trị một lần, các dòng trùng bị loại](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/01-distinct.png)
 
 Khi `SELECT DISTINCT` **nhiều cột**, hai dòng chỉ bị coi là trùng khi giống nhau ở **tất cả** các cột được chọn:
 
@@ -1154,12 +1270,11 @@ SELECT '437' AS FOO;
 1 row in set
 ```
 
-> [!NOTE]
-> **So với slide:** slide ghi "kết quả là 1 bảng có 1 cột và 1 hàng có giá trị là '467'", đây là lỗi đánh máy, giá trị đúng là `'437'` như trong câu lệnh.
-
 Cách này hay dùng để thử nhanh phép tính hay hàm: `SELECT 10 * 3;` trả về 30, `SELECT NOW();` trả về ngày giờ hiện tại.
 
 ### 8.6. Biểu thức số học trong SELECT
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 `SELECT` có thể chứa biểu thức với `+`, `-`, `*`, `/` trên **hằng số** hoặc **thuộc tính**. Lương trong dữ liệu mẫu là lương tháng, tính lương năm:
 
@@ -1207,7 +1322,7 @@ WHERE id <= 4;
 4 rows in set
 ```
 
-Slide dùng phép chia theo giáo trình gốc (lương năm chia 12 ra lương tháng): `SELECT ID, name, salary/12 AS monthly_salary FROM instructor`. Với dữ liệu mẫu thì cho ra con số nhỏ hơn thực tế vì `salary` đã là lương tháng:
+Một ví dụ hay gặp trong sách là chia lương năm cho 12 để ra lương tháng: `SELECT ID, name, salary/12 AS monthly_salary FROM instructor`. Với dữ liệu mẫu thì cho ra con số nhỏ hơn thực tế, vì `salary` ở đây đã là lương tháng:
 
 ```sql
 SELECT id, full_name, salary / 12 AS monthly_salary
@@ -1254,7 +1369,7 @@ SELECT code, name, credit, credit * 15 AS so_tiet FROM course;
 ```
 
 > [!IMPORTANT]
-> Biểu thức chỉ ảnh hưởng tới **kết quả hiển thị**, dữ liệu trong bảng **không đổi**. Muốn sửa dữ liệu thật phải dùng `UPDATE` ([bài 2](./02-sql-data-manipulation.md)). Slide minh họa ý này bằng bảng `Product`: `select id, supplierId * 10 from Product` trả về bảng giống `Product` nhưng cột `supplierId` được nhân 10 **chỉ trong kết quả**.
+> Biểu thức chỉ ảnh hưởng tới **kết quả hiển thị**, dữ liệu trong bảng **không đổi**. Muốn sửa dữ liệu thật phải dùng `UPDATE` ([bài 2](./02-data-manipulation.md)).
 
 ---
 
@@ -1285,16 +1400,16 @@ FROM instructor, teaches;
 
 Cả năm dòng ghép giảng viên An (`id = 1`) với phân công của **người khác** (`instructor_id` là 9, 13, 11, 7, 6), đây là các trường hợp **"không khớp nhau"**, không có ý nghĩa. Vì vậy thông thường **không dùng tích Đề-các trực tiếp** mà phải kết hợp với `WHERE`.
 
-![Tích Đề-các ghép mọi cặp dòng, điều kiện nối chỉ giữ các cặp khớp](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-cartesian.png)
+![Tích Đề-các ghép mọi cặp dòng, điều kiện nối chỉ giữ các cặp khớp](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/01-cartesian.png)
 
 > [!NOTE]
-> Slide ghi "những thuộc tính trùng tên (VD: `ID`) sẽ được đổi tên thành `instructor.ID`". Ý là khi hai bảng có cột trùng tên, trong câu truy vấn phải phân biệt bằng **tên bảng đứng trước** ([mục 9.3](#93-ghi-tên-bảng-trước-tên-cột)). Trong ví dụ trên hai bảng không có cột nào trùng tên nên không gặp vấn đề này.
+> Khi hai bảng có **cột trùng tên**, trong câu truy vấn phải phân biệt bằng **tên bảng đứng trước**, ví dụ `instructor.id` ([mục 9.3](#93-ghi-tên-bảng-trước-tên-cột)). Trong ví dụ trên hai bảng không có cột nào trùng tên nên không gặp vấn đề này.
 
 ### 9.2. Điều kiện nối
 
 Điều kiện dùng để ghép **đúng** các dòng liên quan giữa hai bảng gọi là **điều kiện nối**.
 
-**Ví dụ 1 (slide):** tìm tên của tất cả giảng viên đã tham gia dạy ít nhất 1 lớp học, trả về cả `course_id`.
+**Ví dụ 1:** tìm tên của tất cả giảng viên đã tham gia dạy ít nhất 1 lớp học, trả về cả `course_id`.
 
 ```sql
 SELECT full_name, course_id
@@ -1326,7 +1441,7 @@ WHERE instructor.id = teaches.instructor_id;
 
 Từ 156 dòng chỉ còn **12 dòng** khớp nhau, đúng bằng số dòng của `teaches`. Ba giảng viên Hoàng Ngọc Em, Ngô Lan Hương, Mai Thị Hoa **không xuất hiện** vì chưa được phân công dạy môn nào. Nguyễn Văn An và Lê Minh Cường xuất hiện hai lần vì mỗi người dạy hai môn.
 
-**Ví dụ 2 (slide):** như ví dụ 1 nhưng chỉ lấy giảng viên **thuộc khoa Công nghệ Thông tin** (slide ghi `'CNTT1'`).
+**Ví dụ 2:** như ví dụ 1 nhưng chỉ lấy giảng viên **thuộc khoa Công nghệ Thông tin**.
 
 ```sql
 SELECT full_name, course_id
@@ -1353,7 +1468,7 @@ WHERE instructor.id = teaches.instructor_id
 `WHERE` lúc này có hai loại điều kiện: **điều kiện nối** (`instructor.id = teaches.instructor_id`) để ghép đúng cặp, và **điều kiện lọc** (`dept_name = ...`) để chọn khoa.
 
 > [!TIP]
-> Cách viết điều kiện nối trong `WHERE` là cách viết cổ điển hay gặp trong giáo trình. Thực tế còn có cách viết tương đương `JOIN ... ON`, tách điều kiện nối (sau `ON`) khỏi điều kiện lọc (sau `WHERE`) nên dễ đọc hơn, cho cùng 5 dòng như ví dụ 2. `JOIN` được học kỹ ở [bài 5](./05-sql-join.md):
+> Cách viết điều kiện nối trong `WHERE` là cách viết cổ điển hay gặp trong giáo trình. Thực tế còn có cách viết tương đương `JOIN ... ON`, tách điều kiện nối (sau `ON`) khỏi điều kiện lọc (sau `WHERE`) nên dễ đọc hơn, cho cùng 5 dòng như ví dụ 2. `JOIN` được học kỹ ở [bài 5](./05-joins.md):
 >
 > ```sql
 > SELECT full_name, course_id
@@ -1436,7 +1551,7 @@ WHERE id <= 3;
 
 ### 10.2. Đổi tên bảng (đặt bí danh)
 
-Đặt **bí danh** (alias) ngắn cho bảng giúp câu truy vấn gọn hơn khi phải ghi tên bảng trước tên cột nhiều lần. Đây là câu của ví dụ 1 ở mục 9.2 viết lại bằng bí danh (slide):
+Đặt **bí danh** (alias) ngắn cho bảng giúp câu truy vấn gọn hơn khi phải ghi tên bảng trước tên cột nhiều lần. Đây là câu của ví dụ 1 ở mục 9.2 viết lại bằng bí danh:
 
 ```sql
 SELECT full_name, course_id
@@ -1456,7 +1571,9 @@ ERROR 1054 (42S22): Unknown column 'instructor.id' in 'field list'
 
 ### 10.3. So sánh các dòng trong cùng một bảng (tự nối)
 
-Đổi tên **bắt buộc** khi phải so sánh các dòng **trong cùng một bảng**: dùng một bảng hai lần với hai tên khác nhau, gọi là **tự nối** (self join). Ví dụ slide: **liệt kê các cặp sinh viên cùng thành phố**. Bảng `students`:
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
+Đổi tên **bắt buộc** khi phải so sánh các dòng **trong cùng một bảng**: dùng một bảng hai lần với hai tên khác nhau, gọi là **tự nối** (self join). Ví dụ: **liệt kê các cặp sinh viên cùng thành phố**. Bảng `students`:
 
 ```text
 +--------------+------+---------+
@@ -1489,7 +1606,7 @@ WHERE A.student_code < B.student_code
 2 rows in set
 ```
 
-![Tự nối: hai bản sao A và B của bảng students, 25 cặp còn 2 cặp](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql-self-join.png)
+![Tự nối: hai bản sao A và B của bảng students, 25 cặp còn 2 cặp](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/01-self-join.png)
 
 **Giải thích:**
 
@@ -1599,7 +1716,7 @@ ERROR 1136 (21S01): Column count doesn't match value count at row 1
 
 ### 11.3. Thêm nhiều dòng trong một câu lệnh
 
-Viết nhiều bộ giá trị, mỗi bộ trong ngoặc tròn, cách nhau bởi dấu phẩy. Đây chính là câu `INSERT` trong slide (cũng là câu trong script dữ liệu mẫu):
+Viết nhiều bộ giá trị, mỗi bộ trong ngoặc tròn, cách nhau bởi dấu phẩy. Đây chính là câu `INSERT` trong script dữ liệu mẫu:
 
 ```sql
 INSERT INTO instructor (full_name, dept_name, salary) VALUES
@@ -1632,6 +1749,8 @@ flowchart LR
 
 ### 11.4. Giá trị AUTO_INCREMENT có thể bị nhảy số
 
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
 Sau khi chạy các câu lỗi ở mục 5.4 rồi thêm một giảng viên mới không ghi lương:
 
 ```sql
@@ -1663,9 +1782,9 @@ SELECT * FROM instructor WHERE full_name = 'Phan Văn Khoa';
 | # | Lỗi | Hậu quả | Cách đúng |
 | :---: | :--- | :--- | :--- |
 | 1 | Quên `USE school;` trước khi tạo bảng hay truy vấn | `ERROR 1046 (3D000): No database selected` | Chọn CSDL trước khi làm việc |
-| 2 | Chép code có dấu nháy cong `‘ ’` từ slide, Word | `ERROR 1054: Unknown column '‘CNTT1’'` | Dùng dấu nháy đơn thẳng `'...'` |
+| 2 | Chép code có dấu nháy cong `‘ ’` từ Word, trang web | `ERROR 1054: Unknown column '‘CNTT1’'` | Dùng dấu nháy đơn thẳng `'...'` |
 | 3 | Quên dấu nháy khi viết chuỗi: `WHERE code = IT1001` | MySQL hiểu `IT1001` là tên cột, báo `ERROR 1054` | `WHERE code = 'IT1001'` |
-| 4 | Viết `references department` không ghi cột (theo slide) | `ERROR 1239`, không tạo được bảng | `REFERENCES department(dept_name)` |
+| 4 | Viết `references department` không ghi cột | `ERROR 1239`, không tạo được bảng | `REFERENCES department(dept_name)` |
 | 5 | Khóa ngoại khác kiểu với cột được tham chiếu (`INT` với `BIGINT`, `INT` với `INT UNSIGNED`) | `ERROR 3780`, không tạo được bảng | Hai cột cùng kiểu, cùng `UNSIGNED`, cùng bảng mã |
 | 6 | Tạo hoặc thêm dữ liệu bảng con trước bảng cha | Lỗi không tìm thấy bảng, hoặc `ERROR 1452` | Bảng được tham chiếu tạo và thêm dữ liệu trước |
 | 7 | `DROP TABLE` bảng đang được tham chiếu | `ERROR 3730` | Xóa bảng con trước |
@@ -1767,9 +1886,9 @@ Tổng 10 chữ số, 2 chữ số thập phân nên phần nguyên 8 chữ số
 </details>
 
 <details>
-<summary><b>Câu 6:</b> Phân biệt <code>CHAR(N)</code>, <code>VARCHAR(N)</code> và <code>TEXT</code>. Slide ghi <code>TEXT</code> tối đa 4GB có đúng không?</summary>
+<summary><b>Câu 6:</b> Phân biệt <code>CHAR(N)</code>, <code>VARCHAR(N)</code> và <code>TEXT</code>. <code>TEXT</code> có chứa được 4 GB không?</summary>
 
-`CHAR(N)` có độ dài cố định, luôn tốn đủ N ký tự. `VARCHAR(N)` có độ dài thay đổi, tối đa N ký tự, chỉ tốn theo độ dài thật. `TEXT` lưu văn bản dài nhưng chỉ tối đa khoảng 64 KB, kiểu tới 4 GB là `LONGTEXT`, nên slide ghi chưa đúng.
+`CHAR(N)` có độ dài cố định, luôn tốn đủ N ký tự. `VARCHAR(N)` có độ dài thay đổi, tối đa N ký tự, chỉ tốn theo độ dài thật. `TEXT` lưu văn bản dài nhưng chỉ tối đa khoảng 64 KB, kiểu tới 4 GB là `LONGTEXT`.
 
 </details>
 
@@ -1806,14 +1925,14 @@ Cả hai đều cho `NULL`, vì mọi phép so sánh và tính toán với `NULL
 ### Ràng buộc và cấu trúc bảng
 
 <details>
-<summary><b>Câu 11:</b> Nêu ba ràng buộc toàn vẹn cơ bản trong slide và ý nghĩa của từng loại.</summary>
+<summary><b>Câu 11:</b> Nêu ba ràng buộc toàn vẹn cơ bản và ý nghĩa của từng loại.</summary>
 
 `PRIMARY KEY`: xác định duy nhất mỗi dòng, không trùng, không `NULL`, mỗi bảng một khóa chính. `FOREIGN KEY ... REFERENCES`: giá trị phải tồn tại ở bảng được tham chiếu. `NOT NULL`: cột bắt buộc có giá trị. SQL tự động chặn mọi thao tác vi phạm các ràng buộc này.
 
 </details>
 
 <details>
-<summary><b>Câu 12:</b> Câu <code>foreign key (dept_name) references department</code> trong slide có chạy được trên MySQL không?</summary>
+<summary><b>Câu 12:</b> Câu <code>foreign key (dept_name) references department</code> có chạy được trên MySQL không?</summary>
 
 Không. MySQL bắt buộc ghi rõ cột được tham chiếu, thiếu thì báo `ERROR 1239: Incorrect foreign key definition`. Phải viết `foreign key (dept_name) references department(dept_name)`.
 
@@ -1956,4 +2075,5 @@ Cách có tên cột chỉ cần truyền giá trị cho các cột đã liệt 
 
 ---
 
-<p align="right"><a href="#sql-cơ-bản-mysql">Về đầu trang</a></p>
+|   | [Về đầu trang](#bài-1-làm-quen-với-sql-sql-fundamentals) | [Bài 2: Thao tác và lọc dữ liệu »](./02-data-manipulation.md) |
+| :--- | :---: | ---: |
