@@ -68,7 +68,8 @@ mindmap
 9. [Ví dụ tổng hợp: máy gọi số ở phòng khám](#9-ví-dụ-tổng-hợp-máy-gọi-số-ở-phòng-khám)
 10. [Lỗi thường gặp](#10-lỗi-thường-gặp)
 11. [Tóm tắt nhanh](#11-tóm-tắt-nhanh)
-12. [Câu hỏi ôn tập](#12-câu-hỏi-ôn-tập)
+12. [Bài tập thực hành](#12-bài-tập-thực-hành)
+13. [Câu hỏi ôn tập](#13-câu-hỏi-ôn-tập)
 
 ---
 
@@ -110,6 +111,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 6.5, 6.6, 7, 8 | Cửa sổ trượt, nhiều luồng và câu đố |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#12-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -174,6 +177,8 @@ serve An
 serve Binh
 [Chi] size 1
 ```
+
+**Theo dõi hàng:** An tới trước nên An được mời trước, đó là **FIFO**: vào trước, ra trước. `peek()` chỉ nhìn nên An vẫn còn trong hàng, `poll()` mới mời An ra. Sau hai lần `poll()`, chỉ còn Chi.
 
 ### 2.2. Hai nhóm phương thức
 
@@ -588,6 +593,8 @@ public class Main {
 true
 false
 ```
+
+**Chạy thử với `racecar`:** hai đầu `r` và `r` giống nhau, bỏ. Còn `aceca`, hai đầu `a` và `a`, bỏ. Còn `cec`, `c` và `c`, bỏ. Còn đúng một chữ `e` ở giữa thì không cần so với ai nữa, kết luận là đối xứng. Với `queue`, ngay lần đầu `q` khác `e` nên dừng luôn.
 
 ### 6.4. Đường ngắn nhất trong mê cung
 
@@ -1060,7 +1067,189 @@ called null
 
 ---
 
-## 12. Câu hỏi ôn tập
+## 12. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+
+### 12.1. Dễ: Đoán kết quả: hai nhóm phương thức
+
+```java
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.NoSuchElementException;
+
+public class Main {
+    public static void main(String[] args) {
+        Deque<String> line = new ArrayDeque<>();
+        System.out.println(line.poll());
+        try {
+            line.remove();
+        } catch (NoSuchElementException e) {
+            System.out.println("Nobody is waiting");
+        }
+
+        line.offer("An");
+        line.offer("Binh");
+        line.offerFirst("VIP");
+        System.out.println(line.peek() + " " + line.size());
+        System.out.println(line.pollLast() + " " + line);
+    }
+}
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Khi hàng rỗng: `poll` trả về `null`, `remove` ném lỗi. `offerFirst` cho chen lên đầu.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+**Kết quả:**
+
+```text
+null
+Nobody is waiting
+VIP 3
+Binh [VIP, An]
+```
+
+`peek()` chỉ nhìn nên kích thước vẫn là 3. `pollLast()` lấy người đứng cuối, điều mà một hàng đợi bình thường không cho phép: đây là khả năng riêng của `Deque`.
+
+</details>
+
+### 12.2. Vừa: Máy in dùng chung
+
+Phòng có một máy in. Mỗi lượt máy chỉ in được **2 trang**. Tài liệu chưa in xong thì phải quay lại cuối hàng để nhường người khác. Cho biết thứ tự hoàn thành của: `A` 3 trang, `B` 1 trang, `C` 4 trang.
+
+**Kết quả cần in ra:**
+
+```text
+Turn 2: B done
+Turn 4: A done
+Turn 5: C done
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Lấy tài liệu ở đầu hàng ra, trừ 2 trang. Còn trang thì cho vào cuối hàng, hết thì in ra là xong. Dùng `record Job(String name, int pages)`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.ArrayDeque;
+import java.util.Queue;
+
+record Job(String name, int pages) {
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Queue<Job> queue = new ArrayDeque<>();
+        queue.offer(new Job("A", 3));
+        queue.offer(new Job("B", 1));
+        queue.offer(new Job("C", 4));
+
+        int turn = 0;
+        while (!queue.isEmpty()) {
+            Job job = queue.poll();
+            turn++;
+            int left = job.pages() - 2;
+            if (left > 0) {
+                queue.offer(new Job(job.name(), left));
+            } else {
+                System.out.println("Turn " + turn + ": " + job.name() + " done");
+            }
+        }
+    }
+}
+```
+
+Cách chia lượt này gọi là **round-robin**. Hệ điều hành cũng chia thời gian CPU cho các chương trình theo ý tưởng này, nhờ vậy một chương trình nặng không làm các chương trình khác đứng im.
+
+</details>
+
+### 12.3. Khó: Quả cam chín
+
+Một khay cam: `2` là quả hỏng, `1` là quả tươi, `0` là ô trống. Mỗi phút, quả hỏng làm hỏng các quả tươi ở **bốn ô kề cạnh**. Sau mấy phút thì không còn quả tươi? Trả về `-1` nếu có quả không bao giờ hỏng.
+
+**Kết quả cần in ra** cho hai khay `{{2,1,1},{1,1,0},{0,1,1}}` và `{{2,0,1}}`:
+
+```text
+4
+-1
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Giống bài mê cung ở [mục 6.4](#64-đường-ngắn-nhất-trong-mê-cung), nhưng có **nhiều điểm xuất phát**: cho mọi quả hỏng vào hàng đợi ngay từ đầu. Mỗi phút xử lý đúng số quả đang có trong hàng lúc đó.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.ArrayDeque;
+import java.util.Queue;
+
+public class Main {
+    static int minutes(int[][] grid) {
+        Queue<int[]> queue = new ArrayDeque<>();
+        int fresh = 0;
+        for (int r = 0; r < grid.length; r++) {
+            for (int c = 0; c < grid[0].length; c++) {
+                if (grid[r][c] == 2) {
+                    queue.offer(new int[] {r, c});
+                } else if (grid[r][c] == 1) {
+                    fresh++;
+                }
+            }
+        }
+
+        int[][] steps = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        int time = 0;
+        while (!queue.isEmpty() && fresh > 0) {
+            time++;
+            for (int i = queue.size(); i > 0; i--) {        // đúng những quả hỏng của phút này
+                int[] cell = queue.poll();
+                for (int[] step : steps) {
+                    int r = cell[0] + step[0];
+                    int c = cell[1] + step[1];
+                    boolean inside = r >= 0 && r < grid.length && c >= 0 && c < grid[0].length;
+                    if (inside && grid[r][c] == 1) {
+                        grid[r][c] = 2;
+                        fresh--;
+                        queue.offer(new int[] {r, c});
+                    }
+                }
+            }
+        }
+        return fresh == 0 ? time : -1;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(minutes(new int[][] {{2, 1, 1}, {1, 1, 0}, {0, 1, 1}}));
+        System.out.println(minutes(new int[][] {{2, 0, 1}}));
+    }
+}
+```
+
+Chi tiết dễ sai: `int i = queue.size()` phải được chốt **trước** khi thêm quả mới. Viết `i < queue.size()` trong điều kiện lặp thì hàng cứ dài ra và phút này lẫn với phút sau.
+
+</details>
+
+---
+
+## 13. Câu hỏi ôn tập
 
 ### Queue
 

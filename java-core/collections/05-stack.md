@@ -70,7 +70,8 @@ mindmap
 8. [Đoán kết quả](#8-đoán-kết-quả)
 9. [Lỗi thường gặp](#9-lỗi-thường-gặp)
 10. [Tóm tắt nhanh](#10-tóm-tắt-nhanh)
-11. [Câu hỏi ôn tập](#11-câu-hỏi-ôn-tập)
+11. [Bài tập thực hành](#11-bài-tập-thực-hành)
+12. [Câu hỏi ôn tập](#12-câu-hỏi-ôn-tập)
 
 ---
 
@@ -113,6 +114,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 5.3, 6.4, 6.5, 8 | Giải các bài nâng cao và câu đố |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#11-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -1102,7 +1105,176 @@ ArrayDeque refuses null
 
 ---
 
-## 11. Câu hỏi ôn tập
+## 11. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+
+### 11.1. Dễ: Theo dõi ngăn xếp bằng tay
+
+Vẽ ngăn xếp sau mỗi dòng, rồi viết kết quả in ra.
+
+```java
+import java.util.ArrayDeque;
+import java.util.Deque;
+
+public class Main {
+    public static void main(String[] args) {
+        Deque<Integer> stack = new ArrayDeque<>();
+        stack.push(1);
+        stack.push(2);
+        stack.push(3);
+        System.out.println(stack.pop() + " " + stack.peek());
+        stack.push(4);
+        System.out.println(stack);
+        while (!stack.isEmpty()) {
+            System.out.print(stack.pop() + " ");
+        }
+        System.out.println();
+    }
+}
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+`pop` lấy ra hẳn, `peek` chỉ nhìn. `ArrayDeque` in từ **đỉnh** xuống đáy.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+**Kết quả:**
+
+```text
+3 2
+[4, 2, 1]
+4 2 1
+```
+
+Sau `pop()` đầu tiên, số 3 đã ra khỏi ngăn xếp nên không bao giờ được in lại.
+
+</details>
+
+### 11.2. Vừa: Đường dẫn gọn
+
+Hệ điều hành phải rút gọn đường dẫn: `.` nghĩa là "thư mục này", `..` nghĩa là "lùi ra một cấp". Viết `simplify(String path)`.
+
+**Kết quả cần in ra** cho `/home/./an/../binh/docs/` và `/a/../../b`:
+
+```text
+/home/binh/docs
+/b
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Cắt theo dấu `/`. Gặp tên thư mục thì đẩy vào, gặp `..` thì lấy ra (nếu còn), gặp `.` hoặc chuỗi rỗng thì bỏ qua. Cuối cùng nối từ **đáy** lên đỉnh.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.ArrayDeque;
+import java.util.Deque;
+
+public class Main {
+    static String simplify(String path) {
+        Deque<String> stack = new ArrayDeque<>();
+        for (String part : path.split("/")) {
+            if (part.isEmpty() || part.equals(".")) {
+                continue;
+            }
+            if (part.equals("..")) {
+                stack.pollLast();           // rỗng thì trả về null, không ném lỗi
+            } else {
+                stack.addLast(part);
+            }
+        }
+        return "/" + String.join("/", stack);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(simplify("/home/./an/../binh/docs/"));
+        System.out.println(simplify("/a/../../b"));
+    }
+}
+```
+
+Ở đây mình dùng đầu **cuối** của `Deque` làm đỉnh (`addLast`, `pollLast`), để khi duyệt thì ra đúng thứ tự từ gốc tới lá, nối thẳng được. Dùng `push` và `pop` cũng được, nhưng lúc nối phải đảo ngược.
+
+</details>
+
+### 11.3. Khó: Giải nén chuỗi
+
+Chuỗi được nén theo quy tắc `số[chữ]`, có thể lồng nhau: `3[ab]` là `ababab`, `2[a2[b]]` là `abbabb`. Viết `decode(String s)`.
+
+**Kết quả cần in ra** cho `3[ab]c`, `2[a2[b]]`, `10[x]`:
+
+```text
+abababc
+abbabb
+xxxxxxxxxx
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Gặp `[` thì cất **việc đang làm dở** (chuỗi đang ghép và số lần lặp) vào hai ngăn xếp, rồi bắt đầu một chuỗi mới. Gặp `]` thì lấy việc cũ ra và nối tiếp. Số có thể có nhiều chữ số.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.ArrayDeque;
+import java.util.Deque;
+
+public class Main {
+    static String decode(String s) {
+        Deque<Integer> counts = new ArrayDeque<>();
+        Deque<StringBuilder> texts = new ArrayDeque<>();
+        StringBuilder current = new StringBuilder();
+        int number = 0;
+
+        for (char ch : s.toCharArray()) {
+            if (Character.isDigit(ch)) {
+                number = number * 10 + (ch - '0');
+            } else if (ch == '[') {
+                counts.push(number);
+                texts.push(current);
+                number = 0;
+                current = new StringBuilder();
+            } else if (ch == ']') {
+                String inner = current.toString();
+                current = texts.pop().append(inner.repeat(counts.pop()));
+            } else {
+                current.append(ch);
+            }
+        }
+        return current.toString();
+    }
+
+    public static void main(String[] args) {
+        System.out.println(decode("3[ab]c"));
+        System.out.println(decode("2[a2[b]]"));
+        System.out.println(decode("10[x]"));
+    }
+}
+```
+
+Thấy bài có **ngoặc lồng nhau**, hoặc phải "tạm dừng việc này để làm việc kia rồi quay lại", hãy nghĩ ngay tới ngăn xếp.
+
+</details>
+
+---
+
+## 12. Câu hỏi ôn tập
 
 ### Khái niệm
 

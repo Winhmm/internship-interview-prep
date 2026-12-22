@@ -67,10 +67,11 @@ mindmap
 11. [So sánh lớp và đối tượng](#11-so-sánh-lớp-và-đối-tượng)
 12. [Lỗi thường gặp](#12-lỗi-thường-gặp)
 13. [Tóm tắt nhanh](#13-tóm-tắt-nhanh)
-14. [Câu hỏi ôn tập](#14-câu-hỏi-ôn-tập)
+14. [Bài tập thực hành](#14-bài-tập-thực-hành)
+15. [Câu hỏi ôn tập](#15-câu-hỏi-ôn-tập)
 
 > [!NOTE]
-> **Cách chạy thử code:** hầu hết ví dụ đều có `public class Main`, và một số tên lớp như `Point` xuất hiện ở nhiều mục. Mỗi ví dụ nên lưu thành một file `Main.java` riêng, đặt trong thư mục riêng. Ví dụ nào dùng lại lớp `Car` ở mục 2.3 thì chép lớp `Car` vào chung file với `Main`.
+> **Cách chạy thử code:** hầu hết ví dụ đều có `public class Main`, và một số tên lớp như `Point` xuất hiện ở nhiều mục. Mỗi ví dụ nên lưu thành một file `Main.java` riêng, đặt trong thư mục riêng. Ví dụ nào cũng đủ để dán nguyên vào là chạy, trừ những đoạn ngắn không có `Main` chỉ dùng để giải thích.
 
 ---
 
@@ -129,17 +130,19 @@ Kết quả giống nhau, nhưng ở cách 2, tên và điểm của An **không
 
 ### Bạn cần biết gì trước?
 
-Chỉ cần những kiến thức Java cơ bản sau. Dòng nào còn lạ thì ôn lại dòng đó, không cần giỏi:
+**Chưa từng viết code?** Hãy học [Bài nhập môn Java](../basics/01-java-basics.md) trước. Bài đó đi từ con số 0: cài đặt, biến, `if`, vòng lặp, mảng, hàm.
+
+Đã biết lập trình thì chỉ cần nhìn qua bảng sau. Dòng nào còn lạ thì bấm vào để ôn lại đúng phần đó:
 
 | Kiến thức | Ví dụ | Nghĩa là |
 | :--- | :--- | :--- |
-| Biến và kiểu dữ liệu | `int age = 20;` `String name = "An";` | Một chiếc hộp có tên, chứa một giá trị |
-| In ra màn hình | `System.out.println("Hi");` | Hiện chữ `Hi` rồi xuống dòng |
-| Điều kiện | `if (age >= 18) { ... }` | Chỉ làm khi điều kiện đúng |
-| Vòng lặp | `for (int i = 0; i < 3; i++) { ... }` | Làm lại 3 lần |
-| Mảng | `int[] a = {7, 8, 9};` `a[0]` | Dãy giá trị cùng loại, vị trí đầu tiên là 0 |
-| Hàm (phương thức) | `static int add(int a, int b) { return a + b; }` | Nhận đầu vào, trả về kết quả |
-| Hàm `main` | `public static void main(String[] args)` | Nơi chương trình bắt đầu chạy |
+| [Biến và kiểu dữ liệu](../basics/01-java-basics.md#2-biến-và-kiểu-dữ-liệu) | `int age = 20;` `String name = "An";` | Một chiếc hộp có tên, chứa một giá trị |
+| [In ra màn hình](../basics/01-java-basics.md#1-chương-trình-đầu-tiên) | `System.out.println("Hi");` | Hiện chữ `Hi` rồi xuống dòng |
+| [Điều kiện](../basics/01-java-basics.md#5-cho-chương-trình-tự-quyết-định) | `if (age >= 18) { ... }` | Chỉ làm khi điều kiện đúng |
+| [Vòng lặp](../basics/01-java-basics.md#6-bắt-máy-làm-đi-làm-lại) | `for (int i = 0; i < 3; i++) { ... }` | Làm lại 3 lần |
+| [Mảng](../basics/01-java-basics.md#7-mảng-nhiều-giá-trị-trong-một-biến) | `int[] a = {7, 8, 9};` `a[0]` | Dãy giá trị cùng loại, vị trí đầu tiên là 0 |
+| [Hàm (phương thức)](../basics/01-java-basics.md#9-hàm-đặt-tên-cho-một-việc) | `static int add(int a, int b) { return a + b; }` | Nhận đầu vào, trả về kết quả |
+| [Hàm `main`](../basics/01-java-basics.md#14-giải-phẫu-từng-phần) | `public static void main(String[] args)` | Nơi chương trình bắt đầu chạy |
 
 ### Cài đặt và chạy thử
 
@@ -195,6 +198,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 4.4 đến 4.8, 4.13, 5.5 | Trả lời được câu hỏi sâu |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#14-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -265,16 +270,18 @@ classDiagram
 
 ### 2.1. Cú pháp
 
+![Lớp Car với ba phần được tô màu: thuộc tính, constructor và phương thức](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/01-class-anatomy.png)
+
 Lớp được khai báo bằng từ khóa `class`, theo sau là tên lớp và phần thân trong cặp ngoặc nhọn:
 
 ```java
-class TenLop {
-    kieuDuLieu thuocTinh;
+class ClassName {
+    Type fieldName;              // thuộc tính: dữ liệu của đối tượng
 
-    TenLop() {
+    ClassName() {                // constructor: chạy lúc tạo đối tượng
     }
 
-    kieuTraVe phuongThuc() {
+    ReturnType methodName() {    // phương thức: việc đối tượng làm được
     }
 }
 ```
@@ -371,9 +378,23 @@ Mục 4 sẽ phân tích chi tiết ba bước này ở mức bộ nhớ và byt
 
 ### 3.2. Truy cập thuộc tính và gọi phương thức
 
-Dùng **toán tử dấu chấm** (`.`) để truy cập thuộc tính và gọi phương thức của một đối tượng. Muốn chạy thử, hãy dán đoạn này cùng với lớp `Car` ở [mục 2.3](#23-ví-dụ-lớp-car) vào một file `Main.java`:
+Dùng **toán tử dấu chấm** (`.`) để truy cập thuộc tính và gọi phương thức của một đối tượng. Ví dụ dưới đây chép lại lớp `Car` ở [mục 2.3](#23-ví-dụ-lớp-car) để bạn dán nguyên cả đoạn vào `Main.java` là chạy được:
 
 ```java
+class Car {
+    String brand;
+    String color;
+    int speed;
+
+    void accelerate(int amount) {
+        speed += amount;
+    }
+
+    void showInfo() {
+        System.out.println(brand + " - " + color + " - " + speed + " km/h");
+    }
+}
+
 public class Main {
     public static void main(String[] args) {
         Car car1 = new Car();
@@ -516,8 +537,8 @@ public class Main {
         try {
             recurse();
         } catch (StackOverflowError e) {
-            System.out.println("Loi: " + e.getClass().getSimpleName());
-            System.out.println("Do sau > 1000: " + (depth > 1000));
+            System.out.println("Error: " + e.getClass().getSimpleName());
+            System.out.println("Depth > 1000: " + (depth > 1000));
         }
     }
 }
@@ -526,8 +547,8 @@ public class Main {
 **Kết quả:**
 
 ```text
-Loi: StackOverflowError
-Do sau > 1000: true
+Error: StackOverflowError
+Depth > 1000: true
 ```
 
 **Giải thích:**
@@ -590,8 +611,8 @@ public class Main {
         } catch (OutOfMemoryError e) {
             int created = list.size();
             list = null;
-            System.out.println("Loi: " + e.getMessage());
-            System.out.println("So mang 1MB da tao duoc: " + (created > 0));
+            System.out.println("Error: " + e.getMessage());
+            System.out.println("Created some 1MB arrays: " + (created > 0));
         }
     }
 }
@@ -602,8 +623,8 @@ Chạy với heap tối đa 32 MB: `java -Xmx32m Main`
 **Kết quả:**
 
 ```text
-Loi: Java heap space
-So mang 1MB da tao duoc: true
+Error: Java heap space
+Created some 1MB arrays: true
 ```
 
 **Giải thích:**
@@ -969,9 +990,13 @@ car.showInfo();
 > [!WARNING]
 > `new Car[3]` **không** tạo ra ba chiếc xe. Lệnh này chỉ tạo một mảng gồm **ba ô tham chiếu có giá trị `null`**.
 
-Ví dụ dưới dùng lại lớp `Car` ở [mục 2.3](#23-ví-dụ-lớp-car), dán cả hai vào một file để chạy:
+Ví dụ dưới dùng một lớp `Car` rút gọn, chỉ có hãng xe:
 
 ```java
+class Car {
+    String brand;
+}
+
 public class Main {
     public static void main(String[] args) {
         Car[] cars = new Car[3];
@@ -1079,6 +1104,8 @@ Constructor là khối lệnh đặc biệt **tự động chạy mỗi khi tạ
 > Nếu viết `void Car() {}` thì Java coi đó là **một phương thức bình thường** trùng tên lớp, phương thức này **không tự chạy** khi dùng `new`.
 
 ### 5.2. Constructor mặc định
+
+![Lớp không có constructor thì tạo được Book với title null, lớp có constructor Book(String title) thì bắt buộc đưa tên sách](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/01-constructor.png)
 
 - Lớp **không khai báo constructor nào**: trình biên dịch tự thêm constructor mặc định không tham số, không làm gì.
 - Lớp **đã khai báo ít nhất một constructor**: Java **không** tự thêm constructor mặc định nữa.
@@ -1221,11 +1248,11 @@ class Demo {
     int b;
 
     static {
-        System.out.println("1. Khoi static: chay mot lan khi nap lop");
+        System.out.println("1. Static block: runs once when the class loads");
     }
 
     {
-        System.out.println("2. Khoi khoi tao: a = " + a + ", b = " + b);
+        System.out.println("2. Initializer block: a = " + a + ", b = " + b);
         b = 20;
     }
 
@@ -1237,11 +1264,11 @@ class Demo {
 
 public class Main {
     public static void main(String[] args) {
-        System.out.println("Bat dau main");
+        System.out.println("Main starts");
         new Demo();
         System.out.println("---");
         new Demo();
-        System.out.println("Da tao: " + Demo.created);
+        System.out.println("Created: " + Demo.created);
     }
 }
 ```
@@ -1249,14 +1276,14 @@ public class Main {
 **Kết quả:**
 
 ```text
-Bat dau main
-1. Khoi static: chay mot lan khi nap lop
-2. Khoi khoi tao: a = 10, b = 0
+Main starts
+1. Static block: runs once when the class loads
+2. Initializer block: a = 10, b = 0
 3. Constructor: a = 10, b = 20
 ---
-2. Khoi khoi tao: a = 10, b = 0
+2. Initializer block: a = 10, b = 0
 3. Constructor: a = 10, b = 20
-Da tao: 2
+Created: 2
 ```
 
 ```mermaid
@@ -1269,7 +1296,7 @@ flowchart TD
 
 **Giải thích:**
 
-- `Bat dau main` in ra **trước** khối static, vì lớp `Demo` chỉ được nạp khi chương trình **dùng tới nó lần đầu** (lệnh `new Demo()`), không phải lúc chương trình khởi động.
+- `Main starts` in ra **trước** khối static, vì lớp `Demo` chỉ được nạp khi chương trình **dùng tới nó lần đầu** (lệnh `new Demo()`), không phải lúc chương trình khởi động.
 - Khối static chạy **đúng một lần**, lần `new Demo()` thứ hai không in lại dòng `1.`.
 - Khi khối khởi tạo chạy, `a` đã là 10 (vì `int a = 10;` viết phía trên khối) còn `b` vẫn là giá trị mặc định 0. Khối gán `b = 20` nên constructor thấy `b = 20`.
 - Khởi tạo tại chỗ và khối khởi tạo chạy **theo thứ tự xuất hiện** trong lớp, và luôn chạy **trước thân constructor**.
@@ -1336,7 +1363,7 @@ Giá trị `char` mặc định là ký tự có mã 0 (`'\u0000'`), không hi�
 | Thuộc về | Từng đối tượng | Lớp |
 | Số bản | Mỗi đối tượng một bản riêng | Một bản duy nhất, dùng chung |
 | Tồn tại khi | Đã tạo đối tượng | Ngay cả khi chưa có đối tượng nào |
-| Cách gọi | `doiTuong.thuocTinh` | `TenLop.thuocTinh` |
+| Cách gọi | `objectName.fieldName` | `ClassName.fieldName` |
 | Lưu ở đâu | **Heap**, bên trong từng đối tượng | **Heap**, cùng đối tượng `Class` của lớp (HotSpot Java 7+, xem [mục 4.4](#44-metaspace-và-biến-static)) |
 | Sống bao lâu | Cùng vòng đời với đối tượng | Chừng nào lớp còn được nạp |
 
@@ -1409,6 +1436,8 @@ Ba đối tượng mỗi cái có `id` **riêng nằm bên trong nó**, còn `co
 ## 8. Từ khóa this
 
 `this` là **tham chiếu tới đối tượng hiện tại**, tức là đối tượng đang gọi phương thức hoặc đang được constructor khởi tạo.
+
+![Bốn lần chụp cùng một đối tượng P khi gọi nối tiếp addScore, điểm tăng 0, 10, 15, 18](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/01-this-chain.png)
 
 | # | Cách dùng | Ví dụ |
 | :---: | :--- | :--- |
@@ -1683,7 +1712,7 @@ class Book {
 
     @Override
     public String toString() {
-        return title + " (" + author + ") - " + (available ? "con sach" : "da muon");
+        return title + " (" + author + ") - " + (available ? "available" : "borrowed");
     }
 
     @Override
@@ -1738,15 +1767,15 @@ public class Main {
                .addBook(new Book("333", "Java Core"));
 
         Book book = library.findByTitle("Effective Java");
-        System.out.println("Muon lan 1: " + book.borrow());
-        System.out.println("Muon lan 2: " + book.borrow());
+        System.out.println("Borrow 1: " + book.borrow());
+        System.out.println("Borrow 2: " + book.borrow());
         library.printAll();
 
-        Book copy = new Book("222", "Effective Java (ban in lai)", "Joshua Bloch");
-        System.out.println("Cung ISBN: " + book.equals(copy));
-        System.out.println("Cung doi tuong: " + (book == copy));
-        System.out.println("Tong so sach da tao: " + Book.totalBooks);
-        System.out.println("Tim sach khong co: " + library.findByTitle("Python"));
+        Book copy = new Book("222", "Effective Java (reprint)", "Joshua Bloch");
+        System.out.println("Same ISBN: " + book.equals(copy));
+        System.out.println("Same object: " + (book == copy));
+        System.out.println("Books created: " + Book.totalBooks);
+        System.out.println("Find a missing book: " + library.findByTitle("Python"));
     }
 }
 ```
@@ -1754,15 +1783,15 @@ public class Main {
 **Kết quả:**
 
 ```text
-Muon lan 1: true
-Muon lan 2: false
-1. Clean Code (Robert Martin) - con sach
-2. Effective Java (Joshua Bloch) - da muon
-3. Java Core (Unknown) - con sach
-Cung ISBN: true
-Cung doi tuong: false
-Tong so sach da tao: 4
-Tim sach khong co: null
+Borrow 1: true
+Borrow 2: false
+1. Clean Code (Robert Martin) - available
+2. Effective Java (Joshua Bloch) - borrowed
+3. Java Core (Unknown) - available
+Same ISBN: true
+Same object: false
+Books created: 4
+Find a missing book: null
 ```
 
 **Kiến thức được dùng ở đâu:**
@@ -1790,12 +1819,14 @@ Tim sach khong co: null
    |   book    = @B2    |     @B1  Book { "111", "Clean Code",     available = true  }
    |   copy    = @B4    |     @B2  Book { "222", "Effective Java", available = false }
    +--------------------+     @B3  Book { "333", "Java Core",      available = true  }
-                              @B4  Book { "222", "Effective Java (ban in lai)", ... }
+                              @B4  Book { "222", "Effective Java (reprint)", ... }
 
                               Class Book: static totalBooks = 4
 ```
 
-- `book` và `books[1]` cùng trỏ `@B2`, nên `book.borrow()` làm cuốn thứ hai trong thư viện chuyển sang `da muon`.
+![Biến library trỏ tới mảng 10 ô, ba ô đầu trỏ ba cuốn sách, biến book trỏ cùng cuốn với ô số 1, biến copy trỏ một đối tượng riêng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/01-library.png)
+
+- `book` và `books[1]` cùng trỏ `@B2`, nên `book.borrow()` làm cuốn thứ hai trong thư viện chuyển sang `borrowed`.
 - `@B4` không nằm trong thư viện nhưng vẫn được đếm vào `totalBooks`, vì constructor của **mọi** đối tượng `Book` đều tăng biến dùng chung này.
 
 > [!TIP]
@@ -1826,7 +1857,7 @@ Tim sach khong co: null
 | 3 | Nghĩ `Point p2 = p1;` tạo ra bản sao | Hai biến cùng trỏ một đối tượng, muốn bản sao thì dùng copy constructor |
 | 4 | Dùng `==` để so sánh nội dung hai đối tượng | `==` chỉ so sánh tham chiếu, dùng `equals()` đã ghi đè |
 | 5 | Viết kiểu trả về cho constructor (`void Student()`) | Java coi là phương thức thường, không tự chạy khi `new` (và vẫn tự tạo constructor mặc định rỗng nếu lớp không có constructor nào khác) |
-| 6 | Đã khai báo constructor có tham số mà vẫn gọi `new TenLop()` | Lỗi biên dịch vì Java không còn tự tạo constructor mặc định |
+| 6 | Đã khai báo constructor có tham số mà vẫn gọi `new ClassName()` | Lỗi biên dịch vì Java không còn tự tạo constructor mặc định |
 | 7 | `this(...)` không ở dòng đầu, gọi `this(...)` vòng tròn, hoặc dùng `this` trong `static` | Lỗi biên dịch |
 | 8 | Truy cập thuộc tính instance trực tiếp từ `main` hay phương thức `static` | Lỗi biên dịch, phải truy cập qua một đối tượng |
 | 9 | Dùng `static` cho dữ liệu riêng của từng đối tượng (ví dụ `static String name`) | Mọi đối tượng dùng chung một giá trị, đối tượng tạo sau ghi đè đối tượng trước |
@@ -1864,7 +1895,211 @@ Tim sach khong co: null
 
 ---
 
-## 14. Câu hỏi ôn tập
+## 14. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+
+### 14.1. Dễ: Đoán kết quả: mấy chiếc hộp?
+
+Không chạy code. Vẽ stack và heap ra giấy, rồi viết ba dòng mà chương trình sẽ in.
+
+```java
+class Box {
+    int value;
+
+    Box(int value) {
+        this.value = value;
+    }
+}
+
+public class Main {
+    static void change(Box b) {
+        b.value = 99;
+        b = new Box(5);
+        b.value = 7;
+    }
+
+    public static void main(String[] args) {
+        Box x = new Box(1);
+        Box y = x;
+        Box z = new Box(1);
+
+        y.value = 2;
+        System.out.println(x.value + " " + y.value + " " + z.value);
+        System.out.println((x == y) + " " + (x == z));
+
+        change(z);
+        System.out.println(z.value);
+    }
+}
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Đếm số lần chữ `new` chạy: đó là số đối tượng trên heap. `Box y = x;` không có `new` nên không có hộp mới. Trong `change`, `b` là một biến riêng, lúc đầu trỏ cùng chỗ với `z`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+**Kết quả:**
+
+```text
+2 2 1
+true false
+99
+```
+
+- Dòng 1: `x` và `y` cùng trỏ **một** hộp, nên sửa qua `y` thì nhìn qua `x` cũng thấy. `z` là hộp khác.
+- Dòng 2: `==` hỏi "có phải cùng một hộp không". `x` và `z` có lúc cùng chứa số 1 nhưng vẫn là hai hộp.
+- Dòng 3: `b.value = 99` sửa đúng cái hộp của `z`. Từ dòng `b = new Box(5)` trở đi, `b` trỏ sang hộp mới, nên số 7 không liên quan gì tới `z`.
+
+</details>
+
+### 14.2. Vừa: Lớp Rectangle
+
+Viết lớp `Rectangle` có chiều rộng và chiều cao (kiểu `double`), hai constructor: một nhận cả hai cạnh, một chỉ nhận một cạnh để tạo hình vuông. Có `area()`, `perimeter()` và `toString()`.
+
+```java
+Rectangle a = new Rectangle(3, 4);
+Rectangle b = new Rectangle(5);
+System.out.println(a + ", area " + a.area());
+System.out.println(b + ", perimeter " + b.perimeter());
+```
+
+**Kết quả cần in ra:**
+
+```text
+Rectangle 3.0 x 4.0, area 12.0
+Rectangle 5.0 x 5.0, perimeter 20.0
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Constructor một tham số nên gọi lại constructor hai tham số bằng `this(side, side)`, để phần gán giá trị chỉ viết một lần. Muốn `println(a)` in đẹp thì ghi đè `toString()`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+class Rectangle {
+    double width;
+    double height;
+
+    Rectangle(double width, double height) {
+        this.width = width;
+        this.height = height;
+    }
+
+    Rectangle(double side) {
+        this(side, side);
+    }
+
+    double area() {
+        return width * height;
+    }
+
+    double perimeter() {
+        return 2 * (width + height);
+    }
+
+    @Override
+    public String toString() {
+        return "Rectangle " + width + " x " + height;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Rectangle a = new Rectangle(3, 4);
+        Rectangle b = new Rectangle(5);
+        System.out.println(a + ", area " + a.area());
+        System.out.println(b + ", perimeter " + b.perimeter());
+    }
+}
+```
+
+`area()` và `perimeter()` không nhận tham số nào, vì mỗi hình đã tự mang theo hai cạnh của mình. Đó là khác biệt lớn nhất so với viết một hàm `area(double w, double h)` đứng riêng.
+
+</details>
+
+### 14.3. Khó: Máy phát số thứ tự
+
+Ở quầy giao dịch, mỗi khách lấy một phiếu, số trên phiếu tự tăng 1, 2, 3... Viết lớp `Ticket` sao cho người gọi **chỉ đưa tên khách**, không đưa số. Thêm phương thức trả lời: đã phát bao nhiêu phiếu? Suy nghĩ: biến nào là của từng phiếu, biến nào là của chung?
+
+```java
+Ticket a = new Ticket("An");
+Ticket b = new Ticket("Binh");
+System.out.println(a);
+System.out.println(b);
+System.out.println("Issued: " + Ticket.issued());
+```
+
+**Kết quả cần in ra:**
+
+```text
+#1 An
+#2 Binh
+Issued: 2
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Số thứ tự của từng phiếu là thuộc tính thường. Bộ đếm dùng chung cho mọi phiếu là `static`. Phương thức `issued()` không cần một phiếu cụ thể nào, nên cũng là `static`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+class Ticket {
+    private static int count = 0;       // của chung: máy phát số
+
+    private final int number;           // của riêng từng phiếu
+    private final String customer;
+
+    Ticket(String customer) {
+        count++;
+        this.number = count;
+        this.customer = customer;
+    }
+
+    static int issued() {
+        return count;
+    }
+
+    @Override
+    public String toString() {
+        return "#" + number + " " + customer;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Ticket a = new Ticket("An");
+        Ticket b = new Ticket("Binh");
+        System.out.println(a);
+        System.out.println(b);
+        System.out.println("Issued: " + Ticket.issued());
+    }
+}
+```
+
+Hai lỗi hay gặp: để `number` là `static` thì **mọi** phiếu đều hiện số mới nhất (`#2 An`), còn để `count` không `static` thì mỗi phiếu có bộ đếm riêng và ai cũng là số 1. Hãy thử sửa để nhìn thấy cả hai lỗi này.
+
+</details>
+
+---
+
+## 15. Câu hỏi ôn tập
 
 > Tự trả lời trước rồi bấm vào từng câu để xem đáp án.
 
@@ -2090,5 +2325,5 @@ Java tự gọi `obj.toString()`, nếu lớp không ghi đè `toString()` thì 
 
 ---
 
-|   | [Về đầu trang](#bài-1-lớp-và-đối-tượng-class-and-object) | [Bài 2: Tính đóng gói »](./02-encapsulation.md) |
+| [« Nhập môn Java](../basics/01-java-basics.md) | [Về đầu trang](#bài-1-lớp-và-đối-tượng-class-and-object) | [Bài 2: Tính đóng gói »](./02-encapsulation.md) |
 | :--- | :---: | ---: |

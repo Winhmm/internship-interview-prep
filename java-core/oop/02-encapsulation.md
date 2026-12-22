@@ -68,7 +68,8 @@ mindmap
 12. [Lợi ích của tính đóng gói](#12-lợi-ích-của-tính-đóng-gói)
 13. [Lỗi thường gặp](#13-lỗi-thường-gặp)
 14. [Tóm tắt nhanh](#14-tóm-tắt-nhanh)
-15. [Câu hỏi ôn tập](#15-câu-hỏi-ôn-tập)
+15. [Bài tập thực hành](#15-bài-tập-thực-hành)
+16. [Câu hỏi ôn tập](#16-câu-hỏi-ôn-tập)
 
 ---
 
@@ -111,6 +112,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 9, 10, 11 | Trả lời câu hỏi mở rộng |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#15-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -170,6 +173,8 @@ Nguyên tắc cốt lõi: **đối tượng tự chịu trách nhiệm quản l�
 ---
 
 ## 2. Ví dụ minh họa
+
+![Gán tuổi âm 20: thuộc tính public nhận luôn giá trị sai, thuộc tính private có setAge kiểm tra nên giữ nguyên 20](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/02-with-without.png)
 
 ### 2.1. Khi không đóng gói
 
@@ -514,6 +519,8 @@ public class Main {
 42
 ```
 
+**Đọc code:** `show()` nằm trong `Inner` mà in được `secret` của `Outer`, dù `secret` là `private`. Lý do: `private` nghĩa là "chỉ trong **thân lớp ngoài cùng** này", mà `Inner` nằm trọn bên trong đó. Cú pháp `outer.new Inner()` trông lạ vì mỗi `Inner` phải gắn với một `Outer` cụ thể. Lần đầu học chỉ cần biết là có chuyện này, ít khi phải tự viết.
+
 ### 3.6. Lưu ý với lớp top-level và constructor
 
 - Bảng ở mục 3.1 áp dụng cho **thành viên của lớp** (thuộc tính, phương thức, constructor).
@@ -549,6 +556,8 @@ public boolean isActive() {
     return active;
 }
 ```
+
+Nơi khác sẽ gọi `person.getName()` thay vì `person.name`. Trông dài hơn một chút, nhưng đổi lại bên ngoài **chỉ xem được, không sửa được**. Bạn không bắt buộc phải viết getter cho mọi thuộc tính, chỉ viết cho những gì bên ngoài thật sự cần biết.
 
 ### 4.2. Setter
 
@@ -1396,20 +1405,20 @@ class ShoppingCart {
 public class Main {
     public static void main(String[] args) {
         ShoppingCart cart = new ShoppingCart("An");
-        cart.addItem("Ban phim", 500_000, 1);
-        cart.addItem("Chuot", 200_000, 2);
+        cart.addItem("Keyboard", 500_000, 1);
+        cart.addItem("Mouse", 200_000, 2);
 
         try {
-            cart.addItem("Loa", -1, 1);
+            cart.addItem("Speaker", -1, 1);
         } catch (IllegalArgumentException e) {
             System.out.println("Error: " + e.getMessage());
         }
 
-        cart.addItem("Lot chuot", 50_000, 1);
-        System.out.println(cart.getOwner() + ": " + cart.getItems().size() + " mon, tong " + cart.getTotal());
+        cart.addItem("Mouse pad", 50_000, 1);
+        System.out.println(cart.getOwner() + ": " + cart.getItems().size() + " items, total " + cart.getTotal());
 
         try {
-            cart.addItem("Tai nghe", 300_000, 1);
+            cart.addItem("Headphones", 300_000, 1);
         } catch (IllegalStateException e) {
             System.out.println("Error: " + e.getMessage());
         }
@@ -1417,11 +1426,11 @@ public class Main {
         try {
             cart.getItems().clear();
         } catch (UnsupportedOperationException e) {
-            System.out.println("Error: khong the xoa gio hang tu ben ngoai");
+            System.out.println("Error: cannot clear the cart from outside");
         }
 
-        cart.removeItem("Lot chuot");
-        System.out.println("Sau khi bo lot chuot: tong " + cart.getTotal());
+        cart.removeItem("Mouse pad");
+        System.out.println("After removing the mouse pad: total " + cart.getTotal());
 
         cart.checkout();
         try {
@@ -1437,12 +1446,14 @@ public class Main {
 
 ```text
 Error: Price and quantity must be positive
-An: 3 mon, tong 950000
+An: 3 items, total 950000
 Error: Cart is full
-Error: khong the xoa gio hang tu ben ngoai
-Sau khi bo lot chuot: tong 900000
+Error: cannot clear the cart from outside
+After removing the mouse pad: total 900000
 Error: Cart already checked out
 ```
+
+![Giỏ hàng có ba món, bốn thao tác sai từ bên ngoài đều bị chặn ở cửa](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/02-cart.png)
 
 **Kỹ thuật đóng gói được dùng ở đâu:**
 
@@ -1623,7 +1634,242 @@ hacked
 
 ---
 
-## 15. Câu hỏi ôn tập
+## 15. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+
+### 15.1. Dễ: Đoán kết quả: khóa cửa trước, quên cửa sau
+
+Thuộc tính đã `private` và `final`. Lớp này đã an toàn chưa? Viết ra kết quả trước khi mở lời giải.
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+class Team {
+    private final List<String> members;
+
+    Team(List<String> members) {
+        this.members = members;
+    }
+
+    List<String> getMembers() {
+        return members;
+    }
+
+    int size() {
+        return members.size();
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> names = new ArrayList<>(List.of("An", "Binh"));
+        Team team = new Team(names);
+
+        names.add("Chi");
+        System.out.println(team.size());
+
+        team.getMembers().clear();
+        System.out.println(team.size());
+    }
+}
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+`final` chỉ cấm biến `members` trỏ sang danh sách khác. Có bao nhiêu nơi đang cầm tham chiếu tới **cùng** danh sách đó?
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+**Kết quả:**
+
+```text
+3
+0
+```
+
+Danh sách bên trong bị sửa từ hai hướng: qua biến `names` đã đưa vào constructor, và qua getter. Sửa bằng cách chép ở cả hai cửa ([mục 6.2](#62-sao-chép-phòng-vệ-defensive-copy)):
+
+```java
+Team(List<String> members) {
+    this.members = List.copyOf(members);     // chép lúc nhận vào
+}
+
+List<String> getMembers() {
+    return members;                          // bản chép này không sửa được, trả ra yên tâm
+}
+```
+
+</details>
+
+### 15.2. Vừa: Nhiệt kế không cho giá trị vô lý
+
+Viết lớp `Thermometer` lưu nhiệt độ theo độ C. Không vật nào lạnh hơn -273.15 độ C, nên giá trị nhỏ hơn phải bị từ chối bằng `IllegalArgumentException`. Cho đọc theo cả độ C lẫn độ F (`F = C * 9 / 5 + 32`), nhưng bên trong chỉ lưu **một** số.
+
+**Kết quả cần in ra** khi tạo nhiệt kế 25 độ, đọc hai kiểu, rồi thử đặt -300:
+
+```text
+25.0 C, 77.0 F
+Error: Too cold: -300.0
+Still 25.0 C
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Constructor và setter cần cùng một phép kiểm tra. Đừng chép hai lần, hãy cho constructor gọi setter hoặc gọi chung một phương thức `private`. Độ F không cần thuộc tính riêng: tính ra lúc có người hỏi.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+class Thermometer {
+    private static final double ABSOLUTE_ZERO = -273.15;
+
+    private double celsius;
+
+    Thermometer(double celsius) {
+        this.celsius = check(celsius);
+    }
+
+    void setCelsius(double celsius) {
+        this.celsius = check(celsius);
+    }
+
+    double getCelsius() {
+        return celsius;
+    }
+
+    double getFahrenheit() {
+        return celsius * 9 / 5 + 32;
+    }
+
+    private static double check(double value) {
+        if (value < ABSOLUTE_ZERO) {
+            throw new IllegalArgumentException("Too cold: " + value);
+        }
+        return value;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Thermometer t = new Thermometer(25);
+        System.out.println(t.getCelsius() + " C, " + t.getFahrenheit() + " F");
+        try {
+            t.setCelsius(-300);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+        System.out.println("Still " + t.getCelsius() + " C");
+    }
+}
+```
+
+Nếu lưu cả độ C lẫn độ F thành hai thuộc tính thì sẽ có ngày sửa cái này mà quên cái kia, và nhiệt kế nói hai nhiệt độ khác nhau. Thứ gì **tính ra được** thì đừng lưu.
+
+</details>
+
+### 15.3. Khó: Tài khoản có nhật ký
+
+Viết lớp `BankAccount` có số dư và **lịch sử giao dịch**. Yêu cầu:
+
+- Gửi và rút phải có số tiền dương. Rút quá số dư thì báo lỗi và **không ghi** vào lịch sử.
+- Không có `setBalance`.
+- Bên ngoài xem được lịch sử nhưng không sửa được.
+
+**Kết quả cần in ra** khi gửi 500, rút 200, rút 1000, rồi thử xóa lịch sử từ bên ngoài:
+
+```text
+Error: Need 1000, have 300
+300 [+500, -200]
+Error: history is read-only
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Thứ tự trong `withdraw`: kiểm tra trước, đổi số dư và ghi lịch sử sau. Trả lịch sử bằng `Collections.unmodifiableList(history)` hoặc `List.copyOf(history)`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+class BankAccount {
+    private long balance;
+    private final List<String> history = new ArrayList<>();
+
+    void deposit(long amount) {
+        requirePositive(amount);
+        balance += amount;
+        history.add("+" + amount);
+    }
+
+    void withdraw(long amount) {
+        requirePositive(amount);
+        if (amount > balance) {
+            throw new IllegalStateException("Need " + amount + ", have " + balance);
+        }
+        balance -= amount;
+        history.add("-" + amount);
+    }
+
+    long getBalance() {
+        return balance;
+    }
+
+    List<String> getHistory() {
+        return Collections.unmodifiableList(history);
+    }
+
+    private static void requirePositive(long amount) {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        BankAccount account = new BankAccount();
+        account.deposit(500);
+        account.withdraw(200);
+        try {
+            account.withdraw(1000);
+        } catch (IllegalStateException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+        System.out.println(account.getBalance() + " " + account.getHistory());
+        try {
+            account.getHistory().clear();
+        } catch (UnsupportedOperationException e) {
+            System.out.println("Error: history is read-only");
+        }
+    }
+}
+```
+
+Bất biến của lớp này là: **số dư luôn bằng tổng các dòng trong lịch sử**. Vì hai thứ chỉ được đổi cùng nhau, bên trong `deposit` và `withdraw`, nên bất biến không bao giờ hỏng. Có thêm `setBalance` là mất ngay điều này.
+
+</details>
+
+---
+
+## 16. Câu hỏi ôn tập
 
 > Tự trả lời trước rồi bấm vào từng câu để xem đáp án.
 

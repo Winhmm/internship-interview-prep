@@ -57,6 +57,11 @@ mindmap
 > - **Thời gian** đo trên máy của người viết, dữ liệu đã nằm sẵn trong bộ nhớ. Số của bạn sẽ khác, hãy so sánh **tỷ lệ** giữa các cách.
 > - Cột **`rows`** trong `EXPLAIN` là số **ước lượng**, mỗi lần chạy có thể lệch nhau. Để dễ đọc, tài liệu lược bớt vài cột của `EXPLAIN`.
 
+> [!NOTE]
+> **Kiến thức cần có trước:** [bài 5](./05-joins.md), [bài 6](./06-subqueries.md).
+>
+> **Cách làm theo:** chạy script dữ liệu ở [mục 1](#1-chuẩn-bị-dữ-liệu) **một lần** trước khi gõ các ví dụ. Khối lệnh nào có những tên chung chung như `table_name`, `column1`, `condition` thì đó là **khuôn mẫu cú pháp** để đọc, không phải để chạy.
+
 ---
 
 ## Mục lục
@@ -83,7 +88,8 @@ mindmap
 18. [Lỗi thường gặp](#18-lỗi-thường-gặp)
 19. [Tổng hợp cú pháp](#19-tổng-hợp-cú-pháp)
 20. [Tóm tắt nhanh](#20-tóm-tắt-nhanh)
-21. [Câu hỏi ôn tập](#21-câu-hỏi-ôn-tập)
+21. [Bài tập thực hành](#21-bài-tập-thực-hành)
+22. [Câu hỏi ôn tập](#22-câu-hỏi-ôn-tập)
 
 ---
 
@@ -126,6 +132,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 7, 11 đến 14, 17 | Các loại index đặc biệt, phân trang |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#21-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -645,6 +653,8 @@ Xem cardinality mà MySQL ước lượng cho từng index bằng `SHOW INDEX FR
 *Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 ### 7.1. Chỉ đánh index phần đầu của chuỗi
+
+![Ba câu giới thiệu có 12 ký tự đầu giống nhau, so sánh dung lượng, số dòng phải xem và thời gian giữa index đầy đủ và prefix 12 ký tự](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/07-prefix-index.png)
 
 Cột chuỗi dài (`VARCHAR` trên 100, `TEXT`) làm index rất to. **Prefix index** chỉ lưu `N` ký tự đầu:
 
@@ -1437,6 +1447,8 @@ WHERE table_schema = 'index_demo';
 1 row in set
 ```
 
+**Đọc kết quả:** cột `redundant_index_name` là index **thừa** (có thể xóa), cột `dominant_index_name` là index **đã bao trọn** nó. Ở đây xóa `first_name` là an toàn: `DROP INDEX first_name ON people;`, vì mọi câu tìm theo `first_name` vẫn dùng được `full_name`.
+
 ### 13.2. Nhưng đôi khi không thừa
 
 Có những index trông thừa mà không thừa. Xem câu này:
@@ -1814,7 +1826,182 @@ DROP INDEX idx_order_date ON orders;
 
 ---
 
-## 21. Câu hỏi ôn tập
+## 21. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+>
+> Các ví dụ trong bài đã thêm và sửa dữ liệu, nên hãy chạy lại script ở [mục 1](#1-chuẩn-bị-dữ-liệu) trước khi làm để kết quả giống lời giải.
+
+### 21.1. Dễ: Index nào được dùng?
+
+Bảng `orders` có composite index `(user_id, status, order_date)`. Với mỗi điều kiện, index này dùng được **bao nhiêu cột** để tìm?
+
+1. `WHERE user_id = 5`
+2. `WHERE status = 'Hoàn thành'`
+3. `WHERE user_id = 5 AND status = 'Hoàn thành'`
+4. `WHERE user_id = 5 AND order_date >= '2024-01-01'`
+5. `WHERE status = 'Hoàn thành' AND user_id = 5`
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Index giống danh bạ xếp theo họ, rồi tên đệm, rồi tên. Phải dùng liên tục từ **trái sang**. Thứ tự viết trong `WHERE` không quan trọng.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+| Câu | Số cột dùng để tìm | Vì sao |
+| :---: | :---: | :--- |
+| 1 | 1 | Có cột đầu tiên |
+| 2 | 0 | Bỏ qua cột đầu, như tìm người theo tên đệm trong danh bạ |
+| 3 | 2 | Hai cột đầu liên tục |
+| 4 | 1 | Thiếu `status` ở giữa, chỉ tìm được theo `user_id`, còn ngày thì lọc sau |
+| 5 | 2 | Giống câu 3, MySQL tự sắp lại điều kiện |
+
+Tự kiểm tra bằng cột `key_len` của `EXPLAIN`: câu 1 và 4 là **4** (chỉ `user_id`), câu 3 và 5 là **86** (cả `user_id` lẫn `status`).
+
+Có hai ngoại lệ đáng biết. Ở câu 2, MySQL đôi khi vẫn dùng index bằng cách quét cả index hoặc nhảy qua từng giá trị của cột đầu (*skip scan*). Ở câu 4, điều kiện ngày được kiểm tra ngay trên index trước khi về bảng (*index condition pushdown*).
+
+</details>
+
+### 21.2. Vừa: Cứu một câu truy vấn chậm
+
+Hai câu dưới đây đều phải xem cả 200.000 dòng, dù đã có index `idx_birthday` trên cột `birthday`. Viết lại để nhảy thẳng tới đúng chỗ, rồi so bằng `EXPLAIN`.
+
+```sql
+SELECT COUNT(*) FROM people WHERE YEAR(birthday) = 1990;
+SELECT COUNT(*) FROM people WHERE DATE_ADD(birthday, INTERVAL 1 DAY) = '1990-06-02';
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Cột phải đứng **một mình** ở một vế. Chuyển mọi phép tính sang vế bên kia, hoặc đổi thành một khoảng ngày.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+Tạo index nếu chưa có:
+
+```sql
+CREATE INDEX idx_birthday ON people (birthday);
+```
+
+Hai câu viết lại:
+
+```sql
+SELECT COUNT(*) FROM people WHERE birthday >= '1990-01-01' AND birthday < '1991-01-01';
+SELECT COUNT(*) FROM people WHERE birthday = '1990-06-01';
+```
+
+So hai cách viết của câu đầu:
+
+```sql
+EXPLAIN SELECT COUNT(*) FROM people WHERE YEAR(birthday) = 1990;
+EXPLAIN SELECT COUNT(*) FROM people WHERE birthday >= '1990-01-01' AND birthday < '1991-01-01';
+```
+
+**Kết quả:**
+
+```text
++--------+-------+---------------+--------------+---------+--------+--------------------------+
+| table  | type  | possible_keys | key          | key_len | rows   | Extra                    |
++--------+-------+---------------+--------------+---------+--------+--------------------------+
+| people | index | NULL          | idx_birthday | 3       | 198187 | Using where; Using index |
++--------+-------+---------------+--------------+---------+--------+--------------------------+
+1 row in set
++--------+-------+---------------+--------------+---------+------+--------------------------+
+| table  | type  | possible_keys | key          | key_len | rows | Extra                    |
++--------+-------+---------------+--------------+---------+------+--------------------------+
+| people | range | idx_birthday  | idx_birthday | 3       | 4646 | Using where; Using index |
++--------+-------+---------------+--------------+---------+------+--------------------------+
+1 row in set
+```
+
+Cách cũ có `type = index`: vẫn phải đi hết index. Cách mới có `type = range`: nhảy thẳng tới năm 1990 rồi dừng. Hai câu trả về cùng một con số, chỉ khác lượng việc phải làm. Xong thì dọn: `DROP INDEX idx_birthday ON people;`.
+
+</details>
+
+### 21.3. Khó: Thiết kế index cho màn hình đơn hàng
+
+Màn hình "Đơn hàng của tôi" chạy câu này rất thường xuyên:
+
+```sql
+SELECT id, order_date, amount
+FROM orders
+WHERE user_id = 42 AND status = 'Hoàn thành'
+ORDER BY order_date DESC
+LIMIT 10;
+```
+
+Đề xuất **một** index, giải thích thứ tự cột, rồi chứng minh bằng `EXPLAIN` rằng không còn bước sắp xếp.
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Công thức: cột so sánh **bằng** đứng trước, cột **sắp xếp** đứng sau. Muốn khỏi về bảng thì thêm nốt cột cần lấy.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+Trước khi có index:
+
+```sql
+EXPLAIN SELECT id, order_date, amount FROM orders
+WHERE user_id = 42 AND status = 'Hoàn thành' ORDER BY order_date DESC LIMIT 10;
+```
+
+**Kết quả:**
+
+```text
++--------+------+---------------+------+---------+--------+-----------------------------+
+| table  | type | possible_keys | key  | key_len | rows   | Extra                       |
++--------+------+---------------+------+---------+--------+-----------------------------+
+| orders | ALL  | NULL          | NULL | NULL    | 496814 | Using where; Using filesort |
++--------+------+---------------+------+---------+--------+-----------------------------+
+1 row in set
+```
+
+Tạo index rồi chạy lại đúng câu đó:
+
+```sql
+CREATE INDEX idx_user_status_date ON orders (user_id, status, order_date, amount);
+```
+
+```sql
+EXPLAIN SELECT id, order_date, amount FROM orders
+WHERE user_id = 42 AND status = 'Hoàn thành' ORDER BY order_date DESC LIMIT 10;
+```
+
+**Kết quả:**
+
+```text
++--------+------+----------------------+----------------------+---------+------+----------------------------------+
+| table  | type | possible_keys        | key                  | key_len | rows | Extra                            |
++--------+------+----------------------+----------------------+---------+------+----------------------------------+
+| orders | ref  | idx_user_status_date | idx_user_status_date | 86      |   79 | Backward index scan; Using index |
++--------+------+----------------------+----------------------+---------+------+----------------------------------+
+1 row in set
+```
+
+- `user_id`, `status` so sánh bằng nên đứng đầu, thu hẹp ngay từ nửa triệu dòng còn vài chục đơn.
+- `order_date` đứng thứ ba: trong nhóm đó, các đơn **đã xếp sẵn** theo ngày, đọc ngược là được mới nhất trước. `Using filesort` biến mất.
+- `amount` đứng cuối để có đủ cột cần lấy (`id` luôn có sẵn trong secondary index), nên `Extra` hiện `Using index`: không cần về bảng.
+
+Đổi thứ tự thành `(order_date, user_id, status)` thì phải lướt qua đơn của **mọi** người, theo ngày, cho tới khi gom đủ 10 đơn của người số 42. Dọn: `DROP INDEX idx_user_status_date ON orders;`.
+
+</details>
+
+---
+
+## 22. Câu hỏi ôn tập
 
 > Tự trả lời trước rồi bấm vào từng câu để xem đáp án.
 

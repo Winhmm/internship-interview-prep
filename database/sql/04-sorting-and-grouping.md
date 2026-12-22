@@ -48,6 +48,11 @@ mindmap
 > [!NOTE]
 > Mọi câu lệnh và kết quả trong bài đã được chạy thật trên **MySQL 8.0.46** với cấu hình mặc định. Nếu câu truy vấn không có `ORDER BY`, thứ tự dòng trên máy bạn có thể khác nhưng tập các dòng thì giống.
 
+> [!NOTE]
+> **Kiến thức cần có trước:** [bài 2, mục 5 về hàm gộp](./02-data-manipulation.md#5-hàm-gộp-aggregation).
+>
+> **Cách làm theo:** chạy script dữ liệu ở [mục 1](#1-chuẩn-bị-dữ-liệu) **một lần** trước khi gõ các ví dụ. Khối lệnh nào có những tên chung chung như `table_name`, `column1`, `condition` thì đó là **khuôn mẫu cú pháp** để đọc, không phải để chạy.
+
 ---
 
 ## Mục lục
@@ -63,7 +68,8 @@ mindmap
 7. [Lỗi thường gặp](#7-lỗi-thường-gặp)
 8. [Tổng hợp cú pháp](#8-tổng-hợp-cú-pháp)
 9. [Tóm tắt nhanh](#9-tóm-tắt-nhanh)
-10. [Câu hỏi ôn tập](#10-câu-hỏi-ôn-tập)
+10. [Bài tập thực hành](#10-bài-tập-thực-hành)
+11. [Câu hỏi ôn tập](#11-câu-hỏi-ôn-tập)
 
 ---
 
@@ -104,6 +110,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 2.8, 2.9, 3.7, 3.8, 4.5, 6 | Bài toán thực tế |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#10-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -1663,7 +1671,189 @@ LIMIT 3 OFFSET 0;                      -- 7. cắt bớt
 
 ---
 
-## 10. Câu hỏi ôn tập
+## 10. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+>
+> Các ví dụ trong bài đã thêm và sửa dữ liệu, nên hãy chạy lại script ở [mục 1](#1-chuẩn-bị-dữ-liệu) trước khi làm để kết quả giống lời giải.
+
+### 10.1. Dễ: Câu nào chạy được?
+
+Không chạy, hãy cho biết câu nào lỗi và sửa lại:
+
+```sql
+SELECT department, employee_name, COUNT(*) FROM employees GROUP BY department;   -- câu 1
+SELECT department, COUNT(*) FROM employees WHERE COUNT(*) > 5 GROUP BY department; -- câu 2
+SELECT department, AVG(salary) AS avg_salary FROM employees GROUP BY department ORDER BY avg_salary; -- câu 3
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Mỗi phòng chỉ còn một dòng, vậy `employee_name` lấy tên ai? `WHERE` chạy trước hay sau khi gom nhóm?
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+- **Câu 1 lỗi 1055.** Một phòng có nhiều người, MySQL không biết in tên nào. Bỏ `employee_name`, hoặc dùng `MIN(employee_name)`, hoặc gom thêm theo tên.
+- **Câu 2 lỗi 1111.** `WHERE` chạy khi chưa có nhóm nào để đếm. Phải viết `HAVING COUNT(*) > 5`.
+- **Câu 3 chạy được.** `ORDER BY` chạy sau `SELECT` nên nhìn thấy tên `avg_salary`.
+
+```sql
+SELECT department, COUNT(*) AS members
+FROM employees
+GROUP BY department
+HAVING COUNT(*) > 5;
+```
+
+**Kết quả:**
+
+```text
++------------+---------+
+| department | members |
++------------+---------+
+| IT         |       8 |
+| Sales      |      10 |
+| Operations |       9 |
+| Marketing  |       7 |
++------------+---------+
+4 rows in set
+```
+
+</details>
+
+### 10.2. Vừa: Báo cáo bán hàng
+
+Từ `customers` và `orders`, viết:
+
+1. Ba đơn hàng có số tiền lớn nhất.
+2. Tổng tiền của từng **năm**, năm mới nhất ở trên.
+3. Mỗi quốc gia có bao nhiêu khách, chỉ lấy nước có từ 2 khách, nhiều nhất ở trên, bằng nhau thì xếp theo tên nước.
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Câu 2 gom theo `YEAR(order_date)`. Câu 3 cần `HAVING` và hai tiêu chí trong `ORDER BY`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```sql
+SELECT order_id, amount FROM orders ORDER BY amount DESC LIMIT 3;
+```
+
+**Kết quả:**
+
+```text
++----------+--------+
+| order_id | amount |
++----------+--------+
+|        2 |   1200 |
+|        6 |    950 |
+|        4 |    800 |
++----------+--------+
+3 rows in set
+```
+
+```sql
+SELECT YEAR(order_date) AS order_year, SUM(amount) AS revenue
+FROM orders
+GROUP BY YEAR(order_date)
+ORDER BY order_year DESC;
+```
+
+**Kết quả:**
+
+```text
++------------+---------+
+| order_year | revenue |
++------------+---------+
+|       2025 |    1500 |
+|       2024 |    2900 |
+|       2023 |     750 |
++------------+---------+
+3 rows in set
+```
+
+```sql
+SELECT country, COUNT(*) AS customers
+FROM customers
+GROUP BY country
+HAVING COUNT(*) >= 2
+ORDER BY customers DESC, country;
+```
+
+**Kết quả:**
+
+```text
++---------+-----------+
+| country | customers |
++---------+-----------+
+| Germany |         2 |
+| UK      |         2 |
+| Vietnam |         2 |
++---------+-----------+
+3 rows in set
+```
+
+Ở câu 3, ba nước cùng có 2 khách. Không có tiêu chí thứ hai thì thứ tự của chúng không được đảm bảo, hôm nay thế này, mai có thể thế khác.
+
+</details>
+
+### 10.3. Khó: Phòng nào trả lương chênh lệch nhất?
+
+Với mỗi phòng ban (bỏ người chưa có phòng), tính: số người, số người **có lương**, lương thấp nhất, cao nhất, và mức chênh lệch. Chỉ lấy phòng chênh lệch từ 4.000 trở lên, xếp từ lớn tới nhỏ.
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Lọc `department IS NOT NULL` ở `WHERE` (lọc từng dòng), lọc mức chênh lệch ở `HAVING` (lọc nhóm). `COUNT(*)` và `COUNT(salary)` khác nhau ở những dòng `NULL`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```sql
+SELECT department,
+       COUNT(*) AS members,
+       COUNT(salary) AS paid,
+       MIN(salary) AS lowest,
+       MAX(salary) AS highest,
+       MAX(salary) - MIN(salary) AS gap
+FROM employees
+WHERE department IS NOT NULL
+GROUP BY department
+HAVING gap >= 4000
+ORDER BY gap DESC;
+```
+
+**Kết quả:**
+
+```text
++------------+---------+------+--------+---------+------+
+| department | members | paid | lowest | highest | gap  |
++------------+---------+------+--------+---------+------+
+| IT         |       8 |    8 |   2500 |    9000 | 6500 |
+| Sales      |      10 |   10 |   2900 |    7500 | 4600 |
+| Marketing  |       7 |    7 |   2700 |    7000 | 4300 |
+| HR         |       4 |    3 |   2800 |    7000 | 4200 |
++------------+---------+------+--------+---------+------+
+4 rows in set
+```
+
+Phòng HR có 4 người nhưng chỉ 3 người có lương: Nina đang là `NULL`. Báo cáo mà chỉ ghi `COUNT(*)` rồi nói "lương trung bình của 4 người" là sai. MySQL cho dùng bí danh `gap` trong `HAVING`, nhưng SQL Server và Oracle thì không, ở đó phải viết lại `MAX(salary) - MIN(salary)`.
+
+</details>
+
+---
+
+## 11. Câu hỏi ôn tập
 
 > Tự trả lời trước rồi bấm vào từng câu để xem đáp án.
 

@@ -79,7 +79,8 @@ mindmap
 13. [Khi nào nên và không nên nạp chồng?](#13-khi-nào-nên-và-không-nên-nạp-chồng)
 14. [Lỗi thường gặp](#14-lỗi-thường-gặp)
 15. [Tóm tắt nhanh](#15-tóm-tắt-nhanh)
-16. [Câu hỏi ôn tập](#16-câu-hỏi-ôn-tập)
+16. [Bài tập thực hành](#16-bài-tập-thực-hành)
+17. [Câu hỏi ôn tập](#17-câu-hỏi-ôn-tập)
 
 ---
 
@@ -122,6 +123,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 3.3, 8.3, 8.4, 10, 11, 13 | Câu đố và cách thiết kế |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#16-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -295,6 +298,8 @@ Main.java:4: error: cannot declare both sum(int...) and sum(int[]) in Main
     static void sum(int... numbers) { }
                 ^
 ```
+
+**Cách sửa:** đặt tên khác nhau cho hai phương thức, ví dụ `printNames(List<String>)` và `printNumbers(List<Integer>)`. Với trường hợp thứ hai, chỉ cần giữ bản `int...`, vì nó nhận được cả một mảng có sẵn lẫn các số viết rời.
 
 ---
 
@@ -565,6 +570,8 @@ Main.java:9: error: reference to print is ambiguous
         ^
   both method print(String) in Main and method print(Integer) in Main match
 ```
+
+**Cách sửa:** nói rõ kiểu bằng ép kiểu, `print((String) null)`. Thông báo `reference to print is ambiguous` nghĩa là "lời gọi này mập mờ, tôi không biết chọn bản nào".
 
 ### 5.3. Nhiều tham số, mỗi bản hơn một chỗ
 
@@ -867,6 +874,8 @@ Khi một lời gọi dính cả hai, trình tự luôn là: trình biên dịch
 
 Constructor cũng nạp chồng được, và đây là nơi bạn dùng nó nhiều nhất. Các constructor gọi nhau bằng `this(...)`, xem [bài 1, mục 5.3](./01-class-and-object.md#53-nạp-chồng-constructor-và-this).
 
+![new Temperature(100) không rõ độ C hay độ F, còn ofCelsius và ofFahrenheit thì tên nói rõ đơn vị](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/05-static-factory.png)
+
 Hạn chế của constructor là **tên bị cố định** theo tên lớp, nên có lúc không nạp chồng nổi. Muốn tạo nhiệt độ từ độ C hoặc từ độ F, cả hai đều là một số `double`, trùng chữ ký. Cách giải là **static factory method**, đặt được tên rõ ràng:
 
 ```java
@@ -970,6 +979,8 @@ public class Main {
 Started by JVM
 Called with 5
 ```
+
+**Đọc kết quả:** Java chỉ tự gọi `main(String[] args)`. Bản `main(int times)` là một phương thức bình thường trùng tên, chạy được vì ta gọi `main(5)`. Trong dự án thật thì đừng đặt trùng như vậy, người đọc sẽ bối rối. Đây chủ yếu là câu đố khi phỏng vấn.
 
 ### 8.4. Nạp chồng giữa lớp cha và lớp con
 
@@ -1591,7 +1602,181 @@ Error: Quantity must be positive
 
 ---
 
-## 16. Câu hỏi ôn tập
+## 16. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+
+### 16.1. Dễ: Chọn đúng bản nào?
+
+Với mỗi lời gọi, viết ra bản được chọn trước khi mở lời giải.
+
+```java
+public class Main {
+    static void show(int x)    { System.out.println("int"); }
+    static void show(long x)   { System.out.println("long"); }
+    static void show(double x) { System.out.println("double"); }
+    static void show(Object x) { System.out.println("Object"); }
+
+    public static void main(String[] args) {
+        byte b = 1;
+        show(b);
+        show(5L);
+        show(3.0f);
+        show('A');
+        show("A");
+        show(Integer.valueOf(5));
+    }
+}
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Không có bản khớp hẳn thì Java thử **nới rộng** kiểu số trước (`byte` lên `int`, `float` lên `double`, `char` lên `int`). Chỉ khi không nới được mới tính tới chuyện đóng hộp hay mở hộp. Với dòng cuối, `Integer` **là một** `Object`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+**Kết quả:**
+
+```text
+int
+long
+double
+int
+Object
+Object
+```
+
+Hai dòng dễ sai: `'A'` chọn `int`, vì `char` nới được lên `int`. Còn `Integer` chọn `Object`, vì đi lên lớp cha là nới rộng (vòng 1), còn mở hộp thành `int` thuộc vòng 2 ([mục 3](#3-trình-biên-dịch-chọn-bản-nào)).
+
+</details>
+
+### 16.2. Vừa: Hàm join nhiều cách gọi
+
+Viết các bản nạp chồng của `join` để cả ba lời gọi sau đều chạy, và phần ghép chuỗi chỉ được viết **một lần**:
+
+```java
+join("a", "b", "c")                     // nối bằng dấu phẩy
+join(List.of("x", "y"))                 // nhận một danh sách
+joinWith(" - ", List.of("x", "y"))      // tự chọn dấu nối
+```
+
+**Kết quả cần in ra:**
+
+```text
+a, b, c
+x, y
+x - y
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Viết bản đầy đủ nhất trước: `joinWith(String separator, List<String> items)`. Hai bản `join` chỉ là lời gọi về bản đó. Bản đầu tiên dùng `String...`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.List;
+
+public class Main {
+    static String joinWith(String separator, List<String> items) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < items.size(); i++) {
+            if (i > 0) {
+                sb.append(separator);
+            }
+            sb.append(items.get(i));
+        }
+        return sb.toString();
+    }
+
+    static String join(List<String> items) {
+        return joinWith(", ", items);
+    }
+
+    static String join(String... items) {
+        return join(List.of(items));
+    }
+
+    public static void main(String[] args) {
+        System.out.println(join("a", "b", "c"));
+        System.out.println(join(List.of("x", "y")));
+        System.out.println(joinWith(" - ", List.of("x", "y")));
+    }
+}
+```
+
+Vì sao bản tự chọn dấu nối mang tên khác? Nếu cũng tên `join(String separator, String... items)` thì `join("a", "b", "c")` khớp cả hai bản, và trình biên dịch báo *ambiguous*. Khi hai bản dễ lẫn nhau, đổi tên tốt hơn là cố nạp chồng.
+
+</details>
+
+### 16.3. Khó: Ghi đè hay nạp chồng quyết định?
+
+Hai cơ chế cùng xuất hiện trong một lời gọi. Viết ra ba dòng kết quả.
+
+```java
+class Animal { }
+
+class Cat extends Animal { }
+
+class Vet {
+    void treat(Animal a) { System.out.println("Vet treats an animal"); }
+    void treat(Cat c)    { System.out.println("Vet treats a cat"); }
+}
+
+class CatVet extends Vet {
+    @Override
+    void treat(Animal a) { System.out.println("CatVet treats an animal"); }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Vet vet = new CatVet();
+        Animal pet = new Cat();
+
+        vet.treat(pet);
+        vet.treat(new Cat());
+        vet.treat((Cat) pet);
+    }
+}
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Làm đúng hai bước. Bước 1, lúc biên dịch: chọn **chữ ký** dựa vào kiểu khai báo của tham số. Bước 2, lúc chạy: chọn **lớp** dựa vào đối tượng thật đứng trước dấu chấm.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+**Kết quả:**
+
+```text
+CatVet treats an animal
+Vet treats a cat
+Vet treats a cat
+```
+
+- Dòng 1: `pet` khai báo là `Animal`, nên chữ ký được chốt là `treat(Animal)`. Lúc chạy, `vet` thật là `CatVet`, lớp này có ghi đè `treat(Animal)`.
+- Dòng 2 và 3: tham số có kiểu `Cat`, chữ ký là `treat(Cat)`. `CatVet` không ghi đè bản này, nên bản của `Vet` chạy.
+
+Đối tượng `Cat` nằm trong biến `Animal` không được "nhận ra" khi chọn bản nạp chồng. Chỉ đối tượng **trước dấu chấm** mới được nhìn lúc chạy.
+
+</details>
+
+---
+
+## 17. Câu hỏi ôn tập
 
 > Tự trả lời trước rồi bấm vào từng câu để xem đáp án.
 

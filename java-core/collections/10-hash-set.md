@@ -72,7 +72,8 @@ mindmap
 12. [Ví dụ tổng hợp: kiểm tra chính tả](#12-ví-dụ-tổng-hợp-kiểm-tra-chính-tả)
 13. [Lỗi thường gặp](#13-lỗi-thường-gặp)
 14. [Tóm tắt nhanh](#14-tóm-tắt-nhanh)
-15. [Câu hỏi ôn tập](#15-câu-hỏi-ôn-tập)
+15. [Bài tập thực hành](#15-bài-tập-thực-hành)
+16. [Câu hỏi ôn tập](#16-câu-hỏi-ôn-tập)
 
 ---
 
@@ -116,6 +117,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 10, 11 | Trả lời câu hỏi sâu và câu đố |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#15-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -929,7 +932,172 @@ braed -> [bread]
 
 ---
 
-## 15. Câu hỏi ôn tập
+## 15. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+
+### 15.1. Dễ: Tính ngăn bằng tay
+
+Bảng có 16 ngăn. Mã băm của `Integer` là chính số đó, và với số nhỏ thì bước trộn bit không làm thay đổi gì. Các số 5, 21, 16, 37 vào ngăn nào? Những số nào va chạm? Viết chương trình kiểm tra lại.
+
+**Kết quả cần in ra:**
+
+```text
+5 -> 5 (32 buckets: 5)
+21 -> 5 (32 buckets: 21)
+16 -> 0 (32 buckets: 16)
+37 -> 5 (32 buckets: 5)
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Số ngăn là `hash & 15`, với số không âm thì giống hệt `hash % 16`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+public class Main {
+    static int bucket(Object key, int buckets) {
+        int h = key.hashCode();
+        h = h ^ (h >>> 16);
+        return h & (buckets - 1);
+    }
+
+    public static void main(String[] args) {
+        for (int x : new int[] {5, 21, 16, 37}) {
+            System.out.println(x + " -> " + bucket(x, 16) + " (32 buckets: " + bucket(x, 32) + ")");
+        }
+    }
+}
+```
+
+5, 21 và 37 cùng vào ngăn 5. Khi bảng lớn lên 32 ngăn, số 21 tách ra ngăn 21, đúng bằng ngăn cũ cộng 16. Còn 5 và 37 vẫn ở lại ngăn 5. Đó là lý do lớn lên giúp giảm va chạm.
+
+</details>
+
+### 15.2. Vừa: Hai mảng có phần tử chung không?
+
+Viết `common(int[] a, int[] b)` trả về các số có mặt ở **cả hai** mảng, mỗi số một lần, theo thứ tự xuất hiện trong `b`. Tốc độ phải là `O(n + m)`.
+
+**Kết quả cần in ra** cho `{4, 9, 5, 9}` và `{9, 4, 9, 8, 4}`:
+
+```text
+[9, 4]
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Bỏ mảng `a` vào `HashSet`. Duyệt `b`: số nào **xóa được** khỏi tập hợp thì là số chung. Xóa luôn giúp mỗi số chỉ được tính một lần.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+public class Main {
+    static List<Integer> common(int[] a, int[] b) {
+        Set<Integer> left = new HashSet<>();
+        for (int x : a) {
+            left.add(x);
+        }
+        List<Integer> result = new ArrayList<>();
+        for (int x : b) {
+            if (left.remove(x)) {
+                result.add(x);
+            }
+        }
+        return result;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(common(new int[] {4, 9, 5, 9}, new int[] {9, 4, 9, 8, 4}));
+    }
+}
+```
+
+So từng cặp bằng hai vòng lặp lồng nhau thì hai mảng 100.000 phần tử cần tới 10 tỉ lần so. Cách này chỉ cần khoảng 200.000 lượt tra.
+
+Vì sao `left.remove(x)` xóa theo **giá trị**, trong khi `List.remove(int)` lại xóa theo vị trí? Vì `Set` không có vị trí, nên chỉ có một bản `remove(Object)`.
+
+</details>
+
+### 15.3. Khó: Robot có đi vòng tròn không?
+
+Robot đứng ở (0, 0), nhận lệnh `U`, `D`, `L`, `R` (lên, xuống, trái, phải). Tìm **ô đầu tiên** robot bước vào lần thứ hai. Không có thì in `null`.
+
+**Kết quả cần in ra** cho `RRULD`, `RULD` và `RRR`:
+
+```text
+Cell[x=1, y=0]
+Cell[x=0, y=0]
+null
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Mỗi ô là một `record Cell(int x, int y)`, dùng được ngay làm phần tử của `HashSet`. Nhớ bỏ ô xuất phát vào trước khi đi.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.HashSet;
+import java.util.Set;
+
+record Cell(int x, int y) {
+}
+
+public class Main {
+    static Cell firstRevisited(String moves) {
+        Cell current = new Cell(0, 0);
+        Set<Cell> visited = new HashSet<>();
+        visited.add(current);
+
+        for (char move : moves.toCharArray()) {
+            current = switch (move) {
+                case 'U' -> new Cell(current.x(), current.y() + 1);
+                case 'D' -> new Cell(current.x(), current.y() - 1);
+                case 'L' -> new Cell(current.x() - 1, current.y());
+                case 'R' -> new Cell(current.x() + 1, current.y());
+                default -> throw new IllegalArgumentException("Unknown move: " + move);
+            };
+            if (!visited.add(current)) {
+                return current;
+            }
+        }
+        return null;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(firstRevisited("RRULD"));
+        System.out.println(firstRevisited("RULD"));
+        System.out.println(firstRevisited("RRR"));
+    }
+}
+```
+
+Dùng lớp thường thay cho `record` mà quên `equals` và `hashCode` thì robot không bao giờ nhận ra ô cũ, và cả ba dòng đều in `null`.
+
+</details>
+
+---
+
+## 16. Câu hỏi ôn tập
 
 ### Cơ bản
 

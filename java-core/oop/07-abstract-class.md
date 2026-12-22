@@ -76,7 +76,8 @@ mindmap
 12. [Ví dụ tổng hợp: tài khoản ngân hàng](#12-ví-dụ-tổng-hợp-tài-khoản-ngân-hàng)
 13. [Lỗi thường gặp](#13-lỗi-thường-gặp)
 14. [Tóm tắt nhanh](#14-tóm-tắt-nhanh)
-15. [Câu hỏi ôn tập](#15-câu-hỏi-ôn-tập)
+15. [Bài tập thực hành](#15-bài-tập-thực-hành)
+16. [Câu hỏi ôn tập](#16-câu-hỏi-ôn-tập)
 
 ---
 
@@ -118,6 +119,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 4.3, 4.4, 5.3, 8, 9, 10, 11 | Câu hỏi so sánh và câu đố |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#15-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -411,6 +414,8 @@ Nói gọn: abstract class có **mọi thứ** của lớp thường, cộng th�
 
 ### 4.1. Quy tắc
 
+![Ba cách viết phương thức draw: abstract không có phần thân, phần thân rỗng, và thiếu cả hai gây lỗi biên dịch](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/07-abstract-vs-empty.png)
+
 Phương thức trừu tượng chỉ có phần khai báo, kết thúc bằng dấu `;`, **không có cặp ngoặc nhọn**:
 
 ```java
@@ -608,6 +613,8 @@ Main.java:6: error: Product is not abstract and does not override abstract metho
 class Product extends Entity {
 ^
 ```
+
+**Cách sửa:** viết `toString()` trong `Product`, ví dụ `return name;`. Từ giờ ai tạo lớp con của `Entity` mà quên viết `toString()` đều bị trình biên dịch nhắc, thay vì để tới lúc chạy mới thấy in ra một chuỗi vô nghĩa kiểu `Product@1b6d3586`.
 
 ---
 
@@ -1422,7 +1429,228 @@ CreditAccount CRD-1: -306000
 
 ---
 
-## 15. Câu hỏi ôn tập
+## 15. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+
+### 15.1. Dễ: Đúng hay sai?
+
+Trả lời đúng hoặc sai, kèm một câu lý do:
+
+1. Lớp trừu tượng có thể không có phương thức trừu tượng nào.
+2. Lớp trừu tượng không có constructor, vì không `new` được.
+3. Lớp con của lớp trừu tượng bắt buộc phải viết hết các phương thức trừu tượng.
+4. Khai báo được biến có kiểu là lớp trừu tượng.
+5. `abstract` đi cùng `private` được.
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Hỏi "ai sẽ gọi constructor của cha?" cho câu 2, và "nếu lớp con cũng là abstract thì sao?" cho câu 3.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+1. **Đúng.** Khi chỉ muốn cấm `new` trực tiếp, vẫn đánh dấu lớp là `abstract` được.
+2. **Sai.** Có, và constructor của lớp con gọi nó qua `super(...)`.
+3. **Sai một phần.** Chỉ lớp con **không trừu tượng** mới bắt buộc. Lớp con cũng là `abstract` thì được để lại cho đời sau.
+4. **Đúng.** `Shape s = new Circle(1);` là cách dùng thường gặp nhất.
+5. **Sai.** `private` thì lớp con không thấy, vậy ai viết phần thân?
+
+</details>
+
+### 15.2. Vừa: Đồ uống pha theo khuôn
+
+Trà và cà phê pha theo cùng bốn bước: đun nước, pha, rót ra ly, thêm nếm. Bước 1 và 3 giống nhau, bước 2 và 4 khác nhau. Viết lớp trừu tượng `Drink` giữ đúng thứ tự bốn bước, không cho lớp con đổi thứ tự. Cà phê đen thì không thêm nếm gì.
+
+**Kết quả cần in ra:**
+
+```text
+Boil water
+Steep the tea
+Pour into cup
+Add lemon
+---
+Boil water
+Drip coffee through filter
+Pour into cup
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+`prepare()` là phương thức `final` gọi bốn bước. `brew()` là `abstract` vì ai cũng phải có. `addExtras()` thì có người cần, có người không, nên cho phần thân rỗng để ai cần mới ghi đè.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+abstract class Drink {
+    final void prepare() {
+        System.out.println("Boil water");
+        brew();
+        System.out.println("Pour into cup");
+        addExtras();
+    }
+
+    protected abstract void brew();      // bắt buộc: mỗi loại pha một kiểu
+
+    protected void addExtras() {         // tùy chọn: mặc định không thêm gì
+    }
+}
+
+class Tea extends Drink {
+    @Override
+    protected void brew() {
+        System.out.println("Steep the tea");
+    }
+
+    @Override
+    protected void addExtras() {
+        System.out.println("Add lemon");
+    }
+}
+
+class BlackCoffee extends Drink {
+    @Override
+    protected void brew() {
+        System.out.println("Drip coffee through filter");
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        new Tea().prepare();
+        System.out.println("---");
+        new BlackCoffee().prepare();
+    }
+}
+```
+
+Đây là mẫu **Template Method**. Phân biệt hai loại chỗ trống: `abstract` là câu hỏi bắt buộc trả lời, còn phương thức rỗng (gọi là *hook*) là câu hỏi được phép bỏ qua.
+
+</details>
+
+### 15.3. Khó: Nhân vật trong game
+
+Mọi nhân vật có tên, máu, và mất máu theo cùng một quy tắc (không xuống dưới 0). Mỗi loại đánh một kiểu:
+
+- Chiến binh (`Warrior`) gây 30 sát thương.
+- Pháp sư (`Mage`) gây 50, nhưng mỗi lần tốn 40 năng lượng, ban đầu có 60. Hết năng lượng thì gây 5.
+
+Viết lớp trừu tượng `Fighter` và hai lớp con. Cho hai bên đánh lần lượt, chiến binh đánh trước, tới khi có người hết máu.
+
+**Kết quả cần in ra** với chiến binh 100 máu và pháp sư 70 máu:
+
+```text
+Knight hits Wizard for 30, 40 left
+Wizard hits Knight for 50, 50 left
+Knight hits Wizard for 30, 10 left
+Wizard hits Knight for 5, 45 left
+Knight hits Wizard for 30, 0 left
+Knight wins
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Phần chung (`name`, `health`, `takeDamage`, `isAlive`) nằm ở lớp cha. Phần khác nhau là `protected abstract int damage()`. Phương thức `attack(target)` ở lớp cha gọi `damage()` rồi gọi `target.takeDamage(...)`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+abstract class Fighter {
+    private final String name;
+    private int health;
+
+    protected Fighter(String name, int health) {
+        this.name = name;
+        this.health = health;
+    }
+
+    protected abstract int damage();
+
+    final void attack(Fighter target) {
+        int amount = damage();
+        target.takeDamage(amount);
+        System.out.println(name + " hits " + target.name + " for " + amount + ", " + target.health + " left");
+    }
+
+    private void takeDamage(int amount) {
+        health = Math.max(0, health - amount);
+    }
+
+    boolean isAlive() {
+        return health > 0;
+    }
+
+    String getName() {
+        return name;
+    }
+}
+
+class Warrior extends Fighter {
+    Warrior(String name, int health) {
+        super(name, health);
+    }
+
+    @Override
+    protected int damage() {
+        return 30;
+    }
+}
+
+class Mage extends Fighter {
+    private int mana = 60;
+
+    Mage(String name, int health) {
+        super(name, health);
+    }
+
+    @Override
+    protected int damage() {
+        if (mana < 40) {
+            return 5;
+        }
+        mana -= 40;
+        return 50;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Fighter attacker = new Warrior("Knight", 100);
+        Fighter defender = new Mage("Wizard", 70);
+
+        while (true) {
+            attacker.attack(defender);
+            if (!defender.isAlive()) {
+                break;
+            }
+            Fighter temp = attacker;      // đổi lượt
+            attacker = defender;
+            defender = temp;
+        }
+        System.out.println(attacker.getName() + " wins");
+    }
+}
+```
+
+`takeDamage` là `private` mà `attack` vẫn gọi được trên `target`, vì `private` giới hạn theo **lớp**, không theo đối tượng ([bài 2, mục 3.4](./02-encapsulation.md#34-private-giới-hạn-theo-lớp-không-theo-đối-tượng)). Nhờ vậy lớp con không thể tự ý trừ máu ai: mọi đòn đánh phải đi qua `attack`.
+
+</details>
+
+---
+
+## 16. Câu hỏi ôn tập
 
 > Tự trả lời trước rồi bấm vào từng câu để xem đáp án.
 

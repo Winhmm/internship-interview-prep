@@ -81,7 +81,8 @@ mindmap
 14. [Lợi ích và cái giá](#14-lợi-ích-và-cái-giá)
 15. [Lỗi thường gặp](#15-lỗi-thường-gặp)
 16. [Tóm tắt nhanh](#16-tóm-tắt-nhanh)
-17. [Câu hỏi ôn tập](#17-câu-hỏi-ôn-tập)
+17. [Bài tập thực hành](#17-bài-tập-thực-hành)
+18. [Câu hỏi ôn tập](#18-câu-hỏi-ôn-tập)
 
 ---
 
@@ -124,6 +125,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 7, 8.2, 8.3, 11, 12 | So sánh với `switch`, generics, câu đố |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#17-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -377,6 +380,8 @@ DroneDelivery: 100.0, 0 day(s)
 
 ### 3.1. Hai câu hỏi
 
+![Biến Shape s trỏ tới Circle: trình biên dịch nhìn Shape để biết được gọi gì, JVM nhìn Circle để chọn bản chạy](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/06-two-questions.png)
+
 Với `Shape s = new Circle();`, luôn tách ra hai câu hỏi (chi tiết ở [bài 4, mục 2](./04-method-overriding.md#2-jvm-chọn-phương-thức-như-thế-nào)):
 
 | Câu hỏi | Ai trả lời | Dựa vào |
@@ -523,6 +528,8 @@ Pay 1000.0
 Pay 1500.0
 ```
 
+**Đọc code:** `pay` được viết **một lần** với tham số kiểu `Employee`. Đưa `Manager` vào vẫn được, vì quản lý *cũng là* một nhân viên. Lúc chạy, `e.salary()` gọi đúng bản của đối tượng thật: nhân viên 1000, quản lý 1000 + 500. Mai kia có thêm lớp `Intern`, `pay` không phải sửa chữ nào.
+
 ### 4.2. Kiểu trả về
 
 Phương thức khai báo trả về kiểu chung, còn bên trong tự quyết định tạo lớp nào. Nơi gọi không cần biết tên lớp cụ thể. Mẫu này gọi là **factory method**:
@@ -633,6 +640,8 @@ public class Main {
 Bird flaps its wings
 Airplane starts its engines
 ```
+
+**Đọc code:** danh sách `flyers` chứa một con chim và một chiếc máy bay, hai thứ chẳng họ hàng gì. Chúng đứng chung được vì cùng hứa "tôi biết `fly()`". Vòng lặp chỉ dựa vào lời hứa đó, mỗi đối tượng bay theo cách của mình.
 
 ### 5.2. Một đối tượng, nhiều vai trò
 
@@ -834,6 +843,8 @@ Main.java:10: error: this case label is dominated by a preceding case label
             case Dog d -> "dog";
                  ^
 ```
+
+**Cách sửa:** đưa `case Dog d` lên trước `case Animal x`. Mọi con chó đều là động vật, nên nếu nhánh `Animal` đứng trước thì nhánh `Dog` không bao giờ được chạy tới, và Java báo ngay cho bạn biết.
 
 ### 6.3. Kết hợp với sealed
 
@@ -1163,6 +1174,8 @@ class OrderService {
 }
 ```
 
+**Khác nhau ở đâu?** Bản trên tự `new GmailSender()`, nên muốn đổi sang SMS hay chạy thử mà không gửi thật thì phải **mở lớp ra sửa**. Bản dưới nhận từ constructor, nên ai tạo `OrderService` thì người đó quyết định: `new OrderService(new GmailSender())` hay `new OrderService(new FakeSender())`.
+
 ### 10.2. Lợi ích rõ nhất: viết test
 
 Khi test, ta không muốn gửi email thật. Nhờ đa hình, chỉ cần đưa vào một bản **giả**:
@@ -1216,6 +1229,8 @@ public class Main {
 [an@example.com: Order confirmed]
 TEST PASSED
 ```
+
+**Đọc code:** `OrderService` không hề biết mình đang cầm bản giả, nó chỉ gọi `send` như thường. Bản giả thay vì gửi email thì ghi vào danh sách `sent`. Test chỉ cần mở danh sách đó ra xem: có đúng một thư, đúng người nhận, đúng nội dung. Không cần mạng, không cần tài khoản email, chạy xong trong tích tắc.
 
 ### 10.3. Liên hệ với Spring
 
@@ -1712,6 +1727,8 @@ Card *4417: OK, paid 51000 (CARD-4417)
 E-Wallet: OK, paid 50000 (WALLET)
 ```
 
+![Checkout gọi pay qua interface PaymentMethod, bốn lần thanh toán cho ra ba kết quả OK và một kết quả FAILED](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/06-checkout.png)
+
 **Các kỹ thuật được dùng:**
 
 | Kỹ thuật | Ở đâu | Mục |
@@ -1786,7 +1803,248 @@ Về tốc độ thì không phải lo: JVM dùng [bảng phương thức](./04-
 
 ---
 
-## 17. Câu hỏi ôn tập
+## 17. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+
+### 17.1. Dễ: Đoán kết quả: cái gì đa hình, cái gì không?
+
+```java
+class Phone {
+    String brand = "generic";
+
+    String ring() {
+        return "ring";
+    }
+
+    static String kind() {
+        return "phone";
+    }
+
+    void call() {
+        System.out.println(brand + " " + ring());
+    }
+}
+
+class SmartPhone extends Phone {
+    String brand = "smart";
+
+    @Override
+    String ring() {
+        return "music";
+    }
+
+    static String kind() {
+        return "smartphone";
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Phone p = new SmartPhone();
+        p.call();
+        System.out.println(p.brand);
+        System.out.println(((SmartPhone) p).brand);
+    }
+}
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Chỉ phương thức thường mới đa hình. `call()` được viết trong lớp `Phone`, nên chữ `brand` trong đó là `brand` của ai?
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+**Kết quả:**
+
+```text
+generic music
+generic
+smart
+```
+
+`ring()` đa hình nên ra `music`. Còn `brand` là thuộc tính: chọn theo **kiểu khai báo** ở nơi viết code. Ép kiểu thành `SmartPhone` thì mới nhìn thấy `brand` thứ hai. Phương thức `static kind()` cũng không đa hình, nên hãy luôn gọi bằng tên lớp: `Phone.kind()`.
+
+</details>
+
+### 17.2. Vừa: Xóa chuỗi if
+
+Đoạn code này tính phí giao hàng. Mỗi lần thêm hãng vận chuyển lại phải sửa hàm. Viết lại bằng đa hình, để thêm hãng mới chỉ cần thêm một lớp.
+
+```java
+static int fee(String type, int km) {
+    if (type.equals("bike")) {
+        return 10 + km * 2;
+    } else if (type.equals("truck")) {
+        return 50 + km;
+    } else {
+        return 0;               // tự đến lấy
+    }
+}
+```
+
+**Kết quả cần in ra** với quãng đường 20 km:
+
+```text
+Bike: 50
+Truck: 70
+Pickup: 0
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Mỗi nhánh `if` thành một lớp cài đặt chung một interface `Shipping` có `name()` và `fee(int km)`. Nơi gọi chỉ còn một vòng lặp trên `List<Shipping>`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.List;
+
+interface Shipping {
+    String name();
+
+    int fee(int km);
+}
+
+class BikeShipping implements Shipping {
+    @Override
+    public String name() {
+        return "Bike";
+    }
+
+    @Override
+    public int fee(int km) {
+        return 10 + km * 2;
+    }
+}
+
+class TruckShipping implements Shipping {
+    @Override
+    public String name() {
+        return "Truck";
+    }
+
+    @Override
+    public int fee(int km) {
+        return 50 + km;
+    }
+}
+
+class StorePickup implements Shipping {
+    @Override
+    public String name() {
+        return "Pickup";
+    }
+
+    @Override
+    public int fee(int km) {
+        return 0;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        for (Shipping s : List.of(new BikeShipping(), new TruckShipping(), new StorePickup())) {
+            System.out.println(s.name() + ": " + s.fee(20));
+        }
+    }
+}
+```
+
+Bản mới dài hơn, đổi lại có hai lợi ích. Gõ nhầm `"bkie"` ở bản cũ thì phí thành 0 mà không ai báo, ở bản mới thì không biên dịch được. Và người thêm hãng thứ tư không phải mở lại code của ba hãng cũ.
+
+</details>
+
+### 17.3. Khó: Máy tính biểu thức
+
+Biểu diễn biểu thức `(2 + 3) * 4` bằng các đối tượng lồng nhau. Mỗi đối tượng biết tự tính giá trị (`eval`) và tự in ra (`toString`).
+
+```java
+Expr e = new Multiply(new Add(new Num(2), new Num(3)), new Num(4));
+System.out.println(e + " = " + e.eval());
+```
+
+**Kết quả cần in ra:**
+
+```text
+((2 + 3) * 4) = 20
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+`Num` trả về con số nó giữ. `Add` không cần biết hai vế là số hay là biểu thức khác, chỉ cần gọi `left.eval() + right.eval()`. Dùng `record` cho gọn.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+interface Expr {
+    int eval();
+}
+
+record Num(int value) implements Expr {
+    @Override
+    public int eval() {
+        return value;
+    }
+
+    @Override
+    public String toString() {
+        return String.valueOf(value);
+    }
+}
+
+record Add(Expr left, Expr right) implements Expr {
+    @Override
+    public int eval() {
+        return left.eval() + right.eval();
+    }
+
+    @Override
+    public String toString() {
+        return "(" + left + " + " + right + ")";
+    }
+}
+
+record Multiply(Expr left, Expr right) implements Expr {
+    @Override
+    public int eval() {
+        return left.eval() * right.eval();
+    }
+
+    @Override
+    public String toString() {
+        return "(" + left + " * " + right + ")";
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Expr e = new Multiply(new Add(new Num(2), new Num(3)), new Num(4));
+        System.out.println(e + " = " + e.eval());
+    }
+}
+```
+
+Không có câu `if` nào, nhưng tính được biểu thức lồng sâu bao nhiêu tầng cũng được. Mỗi nút chỉ lo việc của mình rồi nhờ hai nút con. Trình biên dịch và máy tính bỏ túi thật cũng dựa trên ý tưởng này. Tự làm thêm: viết `Subtract`, và để ý rằng ba lớp cũ không phải sửa.
+
+</details>
+
+---
+
+## 18. Câu hỏi ôn tập
 
 > Tự trả lời trước rồi bấm vào từng câu để xem đáp án.
 

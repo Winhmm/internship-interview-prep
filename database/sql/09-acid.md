@@ -69,7 +69,8 @@ mindmap
 11. [Ví dụ tổng hợp: bán vé xem phim](#11-ví-dụ-tổng-hợp-bán-vé-xem-phim)
 12. [Lỗi thường gặp](#12-lỗi-thường-gặp)
 13. [Tóm tắt nhanh](#13-tóm-tắt-nhanh)
-14. [Câu hỏi ôn tập](#14-câu-hỏi-ôn-tập)
+14. [Bài tập thực hành](#14-bài-tập-thực-hành)
+15. [Câu hỏi ôn tập](#15-câu-hỏi-ôn-tập)
 
 ---
 
@@ -115,6 +116,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 6.4, 8, 9 | Cái giá của ACID, BASE, CAP, outbox, saga |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#14-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -931,7 +934,204 @@ Cột giữa có **bốn** kết cục khác nhau, trong đó ba cái là sai. C
 
 ---
 
-## 14. Câu hỏi ôn tập
+## 14. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+>
+> Các ví dụ trong bài đã thêm và sửa dữ liệu, nên hãy chạy lại script ở [mục 1](#1-chuẩn-bị-dữ-liệu) trước khi làm để kết quả giống lời giải.
+
+### 14.1. Dễ: Tiền từ trên trời rơi xuống
+
+Chi có 200.000, Bình có 500.000, tổng cả ngân hàng là 1.700.000. Đoán tổng tiền sau khi chạy đoạn này:
+
+```sql
+START TRANSACTION;
+UPDATE accounts SET balance = balance + 700000 WHERE id = 2;   -- cộng cho Bình
+UPDATE accounts SET balance = balance - 700000 WHERE id = 3;   -- trừ của Chi
+COMMIT;
+SELECT SUM(balance) FROM accounts;
+```
+
+Đã dùng transaction rồi, sao vẫn sai? Chữ nào trong ACID bị vi phạm, và lỗi thuộc về ai?
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Số dư của Chi có xuống dưới 0 được không? Khi một câu bị lỗi, MySQL bỏ câu đó hay bỏ cả transaction?
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```sql
+CALL reset_data();
+START TRANSACTION;
+UPDATE accounts SET balance = balance + 700000 WHERE id = 2;
+-- → 1 row
+UPDATE accounts SET balance = balance - 700000 WHERE id = 3;
+-- → ERROR 3819: Check constraint 'chk_accounts_balance' is violated.
+COMMIT;
+SELECT SUM(balance) FROM accounts;
+-- → 2400000
+```
+
+Tổng là 2.400.000: ngân hàng vừa "in" thêm 700.000. Ràng buộc `CHECK` đã chặn đúng câu trừ tiền, nhưng `COMMIT` vẫn lưu câu cộng tiền.
+
+**Consistency** hỏng, và lỗi thuộc về **người viết code**: gặp lỗi mà không `ROLLBACK`. Cơ sở dữ liệu cho bạn công cụ để làm trọn vẹn hoặc bỏ hết, còn chọn cái nào là do bạn.
+
+</details>
+
+### 14.2. Vừa: Thủ tục chuyển tiền
+
+Viết `transfer(p_from, p_to, p_amount, OUT p_result)` trong `bank_demo`: trừ người gửi, cộng người nhận, ghi vào `transfers`. Kết quả là một trong ba: `ok`, `not enough money`, `error, nothing changed`. Thử với bốn tình huống: bình thường, thiếu tiền, người nhận không tồn tại, số tiền âm.
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Dựa theo khuôn `buy_ticket` ở [mục 11.1](#111-thủ-tục-mua-vé). Người nhận không tồn tại thì `UPDATE` báo 0 dòng chứ không lỗi, nhưng khóa ngoại của `transfers` sẽ chặn ở bước ghi. Số tiền âm thì sao: bảng `transfers` có `CHECK (amount > 0)`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```sql
+DROP PROCEDURE IF EXISTS transfer;
+DELIMITER //
+CREATE PROCEDURE transfer(IN p_from INT, IN p_to INT, IN p_amount BIGINT, OUT p_result VARCHAR(40))
+proc: BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        SET p_result = 'error, nothing changed';
+    END;
+
+    START TRANSACTION;
+
+    UPDATE accounts SET balance = balance - p_amount WHERE id = p_from AND balance >= p_amount;
+    IF ROW_COUNT() = 0 THEN
+        ROLLBACK;
+        SET p_result = 'not enough money';
+        LEAVE proc;
+    END IF;
+
+    UPDATE accounts SET balance = balance + p_amount WHERE id = p_to;
+    INSERT INTO transfers (from_id, to_id, amount) VALUES (p_from, p_to, p_amount);
+
+    COMMIT;
+    SET p_result = 'ok';
+END //
+DELIMITER ;
+```
+
+```sql
+CALL reset_data();
+CALL transfer(1, 2, 300000, @r);
+SELECT @r;
+-- → ok
+CALL transfer(3, 1, 999999, @r);
+SELECT @r;
+-- → not enough money
+CALL transfer(1, 99, 100000, @r);     -- không có tài khoản 99
+SELECT @r;
+-- → error, nothing changed
+CALL transfer(1, 2, -500000, @r);     -- chuyển số âm, tức là rút trộm của Bình
+SELECT @r;
+-- → error, nothing changed
+SELECT id, balance FROM accounts;
+-- → (1, 700000); (2, 800000); (3, 200000)
+SELECT SUM(balance) FROM accounts;
+-- → 1700000
+```
+
+Tình huống thứ ba và thứ tư đều đã trừ (hoặc cộng) tiền xong rồi mới lỗi ở bước ghi sổ, và `ROLLBACK` kéo mọi thứ về như cũ. Tổng vẫn là 1.700.000. Đây là cả bốn chữ phối hợp: ràng buộc phát hiện cái sai, transaction dọn sạch hậu quả.
+
+Bản này còn một điểm yếu: An chuyển cho Bình cùng lúc Bình chuyển cho An có thể gây **deadlock**. Cách tránh là luôn khóa tài khoản có mã nhỏ hơn trước ([bài 8, mục 11.3](./08-transactions.md#113-cách-tránh-khóa-theo-thứ-tự-cố-định)).
+
+</details>
+
+### 14.3. Khó: Bấm nút hai lần
+
+Mạng chậm, An bấm "Chuyển tiền" hai lần, ứng dụng gửi lên hai yêu cầu giống hệt nhau. Cả hai transaction đều trọn vẹn, đều đúng luật, và An mất tiền hai lần. ACID **không** chống được chuyện này.
+
+Hãy cho mỗi lần mở màn hình chuyển tiền một mã yêu cầu (`request_id`), và sửa để cùng một mã chỉ có tác dụng **một lần**, kể cả khi hai yêu cầu tới cùng lúc.
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Đừng `SELECT` xem mã đã có chưa rồi mới làm: hai yêu cầu cùng lúc đều thấy "chưa có". Hãy để ràng buộc `PRIMARY KEY` hoặc `UNIQUE` quyết định, và ghi mã **trong cùng transaction** với việc chuyển tiền.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```sql
+CREATE TABLE processed_requests (
+    request_id VARCHAR(36) PRIMARY KEY
+);
+
+DROP PROCEDURE IF EXISTS transfer_once;
+DELIMITER //
+CREATE PROCEDURE transfer_once(IN p_request VARCHAR(36), IN p_from INT, IN p_to INT, IN p_amount BIGINT, OUT p_result VARCHAR(40))
+proc: BEGIN
+    DECLARE EXIT HANDLER FOR 1062              -- mã này đã được xử lý
+    BEGIN
+        ROLLBACK;
+        SET p_result = 'already done';
+    END;
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        SET p_result = 'error, nothing changed';
+    END;
+
+    START TRANSACTION;
+
+    INSERT INTO processed_requests (request_id) VALUES (p_request);   -- giữ chỗ trước tiên
+
+    UPDATE accounts SET balance = balance - p_amount WHERE id = p_from AND balance >= p_amount;
+    IF ROW_COUNT() = 0 THEN
+        ROLLBACK;                              -- trả lại cả mã, để lần sau thử lại được
+        SET p_result = 'not enough money';
+        LEAVE proc;
+    END IF;
+
+    UPDATE accounts SET balance = balance + p_amount WHERE id = p_to;
+    INSERT INTO transfers (from_id, to_id, amount) VALUES (p_from, p_to, p_amount);
+
+    COMMIT;
+    SET p_result = 'ok';
+END //
+DELIMITER ;
+```
+
+```sql
+CALL reset_data();
+CALL transfer_once('req-001', 1, 2, 100000, @r);
+SELECT @r;
+-- → ok
+CALL transfer_once('req-001', 1, 2, 100000, @r);     -- bấm lần hai
+SELECT @r;
+-- → already done
+CALL transfer_once('req-002', 1, 2, 100000, @r);     -- một lần chuyển khác, thật sự muốn chuyển
+SELECT @r;
+-- → ok
+SELECT id, balance FROM accounts WHERE id IN (1, 2);
+-- → (1, 800000); (2, 700000)
+SELECT COUNT(*) FROM transfers;
+-- → 2
+```
+
+Hai yêu cầu cùng mã tới cùng lúc thì yêu cầu sau **chờ** ở câu `INSERT` đầu tiên, vì khóa chính đang được giữ chỗ. Yêu cầu trước `COMMIT` xong, yêu cầu sau nhận lỗi 1062 và trả lời `already done`. Tính chất "làm lại nhiều lần vẫn như một lần" này gọi là **idempotent**, và cổng thanh toán nào cũng phải có.
+
+</details>
+
+---
+
+## 15. Câu hỏi ôn tập
 
 > Tự trả lời trước rồi bấm vào từng câu để xem đáp án.
 

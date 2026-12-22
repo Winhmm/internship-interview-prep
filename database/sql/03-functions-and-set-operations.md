@@ -57,6 +57,11 @@ mindmap
 > [!NOTE]
 > Mọi câu lệnh và kết quả trong bài đã được chạy thật trên **MySQL 8.0.46**. Riêng `INTERSECT` và `EXCEPT` cần **MySQL 8.0.31 trở lên**, kiểm tra bằng `SELECT VERSION();`. Nếu câu truy vấn không có `ORDER BY`, thứ tự dòng trên máy bạn có thể khác nhưng tập các dòng thì giống.
 
+> [!NOTE]
+> **Kiến thức cần có trước:** [bài 1](./01-fundamentals.md) và [bài 2](./02-data-manipulation.md).
+>
+> **Cách làm theo:** chạy script dữ liệu ở [mục 1](#1-chuẩn-bị-dữ-liệu) **một lần** trước khi gõ các ví dụ. Khối lệnh nào có những tên chung chung như `table_name`, `column1`, `condition` thì đó là **khuôn mẫu cú pháp** để đọc, không phải để chạy.
+
 ---
 
 ## Mục lục
@@ -75,7 +80,8 @@ mindmap
 10. [Lỗi thường gặp](#10-lỗi-thường-gặp)
 11. [Tổng hợp cú pháp](#11-tổng-hợp-cú-pháp)
 12. [Tóm tắt nhanh](#12-tóm-tắt-nhanh)
-13. [Câu hỏi ôn tập](#13-câu-hỏi-ôn-tập)
+13. [Bài tập thực hành](#13-bài-tập-thực-hành)
+14. [Câu hỏi ôn tập](#14-câu-hỏi-ôn-tập)
 
 ---
 
@@ -117,6 +123,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 2.7, 3.8, 7, 8, 9 | `ANY`, `ALL`, `EXISTS` và bài toán "chỉ do S1 bán" |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#13-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -2634,7 +2642,177 @@ WHERE s1.supplier_id = 'S1'
 
 ---
 
-## 13. Câu hỏi ôn tập
+## 13. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+>
+> Các ví dụ trong bài đã thêm và sửa dữ liệu, nên hãy chạy lại script ở [mục 1](#1-chuẩn-bị-dữ-liệu) trước khi làm để kết quả giống lời giải.
+
+### 13.1. Dễ: Đoán kết quả của các hàm
+
+Viết ra giá trị của từng cột trước khi mở lời giải:
+
+```sql
+SELECT ROUND(2.567, 1) AS a,
+       FLOOR(-2.1) AS b,
+       LEFT('Database', 4) AS c,
+       CONCAT('Hi ', NULL) AS d,
+       CONCAT_WS('-', 'x', NULL, 'y') AS e,
+       IFNULL(NULL, 0) AS f,
+       DATEDIFF('2025-03-10', '2025-03-01') AS g;
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+`FLOOR` luôn đi **xuống**, kể cả với số âm. `CONCAT` gặp một `NULL` là cả chuỗi thành `NULL`, còn `CONCAT_WS` thì bỏ qua.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+**Kết quả:**
+
+```text
++-----+----+------+------+-----+---+---+
+| a   | b  | c    | d    | e   | f | g |
++-----+----+------+------+-----+---+---+
+| 2.6 | -3 | Data | NULL | x-y | 0 | 9 |
++-----+----+------+------+-----+---+---+
+1 row in set
+```
+
+Cột `b` là -3, không phải -2: trên trục số, "xuống" từ -2.1 là đi về phía bên trái.
+
+</details>
+
+### 13.2. Vừa: Phiếu nhân sự
+
+Từ bảng `employees`, in tên, tuổi nghề tính tròn năm **tới ngày 2025-03-15**, thu nhập (lương cộng thưởng, thiếu thì coi là 0), và cột `level`: từ 25 triệu là `Senior`, từ 15 triệu là `Middle`, còn lại là `Junior`. Người chưa có ngày vào làm thì ghi `Not started`.
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+`TIMESTAMPDIFF(YEAR, hire_date, '2025-03-15')` tính số năm tròn. Trong `CASE`, đặt trường hợp `hire_date IS NULL` lên **đầu tiên**.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```sql
+SELECT name,
+       TIMESTAMPDIFF(YEAR, hire_date, '2025-03-15') AS years_worked,
+       IFNULL(salary, 0) + IFNULL(bonus, 0) AS income,
+       CASE
+           WHEN hire_date IS NULL THEN 'Not started'
+           WHEN salary >= 25000000 THEN 'Senior'
+           WHEN salary >= 15000000 THEN 'Middle'
+           ELSE 'Junior'
+       END AS level
+FROM employees;
+```
+
+**Kết quả:**
+
+```text
++-----------------+--------------+-------------+-------------+
+| name            | years_worked | income      | level       |
++-----------------+--------------+-------------+-------------+
+| Nguyễn Văn An   |           12 | 35000000.00 | Senior      |
+| Trần Thị Bình   |           10 | 27500000.00 | Senior      |
+| Lê Minh Cường   |            6 | 22000000.00 | Middle      |
+| Phạm Thanh Dung |            5 | 20000000.00 | Middle      |
+| Hoàng Ngọc Em   |            4 | 17000000.00 | Middle      |
+| Vũ Thị Phương   |            1 | 13000000.00 | Junior      |
+| Đỗ Minh Quân    |            0 | 10000000.00 | Junior      |
+| Ngô Lan Hương   | NULL         |        0.00 | Not started |
++-----------------+--------------+-------------+-------------+
+8 rows in set
+```
+
+So dòng của Dung (vào làm 2020-03-15) với dòng của Em (2020-03-16): chỉ lệch một ngày mà người 5 năm, người 4 năm, vì `TIMESTAMPDIFF` chỉ tính năm **đã tròn**. Quên `IFNULL` ở cột thu nhập thì Em và Hương ra `NULL`.
+
+</details>
+
+### 13.3. Khó: Khách chưa từng mua hàng
+
+Dùng CSDL `shop`, viết:
+
+1. Khách hàng **chưa có đơn nào**, bằng `NOT EXISTS`.
+2. Các quốc gia có **cả** khách hàng lẫn nhà cung cấp.
+3. Giảng viên lương cao hơn **mọi** giảng viên khoa Biology.
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Câu 1: với mỗi khách, hỏi "có tồn tại đơn nào của khách này không?". Câu 2: bảng nào cũng nhìn được bằng `EXISTS`, hoặc dùng `INTERSECT` nếu MySQL từ 8.0.31. Câu 3: `> ALL (...)`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```sql
+SELECT customer_name FROM customers AS c
+WHERE NOT EXISTS (SELECT 1 FROM sales_order AS o WHERE o.customer_id = c.customer_id);
+```
+
+**Kết quả:**
+
+```text
++---------------+
+| customer_name |
++---------------+
+| David Co      |
++---------------+
+1 row in set
+```
+
+```sql
+SELECT DISTINCT country FROM customers AS c
+WHERE EXISTS (SELECT 1 FROM suppliers AS s WHERE s.country = c.country);
+```
+
+**Kết quả:**
+
+```text
++---------+
+| country |
++---------+
+| USA     |
+| UK      |
++---------+
+2 rows in set
+```
+
+```sql
+SELECT name, dept_name, salary FROM instructor
+WHERE salary > ALL (SELECT salary FROM instructor WHERE dept_name = 'Biology');
+```
+
+**Kết quả:**
+
+```text
++--------------+-----------+--------+
+| name         | dept_name | salary |
++--------------+-----------+--------+
+| Le Van C     | Physics   |    700 |
+| Do Van E     | Physics   |    650 |
+| Nguyen Van G | Math      |    800 |
++--------------+-----------+--------+
+3 rows in set
+```
+
+Quên điều kiện `o.customer_id = c.customer_id` ở câu 1 thì câu hỏi trở thành "trong bảng có đơn nào không?". Câu trả lời luôn là có, nên kết quả rỗng, mà MySQL không báo lỗi gì.
+
+</details>
+
+---
+
+## 14. Câu hỏi ôn tập
 
 > Tự trả lời trước rồi bấm vào từng câu để xem đáp án.
 

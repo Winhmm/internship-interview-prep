@@ -77,7 +77,8 @@ mindmap
 14. [Ví dụ tổng hợp: một buổi sáng ở quán trà sữa](#14-ví-dụ-tổng-hợp-một-buổi-sáng-ở-quán-trà-sữa)
 15. [Lỗi thường gặp](#15-lỗi-thường-gặp)
 16. [Tóm tắt nhanh](#16-tóm-tắt-nhanh)
-17. [Câu hỏi ôn tập](#17-câu-hỏi-ôn-tập)
+17. [Bài tập thực hành](#17-bài-tập-thực-hành)
+18. [Câu hỏi ôn tập](#18-câu-hỏi-ôn-tập)
 
 ---
 
@@ -122,6 +123,67 @@ Java có sẵn cả bốn loại sổ: `List`, `Set`, `Map` và `Queue`. Bài n�
 | [16. TreeMap](./16-tree-map.md) | Tìm khóa gần nhất? |
 | [17. Iterator](./17-iterator.md) | Duyệt và xóa cùng lúc sao cho đúng? |
 
+### Cú pháp Java cần đọc được
+
+Các bài Collections dùng một số cú pháp mà người mới có thể chưa gặp. Bạn **chưa cần viết được**, chỉ cần nhìn vào là đọc hiểu. Gặp chỗ lạ thì quay lại bảng này:
+
+| Cú pháp | Đọc là | Học kỹ ở |
+| :--- | :--- | :--- |
+| `for (String s : list)` | Lần lượt với mỗi `s` trong `list` | [Nhập môn Java](../basics/01-java-basics.md#64-vòng-lặp-for-each) |
+| `a > b ? x : y` | Nếu `a > b` thì lấy `x`, không thì lấy `y` | [Nhập môn Java](../basics/01-java-basics.md#54-toán-tử-ba-ngôi) |
+| `try { ... } catch (E e) { ... }` | Làm thử, nếu gặp lỗi `E` thì làm phần trong `catch` thay vì sập | [Nhập môn Java](../basics/01-java-basics.md#103-try-và-catch) |
+| `record Task(String name, int days) { }` | Lớp chỉ để chứa dữ liệu, Java viết sẵn constructor, `name()`, `days()`, `equals`, `toString` | [Đóng gói](../oop/02-encapsulation.md) |
+| `x -> x * 2` | **Lambda**: một hàm nhỏ không tên, nhận `x`, trả về `x * 2` | [Interface, mục 7](../oop/08-interface.md#7-functional-interface-và-lambda) |
+| `(a, b) -> a + b` | Lambda nhận hai tham số | Như trên |
+| `Task::name` | Viết gọn của `t -> t.name()` | Như trên |
+| `Integer::sum` | Viết gọn của `(a, b) -> a + b` | Như trên |
+| `var x = ...` | Để Java tự đoán kiểu của `x` từ vế phải | Chỉ là cách viết ngắn |
+| `enum Day { MON, TUE }` | Một kiểu chỉ có vài giá trị cố định | [Nhập môn Java](../basics/01-java-basics.md#53-switch) |
+| `List<String>` | Danh sách **chỉ chứa** `String` | [Mục 4 của bài này](#4-generics-dấu--nghĩa-là-gì) |
+
+Một ví dụ dùng gần hết bảng trên. Thử đọc trước, rồi xem lời giải thích bên dưới:
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+record Task(String name, int days) { }
+
+public class Main {
+    public static void main(String[] args) {
+        List<Task> tasks = new ArrayList<>();
+        tasks.add(new Task("Homework", 1));
+        tasks.add(new Task("Essay", 7));
+        tasks.add(new Task("Slides", 3));
+
+        tasks.removeIf(t -> t.days() > 5);
+        for (Task t : tasks) {
+            String label = t.days() == 1 ? "urgent" : "ok";
+            System.out.println(t.name() + ": " + label);
+        }
+
+        try {
+            tasks.get(99);
+        } catch (IndexOutOfBoundsException e) {
+            System.out.println("no such task");
+        }
+    }
+}
+```
+
+**Kết quả:**
+
+```text
+Homework: urgent
+Slides: ok
+no such task
+```
+
+- `new Task("Essay", 7)` tạo một công việc, không cần viết constructor vì đã có `record`.
+- `tasks.removeIf(t -> t.days() > 5)` là "xóa mọi `t` còn hơn 5 ngày".
+- `t.days() == 1 ? "urgent" : "ok"` là "còn 1 ngày thì `urgent`, không thì `ok`".
+- `tasks.get(99)` hỏi một vị trí không tồn tại. Không có `try` thì chương trình sập ngay tại đó, có `catch` thì nó in lời nhắn rồi chạy tiếp.
+
 ### Từ mới trong bài
 
 Chưa cần học thuộc. Khi đọc gặp từ lạ thì quay lại đây tra:
@@ -150,6 +212,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 4.4, 12, 13 | Trả lời câu hỏi mở rộng và câu đố |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#17-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -390,6 +454,8 @@ public class Main {
 [45, 45, 35]
 [Latte=45, Matcha=45, Milk tea=35]
 ```
+
+**Đọc kết quả:** `keySet()` cho các khóa (không trùng nên là `Set`), `values()` cho các giá trị (45 xuất hiện hai lần, được phép trùng), `entrySet()` cho từng cặp `khóa=giá trị`. Tên món hiện theo chữ cái vì ví dụ dùng `TreeMap`, loại `Map` luôn xếp theo khóa. Học kỹ ở [bài 13](./13-map.md#3-duyệt-map).
 
 ### 3.3. Đọc tên lớp là đoán được cách làm việc
 
@@ -773,6 +839,8 @@ Milk tea
 Latte
 ```
 
+**Đọc code:** `d -> System.out.println("- " + d)` là một **lambda**, đọc là "với mỗi `d`, hãy in ra dấu gạch và `d`". Danh sách sẽ lần lượt đưa từng phần tử vào `d`. Dòng dưới, `System.out::println`, là cách viết gọn hơn nữa khi việc cần làm chỉ là gọi đúng một phương thức có sẵn. Chưa quen thì cứ dùng for-each, kết quả như nhau. Xem thêm [cú pháp cần đọc được](#cú-pháp-java-cần-đọc-được) ở đầu bài.
+
 ### 6.4. Duyệt Map
 
 `Map` không đứng thẳng vào for-each được, phải lấy ra tập các cặp bằng `entrySet()`:
@@ -810,6 +878,8 @@ Latte
 Milk tea = 35
 Latte = 45
 ```
+
+**Ba cách, chọn theo thứ bạn cần:** cần cả khóa lẫn giá trị thì `entrySet()`, trong đó `getKey()` lấy khóa và `getValue()` lấy giá trị. Chỉ cần khóa thì `keySet()`. Muốn viết ngắn thì `forEach` với lambda hai tham số: `(name, price) -> ...`.
 
 ### 6.5. Xóa khi đang duyệt
 
@@ -1041,6 +1111,8 @@ public class Main {
 true
 ```
 
+**Đọc từ trong ra ngoài:** `new ArrayList<>(new LinkedHashSet<>(orders))` làm hai việc nối nhau. Đổ `orders` vào `LinkedHashSet` thì phần tử trùng bị loại mà thứ tự vẫn giữ. Rồi đổ tiếp kết quả đó sang `ArrayList` để lại dùng được `get(i)`. Danh sách gốc `orders` không hề thay đổi. `new String[0]` trong `toArray` chỉ để báo "hãy trả về mảng `String`", độ dài 0 là bình thường, Java tự tạo mảng đủ lớn.
+
 ---
 
 ## 9. Lớp tiện ích Collections
@@ -1235,6 +1307,8 @@ Thử với vài tình huống:
 *Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 ### 12.1. Lấy phần tử đầu và cuối trong Java 21
+
+![getFirst lấy phần tử đầu, getLast lấy phần tử cuối, reversed cho danh sách theo chiều ngược lại](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/01-sequenced.png)
 
 Trước Java 21, lấy phần tử cuối của danh sách phải viết `list.get(list.size() - 1)`. Java 21 thêm interface `SequencedCollection` cho các loại có thứ tự:
 
@@ -1599,7 +1673,149 @@ Sold: {Latte=1, Milk tea=2}
 
 ---
 
-## 17. Câu hỏi ôn tập
+## 17. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+
+### 17.1. Dễ: Chọn đồ đựng
+
+Với mỗi nhu cầu, chọn `List`, `Set`, `Queue` hay `Map`, và nói lý do trong một câu:
+
+1. Các bài hát trong danh sách phát, một bài có thể xuất hiện hai lần.
+2. Những email đã đăng ký nhận tin, không ai bị gửi hai lần.
+3. Tra số điện thoại theo tên.
+4. Khách chờ thanh toán ở quầy, ai đến trước được phục vụ trước.
+5. Điểm danh: hôm nay những ai có mặt?
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Hỏi ba câu theo thứ tự: có phải tra cái này ra cái kia không? Có cấm trùng không? Có lấy ra theo lượt không?
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+1. **`List`**: cần thứ tự và cho phép trùng.
+2. **`Set`**: cấm trùng, thứ tự không quan trọng.
+3. **`Map`**: tra từ khóa (tên) ra giá trị (số điện thoại).
+4. **`Queue`**: vào trước ra trước.
+5. **`Set`**: mỗi người chỉ tính một lần, và câu hỏi hay gặp là "bạn này có mặt không?".
+
+</details>
+
+### 17.2. Vừa: Đếm từ trong một câu
+
+Cho câu `"to be or not to be"`. In ra: tổng số từ, số từ khác nhau, và mỗi từ xuất hiện mấy lần theo thứ tự bảng chữ cái.
+
+**Kết quả cần in ra:**
+
+```text
+Words: 6
+Different: 4
+be = 2
+not = 1
+or = 1
+to = 2
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+`sentence.split(" ")` cắt câu thành mảng từ. Đếm bằng `Map<String, Integer>`: gặp một từ thì lấy số cũ (chưa có thì coi là 0) cộng thêm 1. Muốn khóa tự xếp theo bảng chữ cái thì dùng `TreeMap`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.Map;
+import java.util.TreeMap;
+
+public class Main {
+    public static void main(String[] args) {
+        String[] words = "to be or not to be".split(" ");
+
+        Map<String, Integer> counts = new TreeMap<>();
+        for (String word : words) {
+            counts.put(word, counts.getOrDefault(word, 0) + 1);
+        }
+
+        System.out.println("Words: " + words.length);
+        System.out.println("Different: " + counts.size());
+        for (Map.Entry<String, Integer> e : counts.entrySet()) {
+            System.out.println(e.getKey() + " = " + e.getValue());
+        }
+    }
+}
+```
+
+Số từ khác nhau chính là số khóa, nên không cần thêm một `Set`. Chỉ một dòng `counts.put(...)` đã làm được việc mà với mảng phải viết hai vòng lặp lồng nhau.
+
+</details>
+
+### 17.3. Khó: Mua chung
+
+An muốn mua `{milk, bread, egg}`, Bình muốn mua `{egg, rice, milk}`. In ra bốn danh sách, đều xếp theo bảng chữ cái: cần mua tất cả, cả hai cùng cần, chỉ An cần, chỉ một trong hai người cần. Hai tập ban đầu **không được thay đổi**.
+
+**Kết quả cần in ra:**
+
+```text
+All: [bread, egg, milk, rice]
+Both: [egg, milk]
+Only An: [bread]
+Only one: [bread, rice]
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+`addAll` là gộp, `retainAll` là phần chung, `removeAll` là bỏ bớt. Cả ba đều **sửa** tập đứng trước dấu chấm, nên phải chép ra một tập mới trước. Câu cuối bằng "tất cả" trừ "cả hai cùng cần".
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.Set;
+import java.util.TreeSet;
+
+public class Main {
+    public static void main(String[] args) {
+        Set<String> an = Set.of("milk", "bread", "egg");
+        Set<String> binh = Set.of("egg", "rice", "milk");
+
+        Set<String> all = new TreeSet<>(an);
+        all.addAll(binh);
+
+        Set<String> both = new TreeSet<>(an);
+        both.retainAll(binh);
+
+        Set<String> onlyAn = new TreeSet<>(an);
+        onlyAn.removeAll(binh);
+
+        Set<String> onlyOne = new TreeSet<>(all);
+        onlyOne.removeAll(both);
+
+        System.out.println("All: " + all);
+        System.out.println("Both: " + both);
+        System.out.println("Only An: " + onlyAn);
+        System.out.println("Only one: " + onlyOne);
+    }
+}
+```
+
+`an` và `binh` được tạo bằng `Set.of` nên không sửa được. Nếu lỡ viết `an.addAll(binh)` thì chương trình ném `UnsupportedOperationException` ngay, thay vì âm thầm làm hỏng dữ liệu gốc.
+
+</details>
+
+---
+
+## 18. Câu hỏi ôn tập
 
 ### Khái niệm
 

@@ -56,6 +56,11 @@ mindmap
 > [!NOTE]
 > Mọi câu lệnh và mọi bảng hai session trong bài đã được chạy thật trên **MySQL 8.0.46**, engine **InnoDB**. Chỗ nào dùng số liệu tham khảo mà tài liệu không tự đo thì có ghi rõ. Thời gian đo trên máy của bạn sẽ khác, hãy so sánh **tỷ lệ**.
 
+> [!NOTE]
+> **Kiến thức cần có trước:** `UPDATE` ở [bài 2](./02-data-manipulation.md) và index ở [bài 7](./07-indexes.md). Mục 5 cần biết Java cơ bản, chưa biết thì bỏ qua được.
+>
+> **Cách làm theo:** chạy script dữ liệu ở [mục 1](#1-chuẩn-bị-dữ-liệu) **một lần** trước khi gõ các ví dụ. Khối lệnh nào có những tên chung chung như `table_name`, `column1`, `condition` thì đó là **khuôn mẫu cú pháp** để đọc, không phải để chạy.
+
 ---
 
 ## Mục lục
@@ -80,7 +85,8 @@ mindmap
 16. [Lỗi thường gặp](#16-lỗi-thường-gặp)
 17. [Tổng hợp cú pháp](#17-tổng-hợp-cú-pháp)
 18. [Tóm tắt nhanh](#18-tóm-tắt-nhanh)
-19. [Câu hỏi ôn tập](#19-câu-hỏi-ôn-tập)
+19. [Bài tập thực hành](#19-bài-tập-thực-hành)
+20. [Câu hỏi ôn tập](#20-câu-hỏi-ôn-tập)
 
 ---
 
@@ -123,6 +129,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 8.4, 9.3 đến 9.5, 11 đến 15 | Deadlock, bán hàng giới hạn, đăng ký tín chỉ |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#19-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -388,6 +396,8 @@ SELECT stock FROM inventory WHERE product_id = 1;
 
 ### 3.3. SAVEPOINT: bỏ một món, giữ cả đơn
 
+![Dòng thời gian của một đơn hàng: tạo đơn, thêm áo thun, cắm mốc before_laptop, thêm laptop bị lỗi rồi lùi về mốc và commit](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/08-savepoint.png)
+
 Khách mua hai món, laptop đã hết hàng. Ta muốn bỏ riêng laptop, vẫn giữ áo thun:
 
 ```sql
@@ -428,6 +438,8 @@ Dòng `(201, 5)` đã chèn thành công nhưng biến mất sau `ROLLBACK TO SA
 ### 4.1. Lỗi giữa chừng không tự rollback
 
 Đây là hiểu lầm phổ biến nhất: tưởng rằng có một câu lỗi thì cả transaction tự hủy.
+
+![Sau khi trừ tiền thành công và trừ kho bị lỗi, đi tiếp bằng COMMIT thì khách mất tiền, bằng ROLLBACK thì ví về lại 1.000.000](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/08-error-midway.png)
 
 ```sql
 START TRANSACTION;
@@ -502,6 +514,8 @@ Ví được hoàn lại nhưng dòng nhật ký **vẫn còn**, ghi lại một
 ## 5. Transaction trong Java
 
 ### 5.1. JDBC: commit ở cuối try, rollback trong catch
+
+![So sánh hai đoạn code: commit trong finally lưu luôn phần dở dang, commit cuối try thì lỗi sẽ nhảy tới rollback](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/08-java-commit.png)
 
 Lỗi kinh điển khi viết transaction bằng Java là đặt `commit()` trong `finally`:
 
@@ -610,6 +624,8 @@ Phân biệt hai loại sau: non-repeatable read là dòng cũ **bị sửa ho�
 ## 7. Bốn isolation level
 
 ### 7.1. Bảng tổng quan
+
+![Bốn bậc thang từ READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ là mặc định của MySQL, tới SERIALIZABLE](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/08-isolation-levels.png)
 
 | Level | Dirty read | Non-repeatable read | Phantom read | InnoDB làm thế nào |
 | :--- | :---: | :---: | :---: | :--- |
@@ -1135,6 +1151,8 @@ INSERT INTO big_orders WITH RECURSIVE seq AS (SELECT 1 AS n UNION ALL SELECT n+1
 
 ### 12.1. Transaction bị bỏ quên
 
+![Chuỗi phiên bản từ v1 tới v301 không được dọn vì A còn mở transaction, người khác đọc mất 3 ms còn A mất 1.600 ms](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/08-forgotten.png)
+
 Một người mở transaction, đọc một câu rồi đi ăn trưa. Không giữ khóa nào, vậy có hại gì không? Thử với bảng 200.000 dòng ở RR:
 
 1. A mở transaction và tính tổng 10.000 dòng: mất **4 ms**.
@@ -1543,6 +1561,8 @@ Chạy thử với lớp 2 chỗ, lần lượt các sinh viên 101, 101, 102, 1
 103 -> -1     hết chỗ
 ```
 
+**Đọc từng bước:** `SISMEMBER` hỏi "sinh viên này có trong danh sách đã đăng ký chưa?". `GET` lấy số chỗ còn lại. `DECR` bớt đi một chỗ. `SADD` ghi tên vào danh sách. Bốn việc này nằm trong **một** script nên không lệnh nào của người khác chen vào giữa được. Con số trả về là quy ước do ta đặt: `1` là thành công, `-1` là hết chỗ, `-2` là đã đăng ký rồi.
+
 ### 15.4. Các chi tiết không được bỏ
 
 | Chi tiết | Bỏ đi thì sao? |
@@ -1663,7 +1683,170 @@ SET SESSION innodb_lock_wait_timeout = 5;
 
 ---
 
-## 19. Câu hỏi ôn tập
+## 19. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+>
+> Các ví dụ trong bài đã thêm và sửa dữ liệu, nên hãy chạy lại script ở [mục 1](#1-chuẩn-bị-dữ-liệu) trước khi làm để kết quả giống lời giải.
+
+### 19.1. Dễ: Ví của An còn bao nhiêu?
+
+Ví của An (mã 1) đang có 1.000.000. Đọc lần lượt và tính số dư cuối cùng, trước khi mở lời giải:
+
+```sql
+START TRANSACTION;
+UPDATE wallets SET balance = balance - 100000 WHERE user_id = 1;
+ROLLBACK;
+
+UPDATE wallets SET balance = balance - 200000 WHERE user_id = 1;
+ROLLBACK;
+
+START TRANSACTION;
+UPDATE wallets SET balance = balance - 300000 WHERE user_id = 1;
+SAVEPOINT s1;
+UPDATE wallets SET balance = balance - 50000 WHERE user_id = 1;
+ROLLBACK TO SAVEPOINT s1;
+COMMIT;
+
+SELECT balance FROM wallets WHERE user_id = 1;
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Câu `UPDATE` thứ hai không nằm trong `START TRANSACTION` nào. Khi `autocommit = 1`, nó được lưu lúc nào?
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```sql
+CALL reset_data();
+START TRANSACTION;
+UPDATE wallets SET balance = balance - 100000 WHERE user_id = 1;
+-- → 1 row
+ROLLBACK;
+UPDATE wallets SET balance = balance - 200000 WHERE user_id = 1;
+-- → 1 row
+ROLLBACK;
+START TRANSACTION;
+UPDATE wallets SET balance = balance - 300000 WHERE user_id = 1;
+-- → 1 row
+SAVEPOINT s1;
+UPDATE wallets SET balance = balance - 50000 WHERE user_id = 1;
+-- → 1 row
+ROLLBACK TO SAVEPOINT s1;
+COMMIT;
+SELECT balance FROM wallets WHERE user_id = 1;
+-- → 500000
+```
+
+- 100.000: đã hoàn tác.
+- 200.000: **đã lưu** ngay khi chạy xong, câu `ROLLBACK` phía sau không còn gì để hoàn tác.
+- 300.000: được lưu bởi `COMMIT`.
+- 50.000: bỏ đi vì lùi về `s1`.
+
+Còn lại 1.000.000 - 200.000 - 300.000 = 500.000.
+
+</details>
+
+### 19.2. Vừa: Mua hai chiếc áo
+
+Bình (mã 2) mua 2 áo thun (sản phẩm 1), giá 150.000 một chiếc, đơn hàng mang mã 202. Viết transaction gồm bốn việc: trừ kho, trừ ví, tạo đơn, tạo chi tiết đơn. Mỗi câu `UPDATE` phải **tự kiểm tra** đủ hàng, đủ tiền. Sau đó thử viết cho trường hợp mua laptop (sản phẩm 5) đang hết hàng.
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Đưa điều kiện vào `WHERE`: `... AND stock >= 2`. Câu lệnh báo `0 rows` nghĩa là không đủ, ứng dụng phải `ROLLBACK`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```sql
+CALL reset_data();
+START TRANSACTION;
+UPDATE inventory SET stock = stock - 2 WHERE product_id = 1 AND stock >= 2;
+-- → 1 row
+UPDATE wallets SET balance = balance - 300000 WHERE user_id = 2 AND balance >= 300000;
+-- → 1 row
+INSERT INTO orders (id, user_id) VALUES (202, 2);
+-- → 1 row
+INSERT INTO order_items (order_id, product_id, quantity) VALUES (202, 1, 2);
+-- → 1 row
+COMMIT;
+SELECT stock FROM inventory WHERE product_id = 1;
+-- → 98
+SELECT balance FROM wallets WHERE user_id = 2;
+-- → 700000
+```
+
+Mua laptop thì dừng ngay ở bước đầu:
+
+```sql
+START TRANSACTION;
+UPDATE inventory SET stock = stock - 1 WHERE product_id = 5 AND stock >= 1;
+-- → 0 rows
+ROLLBACK;
+```
+
+`0 rows` **không phải là lỗi**, MySQL không ném gì cả. Ứng dụng mà không đọc con số này thì cứ thế trừ tiền khách cho một chiếc laptop không tồn tại.
+
+</details>
+
+### 19.3. Khó: Một mã giảm giá, hai người dùng
+
+Mã `FREESHIP` chỉ còn **1** lượt. An và Chi bấm dùng mã gần như cùng lúc. Code hiện tại làm hai bước: `SELECT remaining`, thấy lớn hơn 0 thì `UPDATE ... SET remaining = remaining - 1`.
+
+1. Mở hai session, sắp xếp thứ tự các câu lệnh để **cả hai** đều dùng được mã.
+2. Sửa bằng **một** câu lệnh, không cần `SELECT` trước.
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Cho cả hai cùng `SELECT` trước khi ai kịp `UPDATE`. Cách sửa: gộp câu hỏi và hành động vào một câu, để dòng bị khóa trong lúc vừa kiểm tra vừa trừ.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+Chuẩn bị: `UPDATE coupons SET remaining = 1 WHERE code = 'FREESHIP';`
+
+**Câu 1:**
+
+| Bước | Session A (An) | Session B (Chi) |
+| :---: | :--- | :--- |
+| 1 | `START TRANSACTION;` | `START TRANSACTION;` |
+| 2 | `SELECT remaining FROM coupons`<br>`WHERE code = 'FREESHIP';`<br>→ 1 |  |
+| 3 |  | `SELECT remaining FROM coupons`<br>`WHERE code = 'FREESHIP';`<br>→ 1 |
+| 4 | `UPDATE coupons`<br>`SET remaining = remaining - 1`<br>`WHERE code = 'FREESHIP';`<br>→ 1 row |  |
+| 5 | `COMMIT;` |  |
+| 6 |  | `UPDATE coupons`<br>`SET remaining = remaining - 1`<br>`WHERE code = 'FREESHIP';`<br>→ 1 row |
+| 7 |  | `COMMIT;` |
+
+Còn lại: `remaining = -1`. Hai người cùng được miễn phí vận chuyển bằng một lượt.
+
+**Câu 2:**
+
+| Bước | Session A (An) | Session B (Chi) |
+| :---: | :--- | :--- |
+| 1 | `START TRANSACTION;` | `START TRANSACTION;` |
+| 2 | `UPDATE coupons`<br>`SET remaining = remaining - 1`<br>`WHERE code = 'FREESHIP' AND remaining > 0;`<br>→ 1 row |  |
+| 3 |  | Cùng câu lệnh đó<br>→ **chờ** |
+| 4 | `COMMIT;` |  |
+| 5 |  | → 0 rows |
+
+`UPDATE` khóa dòng rồi mới kiểm tra điều kiện trên bản **mới nhất**, nên Chi thấy số lượt đã về 0. Ứng dụng đọc được `0 rows` thì báo "mã đã hết". Thêm một lớp bảo vệ nữa: `ALTER TABLE coupons ADD CONSTRAINT chk_remaining CHECK (remaining >= 0);`, để lỡ có đoạn code nào quên thì cơ sở dữ liệu vẫn chặn.
+
+</details>
+
+---
+
+## 20. Câu hỏi ôn tập
 
 > Tự trả lời trước rồi bấm vào từng câu để xem đáp án.
 

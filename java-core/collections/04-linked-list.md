@@ -73,7 +73,8 @@ mindmap
 11. [Ví dụ tổng hợp: nút lùi và tiến của trình duyệt](#11-ví-dụ-tổng-hợp-nút-lùi-và-tiến-của-trình-duyệt)
 12. [Lỗi thường gặp](#12-lỗi-thường-gặp)
 13. [Tóm tắt nhanh](#13-tóm-tắt-nhanh)
-14. [Câu hỏi ôn tập](#14-câu-hỏi-ôn-tập)
+14. [Bài tập thực hành](#14-bài-tập-thực-hành)
+15. [Câu hỏi ôn tập](#15-câu-hỏi-ôn-tập)
 
 ---
 
@@ -118,6 +119,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 8, 10 | Giải bốn bài toán kinh điển và câu đố |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#14-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -214,6 +217,8 @@ Emergency
 Binh
 [An]
 ```
+
+**Theo dõi hàng người:** An vào cuối, Bình vào cuối, rồi ca cấp cứu được đưa **lên đầu**: `[Emergency, An, Binh]`. `peekFirst()` chỉ nhìn nên `Emergency` in ra hai lần: một lần do nhìn, một lần do `pollFirst()` lấy ra thật. `pollLast()` lấy Bình từ phía cuối. Còn lại An.
 
 ### 2.3. Hai nhóm: ném lỗi hay trả về null?
 
@@ -544,6 +549,8 @@ for (String s : list) {                      // O(n), luôn dùng cách này
     System.out.println(s);
 }
 ```
+
+**Vì sao?** `get(5)` trên `LinkedList` phải đi từ đầu qua từng nút tới nút số 5. Lần sau `get(6)` lại đi **từ đầu** lần nữa. Còn for-each thì giống người đọc sách có kẹp dấu trang: đang ở nút nào, bước tiếp từ nút đó.
 
 ### 6.2. Xóa và chen trong lúc duyệt
 
@@ -1143,7 +1150,203 @@ at the start: [home] - news - sports - music
 
 ---
 
-## 14. Câu hỏi ôn tập
+## 14. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+
+### 14.1. Dễ: Bao nhiêu bước?
+
+Một `LinkedList` có 1.000 phần tử, đánh số từ 0. Mỗi thao tác sau phải đi qua khoảng bao nhiêu nút? Nhớ rằng nó chọn đi từ đầu gần hơn.
+
+1. `getFirst()`
+2. `get(10)`
+3. `get(990)`
+4. `get(500)`
+5. `addLast(x)`
+6. `contains(x)` khi `x` không có trong danh sách
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Danh sách có con trỏ sẵn tới nút đầu và nút cuối. `get(i)` so `i` với một nửa số phần tử để chọn hướng đi.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+| Thao tác | Số nút đi qua | Vì sao |
+| :--- | ---: | :--- |
+| `getFirst()` | 1 | Có sẵn con trỏ đầu |
+| `get(10)` | Khoảng 10 | Đi từ đầu |
+| `get(990)` | Khoảng 10 | Đi ngược từ cuối |
+| `get(500)` | Khoảng 500 | Ngay giữa, xa nhất |
+| `addLast(x)` | 1 | Có sẵn con trỏ cuối |
+| `contains(x)` | 1.000 | Phải xem hết mới dám nói "không có" |
+
+`ArrayList` làm `get(500)` trong **một** bước. Đây là lý do không nên chạy vòng lặp `get(i)` trên `LinkedList`.
+
+</details>
+
+### 14.2. Vừa: Xóa mọi nút mang giá trị cho trước
+
+Cho danh sách liên kết **đơn** với lớp `Node` như dưới. Viết `removeAll(Node head, int value)` xóa mọi nút có giá trị `value` và trả về nút đầu mới. Chú ý: nút đầu cũng có thể bị xóa.
+
+```java
+class Node {
+    int value;
+    Node next;
+
+    Node(int value, Node next) {
+        this.value = value;
+        this.next = next;
+    }
+}
+```
+
+**Kết quả cần in ra** khi xóa số 1 khỏi `1 -> 1 -> 2 -> 1 -> 3`:
+
+```text
+2 -> 3
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Đặt một **nút giả** đứng trước nút đầu. Nhờ nó, nút đầu cũng có nút đứng trước như mọi nút khác, và không cần viết trường hợp riêng. Muốn xóa nút sau `current` thì cho `current.next = current.next.next`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+class Node {
+    int value;
+    Node next;
+
+    Node(int value, Node next) {
+        this.value = value;
+        this.next = next;
+    }
+}
+
+public class Main {
+    static Node removeAll(Node head, int value) {
+        Node dummy = new Node(0, head);
+        Node current = dummy;
+        while (current.next != null) {
+            if (current.next.value == value) {
+                current.next = current.next.next;    // bỏ qua nút này, chưa bước tới
+            } else {
+                current = current.next;
+            }
+        }
+        return dummy.next;
+    }
+
+    static String text(Node head) {
+        StringBuilder sb = new StringBuilder();
+        for (Node n = head; n != null; n = n.next) {
+            sb.append(n.value).append(n.next == null ? "" : " -> ");
+        }
+        return sb.toString();
+    }
+
+    public static void main(String[] args) {
+        Node head = new Node(1, new Node(1, new Node(2, new Node(1, new Node(3, null)))));
+        System.out.println(text(removeAll(head, 1)));
+    }
+}
+```
+
+Lỗi hay gặp nhất: xóa xong vẫn bước tới luôn. Khi hai số 1 đứng cạnh nhau thì số thứ hai bị bỏ sót.
+
+</details>
+
+### 14.3. Khó: Danh sách có đối xứng không?
+
+Kiểm tra một danh sách liên kết đơn đọc xuôi và đọc ngược có giống nhau không, **không** dùng thêm mảng hay danh sách nào. Đây là bài ghép ba bài toán đã học ở [mục 8](#8-bốn-bài-toán-phỏng-vấn-kinh-điển).
+
+**Kết quả cần in ra** cho `1 2 3 2 1`, `1 2 2 1`, `1 2 3`:
+
+```text
+true
+true
+false
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Ba bước: tìm nút giữa bằng con trỏ chậm và nhanh, đảo ngược nửa sau, rồi đi song song từ hai đầu để so.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+class Node {
+    int value;
+    Node next;
+
+    Node(int value) {
+        this.value = value;
+    }
+}
+
+public class Main {
+    static boolean isPalindrome(Node head) {
+        Node slow = head;                         // bước 1: tìm giữa
+        Node fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+
+        Node back = null;                         // bước 2: đảo nửa sau
+        while (slow != null) {
+            Node next = slow.next;
+            slow.next = back;
+            back = slow;
+            slow = next;
+        }
+
+        for (Node front = head; back != null; front = front.next, back = back.next) {   // bước 3: so
+            if (front.value != back.value) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    static Node of(int... values) {
+        Node dummy = new Node(0);
+        Node tail = dummy;
+        for (int v : values) {
+            tail.next = new Node(v);
+            tail = tail.next;
+        }
+        return dummy.next;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(isPalindrome(of(1, 2, 3, 2, 1)));
+        System.out.println(isPalindrome(of(1, 2, 2, 1)));
+        System.out.println(isPalindrome(of(1, 2, 3)));
+    }
+}
+```
+
+Tốc độ `O(n)` và chỉ dùng vài biến. Cái giá là danh sách gốc đã bị đổi: nửa sau đang quay ngược. Khi phỏng vấn, hãy nói ra điều này và đề nghị đảo lại nếu người gọi còn cần dùng danh sách.
+
+</details>
+
+---
+
+## 15. Câu hỏi ôn tập
 
 ### Cấu tạo
 

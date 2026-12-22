@@ -83,7 +83,8 @@ mindmap
 13. [Thiết kế để ghi đè an toàn](#13-thiết-kế-để-ghi-đè-an-toàn)
 14. [Lỗi thường gặp](#14-lỗi-thường-gặp)
 15. [Tóm tắt nhanh](#15-tóm-tắt-nhanh)
-16. [Câu hỏi ôn tập](#16-câu-hỏi-ôn-tập)
+16. [Bài tập thực hành](#16-bài-tập-thực-hành)
+17. [Câu hỏi ôn tập](#17-câu-hỏi-ôn-tập)
 
 ---
 
@@ -126,6 +127,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 2.2, 2.3, 4.4, 4.5, 10, 11, 13 | Cơ chế bên trong JVM và câu đố |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#16-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -977,6 +980,8 @@ size: 1
 
 ### 8.1. Phương thức trừu tượng: bắt buộc phải ghi đè
 
+![Khi lớp cha trả về 0 thì quên ghi đè không ai báo, khi lớp cha dùng abstract thì trình biên dịch báo lỗi ngay](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/04-abstract-must.png)
+
 Phương thức `abstract` chỉ có chữ ký, không có phần thân. Lớp con (không trừu tượng) **bắt buộc** cung cấp cách làm, quên là lỗi biên dịch:
 
 ```java
@@ -1778,7 +1783,199 @@ Khi viết một lớp cho người khác kế thừa, hãy chủ động quyế
 
 ---
 
-## 16. Câu hỏi ôn tập
+## 16. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+
+### 16.1. Dễ: Dòng nào là ghi đè?
+
+Lớp cha có bốn phương thức. Với mỗi phương thức ở lớp con, hãy trả lời: ghi đè, nạp chồng, hay lỗi biên dịch?
+
+```java
+class Parent {
+    void a(int x) { }
+    protected Object b() { return null; }
+    public void c() { }
+    static void d() { }
+}
+
+class Child extends Parent {
+    void a(long x) { }               // 1
+    public String b() { return ""; } // 2
+    void c() { }                     // 3
+    static void d() { }              // 4
+}
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+So từng thứ một: danh sách tham số có giống hệt không, kiểu trả về có giống hoặc là con không, mức truy cập có bị hẹp lại không, có phải `static` không.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+| Dòng | Kết luận | Vì sao |
+| :---: | :--- | :--- |
+| 1 | Nạp chồng | Tham số khác nhau (`long` và `int`), nên `Child` có cả hai phương thức |
+| 2 | Ghi đè, hợp lệ | `String` là con của `Object`, và `public` rộng hơn `protected` |
+| 3 | **Lỗi biên dịch** | Cha là `public`, con để mặc định là hẹp hơn |
+| 4 | Che khuất, không phải ghi đè | Phương thức `static` không ghi đè được |
+
+Nếu đặt `@Override` lên cả bốn dòng thì trình biên dịch sẽ báo lỗi ở dòng 1, 3 và 4. Đó là lý do nên **luôn** viết `@Override`: để máy kiểm tra giúp.
+
+</details>
+
+### 16.2. Vừa: Thông báo qua nhiều kênh
+
+Viết lớp `Notification` có phương thức `send(String message)` in ra nội dung. Lớp `EmailNotification` thêm dòng tiêu đề **trước**, lớp `SmsNotification` cắt nội dung còn 10 ký tự rồi mới gửi. Cả hai phải dùng lại bản của cha.
+
+**Kết quả cần in ra** khi gửi `Your order has shipped` lần lượt qua hai kênh:
+
+```text
+Subject: Hello
+Sending: Your order has shipped
+Sending: Your order...
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Email: làm việc của mình trước rồi gọi `super.send(message)`. SMS: đổi tham số rồi đưa bản đã cắt cho `super.send(...)`. Cẩn thận khi chuỗi ngắn hơn 10 ký tự.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.List;
+
+class Notification {
+    void send(String message) {
+        System.out.println("Sending: " + message);
+    }
+}
+
+class EmailNotification extends Notification {
+    @Override
+    void send(String message) {
+        System.out.println("Subject: Hello");
+        super.send(message);
+    }
+}
+
+class SmsNotification extends Notification {
+    private static final int LIMIT = 10;
+
+    @Override
+    void send(String message) {
+        String text = message.length() > LIMIT ? message.substring(0, LIMIT) + "..." : message;
+        super.send(text);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        for (Notification n : List.of(new EmailNotification(), new SmsNotification())) {
+            n.send("Your order has shipped");
+        }
+    }
+}
+```
+
+Quên chữ `super.` trong `send` là gọi lại chính mình mãi mãi, tới khi tràn stack (`StackOverflowError`). Hãy thử xóa một lần để thấy lỗi trông ra sao.
+
+</details>
+
+### 16.3. Khó: Lỗi giấu trong constructor
+
+Đoạn code dưới đây chạy được nhưng in ra `null`. Giải thích vì sao, rồi sửa lại.
+
+```java
+class Page {
+    Page() {
+        System.out.println("Title: " + title());
+    }
+
+    String title() {
+        return "Untitled";
+    }
+}
+
+class HomePage extends Page {
+    private String title = "Home";
+
+    @Override
+    String title() {
+        return title;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        new HomePage();
+    }
+}
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Viết ra giấy thứ tự khởi tạo: constructor của cha, rồi thuộc tính của con, rồi constructor của con. Khi `title()` được gọi thì đang ở bước mấy?
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+**Kết quả:**
+
+```text
+Title: null
+```
+
+`Page()` chạy **trước** khi dòng `title = "Home"` được thực hiện. Nó gọi `title()`, và vì đối tượng thật là `HomePage` nên bản của con chạy, đọc phải thuộc tính còn trống.
+
+Cách sửa: constructor của cha không gọi phương thức mà lớp con ghi đè được. Hãy đưa giá trị vào qua tham số.
+
+```java
+class Page {
+    private final String title;
+
+    Page(String title) {
+        this.title = title;
+        System.out.println("Title: " + title);
+    }
+}
+
+class HomePage extends Page {
+    HomePage() {
+        super("Home");
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        new HomePage();
+    }
+}
+```
+
+**Kết quả:**
+
+```text
+Title: Home
+```
+
+</details>
+
+---
+
+## 17. Câu hỏi ôn tập
 
 > Tự trả lời trước rồi bấm vào từng câu để xem đáp án.
 

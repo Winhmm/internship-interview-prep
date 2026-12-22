@@ -75,7 +75,8 @@ mindmap
 14. [Ví dụ tổng hợp: danh sách phát nhạc](#14-ví-dụ-tổng-hợp-danh-sách-phát-nhạc)
 15. [Lỗi thường gặp](#15-lỗi-thường-gặp)
 16. [Tóm tắt nhanh](#16-tóm-tắt-nhanh)
-17. [Câu hỏi ôn tập](#17-câu-hỏi-ôn-tập)
+17. [Bài tập thực hành](#17-bài-tập-thực-hành)
+18. [Câu hỏi ôn tập](#18-câu-hỏi-ôn-tập)
 
 ---
 
@@ -120,6 +121,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 11, 12, 13 | Trả lời câu hỏi so sánh và câu đố |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#17-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -634,6 +637,8 @@ Index: 10, Size: 4
 ## 6. Tốc độ của từng thao tác
 
 ### 6.1. Bảng tổng hợp
+
+![Ba nhóm thao tác của ArrayList: nhảy thẳng tới O(1), phải tìm từng ô O(n), phải dời các ô phía sau O(n)](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/03-speed.png)
 
 | Thao tác | Tốc độ | Vì sao |
 | :--- | :---: | :--- |
@@ -1317,7 +1322,169 @@ unchanged: Rain [Sun] Moon
 
 ---
 
-## 17. Câu hỏi ôn tập
+## 17. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+
+### 17.1. Dễ: Đoán kết quả: size hay capacity?
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> a = new ArrayList<>(100);
+        System.out.println(a.size());
+
+        a.add("x");
+        List<String> b = a;
+        List<String> c = new ArrayList<>(a);
+        a.add("y");
+        System.out.println(a.size() + " " + b.size() + " " + c.size());
+
+        a.set(0, null);
+        System.out.println(a + " " + a.contains(null));
+    }
+}
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Số 100 trong ngoặc là số **ô để sẵn**, không phải số phần tử. Biến nào trỏ cùng danh sách, biến nào có danh sách riêng?
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+**Kết quả:**
+
+```text
+0
+2 2 1
+[null, y] true
+```
+
+`b = a` là hai tên gọi của một danh sách, còn `new ArrayList<>(a)` là bản chép tại thời điểm đó, nên không thấy `"y"` thêm vào sau. `ArrayList` cho phép chứa `null` và tìm được `null`.
+
+</details>
+
+### 17.2. Vừa: Mấy lần đổi mảng?
+
+Không cần chạy, hãy tính: `new ArrayList<>()` rồi thêm lần lượt 50 phần tử thì mảng bên trong phải đổi sang mảng lớn hơn **mấy lần**? Tổng cộng bao nhiêu phần tử bị chép? Sau đó viết chương trình mô phỏng để kiểm tra (sức chứa mới bằng `old + old / 2`, lần thêm đầu tiên tạo mảng 10 ô).
+
+**Kết quả cần in ra:**
+
+```text
+10 -> 15
+15 -> 22
+22 -> 33
+33 -> 49
+49 -> 73
+Times: 5, copied: 129
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Dãy sức chứa: 10, 15, 22, 33... dừng khi đủ 50. Mỗi lần đổi mảng phải chép toàn bộ số phần tử đang có, tức bằng sức chứa cũ.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        int capacity = 10;
+        int copied = 0;
+        int times = 0;
+        for (int size = 0; size < 50; size++) {
+            if (size == capacity) {              // đầy, phải đổi mảng
+                int bigger = capacity + capacity / 2;
+                System.out.println(capacity + " -> " + bigger);
+                copied += size;
+                capacity = bigger;
+                times++;
+            }
+        }
+        System.out.println("Times: " + times + ", copied: " + copied);
+    }
+}
+```
+
+Biết trước có 50 phần tử thì viết `new ArrayList<>(50)`: không đổi mảng lần nào, không chép phần tử nào.
+
+</details>
+
+### 17.3. Khó: Chọn ghế trong rạp
+
+Rạp có 3 hàng, mỗi hàng 4 ghế. Dùng `List<List<Character>>` để lưu sơ đồ, `.` là ghế trống, `X` là đã đặt. Viết `book(row, seat)` trả về `true` nếu đặt được, `false` nếu ghế đã có người. In sơ đồ ở cuối.
+
+**Kết quả cần in ra** khi đặt (0, 1), (2, 3), rồi đặt lại (0, 1):
+
+```text
+true
+true
+false
+[., X, ., .]
+[., ., ., .]
+[., ., ., X]
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Phải tạo **ba danh sách hàng khác nhau**. Nếu tạo một hàng rồi thêm nó ba lần thì đặt một ghế sẽ thành đặt cả ba hàng ([mục 9.1](#91-dùng-lại-một-đối-tượng-trong-vòng-lặp)).
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class Main {
+    static List<List<Character>> seats = new ArrayList<>();
+
+    static boolean book(int row, int seat) {
+        List<Character> line = seats.get(row);
+        if (line.get(seat) == 'X') {
+            return false;
+        }
+        line.set(seat, 'X');
+        return true;
+    }
+
+    public static void main(String[] args) {
+        for (int row = 0; row < 3; row++) {
+            seats.add(new ArrayList<>(Collections.nCopies(4, '.')));   // mỗi vòng một hàng mới
+        }
+
+        System.out.println(book(0, 1));
+        System.out.println(book(2, 3));
+        System.out.println(book(0, 1));
+        for (List<Character> line : seats) {
+            System.out.println(line);
+        }
+    }
+}
+```
+
+`Collections.nCopies(4, '.')` cho một danh sách 4 dấu chấm nhưng **không sửa được**, nên phải bọc trong `new ArrayList<>(...)`. Ghế được đổi bằng `set` chứ không phải `add`, vì số ghế không thay đổi.
+
+</details>
+
+---
+
+## 18. Câu hỏi ôn tập
 
 ### Cơ bản
 

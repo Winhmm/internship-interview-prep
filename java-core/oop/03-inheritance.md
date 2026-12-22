@@ -80,7 +80,8 @@ mindmap
 13. [Lợi ích và cái giá của kế thừa](#13-lợi-ích-và-cái-giá-của-kế-thừa)
 14. [Lỗi thường gặp](#14-lỗi-thường-gặp)
 15. [Tóm tắt nhanh](#15-tóm-tắt-nhanh)
-16. [Câu hỏi ôn tập](#16-câu-hỏi-ôn-tập)
+16. [Bài tập thực hành](#16-bài-tập-thực-hành)
+17. [Câu hỏi ôn tập](#17-câu-hỏi-ôn-tập)
 
 ---
 
@@ -123,6 +124,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 4.3, 4.4, 6, 10 | Thứ tự khởi tạo, che khuất, `final`, `sealed` |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#16-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -1108,6 +1111,8 @@ Interface có bài riêng ở [bài 8](./08-interface.md). Ở đây chỉ cần
 
 ### 8.1. Những gì có sẵn từ Object
 
+![Lớp Object ở gốc, String, mảng int, Animal, Student ở dưới, Dog dưới Animal](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/03-object-root.png)
+
 Lớp không ghi `extends` thì ngầm `extends Object`. Vì vậy **mọi** đối tượng trong Java, kể cả mảng, đều có các phương thức sau:
 
 | Phương thức | Mặc định làm gì | Có nên ghi đè? |
@@ -1351,6 +1356,8 @@ false
 ## 10. Chặn và giới hạn kế thừa: final, sealed
 
 *Phần nâng cao, lần đầu học có thể bỏ qua.*
+
+![Lớp thường cho mọi lớp kế thừa, lớp sealed chỉ cho các lớp có tên trong permits, lớp final không cho ai](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/03-final-sealed.png)
 
 ### 10.1. Từ khóa final
 
@@ -1791,6 +1798,8 @@ public class Main {
 Total: 43500
 ```
 
+![Lương của An 12.000, Bình 9.500, Cường 22.000 được tính theo ba cách, phiếu lương in chung một kiểu, tổng 43.500](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/03-payroll.png)
+
 **Các kỹ thuật được dùng:**
 
 | Kỹ thuật | Ở đâu | Mục |
@@ -1868,7 +1877,212 @@ Total: 43500
 
 ---
 
-## 16. Câu hỏi ôn tập
+## 16. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+
+### 16.1. Dễ: Đoán kết quả: ai lên tiếng trước?
+
+Viết ra bốn dòng theo đúng thứ tự.
+
+```java
+class Animal {
+    String name = "animal";
+
+    Animal() {
+        System.out.println("Animal is born");
+    }
+
+    void speak() {
+        System.out.println(name + " makes a sound");
+    }
+}
+
+class Dog extends Animal {
+    String name = "dog";
+
+    Dog() {
+        System.out.println("Dog is born");
+    }
+
+    @Override
+    void speak() {
+        super.speak();
+        System.out.println(name + " says Woof");
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        new Dog().speak();
+    }
+}
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Constructor của cha luôn chạy trước. Lớp `Dog` khai báo lại một thuộc tính `name` nữa, nên mỗi đối tượng `Dog` có **hai** biến `name`. Phương thức viết trong lớp nào thì nhìn thấy `name` của lớp đó.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+**Kết quả:**
+
+```text
+Animal is born
+Dog is born
+animal makes a sound
+dog says Woof
+```
+
+`super.speak()` chạy code viết trong `Animal`, và ở đó chữ `name` là `name` của `Animal`. Đây là hiện tượng **che khuất thuộc tính** ([mục 6.1](#61-thuộc-tính-không-bị-ghi-đè)). Bài học: đừng khai báo lại thuộc tính trùng tên với lớp cha, hãy để một biến `name` ở cha và truyền giá trị qua `super(name)`.
+
+</details>
+
+### 16.2. Vừa: Sản phẩm và sản phẩm điện tử
+
+Cửa hàng bán hàng thường và hàng điện tử. Hàng điện tử có thêm số tháng bảo hành và phải cộng thuế 10%. Viết lớp `Product` (tên, giá) và `ElectronicProduct` kế thừa nó, dùng lại tối đa code của cha.
+
+**Kết quả cần in ra** cho một cuốn sổ giá 20 và một tai nghe giá 300 bảo hành 12 tháng:
+
+```text
+Notebook: 20
+Headphones: 330, warranty 12 months
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Constructor của con gọi `super(name, price)`. `finalPrice()` của con lấy `super.finalPrice()` rồi cộng 10%. `toString()` của con cũng nên bắt đầu bằng `super.toString()`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+class Product {
+    private final String name;
+    private final long price;
+
+    Product(String name, long price) {
+        this.name = name;
+        this.price = price;
+    }
+
+    long finalPrice() {
+        return price;
+    }
+
+    @Override
+    public String toString() {
+        return name + ": " + finalPrice();
+    }
+}
+
+class ElectronicProduct extends Product {
+    private final int warrantyMonths;
+
+    ElectronicProduct(String name, long price, int warrantyMonths) {
+        super(name, price);
+        this.warrantyMonths = warrantyMonths;
+    }
+
+    @Override
+    long finalPrice() {
+        return super.finalPrice() * 110 / 100;
+    }
+
+    @Override
+    public String toString() {
+        return super.toString() + ", warranty " + warrantyMonths + " months";
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(new Product("Notebook", 20));
+        System.out.println(new ElectronicProduct("Headphones", 300, 12));
+    }
+}
+```
+
+Để ý dòng thứ hai in giá 330. `toString()` nằm ở `Product`, nhưng khi nó gọi `finalPrice()` thì bản của `ElectronicProduct` được chạy. Lớp cha viết khung, lớp con thay một chi tiết.
+
+</details>
+
+### 16.3. Khó: Có nên kế thừa không?
+
+Một bạn viết `class Stack extends ArrayList<String>` để làm ngăn xếp: thêm `push` và `pop`, xong rất nhanh. Hãy:
+
+1. Viết một dòng code cho thấy ngăn xếp này bị phá luật "vào sau, ra trước".
+2. Viết lại bằng **composition** để không phá được nữa.
+
+**Kết quả cần in ra** của bản viết lại, khi đẩy `a`, `b`, `c` rồi lấy hai lần:
+
+```text
+c b, left 1
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Kế thừa thì nhận **hết** phương thức của cha, kể cả `add(0, x)`, `remove(0)`, `clear()`. Composition: giữ một `ArrayList` làm thuộc tính `private`, và chỉ mở ra những phương thức mình muốn.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+**Câu 1:** `stack.add(0, "x")` nhét phần tử xuống tận đáy, hoặc `stack.remove(0)` rút phần tử ở đáy lên. Cả hai đều biên dịch được, vì `Stack` "là một" `ArrayList`.
+
+**Câu 2:**
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+class TextStack {
+    private final List<String> items = new ArrayList<>();
+
+    void push(String item) {
+        items.add(item);
+    }
+
+    String pop() {
+        if (items.isEmpty()) {
+            throw new IllegalStateException("Stack is empty");
+        }
+        return items.remove(items.size() - 1);
+    }
+
+    int size() {
+        return items.size();
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        TextStack stack = new TextStack();
+        stack.push("a");
+        stack.push("b");
+        stack.push("c");
+        System.out.println(stack.pop() + " " + stack.pop() + ", left " + stack.size());
+    }
+}
+```
+
+Hỏi "ngăn xếp **là một** danh sách, hay **có một** danh sách bên trong?". Câu trả lời là có một. Chính Java từng mắc lỗi này: lớp `java.util.Stack` kế thừa `Vector` nên cũng gọi được `add(0, x)`, và nay được khuyên đừng dùng.
+
+</details>
+
+---
+
+## 17. Câu hỏi ôn tập
 
 > Tự trả lời trước rồi bấm vào từng câu để xem đáp án.
 

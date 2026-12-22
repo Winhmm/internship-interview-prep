@@ -68,7 +68,8 @@ mindmap
 11. [Ví dụ tổng hợp: sổ chi tiêu](#11-ví-dụ-tổng-hợp-sổ-chi-tiêu)
 12. [Lỗi thường gặp](#12-lỗi-thường-gặp)
 13. [Tóm tắt nhanh](#13-tóm-tắt-nhanh)
-14. [Câu hỏi ôn tập](#14-câu-hỏi-ôn-tập)
+14. [Bài tập thực hành](#14-bài-tập-thực-hành)
+15. [Câu hỏi ôn tập](#15-câu-hỏi-ôn-tập)
 
 ---
 
@@ -118,6 +119,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 5, 9, 10 | Tự viết được phép xóa, trả lời câu hỏi mở rộng |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#14-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -1031,7 +1034,165 @@ forgot 1 day, left {2026-02=320, 2026-03=725}
 
 ---
 
-## 14. Câu hỏi ôn tập
+## 14. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+
+### 14.1. Dễ: Đoán kết quả: xếp loại
+
+```java
+import java.util.TreeMap;
+
+public class Main {
+    public static void main(String[] args) {
+        TreeMap<Integer, String> grades = new TreeMap<>();
+        grades.put(0, "Fail");
+        grades.put(50, "Pass");
+        grades.put(80, "Good");
+
+        System.out.println(grades.floorEntry(79).getValue());
+        System.out.println(grades.floorEntry(80).getValue());
+        System.out.println(grades.ceilingKey(81));
+        System.out.println(grades.firstKey() + " " + grades.lastEntry());
+        System.out.println(grades.headMap(50, true));
+    }
+}
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+`floorEntry` tìm khóa lớn nhất mà **không vượt quá** số đưa vào. Không có khóa nào thỏa thì trả về `null`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+**Kết quả:**
+
+```text
+Pass
+Good
+null
+0 80=Good
+{0=Fail, 50=Pass}
+```
+
+Nhờ có mốc 0 nên `floorEntry` luôn tìm thấy với điểm không âm. Thiếu mốc đó thì điểm 20 cho `null`, và `.getValue()` ném `NullPointerException`.
+
+</details>
+
+### 14.2. Vừa: Chuyến xe kế tiếp
+
+Bến xe có lịch chạy: 06:00 đi Vũng Tàu, 08:30 đi Đà Lạt, 13:15 đi Cần Thơ. Khách tới lúc nào thì đi chuyến **gần nhất chưa khởi hành** (đúng giờ vẫn kịp). Hết chuyến thì chờ chuyến đầu tiên ngày mai.
+
+**Kết quả cần in ra** cho khách tới lúc 08:30, 09:00, 20:00:
+
+```text
+08:30 -> 08:30 Da Lat
+09:00 -> 13:15 Can Tho
+20:00 -> 06:00 Vung Tau (tomorrow)
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Dùng `LocalTime` làm khóa, nó so sánh được sẵn. `ceilingEntry` cho chuyến kế tiếp. Trả về `null` thì lấy `firstEntry()`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.time.LocalTime;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+public class Main {
+    public static void main(String[] args) {
+        TreeMap<LocalTime, String> buses = new TreeMap<>();
+        buses.put(LocalTime.of(13, 15), "Can Tho");
+        buses.put(LocalTime.of(6, 0), "Vung Tau");
+        buses.put(LocalTime.of(8, 30), "Da Lat");
+
+        for (String text : List.of("08:30", "09:00", "20:00")) {
+            Map.Entry<LocalTime, String> next = buses.ceilingEntry(LocalTime.parse(text));
+            boolean tomorrow = next == null;
+            if (tomorrow) {
+                next = buses.firstEntry();
+            }
+            System.out.println(text + " -> " + next.getKey() + " " + next.getValue() + (tomorrow ? " (tomorrow)" : ""));
+        }
+    }
+}
+```
+
+"Hết thì quay lại đầu" là mẫu rất hay gặp, cũng chính là cách băm vòng tròn chọn máy chủ ([mục 9](#9-những-chi-tiết-hay-bị-hỏi)).
+
+</details>
+
+### 14.3. Khó: Gộp các khoảng nghỉ phép
+
+Mỗi đơn nghỉ là một khoảng ngày `[from, to]`. Các khoảng chồng hoặc chạm nhau phải gộp lại thành một. Dùng `TreeMap` với khóa là ngày bắt đầu, giá trị là ngày kết thúc, và xử lý từng đơn **ngay khi nó tới**.
+
+**Kết quả cần in ra** khi các đơn tới lần lượt là `[1, 3]`, `[8, 10]`, `[2, 6]`, `[6, 8]`:
+
+```text
+{1=3}
+{1=3, 8=10}
+{1=6, 8=10}
+{1=10}
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Với đơn mới `[from, to]`: hỏi `floorEntry(to)`, tức khoảng bắt đầu muộn nhất mà không sau `to`. Nếu khoảng đó kết thúc từ `from` trở đi thì hai khoảng chạm nhau: xóa nó, nới đơn mới ra, rồi hỏi lại.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.Map;
+import java.util.TreeMap;
+
+public class Main {
+    static TreeMap<Integer, Integer> days = new TreeMap<>();
+
+    static void add(int from, int to) {
+        Map.Entry<Integer, Integer> near = days.floorEntry(to);
+        while (near != null && near.getValue() >= from) {
+            days.remove(near.getKey());
+            from = Math.min(from, near.getKey());
+            to = Math.max(to, near.getValue());
+            near = days.floorEntry(to);
+        }
+        days.put(from, to);
+        System.out.println(days);
+    }
+
+    public static void main(String[] args) {
+        add(1, 3);
+        add(8, 10);
+        add(2, 6);
+        add(6, 8);
+    }
+}
+```
+
+Đơn cuối `[6, 8]` là chiếc cầu nối hai khoảng, nên vòng lặp chạy hai lần. Vì sao phải lưu `near` ra biến rồi mới xóa? Vì `floorEntry` trả về một bản chụp, xóa khóa khỏi cây rồi vẫn đọc được `near.getValue()`.
+
+</details>
+
+---
+
+## 15. Câu hỏi ôn tập
 
 ### Cơ bản
 

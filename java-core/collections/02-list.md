@@ -76,7 +76,8 @@ mindmap
 13. [Ví dụ tổng hợp: danh sách việc cần làm](#13-ví-dụ-tổng-hợp-danh-sách-việc-cần-làm)
 14. [Lỗi thường gặp](#14-lỗi-thường-gặp)
 15. [Tóm tắt nhanh](#15-tóm-tắt-nhanh)
-16. [Câu hỏi ôn tập](#16-câu-hỏi-ôn-tập)
+16. [Bài tập thực hành](#16-bài-tập-thực-hành)
+17. [Câu hỏi ôn tập](#17-câu-hỏi-ôn-tập)
 
 ---
 
@@ -124,6 +125,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 11, 12 | Trả lời câu hỏi mở rộng và câu đố |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#16-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -235,6 +238,18 @@ Homework
 0 3
 done Medicine, left [Homework, Buy bread, Medicine]
 ```
+
+**Theo dõi từng bước:**
+
+| Lệnh | Danh sách sau đó |
+| :--- | :--- |
+| `add("Homework")`, `add("Buy milk")` | `[Homework, Buy milk]` |
+| `add(0, "Medicine")` | `[Medicine, Homework, Buy milk]`, hai việc cũ lùi lại một ô |
+| `set(2, "Buy bread")` | `[Medicine, Homework, Buy bread]`, thay chứ không chen |
+| `addLast("Medicine")` | `[Medicine, Homework, Buy bread, Medicine]`, trùng vẫn được |
+| `remove(0)` | `[Homework, Buy bread, Medicine]`, mọi việc phía sau dồn lên |
+
+`indexOf` trả về vị trí **đầu tiên** tìm thấy (0), `lastIndexOf` trả về vị trí **cuối cùng** (3). Không tìm thấy thì cả hai trả về `-1`.
 
 ### 2.2. Ô và khe
 
@@ -785,6 +800,8 @@ public class Main {
 [7, 9, 5]
 ```
 
+**Đi từng số:** 7 giữ, 3 bỏ, 9 giữ, 4 bỏ, 5 giữ, nên còn `[7, 9, 5]`. Danh sách gốc vẫn nguyên 5 số. Cách này an toàn vì ta chỉ **đọc** danh sách cũ và **thêm** vào danh sách mới, không có chuyện vừa duyệt vừa xóa. Dòng cuối làm y hệt bằng Stream: `filter` nghĩa là "chỉ giữ những phần tử thỏa điều kiện", `toList()` là gom lại thành danh sách.
+
 ### 9.3. Bỏ trùng, giữ thứ tự
 
 **Ý tưởng:** dùng một `Set` làm "sổ ghi những ai đã gặp". `add` trả về `false` nghĩa là đã gặp rồi.
@@ -1302,7 +1319,151 @@ Cannot modify from outside
 
 ---
 
-## 16. Câu hỏi ôn tập
+## 16. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+
+### 16.1. Dễ: Đoán kết quả: remove số nào?
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> list = new ArrayList<>(List.of(10, 1, 20, 2));
+        list.remove(1);
+        System.out.println(list);
+        list.remove(Integer.valueOf(20));
+        System.out.println(list);
+        list.add(1, 99);
+        System.out.println(list + " " + list.indexOf(2));
+    }
+}
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+`remove` có hai bản: nhận `int` là **vị trí**, nhận đối tượng là **giá trị**. Số `1` viết trần là `int`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+**Kết quả:**
+
+```text
+[10, 20, 2]
+[10, 2]
+[10, 99, 2] 2
+```
+
+Dòng đầu bỏ phần tử ở **vị trí** 1. Tình cờ phần tử đó cũng mang giá trị 1, nên rất dễ tưởng là xóa theo giá trị. Hãy đổi `10, 1` thành `1, 10` rồi chạy lại để thấy rõ.
+
+</details>
+
+### 16.2. Vừa: Xoay danh sách
+
+Viết `rotateLeft(List<T> list, int k)` trả về danh sách **mới**, trong đó `k` phần tử đầu được chuyển ra cuối. `[A, B, C, D, E]` với `k = 2` thành `[C, D, E, A, B]`. Phải chạy đúng cả khi `k` lớn hơn số phần tử.
+
+**Kết quả cần in ra** với `k` bằng 2 và 7:
+
+```text
+[C, D, E, A, B]
+[C, D, E, A, B]
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Xoay 5 phần tử 5 lần là về chỗ cũ, nên chỉ cần quan tâm `k % size`. Sau đó ghép hai khúc `subList`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    static <T> List<T> rotateLeft(List<T> list, int k) {
+        if (list.isEmpty()) {
+            return new ArrayList<>();
+        }
+        int cut = k % list.size();
+        List<T> result = new ArrayList<>(list.subList(cut, list.size()));
+        result.addAll(list.subList(0, cut));
+        return result;
+    }
+
+    public static void main(String[] args) {
+        List<String> list = List.of("A", "B", "C", "D", "E");
+        System.out.println(rotateLeft(list, 2));
+        System.out.println(rotateLeft(list, 7));
+    }
+}
+```
+
+Không kiểm tra danh sách rỗng thì `k % 0` ném `ArithmeticException`. Danh sách rỗng, danh sách một phần tử và `k = 0` là ba trường hợp nên thử đầu tiên.
+
+</details>
+
+### 16.3. Khó: Dồn số 0 về cuối
+
+Cho danh sách số, hãy dồn mọi số 0 về cuối, giữ nguyên thứ tự các số khác. Làm **ngay trên danh sách**, không tạo danh sách mới, và chỉ duyệt một lượt (đây là câu hỏi phỏng vấn quen thuộc).
+
+**Kết quả cần in ra** cho `[0, 1, 0, 3, 12]`:
+
+```text
+[1, 3, 12, 0, 0]
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Dùng hai chỉ số. `read` đi qua từng phần tử, `write` đánh dấu chỗ trống tiếp theo cho số khác 0. Gặp số khác 0 thì đổi chỗ phần tử ở `read` với phần tử ở `write`, rồi tăng `write`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class Main {
+    static void moveZeros(List<Integer> list) {
+        int write = 0;
+        for (int read = 0; read < list.size(); read++) {
+            if (list.get(read) != 0) {
+                Collections.swap(list, write, read);
+                write++;
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        List<Integer> list = new ArrayList<>(List.of(0, 1, 0, 3, 12));
+        moveZeros(list);
+        System.out.println(list);
+    }
+}
+```
+
+Cách nghĩ dễ hơn là xóa số 0 rồi thêm vào cuối. Nhưng mỗi lần xóa giữa `ArrayList` phải dời các ô phía sau, tổng cộng là `O(n²)`. Cách hai chỉ số chỉ là `O(n)`.
+
+</details>
+
+---
+
+## 17. Câu hỏi ôn tập
 
 ### Hợp đồng List
 

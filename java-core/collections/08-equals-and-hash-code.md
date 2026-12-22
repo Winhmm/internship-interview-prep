@@ -71,7 +71,8 @@ mindmap
 10. [Ví dụ tổng hợp: gộp khách hàng trùng](#10-ví-dụ-tổng-hợp-gộp-khách-hàng-trùng)
 11. [Lỗi thường gặp](#11-lỗi-thường-gặp)
 12. [Tóm tắt nhanh](#12-tóm-tắt-nhanh)
-13. [Câu hỏi ôn tập](#13-câu-hỏi-ôn-tập)
+13. [Bài tập thực hành](#13-bài-tập-thực-hành)
+14. [Câu hỏi ôn tập](#14-câu-hỏi-ôn-tập)
 
 ---
 
@@ -119,6 +120,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 8, 9 | Trả lời câu hỏi về kế thừa và câu đố |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#13-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -221,6 +224,8 @@ Hãy hỏi: *hai đối tượng có nội dung như nhau thì có nên coi là 
 | **Đối tượng làm việc** | `OrderService`, `Scanner` | Không, để mặc định |
 
 ### 2.2. Bốn bước
+
+![Ba câu hỏi của equals theo thứ tự: có phải chính tôi, có cùng loại không, có cùng mã không, mỗi câu có thể dừng ngay](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/08-equals-steps.png)
 
 ```java
 class Student {
@@ -454,6 +459,8 @@ public class Main {
 42
 994
 ```
+
+**Đọc kết quả:** hai chữ `tea` là hai đối tượng khác nhau nhưng nội dung giống nên mã giống: 114704. Chỉ đổi một chữ thành `tee` là mã đổi. `Integer` thì mã là chính con số đó. Danh sách tính mã từ các phần tử bên trong. Bạn không cần nhớ những con số này, chỉ cần nhớ: **nội dung giống thì mã phải giống**.
 
 ### 4.2. HashSet tìm bằng hai bước
 
@@ -1240,7 +1247,224 @@ Invalid phone number
 
 ---
 
-## 13. Câu hỏi ôn tập
+## 13. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+
+### 13.1. Dễ: Lớp nào sẽ mất phần tử?
+
+Ba lớp dưới đây cùng chứa một số `x`, nhưng viết `equals` và `hashCode` khác nhau. Đoán hai dòng kết quả.
+
+```java
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+
+class A {
+    int x = 1;
+}
+
+class B {
+    int x = 1;
+
+    @Override
+    public boolean equals(Object o) {
+        return o instanceof B other && x == other.x;
+    }
+}
+
+record C(int x) {
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Set<Object> a = new HashSet<>();
+        a.add(new A());
+        a.add(new A());
+
+        Set<Object> c = new HashSet<>();
+        c.add(new C(1));
+        c.add(new C(1));
+
+        System.out.println(a.size() + " " + c.size());
+        System.out.println(new B().equals(new B()));
+    }
+}
+```
+
+Câu hỏi thêm: nếu làm tương tự với lớp `B` thì tập hợp có mấy phần tử? Vì sao không dám chắc?
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+`A` không ghi đè gì, `C` là `record` nên có đủ cả hai. `B` chỉ có `equals`, còn mã băm vẫn lấy theo danh tính của từng đối tượng.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+**Kết quả:**
+
+```text
+2 1
+true
+```
+
+Với `B`, tập hợp **gần như chắc chắn** có 2 phần tử, dù `equals` nói hai đối tượng bằng nhau. Hai mã băm khác nhau đưa chúng vào hai ngăn khác nhau, nên `equals` không bao giờ được hỏi. Không dám chắc vì mã băm mặc định không cố định, có thể tình cờ trùng. Lỗi lúc bị lúc không là loại lỗi khó tìm nhất.
+
+</details>
+
+### 13.2. Vừa: Số điện thoại
+
+Người dùng gõ cùng một số theo nhiều kiểu: `0901 234 567`, `0901-234-567`, `0901234567`. Viết lớp `PhoneNumber` sao cho cả ba được coi là một, và dùng được trong `HashSet`.
+
+**Kết quả cần in ra:**
+
+```text
+1 [0901234567]
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Đừng cố viết `equals` thông minh. Hãy **chuẩn hóa ngay trong constructor**: bỏ mọi ký tự không phải chữ số, rồi lưu một dạng duy nhất. Khi đó `equals` và `hashCode` chỉ cần so chuỗi đã chuẩn hóa.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.HashSet;
+import java.util.Set;
+
+class PhoneNumber {
+    private final String digits;
+
+    PhoneNumber(String text) {
+        this.digits = text.replaceAll("\\D", "");     // \\D là mọi ký tự không phải chữ số
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return o instanceof PhoneNumber other && digits.equals(other.digits);
+    }
+
+    @Override
+    public int hashCode() {
+        return digits.hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return digits;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Set<PhoneNumber> numbers = new HashSet<>();
+        numbers.add(new PhoneNumber("0901 234 567"));
+        numbers.add(new PhoneNumber("0901-234-567"));
+        numbers.add(new PhoneNumber("0901234567"));
+        System.out.println(numbers.size() + " " + numbers);
+    }
+}
+```
+
+Nếu `equals` tự bỏ dấu cách mà `hashCode` vẫn băm chuỗi gốc thì luật bị phá: hai đối tượng bằng nhau nhưng khác mã băm. Chuẩn hóa từ đầu thì không thể quên.
+
+</details>
+
+### 13.3. Khó: Tìm ba lỗi
+
+Lớp dưới đây có **ba** lỗi liên quan tới `equals` và `hashCode`. Tìm ra, giải thích hậu quả của từng lỗi, rồi viết lại.
+
+```java
+class Point {
+    int x;
+    int y;
+
+    Point(int x, int y) { this.x = x; this.y = y; }
+
+    public boolean equals(Point other) {
+        return x == other.x && y == other.y;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(x, y, System.nanoTime());
+    }
+}
+```
+
+**Kết quả cần in ra** sau khi sửa, với ba câu: hai điểm giống nhau có bằng nhau không, so với `null` thì sao, `HashSet` có tìm thấy không:
+
+```text
+true
+false
+true
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Kiểu tham số của `equals` là gì? Hỏi mã băm của cùng một đối tượng hai lần có ra giống nhau không? Điều gì xảy ra khi đổi `x` sau khi đã bỏ vào `HashSet`?
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+1. **`equals(Point other)` là nạp chồng**, không phải ghi đè. `HashSet` gọi `equals(Object)` nên vẫn dùng bản mặc định. Viết `@Override` là trình biên dịch báo ngay.
+2. **`hashCode` dùng `System.nanoTime()`**, mỗi lần gọi ra một số khác. Bỏ vào ngăn này, tìm ở ngăn khác.
+3. **`x`, `y` sửa được.** Đổi `x` sau khi bỏ vào `HashSet` là đối tượng thất lạc trong ngăn cũ.
+
+```java
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+
+class Point {
+    private final int x;
+    private final int y;
+
+    Point(int x, int y) {
+        this.x = x;
+        this.y = y;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return o instanceof Point other && x == other.x && y == other.y;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(x, y);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Set<Point> points = new HashSet<>();
+        points.add(new Point(1, 2));
+        System.out.println(new Point(1, 2).equals(new Point(1, 2)));
+        System.out.println(new Point(1, 2).equals(null));
+        System.out.println(points.contains(new Point(1, 2)));
+    }
+}
+```
+
+Hoặc gọn nhất: `record Point(int x, int y) { }`, cả ba lỗi đều không còn chỗ để xảy ra.
+
+</details>
+
+---
+
+## 14. Câu hỏi ôn tập
 
 ### Khái niệm
 

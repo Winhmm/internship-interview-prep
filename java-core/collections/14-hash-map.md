@@ -69,7 +69,8 @@ mindmap
 13. [Ví dụ tổng hợp: phần mềm bãi giữ xe](#13-ví-dụ-tổng-hợp-phần-mềm-bãi-giữ-xe)
 14. [Lỗi thường gặp](#14-lỗi-thường-gặp)
 15. [Tóm tắt nhanh](#15-tóm-tắt-nhanh)
-16. [Câu hỏi ôn tập](#16-câu-hỏi-ôn-tập)
+16. [Bài tập thực hành](#16-bài-tập-thực-hành)
+17. [Câu hỏi ôn tập](#17-câu-hỏi-ôn-tập)
 
 ---
 
@@ -114,6 +115,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 4.4, 9.3, 11, 12 | Trả lời các câu hỏi đào sâu |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#16-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -1121,7 +1124,163 @@ most visits: 59X123456 x2
 
 ---
 
-## 16. Câu hỏi ôn tập
+## 16. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+
+### 16.1. Dễ: Đoán kết quả: khóa nào còn?
+
+```java
+import java.util.HashMap;
+import java.util.Map;
+
+record Seat(int row, int number) {
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Map<Seat, String> seats = new HashMap<>();
+        seats.put(new Seat(1, 5), "An");
+        seats.put(new Seat(5, 1), "Binh");
+        seats.put(new Seat(1, 5), "Chi");
+
+        System.out.println(seats.size());
+        System.out.println(seats.get(new Seat(1, 5)));
+        System.out.println(seats.get(new Seat(2, 2)));
+    }
+}
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+`record` có sẵn `equals` và `hashCode` theo nội dung. Ghế (1, 5) và ghế (5, 1) có phải một không?
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+**Kết quả:**
+
+```text
+2
+Chi
+null
+```
+
+Hai lần dùng `new Seat(1, 5)` là hai đối tượng khác nhau, nhưng là **một khóa**, nên Chi ghi đè An. Đổi `record` thành lớp thường không có `equals` và `hashCode` thì kết quả sẽ là 3, `null`, `null`.
+
+</details>
+
+### 16.2. Vừa: Hai từ có phải đảo chữ của nhau không?
+
+Hai từ gọi là **đảo chữ** của nhau nếu dùng đúng các chữ cái đó. Viết `isAnagram(a, b)` bằng một `HashMap` đếm chữ, không sắp xếp chuỗi.
+
+**Kết quả cần in ra** cho (`listen`, `silent`), (`hello`, `helol`), (`aab`, `abb`):
+
+```text
+true
+true
+false
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Đếm từng chữ của `a` (cộng 1). Rồi đi qua `b`, trừ 1. Trừ mà ra số âm nghĩa là `b` dùng nhiều hơn số chữ `a` có. So độ dài trước để loại nhanh.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.HashMap;
+import java.util.Map;
+
+public class Main {
+    static boolean isAnagram(String a, String b) {
+        if (a.length() != b.length()) {
+            return false;
+        }
+        Map<Character, Integer> counts = new HashMap<>();
+        for (char ch : a.toCharArray()) {
+            counts.merge(ch, 1, Integer::sum);
+        }
+        for (char ch : b.toCharArray()) {
+            if (counts.merge(ch, -1, Integer::sum) < 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(isAnagram("listen", "silent"));
+        System.out.println(isAnagram("hello", "helol"));
+        System.out.println(isAnagram("aab", "abb"));
+    }
+}
+```
+
+Vì sao đi hết `b` mà không có số âm thì chắc chắn đúng? Vì hai chuỗi **dài bằng nhau**. Không thiếu chữ nào thì cũng không thể thừa chữ nào. Bỏ dòng so độ dài là sai với `("aab", "ab")`.
+
+</details>
+
+### 16.3. Khó: Ghép cặp bài hát
+
+Mỗi bài hát dài một số giây. Đếm số cặp bài có **tổng thời gian chia hết cho 60**, để ghép vừa các quãng quảng cáo tròn phút. Phải chạy trong `O(n)`.
+
+**Kết quả cần in ra** cho `{30, 20, 150, 100, 40}` và `{60, 60, 60}`:
+
+```text
+3
+3
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Chỉ phần dư khi chia cho 60 là quan trọng. Bài có dư 20 cần ghép với bài có dư 40. Bài có dư 0 cần ghép với dư 0, nên dùng `(60 - dư) % 60`. Đếm số bài đã đi qua theo từng phần dư.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.HashMap;
+import java.util.Map;
+
+public class Main {
+    static int pairs(int[] seconds) {
+        Map<Integer, Integer> seen = new HashMap<>();
+        int result = 0;
+        for (int s : seconds) {
+            int rest = s % 60;
+            int need = (60 - rest) % 60;
+            result += seen.getOrDefault(need, 0);     // ghép với các bài đã đi qua
+            seen.merge(rest, 1, Integer::sum);
+        }
+        return result;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(pairs(new int[] {30, 20, 150, 100, 40}));
+        System.out.println(pairs(new int[] {60, 60, 60}));
+    }
+}
+```
+
+Thứ tự hai dòng cuối trong vòng lặp rất quan trọng: **hỏi trước, ghi sau**. Ghi trước thì một bài dài 60 giây sẽ tự ghép với chính nó. Mẫu "đi qua và nhớ những gì đã gặp" này giải được rất nhiều bài đếm cặp.
+
+</details>
+
+---
+
+## 17. Câu hỏi ôn tập
 
 ### Bên trong
 

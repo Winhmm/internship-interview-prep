@@ -71,7 +71,8 @@ mindmap
 12. [Ví dụ tổng hợp: bộ nhớ đệm cho trang tin tức](#12-ví-dụ-tổng-hợp-bộ-nhớ-đệm-cho-trang-tin-tức)
 13. [Lỗi thường gặp](#13-lỗi-thường-gặp)
 14. [Tóm tắt nhanh](#14-tóm-tắt-nhanh)
-15. [Câu hỏi ôn tập](#15-câu-hỏi-ôn-tập)
+15. [Bài tập thực hành](#15-bài-tập-thực-hành)
+16. [Câu hỏi ôn tập](#16-câu-hỏi-ôn-tập)
 
 ---
 
@@ -117,6 +118,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 4.3, 10, 11 | Trả lời câu hỏi mở rộng về bộ nhớ đệm |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#15-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -213,6 +216,8 @@ public class Main {
 {a=100, b=2, c=3}
 {b=2, c=3, a=100}
 ```
+
+**Đọc kết quả:** dòng đầu, `a` đổi giá trị thành 100 mà vẫn đứng đầu, vì **chỗ đứng** được xác định từ lần thêm đầu tiên. Dòng sau, `a` bị xóa hẳn nên lúc thêm lại nó là người mới, phải đứng cuối.
 
 ### 2.2. Thứ tự truy cập
 
@@ -1042,7 +1047,181 @@ database was asked 5 times for 7 reads
 
 ---
 
-## 15. Câu hỏi ôn tập
+## 15. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+
+### 15.1. Dễ: Đoán kết quả: hai loại thứ tự
+
+```java
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public class Main {
+    static void test(boolean accessOrder) {
+        Map<String, Integer> map = new LinkedHashMap<>(16, 0.75f, accessOrder);
+        map.put("a", 1);
+        map.put("b", 2);
+        map.put("c", 3);
+        map.get("a");
+        map.put("b", 20);
+        map.containsKey("c");
+        System.out.println(map);
+    }
+
+    public static void main(String[] args) {
+        test(false);
+        test(true);
+    }
+}
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+`false` là thứ tự thêm vào: ghi đè không đổi chỗ. `true` là thứ tự truy cập: `get` và `put` đưa khóa ra cuối, còn `containsKey` thì không tính là truy cập.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+**Kết quả:**
+
+```text
+{a=1, b=20, c=3}
+{c=3, a=1, b=20}
+```
+
+Ở dòng hai, `a` được đọc rồi `b` được ghi, nên thứ tự từ cũ tới mới là `c`, `a`, `b`. `containsKey("c")` không cứu được `c` khỏi vị trí đầu.
+
+</details>
+
+### 15.2. Vừa: Bỏ ghi chú cũ, giữ ghi chú sửa sau cùng
+
+Ứng dụng ghi chú lưu theo tiêu đề. Khi sửa một ghi chú, nó phải nhảy lên thành **mới nhất**. In danh sách từ mới tới cũ.
+
+**Kết quả cần in ra** khi thêm `shopping`, `work`, `travel`, rồi sửa `shopping`:
+
+```text
+shopping: milk, eggs
+travel: Da Lat
+work: report
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Mặc định `put` một khóa đã có không đổi vị trí. Java 21 có `putLast` để vừa ghi vừa dời ra cuối, và `reversed()` để nhìn từ cuối về đầu.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.LinkedHashMap;
+
+public class Main {
+    public static void main(String[] args) {
+        LinkedHashMap<String, String> notes = new LinkedHashMap<>();
+        notes.putLast("shopping", "milk");
+        notes.putLast("work", "report");
+        notes.putLast("travel", "Da Lat");
+        notes.putLast("shopping", "milk, eggs");
+
+        notes.reversed().forEach((title, text) -> System.out.println(title + ": " + text));
+    }
+}
+```
+
+Trước Java 21 thì viết `notes.remove(title); notes.put(title, text);`. Sao không dùng thứ tự truy cập (`accessOrder = true`)? Vì khi đó chỉ **mở ra đọc** cũng làm ghi chú nhảy chỗ, không đúng yêu cầu.
+
+</details>
+
+### 15.3. Khó: Bộ nhớ đệm biết mình trúng bao nhiêu
+
+Viết `LruCache<K, V>` có giới hạn, kèm phương thức `get(key, loader)`: có sẵn thì trả về và tính là một lần **trúng**, chưa có thì gọi `loader` để lấy, cất vào, tính là một lần **trượt**. In tỉ lệ ở cuối.
+
+**Kết quả cần in ra** với giới hạn 2, đọc lần lượt `a, b, a, c, b`:
+
+```text
+load a
+load b
+load c
+load b
+[c, b], hits 1, misses 4
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Bên trong là một `LinkedHashMap` thứ tự truy cập, ghi đè `removeEldestEntry`. `loader` có kiểu `Function<K, V>`. Vẽ ra giấy: sau `a, b, a, c` thì ai bị bỏ?
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.function.Function;
+
+class LruCache<K, V> {
+    private final Map<K, V> map;
+    private int hits;
+    private int misses;
+
+    LruCache(int limit) {
+        this.map = new LinkedHashMap<>(16, 0.75f, true) {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
+                return size() > limit;
+            }
+        };
+    }
+
+    V get(K key, Function<K, V> loader) {
+        V value = map.get(key);
+        if (value != null) {
+            hits++;
+            return value;
+        }
+        misses++;
+        value = loader.apply(key);
+        map.put(key, value);
+        return value;
+    }
+
+    @Override
+    public String toString() {
+        return map.keySet() + ", hits " + hits + ", misses " + misses;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        LruCache<String, String> cache = new LruCache<>(2);
+        for (String key : new String[] {"a", "b", "a", "c", "b"}) {
+            cache.get(key, k -> {
+                System.out.println("load " + k);
+                return k.toUpperCase();
+            });
+        }
+        System.out.println(cache);
+    }
+}
+```
+
+`b` phải tải hai lần: khi `c` vào, `a` vừa được đọc nên `b` là cái lâu chưa dùng nhất. Lớp này **không** an toàn khi nhiều luồng cùng dùng. Ở đây mình giấu `LinkedHashMap` bên trong thay vì kế thừa nó, nên bên ngoài không thể lách qua bộ đếm.
+
+</details>
+
+---
+
+## 16. Câu hỏi ôn tập
 
 ### Cơ bản
 

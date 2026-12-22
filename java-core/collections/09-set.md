@@ -75,7 +75,8 @@ mindmap
 12. [Ví dụ tổng hợp: trao đổi hình dán](#12-ví-dụ-tổng-hợp-trao-đổi-hình-dán)
 13. [Lỗi thường gặp](#13-lỗi-thường-gặp)
 14. [Tóm tắt nhanh](#14-tóm-tắt-nhanh)
-15. [Câu hỏi ôn tập](#15-câu-hỏi-ôn-tập)
+15. [Bài tập thực hành](#15-bài-tập-thực-hành)
+16. [Câu hỏi ôn tập](#16-câu-hỏi-ôn-tập)
 
 ---
 
@@ -121,6 +122,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 9.4, 10, 11 | Bài khó, `EnumSet` và câu đố |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#15-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -634,6 +637,8 @@ public class Main {
 [An, Binh]
 ```
 
+**Đi từng tên:** An mới, Bình mới, **An** đã gặp nên ghi vào `repeated`, Chi mới, **Bình** đã gặp nên ghi, An đã gặp lần nữa nhưng `repeated` cũng là `Set` nên không ghi lại. `repeated` dùng `LinkedHashSet` để kết quả hiện theo đúng thứ tự phát hiện trùng.
+
 ### 9.3. Hai số có tổng cho trước
 
 **Đề:** trong dãy số, có hai số nào cộng lại bằng `target` không?
@@ -1019,7 +1024,167 @@ Together 10/12
 
 ---
 
-## 15. Câu hỏi ôn tập
+## 15. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+
+### 15.1. Dễ: Đoán kết quả: thêm được không?
+
+```java
+import java.util.HashSet;
+import java.util.Set;
+
+public class Main {
+    public static void main(String[] args) {
+        Set<String> tags = new HashSet<>();
+        System.out.println(tags.add("java") + " " + tags.add("Java") + " " + tags.add("java"));
+        System.out.println(tags.size());
+        System.out.println(tags.remove("sql") + " " + tags.contains("java"));
+
+        Set<Integer> a = Set.of(1, 2, 3);
+        Set<Integer> b = Set.of(3, 2, 1);
+        System.out.println(a.equals(b));
+    }
+}
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+`add` trả về `true` khi tập hợp **thật sự thay đổi**. Chữ hoa và chữ thường là hai chuỗi khác nhau. Hai `Set` bằng nhau thì có cần cùng thứ tự không?
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+**Kết quả:**
+
+```text
+true true false
+2
+false true
+true
+```
+
+Giá trị trả về của `add` rất hữu ích: `if (!seen.add(x))` nghĩa là "nếu x đã gặp rồi", vừa kiểm tra vừa ghi nhận trong một lệnh.
+
+</details>
+
+### 15.2. Vừa: Bạn chung
+
+Trên mạng xã hội, mỗi người có một tập bạn bè. Viết chương trình in: bạn chung của An và Bình, gợi ý kết bạn cho An (bạn của Bình mà An chưa kết bạn, và không phải chính An). Xếp theo bảng chữ cái.
+
+**Kết quả cần in ra** với An có `{Binh, Chi, Dung}`, Bình có `{An, Chi, Em}`:
+
+```text
+Common: [Chi]
+Suggest: [Em]
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Bạn chung là phần giao. Gợi ý là hiệu, rồi bỏ thêm chính An ra. Nhớ chép trước khi `retainAll`, `removeAll`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.Set;
+import java.util.TreeSet;
+
+public class Main {
+    public static void main(String[] args) {
+        Set<String> friendsOfAn = Set.of("Binh", "Chi", "Dung");
+        Set<String> friendsOfBinh = Set.of("An", "Chi", "Em");
+
+        Set<String> common = new TreeSet<>(friendsOfAn);
+        common.retainAll(friendsOfBinh);
+
+        Set<String> suggestions = new TreeSet<>(friendsOfBinh);
+        suggestions.removeAll(friendsOfAn);
+        suggestions.remove("An");
+
+        System.out.println("Common: " + common);
+        System.out.println("Suggest: " + suggestions);
+    }
+}
+```
+
+Quên dòng `suggestions.remove("An")` thì mạng xã hội sẽ gợi ý bạn kết bạn với chính mình. Khi trừ hai tập hợp, luôn tự hỏi: bản thân mình có nằm trong đó không?
+
+</details>
+
+### 15.3. Khó: Ô số Sudoku
+
+Kiểm tra một bảng Sudoku 9x9 có hợp lệ không: không có số nào lặp lại trong cùng **hàng**, cùng **cột**, hoặc cùng **ô vuông 3x3**. Ô trống ghi là `.`. Để ngắn gọn, hãy viết sao cho chỉ duyệt bảng **một lần**.
+
+**Kết quả cần in ra** cho bảng gốc, rồi bảng bị thêm một số 5 trùng trong ô vuông:
+
+```text
+true
+false
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Với số `5` ở hàng 0, cột 4, hãy ghi vào một `Set<String>` ba dấu vết: `"5 row 0"`, `"5 col 4"`, `"5 box 0-1"`. Dấu vết nào `add` trả về `false` là đã lặp. Ô vuông của hàng `r`, cột `c` là `(r / 3) + "-" + (c / 3)`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.HashSet;
+import java.util.Set;
+
+public class Main {
+    static boolean isValid(String[] board) {
+        Set<String> seen = new HashSet<>();
+        for (int r = 0; r < 9; r++) {
+            for (int c = 0; c < 9; c++) {
+                char n = board[r].charAt(c);
+                if (n == '.') {
+                    continue;
+                }
+                boolean fresh = seen.add(n + " row " + r)
+                        & seen.add(n + " col " + c)
+                        & seen.add(n + " box " + r / 3 + "-" + c / 3);
+                if (!fresh) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    public static void main(String[] args) {
+        String[] board = {
+                "53..7....", "6..195...", ".98....6.",
+                "8...6...3", "4..8.3..1", "7...2...6",
+                ".6....28.", "...419..5", "....8..79"
+        };
+        System.out.println(isValid(board));
+
+        board[2] = ".985...6.";      // số 5 ở cột 3, trùng ô vuông với số 5 của hàng 1
+        System.out.println(isValid(board));
+    }
+}
+```
+
+Mẹo ở đây là **biến câu hỏi thành một chuỗi**, rồi để `Set` nhớ hộ. Dùng `&` thay cho `&&` để cả ba lệnh `add` đều chạy. Dùng `&&` vẫn đúng với bài này, vì gặp trùng là dừng luôn.
+
+</details>
+
+---
+
+## 16. Câu hỏi ôn tập
 
 ### Khái niệm
 

@@ -55,6 +55,11 @@ mindmap
 > [!NOTE]
 > **Môi trường:** mọi câu lệnh và kết quả trong bài đã được chạy thật trên **MySQL 8.0.46**. Thứ tự các dòng trong kết quả có thể khác trên máy bạn nếu câu truy vấn không có `ORDER BY` (xem [mục 7](#7-cấu-trúc-cơ-bản-của-câu-truy-vấn)), nhưng **tập các dòng** thì luôn giống.
 
+> [!NOTE]
+> **Kiến thức cần có trước:** không cần gì cả. Bài này bắt đầu từ con số 0.
+>
+> **Cách làm theo:** chạy script dữ liệu `first_try` ở phần mở đầu và `school` ở [mục 2](#2-dữ-liệu-mẫu-dùng-trong-bài) **một lần** trước khi gõ các ví dụ. Khối lệnh nào có những tên chung chung như `table_name`, `column1`, `condition` thì đó là **khuôn mẫu cú pháp** để đọc, không phải để chạy.
+
 ---
 
 ## Mục lục
@@ -75,7 +80,8 @@ mindmap
 12. [Lỗi thường gặp](#12-lỗi-thường-gặp)
 13. [Tổng hợp các câu lệnh](#13-tổng-hợp-các-câu-lệnh)
 14. [Tóm tắt nhanh](#14-tóm-tắt-nhanh)
-15. [Câu hỏi ôn tập](#15-câu-hỏi-ôn-tập)
+15. [Bài tập thực hành](#15-bài-tập-thực-hành)
+16. [Câu hỏi ôn tập](#16-câu-hỏi-ôn-tập)
 
 ---
 
@@ -181,6 +187,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 5.3, 6, 8.6, 10.3, 11.4 | Chi tiết dễ bị hỏi |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#15-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -464,18 +472,18 @@ Trong `DECIMAL(M,D)`, **`M` là tổng số chữ số** (cả phần nguyên l�
 **Vì sao tiền phải dùng `DECIMAL`?** `FLOAT`, `DOUBLE` lưu gần đúng nên có sai số nhỏ khi tính toán, giống `float`, `double` trong Java. Câu sau so sánh phép cộng trên số `DOUBLE` (viết dạng `0.1e0`) và trên số `DECIMAL` (viết dạng `0.1`):
 
 ```sql
-SELECT 0.1e0 + 0.2e0 = 0.3e0 AS double_bang,
-       0.1 + 0.2 = 0.3 AS decimal_bang;
+SELECT 0.1e0 + 0.2e0 = 0.3e0 AS double_equal,
+       0.1 + 0.2 = 0.3 AS decimal_equal;
 ```
 
 **Kết quả:**
 
 ```text
-+-------------+--------------+
-| double_bang | decimal_bang |
-+-------------+--------------+
-|           0 |            1 |
-+-------------+--------------+
++--------------+---------------+
+| double_equal | decimal_equal |
++--------------+---------------+
+|            0 |             1 |
++--------------+---------------+
 1 row in set
 ```
 
@@ -573,10 +581,10 @@ ERROR 1406 (22001): Data too long for column 'c' at row 1
 > INSERT INTO t_ts (id, note) VALUES (1, 'x');
 > -- chờ 2 giây rồi sửa dòng
 > UPDATE t_ts SET note = 'y' WHERE id = 1;
-> SELECT a = b AS bang_nhau, b > a AS b_moi_hon FROM t_ts;
+> SELECT a = b AS is_equal, b > a AS b_is_newer FROM t_ts;
 > ```
 >
-> Kết quả là `bang_nhau = 0`, `b_moi_hon = 1`: cột `a` giữ nguyên thời điểm tạo, chỉ cột `b` có `ON UPDATE` mới đổi sang thời điểm sửa.
+> Kết quả là `is_equal = 0`, `b_is_newer = 1`: cột `a` giữ nguyên thời điểm tạo, chỉ cột `b` có `ON UPDATE` mới đổi sang thời điểm sửa.
 
 ### 3.5. Chọn kiểu cho các cột của CSDL mẫu
 
@@ -636,19 +644,19 @@ Lê Minh Cường có lương **đúng bằng** 30 triệu vẫn được lấy 
 **So sánh chuỗi và ngày:**
 
 ```sql
-SELECT 'cntt' = 'CNTT' AS khong_phan_biet_hoa_thuong,
-       'An' < 'Bình' AS thu_tu_tu_dien,
-       '2024-01-15' < '2024-12-01' AS so_sanh_ngay;
+SELECT 'cntt' = 'CNTT' AS case_insensitive,
+       'An' < 'Bình' AS string_compare,
+       '2024-01-15' < '2024-12-01' AS date_compare;
 ```
 
 **Kết quả:**
 
 ```text
-+----------------------------+----------------+--------------+
-| khong_phan_biet_hoa_thuong | thu_tu_tu_dien | so_sanh_ngay |
-+----------------------------+----------------+--------------+
-|                          1 |              1 |            1 |
-+----------------------------+----------------+--------------+
++------------------+----------------+--------------+
+| case_insensitive | string_compare | date_compare |
++------------------+----------------+--------------+
+|                1 |              1 |            1 |
++------------------+----------------+--------------+
 1 row in set
 ```
 
@@ -1027,6 +1035,8 @@ Phải xóa các bảng con (`teaches`, rồi `instructor`, `course`) trước r
 
 ### 6.2. Thêm cột với ALTER TABLE ... ADD
 
+![Bảng instructor có hai cột id và full_name, sau lệnh ADD phone có thêm cột phone toàn giá trị NULL, sau lệnh DROP phone trở lại như cũ](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/01-alter-table.png)
+
 ```sql
 ALTER TABLE r ADD A D;
 ```
@@ -1050,6 +1060,8 @@ SELECT id, full_name, phone FROM instructor WHERE id <= 3;
 +----+---------------+-------+
 3 rows in set
 ```
+
+**Đọc kết quả:** cột `phone` đã xuất hiện ở bên phải ngoài cùng, và cả ba người đều là `NULL`. Bảng vừa được thêm một cột **trống**, giống như kẻ thêm một cột vào cuốn sổ đã viết: những dòng cũ chưa ai điền. Muốn điền số điện thoại thì dùng `UPDATE`, học ở [bài 2](./02-data-manipulation.md#32-update).
 
 ### 6.3. Xóa cột với ALTER TABLE ... DROP
 
@@ -1152,6 +1164,8 @@ FROM instructor;
 +-----------------+
 13 rows in set
 ```
+
+**Đọc kết quả:** có 13 dòng vì bảng có 13 giảng viên, và chỉ có một cột vì ta chỉ xin `full_name`. `SELECT` quyết định lấy **cột** nào, nó không làm bớt đi dòng nào. Muốn bớt dòng thì phải có `WHERE`, sẽ gặp ở các mục sau. Dấu `;` ở cuối báo cho MySQL biết câu lệnh đã hết.
 
 ### 8.2. Tên trong SQL không phân biệt hoa thường
 
@@ -1348,14 +1362,14 @@ WHERE id <= 4;
 Phép chia trong MySQL hiển thị thêm 4 chữ số thập phân so với cột gốc (2 + 4 = 6), đó là điều bình thường. Biểu thức cũng dùng được với các cột khác, ví dụ đổi tín chỉ ra số tiết học (1 tín chỉ = 15 tiết):
 
 ```sql
-SELECT code, name, credit, credit * 15 AS so_tiet FROM course;
+SELECT code, name, credit, credit * 15 AS periods FROM course;
 ```
 
 **Kết quả:**
 
 ```text
 +--------+--------------------------------+--------+---------+
-| code   | name                           | credit | so_tiet |
+| code   | name                           | credit | periods |
 +--------+--------------------------------+--------+---------+
 | IT1001 | Nhập môn lập trình             |      3 |      45 |
 | IT1002 | Cấu trúc dữ liệu và giải thuật |      4 |      60 |
@@ -1532,7 +1546,7 @@ SQL cho phép **đổi tên cả bảng và cột** bằng `AS` theo cú pháp `
 ### 10.1. Đổi tên cột
 
 ```sql
-SELECT full_name AS ho_ten, salary AS luong
+SELECT full_name AS teacher_name, salary AS pay
 FROM instructor
 WHERE id <= 3;
 ```
@@ -1541,7 +1555,7 @@ WHERE id <= 3;
 
 ```text
 +---------------+-------------+
-| ho_ten        | luong       |
+| teacher_name  | pay         |
 +---------------+-------------+
 | Nguyễn Văn An | 25000000.00 |
 | Trần Thị Bình | 28000000.00 |
@@ -1549,6 +1563,8 @@ WHERE id <= 3;
 +---------------+-------------+
 3 rows in set
 ```
+
+`AS` nghĩa là "gọi là". Tên cột **chỉ đổi trong bảng kết quả** của lần hỏi này, cột thật trong bảng `instructor` vẫn tên `full_name`. Dùng khi tên gốc khó đọc với người xem báo cáo, và nhất là khi cột là một phép tính, vì khi đó cột chưa có tên đẹp: `SELECT salary * 12 AS yearly_pay`.
 
 ### 10.2. Đổi tên bảng (đặt bí danh)
 
@@ -1618,7 +1634,7 @@ WHERE A.student_code < B.student_code
 Nếu dùng `<>` thay cho `<`, mỗi cặp xuất hiện **hai lần** theo hai chiều:
 
 ```sql
-SELECT A.student_code AS sv_a, B.student_code AS sv_b, A.city
+SELECT A.student_code AS student_a, B.student_code AS student_b, A.city
 FROM students AS A, students AS B
 WHERE A.student_code <> B.student_code
   AND A.city = B.city;
@@ -1627,25 +1643,25 @@ WHERE A.student_code <> B.student_code
 **Kết quả:**
 
 ```text
-+------+------+--------+
-| sv_a | sv_b | city   |
-+------+------+--------+
-| SV03 | SV01 | Hà Nội |
-| SV04 | SV02 | TP.HCM |
-| SV01 | SV03 | Hà Nội |
-| SV02 | SV04 | TP.HCM |
-+------+------+--------+
++-----------+-----------+--------+
+| student_a | student_b | city   |
++-----------+-----------+--------+
+| SV03      | SV01      | Hà Nội |
+| SV04      | SV02      | TP.HCM |
+| SV01      | SV03      | Hà Nội |
+| SV02      | SV04      | TP.HCM |
++-----------+-----------+--------+
 4 rows in set
 ```
 
-Câu này còn cho thấy cách đặt tên `sv_a`, `sv_b` cho hai cột vốn cùng tên `student_code`, kết quả dễ đọc hơn.
+Câu này còn cho thấy cách đặt tên `student_a`, `student_b` cho hai cột vốn cùng tên `student_code`, kết quả dễ đọc hơn.
 
 ### 10.4. Từ khóa AS là không bắt buộc
 
-`instructor AS T` tương đương `instructor T`, `salary / 12 AS luong_thang` tương đương `salary / 12 luong_thang`:
+`instructor AS T` tương đương `instructor T`, `salary / 12 AS monthly_pay` tương đương `salary / 12 monthly_pay`:
 
 ```sql
-SELECT full_name ho_ten, salary / 12 luong_thang
+SELECT full_name teacher_name, salary / 12 monthly_pay
 FROM instructor T
 WHERE T.id = 1;
 ```
@@ -1654,7 +1670,7 @@ WHERE T.id = 1;
 
 ```text
 +---------------+----------------+
-| ho_ten        | luong_thang    |
+| teacher_name  | monthly_pay    |
 +---------------+----------------+
 | Nguyễn Văn An | 2083333.333333 |
 +---------------+----------------+
@@ -1671,6 +1687,8 @@ WHERE T.id = 1;
 Câu lệnh `INSERT INTO` dùng để **chèn bản ghi mới** vào bảng. Có hai cách viết.
 
 ### 11.1. Cách 1: chỉ định cả tên cột và giá trị
+
+![Hai giá trị trong VALUES rơi vào hai cột cùng vị trí, cột id tự tăng, cột salary không được nhắc tới nên nhận NULL](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/01-insert-mapping.png)
 
 ```sql
 INSERT INTO table_name (column1, column2, column3, ...)
@@ -1735,6 +1753,9 @@ INSERT INTO instructor (full_name, dept_name, salary) VALUES
 ('Mai Thị Hoa', 'Khoa An toàn Thông tin', 28500000),
 ('Đinh Quốc Việt', 'Khoa An toàn Thông tin', 29500000);
 ```
+
+> [!CAUTION]
+> Câu này **đã được chạy rồi** khi bạn chạy script ở mục 2, ở đây chỉ để đọc. Chạy lại lần nữa thì bảng có **26** giảng viên thay vì 13, và mọi kết quả về sau sẽ khác trong bài. Lỡ chạy rồi thì chạy lại toàn bộ script ở [mục 2](#2-dữ-liệu-mẫu-dùng-trong-bài) là xong.
 
 - Không truyền `id` nên MySQL tự đánh số 1 đến 13 theo thứ tự các dòng.
 - Thêm nhiều dòng trong một câu **nhanh hơn** nhiều câu `INSERT` riêng lẻ, và nếu một dòng vi phạm ràng buộc thì **cả câu bị hủy**, không dòng nào được thêm.
@@ -1845,7 +1866,220 @@ SELECT * FROM instructor WHERE full_name = 'Phan Văn Khoa';
 
 ---
 
-## 15. Câu hỏi ôn tập
+## 15. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+>
+> Các ví dụ trong bài đã thêm và sửa dữ liệu, nên hãy chạy lại script ở [mục 2](#2-dữ-liệu-mẫu-dùng-trong-bài) trước khi làm để kết quả giống lời giải.
+
+### 15.1. Dễ: Đọc câu lệnh, đoán số dòng
+
+Dựa vào bảng `students` (5 sinh viên: Minh và Hùng ở Hà Nội, Lan và Mai ở TP.HCM, Tú ở Đà Nẵng), hãy đoán mỗi câu trả về **mấy dòng** trước khi chạy:
+
+```sql
+SELECT city FROM students;                                      -- câu 1
+SELECT DISTINCT city FROM students;                             -- câu 2
+SELECT * FROM students WHERE city = 'Hà Nội' OR name = 'Minh';  -- câu 3
+SELECT * FROM students WHERE city = 'Hà Nội' AND name = 'Mai';  -- câu 4
+SELECT * FROM students, department;                             -- câu 5
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Câu 3: một sinh viên thỏa cả hai điều kiện thì có xuất hiện hai lần không? Câu 5 không có điều kiện nối, bảng `department` có 6 khoa.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+| Câu | Số dòng | Vì sao |
+| :---: | :---: | :--- |
+| 1 | 5 | Mỗi sinh viên một dòng, thành phố lặp lại vẫn giữ |
+| 2 | 3 | Bỏ trùng còn Hà Nội, TP.HCM, Đà Nẵng |
+| 3 | 2 | Minh và Hùng. Minh thỏa cả hai vế nhưng vẫn chỉ là một dòng |
+| 4 | 0 | Mai ở TP.HCM, không ai thỏa cả hai cùng lúc |
+| 5 | 30 | Tích Đề-các: 5 x 6, mỗi sinh viên ghép với mọi khoa |
+
+Kiểm tra bằng `SELECT COUNT(*)`:
+
+```sql
+SELECT COUNT(*) AS total_rows FROM students, department;
+```
+
+**Kết quả:**
+
+```text
++------------+
+| total_rows |
++------------+
+|         30 |
++------------+
+1 row in set
+```
+
+</details>
+
+### 15.2. Vừa: Hỏi cơ sở dữ liệu bốn câu
+
+Viết câu lệnh cho từng yêu cầu:
+
+1. Tên và lương của giảng viên có lương từ 30 triệu trở lên.
+2. Mã môn và tên môn có đúng 2 tín chỉ.
+3. Tên giảng viên và **lương một năm**, đặt tên cột là `yearly_salary`, của Khoa An toàn Thông tin.
+4. Tên giảng viên và tên các môn họ dạy trong `Học kỳ 1 2024-2025`.
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Câu 3 nhân lương với 12 rồi đặt tên bằng `AS`. Câu 4 cần ba bảng `instructor`, `teaches`, `course` và **hai** điều kiện nối, cộng một điều kiện lọc học kỳ.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```sql
+SELECT full_name, salary FROM instructor WHERE salary >= 30000000;
+```
+
+**Kết quả:**
+
+```text
++----------------+-------------+
+| full_name      | salary      |
++----------------+-------------+
+| Lê Minh Cường  | 30000000.00 |
+| Đỗ Minh Quân   | 32000000.00 |
+| Trịnh Mai Linh | 31000000.00 |
+| Lý Thanh Tùng  | 33000000.00 |
++----------------+-------------+
+4 rows in set
+```
+
+```sql
+SELECT code, name FROM course WHERE credit = 2;
+```
+
+**Kết quả:**
+
+```text
++--------+---------------------------+
+| code   | name                      |
++--------+---------------------------+
+| DS1001 | Nhập môn khoa học dữ liệu |
+| SE1001 | An toàn mạng              |
++--------+---------------------------+
+2 rows in set
+```
+
+```sql
+SELECT full_name, salary * 12 AS yearly_salary
+FROM instructor
+WHERE dept_name = 'Khoa An toàn Thông tin';
+```
+
+**Kết quả:**
+
+```text
++----------------+---------------+
+| full_name      | yearly_salary |
++----------------+---------------+
+| Mai Thị Hoa    |  342000000.00 |
+| Đinh Quốc Việt |  354000000.00 |
++----------------+---------------+
+2 rows in set
+```
+
+```sql
+SELECT instructor.full_name, course.name
+FROM instructor, teaches, course
+WHERE instructor.id = teaches.instructor_id
+  AND course.id = teaches.course_id
+  AND teaches.term = 'Học kỳ 1 2024-2025';
+```
+
+**Kết quả:**
+
+```text
++-----------------+--------------------------------+
+| full_name       | name                           |
++-----------------+--------------------------------+
+| Nguyễn Văn An   | Nhập môn lập trình             |
+| Phạm Thanh Dung | Cấu trúc dữ liệu và giải thuật |
+| Lê Minh Cường   | Cơ sở dữ liệu                  |
+| Trần Thị Bình   | Điện tử số                     |
+| Đỗ Minh Quân    | Nhập môn khoa học dữ liệu      |
+| Đinh Quốc Việt  | An toàn mạng                   |
++-----------------+--------------------------------+
+6 rows in set
+```
+
+Thứ tự dòng trên máy bạn có thể khác, vì chưa có `ORDER BY`. Hai cột `name` và `full_name` nằm ở hai bảng khác nhau, viết rõ tên bảng phía trước giúp người đọc không phải đoán.
+
+</details>
+
+### 15.3. Khó: Thiết kế bảng cho thư viện
+
+Thư viện cần lưu sách và lượt mượn. Hãy viết `CREATE TABLE` cho hai bảng, sao cho cơ sở dữ liệu **tự chặn** các dữ liệu sai:
+
+- `books`: mã tự tăng, tên sách bắt buộc, mã ISBN không trùng.
+- `loans`: mỗi lượt mượn gắn với một cuốn sách **có thật** và một sinh viên **có thật** (bảng `students`), ngày mượn bắt buộc, ngày trả để trống khi chưa trả.
+
+Sau đó thêm một cuốn sách, một lượt mượn hợp lệ, rồi thử cho mượn một cuốn sách không tồn tại.
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Hai khóa ngoại ở `loans`. Kiểu dữ liệu của cột khóa ngoại phải khớp với cột nó trỏ tới: `student_code` là `VARCHAR(10)`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```sql
+CREATE TABLE books (
+    id INT AUTO_INCREMENT,
+    title VARCHAR(100) NOT NULL,
+    isbn VARCHAR(20) NOT NULL UNIQUE,
+    PRIMARY KEY (id)
+);
+
+CREATE TABLE loans (
+    id INT AUTO_INCREMENT,
+    book_id INT NOT NULL,
+    student_code VARCHAR(10) NOT NULL,
+    borrowed_on DATE NOT NULL,
+    returned_on DATE,
+    PRIMARY KEY (id),
+    FOREIGN KEY (book_id) REFERENCES books(id),
+    FOREIGN KEY (student_code) REFERENCES students(student_code)
+);
+```
+
+Thử dữ liệu đúng và sai:
+
+```sql
+INSERT INTO books (title, isbn) VALUES ('Clean Code', '9780132350884');
+-- → 1 row
+INSERT INTO loans (book_id, student_code, borrowed_on) VALUES (1, 'SV01', '2025-03-01');
+-- → 1 row
+SELECT book_id, student_code, returned_on FROM loans;
+-- → (1, SV01, NULL)
+INSERT INTO loans (book_id, student_code, borrowed_on) VALUES (99, 'SV01', '2025-03-01');
+-- → ERROR 1452: Cannot add or update a child row: a foreign key constraint fails (`school`.`loans`, CONSTRAINT `loans_ibfk_1` FOREIGN KEY (`book_id`) REFERENCES `books` (`id`))
+```
+
+Câu cuối bị chặn vì không có cuốn sách số 99. Không có khóa ngoại thì dữ liệu ma này lọt vào, và vài tháng sau không ai biết sinh viên đã mượn cuốn gì. Dọn dẹp: `DROP TABLE loans; DROP TABLE books;`, xóa bảng con trước.
+
+</details>
+
+---
+
+## 16. Câu hỏi ôn tập
 
 > Tự trả lời trước rồi bấm vào từng câu để xem đáp án.
 

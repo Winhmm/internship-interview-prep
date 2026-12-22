@@ -46,6 +46,11 @@ mindmap
 > [!NOTE]
 > Mọi câu lệnh và kết quả trong bài đã được chạy thật trên **MySQL 8.0.46**. Nếu câu truy vấn không có `ORDER BY`, thứ tự dòng trên máy bạn có thể khác nhưng tập các dòng thì giống.
 
+> [!NOTE]
+> **Kiến thức cần có trước:** [bài 5 về JOIN](./05-joins.md) và `GROUP BY` ở [bài 4](./04-sorting-and-grouping.md).
+>
+> **Cách làm theo:** chạy script dữ liệu ở [mục 1](#1-chuẩn-bị-dữ-liệu) **một lần** trước khi gõ các ví dụ. Khối lệnh nào có những tên chung chung như `table_name`, `column1`, `condition` thì đó là **khuôn mẫu cú pháp** để đọc, không phải để chạy.
+
 ---
 
 ## Mục lục
@@ -65,7 +70,8 @@ mindmap
 11. [Lỗi thường gặp](#11-lỗi-thường-gặp)
 12. [Tổng hợp cú pháp](#12-tổng-hợp-cú-pháp)
 13. [Tóm tắt nhanh](#13-tóm-tắt-nhanh)
-14. [Câu hỏi ôn tập](#14-câu-hỏi-ôn-tập)
+14. [Bài tập thực hành](#14-bài-tập-thực-hành)
+15. [Câu hỏi ôn tập](#15-câu-hỏi-ôn-tập)
 
 ---
 
@@ -107,6 +113,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 4.3, 4.4, 8, 9, 10 | Lương cao thứ hai, so với `JOIN` |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#14-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -283,6 +291,8 @@ Các mục 3, 4, 5, 6 là loại độc lập, mục 7 là loại phụ thuộc.
 ### 3.1. So sánh trong WHERE
 
 **Ví dụ:** tìm nhân viên có lương cao hơn mức lương trung bình.
+
+![Biểu đồ cột lương của bảy nhân viên với đường trung bình 13 triệu, Bình, Nam và Mai vượt lên trên đường này](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/06-scalar.png)
 
 ```sql
 SELECT name, salary
@@ -1303,7 +1313,193 @@ Bọc thêm một lớp `SELECT (...)` để khi không có mức thứ hai thì
 
 ---
 
-## 14. Câu hỏi ôn tập
+## 14. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+>
+> Các ví dụ trong bài đã thêm và sửa dữ liệu, nên hãy chạy lại script ở [mục 1](#1-chuẩn-bị-dữ-liệu) trước khi làm để kết quả giống lời giải.
+
+### 14.1. Dễ: Dùng = hay IN?
+
+Chọn `=`, `IN` hoặc `EXISTS` cho từng chỗ trống, và nói vì sao:
+
+1. `WHERE salary ___ (SELECT MAX(salary) FROM employees)`
+2. `WHERE department_id ___ (SELECT id FROM departments WHERE department_name LIKE '%n%')`
+3. `WHERE ___ (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id)`
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Hỏi: truy vấn con có thể trả về nhiều nhất mấy dòng, mấy cột?
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+1. **`=`**: `MAX` không có `GROUP BY` luôn cho đúng một dòng.
+2. **`IN`**: có thể nhiều phòng thỏa điều kiện. Dùng `=` thì hôm nay may ra chạy, mai thêm phòng mới là lỗi 1242.
+3. **`EXISTS`**: chỉ hỏi có hay không, không so giá trị nào.
+
+</details>
+
+### 14.2. Vừa: Ba câu hỏi, ba kiểu truy vấn con
+
+Viết câu lệnh:
+
+1. Nhân viên có lương thấp hơn mức trung bình của **toàn công ty**.
+2. Khách hàng có tổng tiền đặt hàng từ 600 trở lên: in tên và tổng tiền.
+3. Với mỗi khách có đơn hàng: ngày đặt đơn **gần nhất**, và số tiền của đơn đó.
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Câu 2: tính tổng theo khách trong `FROM` rồi nối lại lấy tên. Câu 3: truy vấn con trả về cặp (khách, ngày lớn nhất), so bằng `(customer_id, order_date) IN (...)`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```sql
+SELECT name, salary FROM employees
+WHERE salary < (SELECT AVG(salary) FROM employees);
+```
+
+**Kết quả:**
+
+```text
++----------------+-------------+
+| name           | salary      |
++----------------+-------------+
+| Nguyễn Văn An  | 12000000.00 |
+| Phạm Hồng Đăng | 11000000.00 |
+| Vũ Minh Tú     | 11000000.00 |
++----------------+-------------+
+3 rows in set
+```
+
+```sql
+SELECT c.customer_name, t.total
+FROM customers AS c
+JOIN (
+    SELECT customer_id, SUM(total_amount) AS total
+    FROM orders
+    GROUP BY customer_id
+) AS t ON t.customer_id = c.customer_id
+WHERE t.total >= 600;
+```
+
+**Kết quả:**
+
+```text
++---------------+-------+
+| customer_name | total |
++---------------+-------+
+| Khách A       |   750 |
++---------------+-------+
+1 row in set
+```
+
+```sql
+SELECT customer_id, order_date, total_amount
+FROM orders
+WHERE (customer_id, order_date) IN (
+    SELECT customer_id, MAX(order_date) FROM orders GROUP BY customer_id
+);
+```
+
+**Kết quả:**
+
+```text
++-------------+------------+--------------+
+| customer_id | order_date | total_amount |
++-------------+------------+--------------+
+|           1 | 2024-03-12 |          450 |
+|           2 | 2024-02-20 |          500 |
+|           3 | 2024-04-18 |          250 |
++-------------+------------+--------------+
+3 rows in set
+```
+
+Câu 3 không thể viết gọn thành `SELECT customer_id, MAX(order_date), total_amount ... GROUP BY customer_id`: với mỗi nhóm, MySQL không biết `total_amount` lấy của đơn nào, nên báo lỗi 1055.
+
+</details>
+
+### 14.3. Khó: Người lương cao nhất từng phòng
+
+In tên phòng, tên nhân viên, mức lương của người lương **cao nhất** mỗi phòng. Bằng nhau thì in hết. Phòng không có ai thì không in. Viết theo hai cách: truy vấn con phụ thuộc, và hàm cửa sổ.
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Cách 1: giữ nhân viên có lương bằng `MAX(salary)` của **chính phòng đó**. Cách 2: `RANK() OVER (PARTITION BY department_id ORDER BY salary DESC)` rồi lọc hạng 1. Hàm cửa sổ không đặt trong `WHERE` được, nên phải bọc thêm một tầng.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```sql
+SELECT d.department_name, e.name, e.salary
+FROM employees AS e
+JOIN departments AS d ON d.id = e.department_id
+WHERE e.salary = (SELECT MAX(x.salary) FROM employees AS x WHERE x.department_id = e.department_id)
+ORDER BY d.id, e.name;
+```
+
+**Kết quả:**
+
+```text
++---------------------+----------------+-------------+
+| department_name     | name           | salary      |
++---------------------+----------------+-------------+
+| Nhân sự             | Nguyễn Văn An  | 12000000.00 |
+| Công nghệ thông tin | Đỗ Thị Mai     | 15000000.00 |
+| Công nghệ thông tin | Trần Thị Bình  | 15000000.00 |
+| Tài chính           | Phạm Hồng Đăng | 11000000.00 |
+| Tài chính           | Vũ Minh Tú     | 11000000.00 |
++---------------------+----------------+-------------+
+5 rows in set
+```
+
+```sql
+WITH ranked AS (
+    SELECT name, salary, department_id,
+           RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS salary_rank
+    FROM employees
+    WHERE department_id IS NOT NULL
+)
+SELECT d.department_name, r.name, r.salary
+FROM ranked AS r
+JOIN departments AS d ON d.id = r.department_id
+WHERE r.salary_rank = 1
+ORDER BY d.id, r.name;
+```
+
+**Kết quả:**
+
+```text
++---------------------+----------------+-------------+
+| department_name     | name           | salary      |
++---------------------+----------------+-------------+
+| Nhân sự             | Nguyễn Văn An  | 12000000.00 |
+| Công nghệ thông tin | Đỗ Thị Mai     | 15000000.00 |
+| Công nghệ thông tin | Trần Thị Bình  | 15000000.00 |
+| Tài chính           | Phạm Hồng Đăng | 11000000.00 |
+| Tài chính           | Vũ Minh Tú     | 11000000.00 |
++---------------------+----------------+-------------+
+5 rows in set
+```
+
+Hai cách ra cùng kết quả, có cả hai người đồng hạng. Đổi `RANK` thành `ROW_NUMBER` thì mỗi phòng chỉ còn một người, và ai được chọn khi đồng hạng là không chắc chắn. Đây là câu hỏi phỏng vấn rất phổ biến, nên thuộc cả hai cách.
+
+</details>
+
+---
+
+## 15. Câu hỏi ôn tập
 
 > Tự trả lời trước rồi bấm vào từng câu để xem đáp án.
 

@@ -45,6 +45,11 @@ mindmap
 > [!NOTE]
 > Mọi câu lệnh và kết quả trong bài đã được chạy thật trên **MySQL 8.0.46**. Nếu câu truy vấn không có `ORDER BY`, thứ tự dòng trên máy bạn có thể khác nhưng tập các dòng thì giống.
 
+> [!NOTE]
+> **Kiến thức cần có trước:** khóa chính, khóa ngoại ở [bài 1](./01-fundamentals.md#5-ràng-buộc-toàn-vẹn-trong-bảng) và `GROUP BY` ở [bài 4](./04-sorting-and-grouping.md).
+>
+> **Cách làm theo:** chạy script dữ liệu ở [mục 1](#1-chuẩn-bị-dữ-liệu) **một lần** trước khi gõ các ví dụ. Khối lệnh nào có những tên chung chung như `table_name`, `column1`, `condition` thì đó là **khuôn mẫu cú pháp** để đọc, không phải để chạy.
+
 ---
 
 ## Mục lục
@@ -65,7 +70,8 @@ mindmap
 12. [Lỗi thường gặp](#12-lỗi-thường-gặp)
 13. [Tổng hợp cú pháp](#13-tổng-hợp-cú-pháp)
 14. [Tóm tắt nhanh](#14-tóm-tắt-nhanh)
-15. [Câu hỏi ôn tập](#15-câu-hỏi-ôn-tập)
+15. [Bài tập thực hành](#15-bài-tập-thực-hành)
+16. [Câu hỏi ôn tập](#16-câu-hỏi-ôn-tập)
 
 ---
 
@@ -107,6 +113,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 6, 8, 11 | `FULL OUTER JOIN`, `SELF JOIN`, ghế liền nhau |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#15-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -418,6 +426,8 @@ INNER JOIN departments AS d ON e.department_id = d.id;
 
 `INNER JOIN` chỉ lấy các dòng **khớp ở cả hai bảng**. Đây là loại dùng nhiều nhất. Chữ `INNER` có thể bỏ, viết `JOIN` là đủ.
 
+![Năm nhân viên nối với bốn phòng ban theo mã phòng, Nam có mã NULL và phòng Marketing không nối được với ai nên không có trong kết quả](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/05-inner-join.png)
+
 **Ví dụ:** danh sách nhân viên và phòng ban của họ.
 
 ```sql
@@ -658,6 +668,8 @@ Lần này `Marketing` xuất hiện với `name` là `NULL`, còn Nam thì bi�
 *Phần nâng cao, lần đầu học có thể bỏ qua.*
 
 ### 6.1. MySQL không có FULL OUTER JOIN
+
+![Kết quả LEFT JOIN gộp với kết quả RIGHT JOIN bằng UNION, bốn dòng khớp chỉ giữ một lần, thêm Nam và Marketing](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/05-full-outer-join.png)
 
 `FULL OUTER JOIN` giữ đủ dòng của **cả hai** bảng, bằng `LEFT JOIN` cộng với `RIGHT JOIN`. PostgreSQL, SQL Server, Oracle có lệnh này, còn **MySQL thì không**:
 
@@ -1382,7 +1394,179 @@ WHERE NOT EXISTS (
 
 ---
 
-## 15. Câu hỏi ôn tập
+## 15. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+>
+> Các ví dụ trong bài đã thêm và sửa dữ liệu, nên hãy chạy lại script ở [mục 1](#1-chuẩn-bị-dữ-liệu) trước khi làm để kết quả giống lời giải.
+
+### 15.1. Dễ: Đếm dòng trước khi chạy
+
+Có 5 nhân viên (Nam chưa có phòng) và 4 phòng (Marketing chưa có ai, phòng Công nghệ thông tin có 2 người). Mỗi phép nối trả về mấy dòng?
+
+1. `employees INNER JOIN departments`
+2. `employees LEFT JOIN departments`
+3. `employees RIGHT JOIN departments`
+4. `employees CROSS JOIN departments`
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Bắt đầu từ số cặp khớp. `LEFT JOIN` cộng thêm những dòng bên trái không khớp, `RIGHT JOIN` cộng thêm những dòng bên phải không khớp.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+| Phép nối | Số dòng | Cách tính |
+| :--- | :---: | :--- |
+| `INNER JOIN` | 4 | An, Bình, Cường, Đăng |
+| `LEFT JOIN` | 5 | 4 cặp khớp, cộng Nam |
+| `RIGHT JOIN` | 5 | 4 cặp khớp, cộng Marketing |
+| `CROSS JOIN` | 20 | 5 x 4 |
+
+Tập thói quen **đoán số dòng** trước khi chạy. Kết quả ra nhiều hơn dự đoán thường là dấu hiệu điều kiện nối bị thiếu.
+
+</details>
+
+### 15.2. Vừa: Hỏi về phòng ban và nhân viên bán hàng
+
+1. Tên mọi phòng ban và **số nhân viên**, phòng không có ai phải hiện 0.
+2. Nhân viên bán hàng nào **chưa có đơn nào**?
+3. Tên người bán, tên công ty của các đơn ở khu vực `North`.
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Câu 1: `LEFT JOIN` từ `departments`, và đếm `COUNT(e.id)` chứ không phải `COUNT(*)`. Câu 2: `LEFT JOIN` rồi lọc `IS NULL`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```sql
+SELECT d.department_name, COUNT(e.id) AS members
+FROM departments AS d
+LEFT JOIN employees AS e ON e.department_id = d.id
+GROUP BY d.id, d.department_name
+ORDER BY members DESC, d.department_name;
+```
+
+**Kết quả:**
+
+```text
++---------------------+---------+
+| department_name     | members |
++---------------------+---------+
+| Công nghệ thông tin |       2 |
+| Nhân sự             |       1 |
+| Tài chính           |       1 |
+| Marketing           |       0 |
++---------------------+---------+
+4 rows in set
+```
+
+```sql
+SELECT s.name
+FROM salesperson AS s
+LEFT JOIN orders AS o ON o.sales_id = s.sales_id
+WHERE o.order_id IS NULL;
+```
+
+**Kết quả:**
+
+```text
++-------+
+| name  |
++-------+
+| Diana |
++-------+
+1 row in set
+```
+
+```sql
+SELECT s.name AS salesperson, c.name AS company
+FROM orders AS o
+JOIN salesperson AS s ON s.sales_id = o.sales_id
+JOIN company AS c ON c.com_id = o.com_id
+WHERE o.region = 'North'
+ORDER BY o.order_id;
+```
+
+**Kết quả:**
+
+```text
++-------------+---------+
+| salesperson | company |
++-------------+---------+
+| Alice       | RED     |
+| Bob         | YELLOW  |
++-------------+---------+
+2 rows in set
+```
+
+Ở câu 1, viết `COUNT(*)` thì Marketing ra **1**: dòng ghép với `NULL` vẫn là một dòng. `COUNT(e.id)` bỏ qua `NULL` nên ra đúng 0.
+
+</details>
+
+### 15.3. Khó: Người bán chưa từng bán cho RED
+
+Tìm tên những người bán **không có đơn nào** với công ty `RED`, kể cả người chưa có đơn nào. Một bạn viết như sau và ra kết quả sai. Giải thích vì sao sai, rồi viết lại.
+
+```sql
+SELECT DISTINCT s.name
+FROM salesperson AS s
+JOIN orders AS o ON o.sales_id = s.sales_id
+JOIN company AS c ON c.com_id = o.com_id
+WHERE c.name <> 'RED';
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Câu trên trả lời câu hỏi khác: "ai **có** một đơn với công ty **không phải** RED?". Alice bán cho cả RED lẫn ORANGE thì sao? Hãy đi tìm người đã bán cho RED trước, rồi loại họ ra.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+Câu sai trả về Alice, Bob và Charlie. Alice và Bob đã bán cho RED nên đáng lẽ phải bị loại, họ lọt vào vì **còn một đơn khác** với công ty khác. Còn Diana, người chưa có đơn nào, thì bị bỏ sót.
+
+```sql
+SELECT s.name
+FROM salesperson AS s
+LEFT JOIN (
+    SELECT o.sales_id
+    FROM orders AS o
+    JOIN company AS c ON c.com_id = o.com_id
+    WHERE c.name = 'RED'
+) AS sold ON sold.sales_id = s.sales_id
+WHERE sold.sales_id IS NULL;
+```
+
+**Kết quả:**
+
+```text
++---------+
+| name    |
++---------+
+| Charlie |
+| Diana   |
++---------+
+2 rows in set
+```
+
+Quy tắc đáng nhớ: câu hỏi có chữ **"chưa từng"**, **"không có ... nào"** thì không lọc bằng `<>` được. Phải tìm nhóm "đã từng" rồi lấy phần còn lại, bằng `LEFT JOIN ... IS NULL` hoặc `NOT EXISTS`.
+
+</details>
+
+---
+
+## 16. Câu hỏi ôn tập
 
 > Tự trả lời trước rồi bấm vào từng câu để xem đáp án.
 

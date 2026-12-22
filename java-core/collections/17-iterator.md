@@ -73,7 +73,8 @@ mindmap
 13. [Lỗi thường gặp](#13-lỗi-thường-gặp)
 14. [Tóm tắt nhanh](#14-tóm-tắt-nhanh)
 15. [Nhìn lại cả 17 bài](#15-nhìn-lại-cả-17-bài)
-16. [Câu hỏi ôn tập](#16-câu-hỏi-ôn-tập)
+16. [Bài tập thực hành](#16-bài-tập-thực-hành)
+17. [Câu hỏi ôn tập](#17-câu-hỏi-ôn-tập)
 
 ---
 
@@ -120,6 +121,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 4.3, 7, 9, 10, 11 | Giải bài toán và trả lời câu hỏi đào sâu |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#16-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -368,6 +371,8 @@ Binh sits at A2
 Chi has no seat
 ```
 
+**Đọc kết quả:** vòng lặp đầu dừng khi **một trong hai** bên hết, ở đây là hết ghế. Con trỏ `n` lúc đó đang đứng trước Chi, nên vòng lặp thứ hai đi tiếp từ Chi chứ không quay lại An. for-each không làm được chuyện "đi tiếp" này, vì mỗi for-each luôn bắt đầu lại từ đầu.
+
 ---
 
 ## 3. Xóa trong lúc duyệt
@@ -468,6 +473,8 @@ public class Main {
 [8, 9, 7]
 {milk=7}
 ```
+
+**Đọc code:** `s -> s < 5` là điều kiện xóa, đọc là "xóa mọi `s` nhỏ hơn 5". Hãy cẩn thận chiều của điều kiện: đây là điều kiện để **xóa**, ngược với `filter` của Stream là điều kiện để **giữ**. Với `Map`, `e.getValue() == 0` xóa mọi món đã hết hàng.
 
 ### 3.4. Chọn cách nào?
 
@@ -1227,6 +1234,8 @@ remove on List.of: UnsupportedOperationException
 [2, 3]
 ```
 
+**Giải thích từng dòng:** chưa `next()` thì chưa có phần tử nào "vừa đi qua" để xóa. Sau `next()` thì xóa được số 1. Xóa lần nữa thì lại không còn ai để xóa. Cuối cùng, danh sách của `List.of` không cho sửa nên con trỏ của nó cũng không cho xóa. Phương thức `attempt` chỉ để chạy thử một việc rồi in tên lỗi nếu có.
+
 ---
 
 ## 12. Ví dụ tổng hợp: cửa hàng trực tuyến tải từng trang
@@ -1438,7 +1447,207 @@ Chúc mừng, bạn đã đi hết phần Collections. Mục này gói lại nh�
 
 ---
 
-## 16. Câu hỏi ôn tập
+## 16. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+
+### 16.1. Dễ: Đoán kết quả: con trỏ đang ở đâu?
+
+```java
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> list = new ArrayList<>(List.of(1, 2, 3, 4, 5, 6));
+        Iterator<Integer> it = list.iterator();
+        while (it.hasNext()) {
+            int x = it.next();
+            if (x % 2 == 0) {
+                it.remove();
+            }
+        }
+        System.out.println(list + " " + it.hasNext());
+
+        Iterator<Integer> a = list.iterator();
+        Iterator<Integer> b = list.iterator();
+        a.next();
+        a.next();
+        System.out.println(a.next() + " " + b.next());
+    }
+}
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+`it.remove()` xóa phần tử vừa lấy ra. Mỗi lần gọi `iterator()` là một con trỏ mới, bắt đầu lại từ đầu.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+**Kết quả:**
+
+```text
+[1, 3, 5] false
+5 1
+```
+
+Hai con trỏ `a` và `b` trên cùng danh sách đi độc lập với nhau. Nhờ vậy hai vòng for-each lồng nhau trên cùng một danh sách vẫn chạy đúng.
+
+</details>
+
+### 16.2. Vừa: Đi cách bước
+
+Viết lớp `EveryNth<T>` cài đặt `Iterable<T>`: bọc một `List` và chỉ đưa ra phần tử thứ 0, `n`, `2n`... để dùng được trong for-each.
+
+**Kết quả cần in ra** cho `[a, b, c, d, e, f, g]` với `n = 3`, duyệt hai lần:
+
+```text
+Round 1: a d g
+Round 2: a d g
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Vị trí hiện tại phải nằm trong **`Iterator`**, không phải trong `EveryNth`. Nếu đặt nhầm thì lần duyệt thứ hai không in gì cả.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.Iterator;
+import java.util.List;
+import java.util.NoSuchElementException;
+
+class EveryNth<T> implements Iterable<T> {
+    private final List<T> source;
+    private final int step;
+
+    EveryNth(List<T> source, int step) {
+        this.source = source;
+        this.step = step;
+    }
+
+    @Override
+    public Iterator<T> iterator() {
+        return new Iterator<>() {
+            private int index = 0;
+
+            @Override
+            public boolean hasNext() {
+                return index < source.size();
+            }
+
+            @Override
+            public T next() {
+                if (!hasNext()) {
+                    throw new NoSuchElementException();
+                }
+                T value = source.get(index);
+                index += step;
+                return value;
+            }
+        };
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        EveryNth<String> view = new EveryNth<>(List.of("a", "b", "c", "d", "e", "f", "g"), 3);
+        for (int round = 1; round <= 2; round++) {
+            StringBuilder line = new StringBuilder("Round " + round + ":");
+            for (String s : view) {
+                line.append(" ").append(s);
+            }
+            System.out.println(line);
+        }
+    }
+}
+```
+
+`hasNext()` chỉ nhìn, không thay đổi gì, nên gọi bao nhiêu lần cũng được. `next()` mới là phương thức đẩy con trỏ đi.
+
+</details>
+
+### 16.3. Khó: Trải phẳng danh sách lồng nhau
+
+Viết `Iterator<T>` duyệt qua một `List<List<T>>` như thể nó là một danh sách phẳng. Danh sách con có thể **rỗng**. Không được chép dữ liệu ra danh sách mới.
+
+**Kết quả cần in ra** cho `[[], [1, 2], [], [3], []]`:
+
+```text
+1
+2
+3
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Giữ hai con trỏ: con trỏ ngoài đi qua các danh sách con, con trỏ trong đi qua từng phần tử. Trong `hasNext()`, khi con trỏ trong đã hết thì chuyển sang danh sách con kế tiếp, lặp tới khi gặp một danh sách không rỗng.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.List;
+import java.util.NoSuchElementException;
+
+class FlatIterator<T> implements Iterator<T> {
+    private final Iterator<List<T>> outer;
+    private Iterator<T> inner = Collections.emptyIterator();
+
+    FlatIterator(List<List<T>> lists) {
+        this.outer = lists.iterator();
+    }
+
+    @Override
+    public boolean hasNext() {
+        while (!inner.hasNext() && outer.hasNext()) {
+            inner = outer.next().iterator();
+        }
+        return inner.hasNext();
+    }
+
+    @Override
+    public T next() {
+        if (!hasNext()) {
+            throw new NoSuchElementException();
+        }
+        return inner.next();
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        List<List<Integer>> lists = List.of(List.of(), List.of(1, 2), List.of(), List.of(3), List.of());
+        Iterator<Integer> it = new FlatIterator<>(lists);
+        while (it.hasNext()) {
+            System.out.println(it.next());
+        }
+    }
+}
+```
+
+Dùng `if` thay cho `while` trong `hasNext()` là lỗi kinh điển: gặp hai danh sách rỗng liên tiếp thì dừng sớm. Ở đây `hasNext()` có đổi trạng thái bên trong, nhưng gọi nhiều lần vẫn cho cùng một câu trả lời và không bỏ mất phần tử nào, nên vẫn đúng luật.
+
+</details>
+
+---
+
+## 17. Câu hỏi ôn tập
 
 ### Khái niệm
 

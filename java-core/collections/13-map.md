@@ -74,7 +74,8 @@ mindmap
 12. [Ví dụ tổng hợp: báo cáo cuối ngày của quán trà sữa](#12-ví-dụ-tổng-hợp-báo-cáo-cuối-ngày-của-quán-trà-sữa)
 13. [Lỗi thường gặp](#13-lỗi-thường-gặp)
 14. [Tóm tắt nhanh](#14-tóm-tắt-nhanh)
-15. [Câu hỏi ôn tập](#15-câu-hỏi-ôn-tập)
+15. [Bài tập thực hành](#15-bài-tập-thực-hành)
+16. [Câu hỏi ôn tập](#16-câu-hỏi-ôn-tập)
 
 ---
 
@@ -120,6 +121,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 8, 11 | Trả lời câu hỏi chi tiết và câu đố |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#15-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -436,6 +439,8 @@ public class Main {
 {An=3, Binh=1, Chi=2}
 ```
 
+**Đi từng lá phiếu với cách 3:** An chưa có nên cất 1, Chi cất 1, An có rồi nên 1 + 1 = 2, Bình cất 1, An thành 3, Chi thành 2. Ba cách ra cùng kết quả. Mới học thì dùng cách 1 cho chắc, quen rồi thì chuyển sang `merge`. `Integer::sum` là cách gọi tắt của "cộng hai số lại".
+
 ### 4.2. merge: gộp cái mới vào cái cũ
 
 `merge(khóa, giá trị mới, cách gộp)` đọc là: *"chưa có thì đặt giá trị mới vào. Có rồi thì gộp cũ với mới."*
@@ -475,6 +480,8 @@ public class Main {
 {Mon=math, music}
 {}
 ```
+
+**Đọc từng nhóm:** với `Math::max`, điểm của An đi từ 70 lên 95, rồi 80 nhỏ hơn 95 nên giữ 95. Với ghi chú, `old` là chữ đang có, `more` là chữ mới, nối lại thành `math, music`. Với kho, 1 + (-1) = 0 nên hàm trả về `null`, và `merge` hiểu `null` là "xóa khóa này đi".
 
 ### 4.3. computeIfAbsent: chưa có thì tạo
 
@@ -571,6 +578,8 @@ public class Main {
 ```text
 {a=3, b=1, n=2}
 ```
+
+**Đi từng chữ:** b, a, n, a, n, a. Chữ `a` gặp ba lần, `n` hai lần, `b` một lần. `"banana".toCharArray()` tách chuỗi thành từng ký tự để vòng lặp đi qua. Đổi chữ cái thành tên người, mã hàng, ngày tháng thì vẫn là đúng ba dòng này.
 
 ### 5.2. Gom nhóm
 
@@ -1269,7 +1278,169 @@ unknown:  {cola=1}
 
 ---
 
-## 15. Câu hỏi ôn tập
+## 15. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+
+### 15.1. Dễ: Đoán kết quả: put trả về gì?
+
+```java
+import java.util.Map;
+import java.util.TreeMap;
+
+public class Main {
+    public static void main(String[] args) {
+        Map<String, Integer> stock = new TreeMap<>();
+        System.out.println(stock.put("pen", 5));
+        System.out.println(stock.put("pen", 8));
+        System.out.println(stock.getOrDefault("cup", 0) + " " + stock.containsKey("cup"));
+
+        stock.merge("pen", 2, Integer::sum);
+        stock.merge("cup", 2, Integer::sum);
+        System.out.println(stock);
+    }
+}
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+`put` trả về giá trị **cũ**, chưa có thì là `null`. `getOrDefault` chỉ đọc, không thêm khóa. `merge` thì thêm mới khi khóa chưa có.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+**Kết quả:**
+
+```text
+null
+5
+0 false
+{cup=2, pen=10}
+```
+
+Sau `getOrDefault("cup", 0)`, khóa `cup` vẫn **chưa** có trong `Map`. Nó chỉ xuất hiện nhờ `merge` ở dưới.
+
+</details>
+
+### 15.2. Vừa: Bảng điểm theo môn
+
+Cho danh sách điểm thi. In điểm trung bình của từng môn, tên môn theo bảng chữ cái, một chữ số lẻ.
+
+```java
+record Score(String student, String subject, double value) { }
+
+List<Score> scores = List.of(
+        new Score("An", "Math", 8), new Score("Binh", "Math", 6),
+        new Score("An", "Art", 9), new Score("Chi", "Math", 10));
+```
+
+**Kết quả cần in ra:**
+
+```text
+Art: 9.0 (1 scores)
+Math: 8.0 (3 scores)
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Gom điểm về từng môn: `Map<String, List<Double>>` với `computeIfAbsent`. Gom xong mới tính trung bình từng nhóm.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+record Score(String student, String subject, double value) {
+}
+
+public class Main {
+    public static void main(String[] args) {
+        List<Score> scores = List.of(
+                new Score("An", "Math", 8), new Score("Binh", "Math", 6),
+                new Score("An", "Art", 9), new Score("Chi", "Math", 10));
+
+        Map<String, List<Double>> bySubject = new TreeMap<>();
+        for (Score s : scores) {
+            bySubject.computeIfAbsent(s.subject(), k -> new ArrayList<>()).add(s.value());
+        }
+
+        bySubject.forEach((subject, values) -> {
+            double sum = 0;
+            for (double v : values) {
+                sum += v;
+            }
+            System.out.printf("%s: %.1f (%d scores)%n", subject, sum / values.size(), values.size());
+        });
+    }
+}
+```
+
+Không thể tính trung bình dần dần bằng cách lấy trung bình của trung bình cũ và điểm mới. Phải giữ đủ các điểm, hoặc giữ **tổng** và **số lượng**.
+
+</details>
+
+### 15.3. Khó: Ai bầu cho ai?
+
+Có danh sách phiếu bầu theo thứ tự thời gian. Tìm người thắng: nhiều phiếu nhất, bằng phiếu thì ai **đạt tới số phiếu đó trước** sẽ thắng. Chỉ duyệt danh sách phiếu một lần.
+
+**Kết quả cần in ra** cho phiếu `B, A, A, B, C`:
+
+```text
+A wins with 2
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Vừa đếm vừa giữ người dẫn đầu. Chỉ thay người dẫn đầu khi có người đạt số phiếu **lớn hơn hẳn**, không phải lớn hơn hoặc bằng. `merge` trả về giá trị mới, dùng luôn được.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> votes = List.of("B", "A", "A", "B", "C");
+
+        Map<String, Integer> counts = new HashMap<>();
+        String leader = null;
+        int most = 0;
+        for (String name : votes) {
+            int count = counts.merge(name, 1, Integer::sum);
+            if (count > most) {
+                most = count;
+                leader = name;
+            }
+        }
+        System.out.println(leader + " wins with " + most);
+    }
+}
+```
+
+A và B cùng 2 phiếu, nhưng A đạt 2 phiếu trước (ở phiếu thứ ba). Nếu đếm xong mới duyệt `HashMap` để tìm lớn nhất thì người thắng phụ thuộc vào thứ tự ngăn, và thông tin "ai đạt trước" đã mất.
+
+</details>
+
+---
+
+## 16. Câu hỏi ôn tập
 
 ### Khái niệm
 

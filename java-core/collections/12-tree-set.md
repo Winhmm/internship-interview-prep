@@ -69,7 +69,8 @@ mindmap
 11. [Ví dụ tổng hợp: bảng xếp hạng game](#11-ví-dụ-tổng-hợp-bảng-xếp-hạng-game)
 12. [Lỗi thường gặp](#12-lỗi-thường-gặp)
 13. [Tóm tắt nhanh](#13-tóm-tắt-nhanh)
-14. [Câu hỏi ôn tập](#14-câu-hỏi-ôn-tập)
+14. [Bài tập thực hành](#14-bài-tập-thực-hành)
+15. [Câu hỏi ôn tập](#15-câu-hỏi-ôn-tập)
 
 ---
 
@@ -116,6 +117,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 4.4, 9, 10 | Trả lời câu hỏi về cây đỏ đen và câu đố |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#14-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -356,6 +359,8 @@ public class Main {
 Box is not Comparable
 null cannot be compared
 ```
+
+**Vì sao?** Muốn đặt một phần tử vào cây, `TreeSet` phải hỏi "nhỏ hơn hay lớn hơn?". Lớp `Box` không trả lời được câu đó (không có `Comparable`), nên lỗi ngay ở phần tử **đầu tiên**. `null` cũng vậy: không có gì để so. Cách sửa cho `Box`: `new TreeSet<>(Comparator.comparingInt(Box::size))`.
 
 ### 3.3. Sửa phần tử đang nằm trong cây
 
@@ -1006,7 +1011,146 @@ Em needs 61 to pass Dung
 
 ---
 
-## 14. Câu hỏi ôn tập
+## 14. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+
+### 14.1. Dễ: Đoán kết quả: hàng xóm
+
+```java
+import java.util.List;
+import java.util.TreeSet;
+
+public class Main {
+    public static void main(String[] args) {
+        TreeSet<Integer> set = new TreeSet<>(List.of(10, 20, 30, 40));
+        System.out.println(set.floor(20) + " " + set.lower(20));
+        System.out.println(set.ceiling(25) + " " + set.higher(40));
+        System.out.println(set.headSet(30) + " " + set.tailSet(30));
+        System.out.println(set.pollFirst() + " " + set);
+    }
+}
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+`floor` và `ceiling` tính cả số bằng, `lower` và `higher` thì không. Không tìm thấy thì trả về `null`. `headSet` mặc định không lấy mốc, `tailSet` có lấy mốc.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+**Kết quả:**
+
+```text
+20 10
+30 null
+[10, 20] [30, 40]
+10 [20, 30, 40]
+```
+
+`headSet(30)` và `tailSet(30)` ghép lại vừa đúng cả tập hợp, không thừa không thiếu. Nhờ vậy quy ước "đầu lấy, cuối không lấy" rất tiện khi chia khoảng.
+
+</details>
+
+### 14.2. Vừa: Chọn kích cỡ áo
+
+Cửa hàng có áo số 36, 38, 42, 44. Khách mặc số `n`: nếu có đúng số thì lấy, không có thì lấy **số lớn hơn gần nhất**, hết số lớn hơn thì báo `Sorry`.
+
+**Kết quả cần in ra** cho khách số 38, 39, 45:
+
+```text
+38 -> 38
+39 -> 42
+45 -> Sorry
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Một phương thức của `TreeSet` làm được cả hai việc đầu. Trường hợp cuối là khi nó trả về `null`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.List;
+import java.util.TreeSet;
+
+public class Main {
+    public static void main(String[] args) {
+        TreeSet<Integer> sizes = new TreeSet<>(List.of(36, 38, 42, 44));
+        for (int wanted : new int[] {38, 39, 45}) {
+            Integer size = sizes.ceiling(wanted);
+            System.out.println(wanted + " -> " + (size == null ? "Sorry" : size));
+        }
+    }
+}
+```
+
+Phải khai báo `Integer size`, không phải `int size`. Viết `int` thì khi `ceiling` trả về `null`, Java cố mở hộp `null` và ném `NullPointerException`.
+
+</details>
+
+### 14.3. Khó: Hai học sinh điểm gần nhau nhất
+
+Cho danh sách điểm chưa sắp xếp, tìm khoảng cách **nhỏ nhất** giữa hai điểm bất kỳ. Điểm tới liên tục, sau mỗi điểm mới phải trả lời ngay khoảng cách nhỏ nhất tính tới lúc đó.
+
+**Kết quả cần in ra** khi điểm tới lần lượt là 50, 90, 65, 85, 63:
+
+```text
++50 best = none
++90 best = 40
++65 best = 15
++85 best = 5
++63 best = 2
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Điểm mới chỉ có thể tạo khoảng cách nhỏ hơn với hai hàng xóm **sát nó nhất**: `floor` và `ceiling`. Không cần so với tất cả.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.TreeSet;
+
+public class Main {
+    public static void main(String[] args) {
+        TreeSet<Integer> scores = new TreeSet<>();
+        int best = Integer.MAX_VALUE;
+        for (int score : new int[] {50, 90, 65, 85, 63}) {
+            Integer below = scores.floor(score);
+            Integer above = scores.ceiling(score);
+            if (below != null) {
+                best = Math.min(best, score - below);
+            }
+            if (above != null) {
+                best = Math.min(best, above - score);
+            }
+            scores.add(score);
+            System.out.println("+" + score + " best = " + (scores.size() < 2 ? "none" : best));
+        }
+    }
+}
+```
+
+Mỗi điểm mới chỉ tốn `O(log n)`. Nếu sắp xếp lại cả danh sách sau mỗi điểm thì tốn `O(n log n)` mỗi lần. Khi dữ liệu **tới dần** và cần trả lời ngay, cây là lựa chọn hợp lý. Có hai điểm bằng nhau thì sao? `floor` tính cả số bằng, nên khoảng cách là 0, vẫn đúng.
+
+</details>
+
+---
+
+## 15. Câu hỏi ôn tập
 
 ### Cơ bản
 

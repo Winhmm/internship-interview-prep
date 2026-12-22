@@ -72,7 +72,8 @@ mindmap
 11. [Ví dụ tổng hợp: báo cáo doanh thu](#11-ví-dụ-tổng-hợp-báo-cáo-doanh-thu)
 12. [Lỗi thường gặp](#12-lỗi-thường-gặp)
 13. [Tóm tắt nhanh](#13-tóm-tắt-nhanh)
-14. [Câu hỏi ôn tập](#14-câu-hỏi-ôn-tập)
+14. [Bài tập thực hành](#14-bài-tập-thực-hành)
+15. [Câu hỏi ôn tập](#15-câu-hỏi-ôn-tập)
 
 ---
 
@@ -114,6 +115,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 9, 10 | Trình bày trọn vẹn bốn tính chất của OOP |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#14-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -671,6 +674,8 @@ open sales.txt
 close sales.txt
 ```
 
+**Đọc code:** `write` tự lo mở và đóng. Người dùng chỉ đưa vào **phần nội dung cần ghi**, dưới dạng một đoạn code `file -> { ... }`. `Consumer<ReportFile>` là kiểu dữ liệu cho "một việc cần làm với `ReportFile`", và `accept` nghĩa là "làm việc đó đi". Khối `finally` luôn chạy, nên dù phần nội dung có lỗi thì file vẫn được đóng.
+
 ### 7.3. Rò rỉ qua hiệu năng
 
 `List` nói rằng `get(i)` trả về phần tử thứ `i`. Đúng với mọi loại `List`, nhưng tốc độ thì khác xa. Cộng 50.000 số bằng hai cách, đo trên máy của người viết:
@@ -812,6 +817,8 @@ Mimi says Meow, energy 3
 Rex says Woof, energy 0
 Rex is sleeping
 ```
+
+**Đọc kết quả:** Mimi chơi hai lần, mỗi lần mất 1 năng lượng: 5 còn 4, rồi còn 3. Rex chơi hết mình mất 5 nên lần đầu đã về 0, lần sau thì ngủ. Vòng lặp gọi đúng một lệnh `a.play()`, không hề hỏi "đây là mèo hay chó". Và không ai bên ngoài sửa được `energy` thành số âm.
 
 ### 9.3. Trả lời khi phỏng vấn
 
@@ -1070,6 +1077,8 @@ public class Main {
 [Daily sales] Total 150, best seller: Cake
 ```
 
+![DailyReportJob dùng SalesSource, SalesSummary và ReportChannel, bên dưới là CsvSalesSource và ConsoleChannel](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/09-report-layers.png)
+
 **Trừu tượng thể hiện ở đâu?**
 
 | Ý trong bài | Ở đâu | Mục |
@@ -1120,7 +1129,179 @@ public class Main {
 
 ---
 
-## 14. Câu hỏi ôn tập
+## 14. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+
+### 14.1. Dễ: Đặt lại tên
+
+Bốn tên dưới đây nói về **cách làm**. Hãy đổi sang tên nói về **mục đích**, sao cho sau này đổi cách làm thì tên vẫn đúng.
+
+1. `sendSmtpMail(User u, String text)`
+2. `readUsersCsvFile()`
+3. `class MySqlOrderSaver`, được dùng làm **kiểu tham số** ở khắp nơi
+4. `loopAndSumPrices(List<Item> items)`
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Che phần bên trong đi, chỉ hỏi: người gọi muốn **có được** điều gì? Câu trả lời chính là cái tên.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+| Tên cũ | Tên mới | Nhờ vậy |
+| :--- | :--- | :--- |
+| `sendSmtpMail` | `notify(User u, String text)` | Đổi sang SMS không phải đổi tên |
+| `readUsersCsvFile` | `loadUsers()` | Đổi sang database vẫn đúng |
+| `MySqlOrderSaver` làm tham số | Interface `OrderRepository`, còn `MySqlOrderRepository` là một lớp cài đặt | Nơi dùng không gắn chặt với MySQL |
+| `loopAndSumPrices` | `totalPrice(items)` | Người gọi cần tổng tiền, không cần biết có vòng lặp |
+
+</details>
+
+### 14.2. Vừa: Che đi phần lộn xộn
+
+Hàm `main` dưới đây biết quá nhiều chuyện. Hãy viết lớp `AlarmClock` để `main` chỉ còn ba dòng: đặt giờ, và hai lần báo giờ hiện tại.
+
+```java
+int alarmHour = 6;
+int alarmMinute = 30;
+int now1 = 6 * 60 + 29;
+int now2 = 6 * 60 + 30;
+System.out.println(now1 >= alarmHour * 60 + alarmMinute ? "Ring!" : "Zzz");
+System.out.println(now2 >= alarmHour * 60 + alarmMinute ? "Ring!" : "Zzz");
+```
+
+**Kết quả cần in ra:**
+
+```text
+Zzz
+Ring!
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Người dùng đồng hồ chỉ nghĩ theo "6 giờ 30", không nghĩ theo "390 phút". Phép đổi ra phút nên nằm bên trong, `private`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+class AlarmClock {
+    private final int alarmMinutes;
+
+    AlarmClock(int hour, int minute) {
+        this.alarmMinutes = toMinutes(hour, minute);
+    }
+
+    void tick(int hour, int minute) {
+        System.out.println(toMinutes(hour, minute) >= alarmMinutes ? "Ring!" : "Zzz");
+    }
+
+    private static int toMinutes(int hour, int minute) {
+        return hour * 60 + minute;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        AlarmClock clock = new AlarmClock(6, 30);
+        clock.tick(6, 29);
+        clock.tick(6, 30);
+    }
+}
+```
+
+`main` giờ đọc được như lời nói thường. Mai đổi cách tính bên trong, ví dụ sang `LocalTime`, `main` không phải sửa chữ nào.
+
+</details>
+
+### 14.3. Khó: Đảo chiều phụ thuộc
+
+Lớp `OrderService` đang tự tạo `EmailSender`, nên muốn thử là phải gửi email thật. Hãy sửa để:
+
+- `OrderService` không biết tin được gửi bằng gì.
+- Khi thử, đưa vào một bản giả chỉ ghi lại tin nhắn.
+
+```java
+class OrderService {
+    private final EmailSender sender = new EmailSender();
+
+    void place(String product) {
+        // ... lưu đơn hàng ...
+        sender.sendEmail("Ordered " + product);
+    }
+}
+```
+
+**Kết quả cần in ra** khi dùng bản thật, rồi dùng bản giả:
+
+```text
+Email: Ordered Book
+Recorded: [Ordered Pen]
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Ba bước: đặt ra interface `MessageSender`, cho `OrderService` nhận nó qua constructor, và để `main` quyết định đưa bản nào vào. Interface chỉ có một phương thức nên bản giả viết được bằng `sent::add`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+interface MessageSender {
+    void send(String text);
+}
+
+class EmailSender implements MessageSender {
+    @Override
+    public void send(String text) {
+        System.out.println("Email: " + text);
+    }
+}
+
+class OrderService {
+    private final MessageSender sender;
+
+    OrderService(MessageSender sender) {
+        this.sender = sender;
+    }
+
+    void place(String product) {
+        sender.send("Ordered " + product);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        new OrderService(new EmailSender()).place("Book");      // chạy thật
+
+        List<String> sent = new ArrayList<>();                  // chạy thử
+        new OrderService(sent::add).place("Pen");
+        System.out.println("Recorded: " + sent);
+    }
+}
+```
+
+Trước khi sửa, `OrderService` phụ thuộc vào `EmailSender`. Sau khi sửa, cả hai cùng phụ thuộc vào `MessageSender`. Người chọn bản nào là `main`, và trong dự án Spring thì chính Spring làm việc chọn đó.
+
+</details>
+
+---
+
+## 15. Câu hỏi ôn tập
 
 > Tự trả lời trước rồi bấm vào từng câu để xem đáp án.
 

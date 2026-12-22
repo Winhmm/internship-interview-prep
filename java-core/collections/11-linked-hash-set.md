@@ -66,7 +66,8 @@ mindmap
 9. [Ví dụ tổng hợp: danh sách phát không lặp](#9-ví-dụ-tổng-hợp-danh-sách-phát-không-lặp)
 10. [Lỗi thường gặp](#10-lỗi-thường-gặp)
 11. [Tóm tắt nhanh](#11-tóm-tắt-nhanh)
-12. [Câu hỏi ôn tập](#12-câu-hỏi-ôn-tập)
+12. [Bài tập thực hành](#12-bài-tập-thực-hành)
+13. [Câu hỏi ôn tập](#13-câu-hỏi-ôn-tập)
 
 ---
 
@@ -109,6 +110,8 @@ Bài này ngắn, có thể đọc trong một buổi, nhưng vẫn nên chia ra
 | **Khi ôn phỏng vấn** | 8 | Trả lời câu đố |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#12-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -808,7 +811,170 @@ play Sun
 
 ---
 
-## 12. Câu hỏi ôn tập
+## 12. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+
+### 12.1. Dễ: Đoán kết quả: ai đổi chỗ?
+
+```java
+import java.util.LinkedHashSet;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        LinkedHashSet<String> set = new LinkedHashSet<>(List.of("A", "B", "C"));
+        set.add("A");
+        System.out.println(set);
+
+        set.remove("A");
+        set.add("A");
+        System.out.println(set);
+
+        set.addFirst("C");
+        System.out.println(set + " " + set.getLast());
+    }
+}
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+`add` một phần tử đã có thì không làm gì. `addFirst` của Java 21 thì khác: nó **dời** phần tử đã có lên đầu.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+**Kết quả:**
+
+```text
+[A, B, C]
+[B, C, A]
+[C, B, A] A
+```
+
+Muốn "làm mới" vị trí của một phần tử thì xóa rồi thêm lại, hoặc dùng `addFirst`, `addLast`.
+
+</details>
+
+### 12.2. Vừa: Danh sách nguyên liệu
+
+Ba món ăn cần các nguyên liệu dưới đây. In danh sách đi chợ: mỗi thứ một lần, theo thứ tự gặp lần đầu, có đánh số.
+
+```java
+List<String> soup = List.of("onion", "carrot", "beef");
+List<String> salad = List.of("carrot", "tomato", "onion");
+List<String> stew = List.of("beef", "potato");
+```
+
+**Kết quả cần in ra:**
+
+```text
+1. onion
+2. carrot
+3. beef
+4. tomato
+5. potato
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Đổ cả ba danh sách vào một `LinkedHashSet` bằng `addAll`. `Set` không có chỉ số, nên tự giữ một biến đếm khi in.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> soup = List.of("onion", "carrot", "beef");
+        List<String> salad = List.of("carrot", "tomato", "onion");
+        List<String> stew = List.of("beef", "potato");
+
+        Set<String> shopping = new LinkedHashSet<>();
+        for (List<String> recipe : List.of(soup, salad, stew)) {
+            shopping.addAll(recipe);
+        }
+
+        int number = 1;
+        for (String item : shopping) {
+            System.out.println(number++ + ". " + item);
+        }
+    }
+}
+```
+
+Dùng `HashSet` vẫn đủ món, nhưng thứ tự lộn xộn và có thể khác đi khi thêm món mới. Người đi chợ sẽ phải chạy qua chạy lại.
+
+</details>
+
+### 12.3. Khó: Tab trình duyệt mở gần đây
+
+Trình duyệt cho mở tối đa 3 tab. Mở lại một tab đã có thì chỉ chuyển nó thành **mới dùng nhất**. Mở tab thứ tư thì đóng tab **lâu chưa dùng nhất**. Viết lớp `TabBar` và in trạng thái sau mỗi lần mở.
+
+**Kết quả cần in ra** khi mở lần lượt `mail`, `news`, `mail`, `docs`, `maps`:
+
+```text
+[mail]
+[mail, news]
+[news, mail]
+[news, mail, docs]
+[mail, docs, maps] closed news
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Để tab cũ nhất ở đầu, mới nhất ở cuối. Mỗi lần mở: xóa (nếu có) rồi thêm lại. Quá 3 thì `removeFirst()`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.LinkedHashSet;
+
+class TabBar {
+    private static final int LIMIT = 3;
+
+    private final LinkedHashSet<String> tabs = new LinkedHashSet<>();
+
+    void open(String name) {
+        tabs.remove(name);
+        tabs.add(name);
+        String closed = tabs.size() > LIMIT ? tabs.removeFirst() : null;
+        System.out.println(tabs + (closed == null ? "" : " closed " + closed));
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        TabBar bar = new TabBar();
+        for (String name : new String[] {"mail", "news", "mail", "docs", "maps"}) {
+            bar.open(name);
+        }
+    }
+}
+```
+
+Vì `mail` được mở lại nên `news` mới là tab lâu chưa dùng nhất. Đây chính là chính sách **LRU**, sẽ gặp lại ở [bài 15](./15-linked-hash-map.md#4-bộ-nhớ-đệm-lru) với `LinkedHashMap`.
+
+</details>
+
+---
+
+## 13. Câu hỏi ôn tập
 
 ### Cơ bản
 

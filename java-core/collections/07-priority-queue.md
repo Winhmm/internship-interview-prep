@@ -70,7 +70,8 @@ mindmap
 9. [Ví dụ tổng hợp: phòng cấp cứu](#9-ví-dụ-tổng-hợp-phòng-cấp-cứu)
 10. [Lỗi thường gặp](#10-lỗi-thường-gặp)
 11. [Tóm tắt nhanh](#11-tóm-tắt-nhanh)
-12. [Câu hỏi ôn tập](#12-câu-hỏi-ôn-tập)
+12. [Bài tập thực hành](#12-bài-tập-thực-hành)
+13. [Câu hỏi ôn tập](#13-câu-hỏi-ôn-tập)
 
 ---
 
@@ -113,6 +114,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 6.2, 6.4, 8 | Giải các bài khó và câu đố |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#12-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -261,6 +264,8 @@ public class Main {
 ```text
 ClassCastException: Task is not Comparable
 ```
+
+**Đọc code:** `Comparator.comparingInt(Task::daysLeft)` nghĩa là "so hai công việc bằng số ngày còn lại, số nhỏ đứng trước". Nhờ vậy việc còn 1 ngày ra đầu tiên dù được thêm vào thứ hai. Đoạn thứ hai lỗi vì hàng đợi hỏi "việc nào nhỏ hơn?" mà không ai dạy nó cách so hai `Task`. Trình biên dịch không phát hiện được chuyện này, chỉ lúc chạy mới biết.
 
 ### 2.3. Hai phần tử ngang nhau thì ai trước?
 
@@ -1023,7 +1028,165 @@ treat nobody
 
 ---
 
-## 12. Câu hỏi ôn tập
+## 12. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+
+### 12.1. Dễ: Đoán kết quả: in ra và lấy ra
+
+```java
+import java.util.Comparator;
+import java.util.List;
+import java.util.PriorityQueue;
+
+public class Main {
+    public static void main(String[] args) {
+        PriorityQueue<Integer> pq = new PriorityQueue<>();
+        for (int x : new int[] {5, 3, 8, 1}) {
+            pq.add(x);
+        }
+        System.out.println(pq);
+        System.out.println(pq.poll() + " " + pq.poll());
+
+        PriorityQueue<String> words = new PriorityQueue<>(Comparator.comparing(String::length).reversed());
+        words.addAll(List.of("tea", "coffee", "milk"));
+        System.out.println(words.peek());
+    }
+}
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Vẽ heap ra giấy: mỗi số mới đứng cuối rồi nổi lên khi nhỏ hơn cha. Lệnh `println(pq)` in **mảng bên trong**, không phải thứ tự lấy ra.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+**Kết quả:**
+
+```text
+[1, 3, 8, 5]
+1 3
+coffee
+```
+
+Các bước: `[5]`, thêm 3 đổi chỗ với 5 thành `[3, 5]`, thêm 8 thành `[3, 5, 8]`, thêm 1 nổi qua 5 rồi qua 3 thành `[1, 3, 8, 5]`. In ra có vẻ lộn xộn, nhưng phần tử đầu luôn là nhỏ nhất.
+
+</details>
+
+### 12.2. Vừa: Ba sản phẩm rẻ nhất
+
+Cho danh sách sản phẩm, in ra 3 sản phẩm **rẻ nhất**, cùng giá thì xếp theo tên. Dùng heap có đúng 3 phần tử, không sắp xếp cả danh sách.
+
+**Kết quả cần in ra** (từ rẻ tới đắt):
+
+```text
+Pen 5
+Tape 7
+Cap 12
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Nghịch lý hay gặp: tìm 3 cái **rẻ nhất** thì heap phải để cái **đắt nhất** ở trên, vì đó là cái dễ bị đuổi ra nhất. Thêm xong mà quá 3 phần tử thì `poll()`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.PriorityQueue;
+
+record Product(String name, int price) {
+}
+
+public class Main {
+    public static void main(String[] args) {
+        List<Product> products = List.of(
+                new Product("Pen", 5), new Product("Bag", 90), new Product("Cup", 12),
+                new Product("Cap", 12), new Product("Lamp", 40), new Product("Tape", 7));
+
+        Comparator<Product> cheapFirst = Comparator.comparingInt(Product::price).thenComparing(Product::name);
+        PriorityQueue<Product> keep = new PriorityQueue<>(cheapFirst.reversed());    // đắt nhất ở trên
+        for (Product p : products) {
+            keep.add(p);
+            if (keep.size() > 3) {
+                keep.poll();
+            }
+        }
+
+        List<Product> result = new ArrayList<>(keep);
+        result.sort(cheapFirst);
+        for (Product p : result) {
+            System.out.println(p.name() + " " + p.price());
+        }
+    }
+}
+```
+
+`Cup` và `Cap` cùng giá 12, chỉ còn chỗ cho một. Nhờ `thenComparing` theo tên mà kết quả luôn là `Cap`, không phụ thuộc thứ tự thêm vào. Với danh sách `n` phần tử và cần `k` cái, cách này là `O(n log k)`.
+
+</details>
+
+### 12.3. Khó: Nối dây
+
+Có nhiều đoạn dây dài 4, 3, 2, 6. Mỗi lần nối hai đoạn tốn chi phí bằng **tổng độ dài** của chúng. Nối tất cả thành một đoạn với chi phí nhỏ nhất. In ra từng lần nối và tổng chi phí.
+
+**Kết quả cần in ra:**
+
+```text
+2 + 3 = 5
+4 + 5 = 9
+6 + 9 = 15
+Cost: 29
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Đoạn nào được nối sớm thì bị tính tiền nhiều lần. Vậy nên nối những đoạn **ngắn nhất** trước. Mỗi vòng: lấy hai đoạn ngắn nhất, nối lại, rồi trả đoạn mới vào hàng.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.List;
+import java.util.PriorityQueue;
+
+public class Main {
+    public static void main(String[] args) {
+        PriorityQueue<Integer> ropes = new PriorityQueue<>(List.of(4, 3, 2, 6));
+        int cost = 0;
+        while (ropes.size() > 1) {
+            int a = ropes.poll();
+            int b = ropes.poll();
+            System.out.println(a + " + " + b + " = " + (a + b));
+            cost += a + b;
+            ropes.add(a + b);
+        }
+        System.out.println("Cost: " + cost);
+    }
+}
+```
+
+Sắp xếp một lần từ đầu là chưa đủ, vì đoạn vừa nối xong có thể không còn là đoạn ngắn nhất. Phải luôn hỏi lại "bây giờ hai đoạn nào ngắn nhất?", và đó đúng là việc của `PriorityQueue`. Thuật toán nén Huffman dùng cách làm y hệt.
+
+</details>
+
+---
+
+## 13. Câu hỏi ôn tập
 
 ### Cơ bản
 

@@ -80,7 +80,8 @@ mindmap
 13. [Ví dụ tổng hợp: kho sản phẩm](#13-ví-dụ-tổng-hợp-kho-sản-phẩm)
 14. [Lỗi thường gặp](#14-lỗi-thường-gặp)
 15. [Tóm tắt nhanh](#15-tóm-tắt-nhanh)
-16. [Câu hỏi ôn tập](#16-câu-hỏi-ôn-tập)
+16. [Bài tập thực hành](#16-bài-tập-thực-hành)
+17. [Câu hỏi ôn tập](#17-câu-hỏi-ôn-tập)
 
 ---
 
@@ -123,6 +124,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 5.3, 6, 9, 10, 12 | Xung đột `default`, marker interface, câu đố |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#16-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -600,6 +603,8 @@ Main.java:13: error: cannot find symbol
   location: class Hammer
 ```
 
+Vì sao lại cấm? Một lớp có thể cài đặt nhiều interface. Nếu hai interface cùng có `static void info()` thì `Hammer.info()` sẽ không biết gọi bản nào. Bắt viết rõ `Tool.info()` thì không bao giờ nhầm.
+
 ### 5.3. Phương thức private
 
 *Phần nâng cao, lần đầu học có thể bỏ qua.*
@@ -645,6 +650,8 @@ public class Main {
 [INFO] Server started
 [ERROR] Disk is full
 ```
+
+**Đọc code:** `info` và `error` chỉ khác nhau ở chữ `INFO` hay `ERROR`, phần ghép chuỗi giống hệt nên được gom vào `log`. Lớp `ConsoleLogger` chỉ phải viết đúng một phương thức `write`, hai phương thức kia được tặng sẵn. Nó cũng không nhìn thấy và không gọi được `log`, vì `log` là `private`.
 
 ### 5.4. Bảng tổng hợp
 
@@ -1604,6 +1611,8 @@ Find #2: Keyboard
 Find #9: not found
 ```
 
+![CatalogPage chỉ cầm Reader, trang quản lý cầm ProductRepository, bản lưu trong bộ nhớ thay được bằng bản dùng database](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/08-repository.png)
+
 **Các kỹ thuật được dùng:**
 
 | Kỹ thuật | Ở đâu | Mục |
@@ -1658,7 +1667,203 @@ Find #9: not found
 
 ---
 
-## 16. Câu hỏi ôn tập
+## 16. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+
+### 16.1. Dễ: Tìm lỗi trong bốn dòng
+
+Dòng nào không biên dịch được? Vì sao?
+
+```java
+interface Flyable {
+    int MAX_HEIGHT = 100;
+    void fly();
+    default void land() { System.out.println("Landing"); }
+}
+
+class Bird implements Flyable {
+    void fly() { System.out.println("Flap"); }        // 1
+}
+
+class Test {
+    void run() {
+        Flyable.MAX_HEIGHT = 200;                     // 2
+        Flyable f = new Flyable();                    // 3
+        Flyable g = () -> System.out.println("Whoosh"); // 4
+    }
+}
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Phương thức trong interface mặc định là `public abstract`, còn biến mặc định là `public static final`. Interface này có mấy phương thức **trừu tượng**?
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+| Dòng | Kết quả | Vì sao |
+| :---: | :--- | :--- |
+| 1 | Lỗi | `fly()` của interface là `public`, viết thiếu `public` là hẹp hơn |
+| 2 | Lỗi | `MAX_HEIGHT` là hằng số |
+| 3 | Lỗi | Không `new` được interface |
+| 4 | Hợp lệ | Chỉ có một phương thức trừu tượng (`land` là `default`), nên viết bằng lambda được |
+
+</details>
+
+### 16.2. Vừa: Bộ lọc ghép được
+
+Viết functional interface `TextRule` có `boolean check(String s)` và phương thức `default and(TextRule other)` để ghép hai quy tắc. Dùng nó để kiểm tra mật khẩu: ít nhất 8 ký tự **và** có chữ số.
+
+```java
+TextRule longEnough = s -> s.length() >= 8;
+TextRule hasDigit = s -> s.matches(".*\\d.*");
+TextRule strong = longEnough.and(hasDigit);
+```
+
+**Kết quả cần in ra** cho ba mật khẩu `abc1`, `abcdefgh`, `abcdefg1`:
+
+```text
+abc1: false
+abcdefgh: false
+abcdefg1: true
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+`and` trả về một `TextRule` mới, viết bằng lambda: `s -> this.check(s) && other.check(s)`. Trong lambda, `this` là quy tắc đang đứng trước dấu chấm.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.List;
+
+@FunctionalInterface
+interface TextRule {
+    boolean check(String s);
+
+    default TextRule and(TextRule other) {
+        return s -> check(s) && other.check(s);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        TextRule longEnough = s -> s.length() >= 8;
+        TextRule hasDigit = s -> s.matches(".*\\d.*");
+        TextRule strong = longEnough.and(hasDigit);
+
+        for (String password : List.of("abc1", "abcdefgh", "abcdefg1")) {
+            System.out.println(password + ": " + strong.check(password));
+        }
+    }
+}
+```
+
+Hai quy tắc nhỏ ghép thành quy tắc lớn, rồi quy tắc lớn lại ghép tiếp được. `Predicate` có sẵn của Java cũng có `and`, `or`, `negate` hoạt động y như vậy.
+
+</details>
+
+### 16.3. Khó: Tách một interface quá to
+
+Interface dưới đây bắt mọi máy phải làm được mọi việc. Máy in rẻ tiền đành ném lỗi. Hãy tách ra, rồi viết `BasicPrinter` (chỉ in) và `OfficeMachine` (in và quét), cùng hàm `scanAll` chỉ nhận những máy **quét được**.
+
+```java
+interface Machine {
+    void print(String doc);
+    void scan(String doc);
+}
+
+class BasicPrinter implements Machine {
+    public void print(String doc) { System.out.println("Print " + doc); }
+    public void scan(String doc)  { throw new UnsupportedOperationException(); }
+}
+```
+
+**Kết quả cần in ra:**
+
+```text
+Basic prints report
+Office prints report
+Office scans contract
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Mỗi khả năng một interface: `Printer` và `Scanner`. Một lớp cài đặt được nhiều interface. Khi đó đưa nhầm `BasicPrinter` vào `scanAll` là lỗi **biên dịch**, không phải lỗi lúc chạy.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.util.List;
+
+interface DocumentPrinter {
+    void print(String doc);
+}
+
+interface DocumentScanner {
+    void scan(String doc);
+}
+
+class BasicPrinter implements DocumentPrinter {
+    @Override
+    public void print(String doc) {
+        System.out.println("Basic prints " + doc);
+    }
+}
+
+class OfficeMachine implements DocumentPrinter, DocumentScanner {
+    @Override
+    public void print(String doc) {
+        System.out.println("Office prints " + doc);
+    }
+
+    @Override
+    public void scan(String doc) {
+        System.out.println("Office scans " + doc);
+    }
+}
+
+public class Main {
+    static void printAll(List<DocumentPrinter> printers, String doc) {
+        for (DocumentPrinter p : printers) {
+            p.print(doc);
+        }
+    }
+
+    static void scanAll(List<DocumentScanner> scanners, String doc) {
+        for (DocumentScanner s : scanners) {
+            s.scan(doc);
+        }
+    }
+
+    public static void main(String[] args) {
+        OfficeMachine office = new OfficeMachine();
+        printAll(List.of(new BasicPrinter(), office), "report");
+        scanAll(List.of(office), "contract");
+    }
+}
+```
+
+Dấu hiệu nên tách interface: có lớp cài đặt phải viết `throw new UnsupportedOperationException()` hoặc để phần thân rỗng cho xong. Mình đặt tên `DocumentScanner` để khỏi trùng với `java.util.Scanner`.
+
+</details>
+
+---
+
+## 17. Câu hỏi ôn tập
 
 > Tự trả lời trước rồi bấm vào từng câu để xem đáp án.
 

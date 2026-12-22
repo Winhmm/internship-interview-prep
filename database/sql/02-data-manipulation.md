@@ -52,6 +52,11 @@ mindmap
 > [!NOTE]
 > Mọi câu lệnh và kết quả trong bài đã được chạy thật trên **MySQL 8.0.46**. Nếu câu truy vấn không có `ORDER BY`, thứ tự dòng trên máy bạn có thể khác nhưng tập các dòng thì giống.
 
+> [!NOTE]
+> **Kiến thức cần có trước:** [bài 1](./01-fundamentals.md).
+>
+> **Cách làm theo:** chạy script dữ liệu ở [mục 1](#1-chuẩn-bị-dữ-liệu) **một lần** trước khi gõ các ví dụ. Khối lệnh nào có những tên chung chung như `table_name`, `column1`, `condition` thì đó là **khuôn mẫu cú pháp** để đọc, không phải để chạy.
+
 ---
 
 ## Mục lục
@@ -70,7 +75,8 @@ mindmap
 10. [Lỗi thường gặp](#10-lỗi-thường-gặp)
 11. [Tổng hợp các câu lệnh](#11-tổng-hợp-các-câu-lệnh)
 12. [Tóm tắt nhanh](#12-tóm-tắt-nhanh)
-13. [Câu hỏi ôn tập](#13-câu-hỏi-ôn-tập)
+13. [Bài tập thực hành](#13-bài-tập-thực-hành)
+14. [Câu hỏi ôn tập](#14-câu-hỏi-ôn-tập)
 
 ---
 
@@ -113,6 +119,8 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 | **Khi ôn phỏng vấn** | 4.4, 7, 8.4, 9.4, 9.5 | Bẫy `NULL`, `NOT IN`, ngày giờ |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
+
+Học xong, hãy tự làm [bài tập thực hành](#13-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
 
 ---
 
@@ -388,6 +396,8 @@ Query OK, 1 row affected
 
 ### 2.4. FOREIGN KEY
 
+Ba cách viết, chỉ để đọc (bảng `person_orders` sẽ được tạo ngay bên dưới):
+
 ```sql
 -- Khóa ngoại không tên (MySQL tự đặt tên dạng person_orders_ibfk_1)
 ALTER TABLE person_orders
@@ -652,6 +662,8 @@ ORDER BY table_name, constraint_type;
 4 rows in set
 ```
 
+Nếu bạn làm theo bài từ trên xuống, kết quả của bạn có thể **khác một chút**, và đó là đúng: mục 2.4 đã xóa khóa ngoại nên không còn dòng `FOREIGN KEY`, và mục 2.3 có thể để lại thêm một ràng buộc `UNIQUE` tên `id`. Câu truy vấn này luôn phản ánh đúng những gì bảng **đang có**.
+
 `information_schema` là CSDL hệ thống chứa thông tin về mọi CSDL, bảng, cột, ràng buộc trên máy chủ. Cách nhanh hơn để xem toàn bộ định nghĩa một bảng là `SHOW CREATE TABLE persons;`.
 
 ---
@@ -859,6 +871,8 @@ SET SQL_SAFE_UPDATES = 0;
 UPDATE customers SET country = 'UK' WHERE country = 'United Kingdom';
 SET SQL_SAFE_UPDATES = 1;
 ```
+
+**Đang làm theo bài từ trên xuống?** Hãy chạy thêm `SET SQL_SAFE_UPDATES = 0;` ngay bây giờ. Vài ví dụ ở mục 3.4 trở đi cố ý sửa, xóa theo cột thường, để chế độ này bật thì bạn sẽ gặp lỗi 1175 thay vì kết quả trong bài. Học xong mục 3 thì bật lại bằng `= 1`.
 
 > [!NOTE]
 > Trong Workbench, gặp lỗi **Error Code: 1175** là do chế độ này, không phải câu lệnh sai. Ví dụ `UPDATE instructor ... WHERE id > 10` vẫn chạy vì `WHERE` dùng khóa chính, `DELETE FROM course WHERE credit < 3` thì bị chặn, còn câu có thêm `LIMIT 5` thì **được phép** vì `LIMIT` đã giới hạn số dòng bị ảnh hưởng. Cũng có thể tắt vĩnh viễn trong **Edit → Preferences → SQL Editor**, bỏ chọn **Safe Updates**, rồi kết nối lại.
@@ -1404,20 +1418,20 @@ SELECT COUNT(*) FROM course;
 So sánh ba dạng trên bảng `instructor` (14 giảng viên, một người chưa có lương, 6 khoa):
 
 ```sql
-SELECT COUNT(*) AS so_dong,
-       COUNT(salary) AS co_luong,
-       COUNT(DISTINCT dept_name) AS so_khoa
+SELECT COUNT(*) AS row_total,
+       COUNT(salary) AS paid_count,
+       COUNT(DISTINCT dept_name) AS department_count
 FROM instructor;
 ```
 
 **Kết quả:**
 
 ```text
-+---------+----------+---------+
-| so_dong | co_luong | so_khoa |
-+---------+----------+---------+
-|      14 |       13 |       6 |
-+---------+----------+---------+
++-----------+------------+------------------+
+| row_total | paid_count | department_count |
++-----------+------------+------------------+
+|        14 |         13 |                6 |
++-----------+------------+------------------+
 1 row in set
 ```
 
@@ -1466,8 +1480,8 @@ SELECT AVG(salary) AS avg_salary, SUM(salary) AS total_salary FROM instructor;
 **Hàm gộp bỏ qua `NULL`.** `AVG` chia tổng cho **13 người có lương**, không phải 14:
 
 ```sql
-SELECT SUM(salary) / COUNT(*) AS chia_tat_ca,
-       SUM(salary) / COUNT(salary) AS chia_co_luong
+SELECT SUM(salary) / COUNT(*) AS divided_by_all,
+       SUM(salary) / COUNT(salary) AS divided_by_paid
 FROM instructor;
 ```
 
@@ -1475,14 +1489,14 @@ FROM instructor;
 
 ```text
 +-----------------+-----------------+
-| chia_tat_ca     | chia_co_luong   |
+| divided_by_all  | divided_by_paid |
 +-----------------+-----------------+
 | 26664285.714286 | 28715384.615385 |
 +-----------------+-----------------+
 1 row in set
 ```
 
-`AVG(salary)` bằng cột `chia_co_luong`. Nếu muốn coi người chưa có lương là 0 đồng thì viết `AVG(COALESCE(salary, 0))`, kết quả sẽ bằng `chia_tat_ca`.
+`AVG(salary)` bằng cột `divided_by_paid`. Nếu muốn coi người chưa có lương là 0 đồng thì viết `AVG(COALESCE(salary, 0))`, kết quả sẽ bằng `divided_by_all`.
 
 Làm tròn kết quả bằng `ROUND(giá_trị, số_chữ_số)`:
 
@@ -1696,6 +1710,8 @@ SELECT code, name FROM course WHERE code LIKE 'IT_00_';
 4 rows in set
 ```
 
+**Cách đếm:** mỗi `_` đứng thay cho **đúng một** ký tự, không hơn không kém. `_a%` đọc là "một ký tự bất kỳ, rồi chữ a, rồi gì cũng được". `__r_n%` là "hai ký tự bất kỳ, chữ r, một ký tự bất kỳ, chữ n, rồi gì cũng được", khớp với `Doran Books`: `Do` + `r` + `a` + `n`. Còn `%` thì thay cho **bao nhiêu** ký tự cũng được, kể cả không có ký tự nào.
+
 ### 6.4. Kết hợp nhiều ký tự đại diện, NOT LIKE
 
 | Mẫu | Ý nghĩa | Kết quả |
@@ -1747,26 +1763,26 @@ Gõ `nguyen` không dấu vẫn tìm ra `Nguyễn Văn An`, rất tiện cho ô 
 Muốn tìm dấu `%` hoặc `_` thật sự trong chuỗi, đặt dấu `\` phía trước (**escape**), hoặc tự chọn ký tự escape bằng `ESCAPE`:
 
 ```sql
-SELECT 'Giảm 50%' LIKE '%50\%' AS co_dau_phan_tram,
-       'Giảm 500' LIKE '%50\%' AS khong_co,
-       'Giảm 500' LIKE '%50%' AS khong_escape;
+SELECT 'Giảm 50%' LIKE '%50\%' AS has_percent,
+       'Giảm 500' LIKE '%50\%' AS missing,
+       'Giảm 500' LIKE '%50%' AS without_escape;
 
-SELECT 'Giảm 50%' LIKE '%50!%' ESCAPE '!' AS dung_escape_khac;
+SELECT 'Giảm 50%' LIKE '%50!%' ESCAPE '!' AS custom_escape;
 ```
 
 **Kết quả:**
 
 ```text
-+------------------+----------+--------------+
-| co_dau_phan_tram | khong_co | khong_escape |
-+------------------+----------+--------------+
-|                1 |        0 |            1 |
-+------------------+----------+--------------+
-+------------------+
-| dung_escape_khac |
-+------------------+
-|                1 |
-+------------------+
++-------------+---------+----------------+
+| has_percent | missing | without_escape |
++-------------+---------+----------------+
+|           1 |       0 |              1 |
++-------------+---------+----------------+
++---------------+
+| custom_escape |
++---------------+
+|             1 |
++---------------+
 ```
 
 `'%50%'` không escape thì `%` cuối là ký tự đại diện, nên `Giảm 500` cũng khớp.
@@ -1816,6 +1832,8 @@ SELECT * FROM customers WHERE customer_name NOT REGEXP 'pattern';
 > **Khác biệt lớn nhất với `LIKE`:** `LIKE` khớp với **toàn bộ chuỗi** (vì vậy phải viết `'%John%'` để tìm "chứa John"). `REGEXP` khớp với **một phần bất kỳ** của chuỗi (viết `'John'` là đủ), muốn neo vào đầu hay cuối chuỗi thì dùng `^` và `$`.
 
 ### 7.2. Các ký hiệu thường dùng
+
+![Chuỗi John Smith Ltd được tách từng ký tự, dấu mũ ở đầu và dấu đô la ở cuối, bốn mẫu REGEXP với kết quả khớp hoặc không khớp](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/02-regexp-anchors.png)
 
 | Ký hiệu | Ý nghĩa | Ví dụ | Khớp |
 | :---: | :--- | :--- | :--- |
@@ -1952,19 +1970,19 @@ WHERE email NOT REGEXP '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$';
 **Kiểm tra định dạng ngày `YYYY-MM-DD`:**
 
 ```sql
-SELECT '1996-07-04' REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' AS dung_dang,
-       '04/07/1996' REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' AS sai_dang,
-       '1996-7-4'   REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' AS thieu_so;
+SELECT '1996-07-04' REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' AS good_format,
+       '04/07/1996' REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' AS bad_format,
+       '1996-7-4'   REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' AS missing_digit;
 ```
 
 **Kết quả:**
 
 ```text
-+-----------+----------+----------+
-| dung_dang | sai_dang | thieu_so |
-+-----------+----------+----------+
-|         1 |        0 |        0 |
-+-----------+----------+----------+
++-------------+------------+---------------+
+| good_format | bad_format | missing_digit |
++-------------+------------+---------------+
+|           1 |          0 |             0 |
++-------------+------------+---------------+
 ```
 
 > [!NOTE]
@@ -1973,10 +1991,10 @@ SELECT '1996-07-04' REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' AS dung_dang,
 ### 7.5. Một số lưu ý và hàm REGEXP khác
 
 ```sql
-SELECT 'Mary' REGEXP 'mary' AS mac_dinh,
-       REGEXP_LIKE('Mary', 'mary', 'c') AS phan_biet_hoa;
+SELECT 'Mary' REGEXP 'mary' AS default_match,
+       REGEXP_LIKE('Mary', 'mary', 'c') AS case_sensitive;
 
-SELECT REGEXP_REPLACE('0901-234-567', '[^0-9]', '') AS chi_giu_so;
+SELECT REGEXP_REPLACE('0901-234-567', '[^0-9]', '') AS digits_only;
 
 SELECT code FROM course WHERE code REGEXP '^IT[0-9]{4}$';
 ```
@@ -1984,16 +2002,16 @@ SELECT code FROM course WHERE code REGEXP '^IT[0-9]{4}$';
 **Kết quả:**
 
 ```text
-+----------+---------------+
-| mac_dinh | phan_biet_hoa |
-+----------+---------------+
-|        1 |             0 |
-+----------+---------------+
-+------------+
-| chi_giu_so |
-+------------+
-| 0901234567 |
-+------------+
++---------------+----------------+
+| default_match | case_sensitive |
++---------------+----------------+
+|             1 |              0 |
++---------------+----------------+
++-------------+
+| digits_only |
++-------------+
+|  0901234567 |
++-------------+
 +--------+
 | code   |
 +--------+
@@ -2440,7 +2458,190 @@ SELECT product_name FROM products WHERE product_name BETWEEN 'C' AND 'K';
 
 ---
 
-## 13. Câu hỏi ôn tập
+## 13. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+>
+> Các ví dụ trong bài đã thêm và sửa dữ liệu, nên hãy chạy lại script của [bài 1, mục 2](./01-fundamentals.md#2-dữ-liệu-mẫu-dùng-trong-bài), rồi script ở [mục 1](#1-chuẩn-bị-dữ-liệu) của bài này trước khi làm để kết quả giống lời giải.
+
+### 13.1. Dễ: NULL biến mất ở đâu?
+
+Bảng `products` có 12 sản phẩm, trong đó `Cranberry Sauce` có giá `NULL`. Đoán kết quả của từng câu trước khi mở lời giải:
+
+```sql
+SELECT COUNT(*), COUNT(price) FROM products;
+SELECT COUNT(*) FROM products WHERE price > 20;
+SELECT COUNT(*) FROM products WHERE NOT (price > 20);
+SELECT COUNT(*) FROM products WHERE price = NULL;
+```
+
+Câu 2 và câu 3 cộng lại có bằng 12 không?
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+So sánh với `NULL` cho ra `UNKNOWN`, không phải `FALSE`. `NOT UNKNOWN` cũng vẫn là `UNKNOWN`, và `WHERE` chỉ giữ dòng nào là `TRUE`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```sql
+SELECT COUNT(*) AS all_rows, COUNT(price) AS with_price,
+       SUM(price > 20) AS over_20, SUM(NOT (price > 20)) AS not_over_20, SUM(price = NULL) AS equals_null
+FROM products;
+```
+
+**Kết quả:**
+
+```text
++----------+------------+---------+-------------+-------------+
+| all_rows | with_price | over_20 | not_over_20 | equals_null |
++----------+------------+---------+-------------+-------------+
+|       12 |         11 |       4 |           7 | NULL        |
++----------+------------+---------+-------------+-------------+
+1 row in set
+```
+
+4 cộng 7 là 11, thiếu đúng một sản phẩm: cái có giá `NULL` không thuộc nhóm nào. Câu 4 trả về 0 dòng (ở bảng trên hiện `NULL`, vì không có giá trị nào để cộng). Muốn tìm nó phải viết `price IS NULL`.
+
+</details>
+
+### 13.2. Vừa: Lọc khách hàng
+
+Viết câu lệnh:
+
+1. Khách ở Germany, France hoặc UK, có email.
+2. Khách có email **không** kết thúc bằng một tên miền, tức là sau dấu `@` không có dấu chấm nào.
+3. Đơn hàng đặt trong **cả** tháng 7 năm 1996, kể cả đơn vào chiều ngày 31.
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Câu 1 dùng `IN` và `IS NOT NULL`. Câu 2: email đúng có dạng `'%@%.%'`. Câu 3: `order_date` có cả giờ, nên `BETWEEN '1996-07-01' AND '1996-07-31'` sẽ bỏ sót.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```sql
+SELECT customer_name, country FROM customers
+WHERE country IN ('Germany', 'France', 'UK') AND email IS NOT NULL;
+```
+
+**Kết quả:**
+
+```text
++-------------------------+---------+
+| customer_name           | country |
++-------------------------+---------+
+| Alfreds Futterkiste     | Germany |
+| Around the Horn         | UK      |
+| Blauer See Delikatessen | Germany |
+| Bon app                 | France  |
+| Gameland                | France  |
+| Island Trader           | UK      |
+| John Smith Ltd          | UK      |
++-------------------------+---------+
+7 rows in set
+```
+
+```sql
+SELECT customer_name, email FROM customers
+WHERE email NOT LIKE '%@%.%';
+```
+
+**Kết quả:**
+
+```text
++--------------------+---------------------+
+| customer_name      | email               |
++--------------------+---------------------+
+| Berglunds snabbköp | christina@berglunds |
+| Phở Hà Nội         | pho.hanoi@gmail     |
++--------------------+---------------------+
+2 rows in set
+```
+
+```sql
+SELECT id, order_date FROM orders
+WHERE order_date >= '1996-07-01' AND order_date < '1996-08-01';
+```
+
+**Kết quả:**
+
+```text
++----+---------------------+
+| id | order_date          |
++----+---------------------+
+|  1 | 1996-07-04 08:00:00 |
+|  2 | 1996-07-16 10:30:00 |
+|  3 | 1996-07-31 15:30:00 |
++----+---------------------+
+3 rows in set
+```
+
+Ở câu 2, hai khách có email `NULL` không xuất hiện: `NULL NOT LIKE ...` cũng là `UNKNOWN`. Ở câu 3, cách viết "từ đầu tháng này tới **trước** đầu tháng sau" không cần nhớ tháng có 30 hay 31 ngày, và không bao giờ sót giờ cuối ngày.
+
+</details>
+
+### 13.3. Khó: Sửa dữ liệu mà không run tay
+
+Cửa hàng tăng giá 10% cho các sản phẩm thuộc nhóm 4, nhưng muốn **xem trước** rồi mới quyết. Hãy viết quy trình an toàn: xem trước, sửa trong transaction, kiểm tra, rồi hoàn tác.
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Bước xem trước dùng đúng điều kiện `WHERE` của câu `UPDATE`. `START TRANSACTION` mở ra khoảng thời gian mà `ROLLBACK` còn cứu được.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```sql
+SELECT id, product_name, price, ROUND(price * 1.1, 2) AS new_price
+FROM products
+WHERE category_id = 4;
+```
+
+**Kết quả:**
+
+```text
++----+-------------------+-------+-----------+
+| id | product_name      | price | new_price |
++----+-------------------+-------+-----------+
+|  6 | Queso Cabrales    | 21.00 |     23.10 |
+|  7 | Gorgonzola        | 12.50 |     13.75 |
+|  8 | Sữa tươi Vinamilk | 20.00 |     22.00 |
++----+-------------------+-------+-----------+
+3 rows in set
+```
+
+Đúng những dòng cần sửa rồi mới chạy thật:
+
+```sql
+SET SQL_SAFE_UPDATES = 0;
+START TRANSACTION;
+UPDATE products SET price = ROUND(price * 1.1, 2) WHERE category_id = 4;
+-- → 3 rows
+SELECT product_name, price FROM products WHERE category_id = 4;
+-- → (Queso Cabrales, 23.10); (Gorgonzola, 13.75); (Sữa tươi Vinamilk, 22.00)
+ROLLBACK;
+SELECT price FROM products WHERE product_name = 'Gorgonzola';
+-- → 12.50
+```
+
+Số dòng mà `UPDATE` báo phải khớp với số dòng ở bước xem trước. Lệch là có vấn đề, `ROLLBACK` ngay. Dùng thói quen này thì cú trượt tay kinh điển "quên `WHERE`" không còn là thảm họa. Transaction được học kỹ ở [bài 8](./08-transactions.md).
+
+</details>
+
+---
+
+## 14. Câu hỏi ôn tập
 
 > Tự trả lời trước rồi bấm vào từng câu để xem đáp án.
 
