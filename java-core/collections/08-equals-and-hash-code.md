@@ -462,7 +462,7 @@ public class Main {
 1. **Tính `hashCode`** để biết phải mở ngăn nào. Các ngăn khác bị bỏ qua hoàn toàn.
 2. Trong ngăn đó, so mã băm rồi gọi **`equals`** với từng phần tử có mã giống.
 
-Nhờ bước 1, tìm trong một triệu phần tử cũng chỉ phải so với một vài phần tử. Đó là lý do `HashSet.contains` trung bình là `O(1)`. Chi tiết của các ngăn sẽ học ở [bài 10](./10-hash-set.md) và bài 14.
+Nhờ bước 1, tìm trong một triệu phần tử cũng chỉ phải so với một vài phần tử. Đó là lý do `HashSet.contains` trung bình là `O(1)`. Chi tiết của các ngăn sẽ học ở [bài 10](./10-hash-set.md) và [bài 14](./14-hash-map.md).
 
 ### 4.3. Quy tắc bắt buộc
 

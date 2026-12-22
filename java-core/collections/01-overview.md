@@ -48,7 +48,7 @@ mindmap
 > 1. Đừng học thuộc tên lớp. Hãy nhớ **bốn câu hỏi** ở [mục 2.1](#21-bốn-kiểu-cất-đồ): cần thứ tự? cấm trùng? ai trước phục vụ trước? tra bằng tên?
 > 2. Khi dạy, phát cho lớp một xấp giấy ghi món nước có vài tờ trùng nhau, rồi yêu cầu bốn nhóm xếp theo bốn cách: danh sách, tập hợp, hàng đợi, bảng tra. Ai cũng thấy ngay cùng dữ liệu mà kết quả khác nhau.
 > 3. Hãy gõ lại [mục 2.2](#22-cùng-dữ-liệu-bốn-kết-quả) và đổi thử `ArrayList` thành `LinkedList`. Chương trình vẫn chạy, và đó là ý chính của [mục 7](#7-khai-báo-bằng-interface).
-> 4. Bài này rộng chứ không sâu. Câu "bên trong `HashMap` hoạt động thế nào" để dành cho bài 14.
+> 4. Bài này rộng chứ không sâu. Câu "bên trong `HashMap` hoạt động thế nào" để dành cho [bài 14](./14-hash-map.md).
 
 > [!NOTE]
 > **Kiến thức cần có trước:** [Lớp và đối tượng](../oop/01-class-and-object.md), [Tính đa hình](../oop/06-polymorphism.md), [Interface](../oop/08-interface.md).
@@ -116,10 +116,10 @@ Java có sẵn cả bốn loại sổ: `List`, `Set`, `Map` và `Queue`. Bài n�
 | [10. HashSet](./10-hash-set.md) | Tìm trong một triệu phần tử sao nhanh vậy? |
 | [11. LinkedHashSet](./11-linked-hash-set.md) | Bỏ trùng mà vẫn giữ thứ tự? |
 | [12. TreeSet](./12-tree-set.md) | Lúc nào cũng được xếp sẵn? |
-| 13. Map | Tra cứu theo khóa là gì? |
-| 14. HashMap | Bên trong có gì mà ai cũng hỏi? |
-| 15. LinkedHashMap | Làm bộ nhớ đệm đơn giản thế nào? |
-| 16. TreeMap | Tìm khóa gần nhất? |
+| [13. Map](./13-map.md) | Tra cứu theo khóa là gì? |
+| [14. HashMap](./14-hash-map.md) | Bên trong có gì mà ai cũng hỏi? |
+| [15. LinkedHashMap](./15-linked-hash-map.md) | Làm bộ nhớ đệm đơn giản thế nào? |
+| [16. TreeMap](./16-tree-map.md) | Tìm khóa gần nhất? |
 | 17. Iterator | Duyệt và xóa cùng lúc sao cho đúng? |
 
 ### Từ mới trong bài

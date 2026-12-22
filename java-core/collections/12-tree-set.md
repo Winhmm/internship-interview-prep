@@ -1232,5 +1232,5 @@ Vì các lịch đã có không chồng nhau, lịch mới chỉ có thể đụ
 
 ---
 
-| [« Bài 11: Tập hợp giữ thứ tự (LinkedHashSet)](./11-linked-hash-set.md) | [Về đầu trang](#bài-12-tập-hợp-sắp-xếp-treeset) |   |
+| [« Bài 11: Tập hợp giữ thứ tự (LinkedHashSet)](./11-linked-hash-set.md) | [Về đầu trang](#bài-12-tập-hợp-sắp-xếp-treeset) | [Bài 13: Bảng tra cứu (Map) »](./13-map.md) |
 | :--- | :---: | ---: |

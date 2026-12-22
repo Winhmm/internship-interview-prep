@@ -368,7 +368,7 @@ true true true false true | Minh - Lan - Hoa - An
 Minh - Hoa - Lan
 ```
 
-Mẫu **bảng băm cộng danh sách liên kết đôi** này rất đáng nhớ. Nó là lời giải của bài phỏng vấn nổi tiếng "thiết kế bộ nhớ đệm LRU", sẽ gặp lại ở bài 15 về `LinkedHashMap`.
+Mẫu **bảng băm cộng danh sách liên kết đôi** này rất đáng nhớ. Nó là lời giải của bài phỏng vấn nổi tiếng "thiết kế bộ nhớ đệm LRU", sẽ gặp lại ở [bài 15](./15-linked-hash-map.md) về `LinkedHashMap`.
 
 ---
 
