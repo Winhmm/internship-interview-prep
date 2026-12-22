@@ -88,7 +88,7 @@ Tên gọi **encapsulation** bắt nguồn từ **capsule** (viên nang, viên t
 | Xe máy | Động cơ, hộp số, bộ chế hòa khí | Tay ga, phanh, công tắc đèn |
 | Lớp `BankAccount` | Thuộc tính `private balance` | Phương thức `public deposit()`, `withdraw()`, `getBalance()` |
 
-![Code bên ngoài chỉ đi qua các phương thức public, không chạm thẳng vào balance private](./images/enc-capsule.png)
+![Code bên ngoài chỉ đi qua các phương thức public, không chạm thẳng vào balance private](../../images/enc-capsule.png)
 
 Code bên ngoài **chỉ đi được qua các cửa `public`**, mỗi cửa tự kiểm tra trước khi chạm vào dữ liệu. Đường đi thẳng vào `balance` bị trình biên dịch chặn.
 
@@ -287,7 +287,7 @@ Access modifier (phạm vi truy cập) là từ khóa đặt trước lớp, thu
 
 **Ví dụ hình dung với hai package:** lớp `Product` có bốn thuộc tính với bốn mức truy cập khác nhau.
 
-![Lớp nào trong hai package truy cập được thuộc tính nào của Product](./images/enc-access-levels.png)
+![Lớp nào trong hai package truy cập được thuộc tính nào của Product](../../images/enc-access-levels.png)
 
 | Code viết trong lớp | `price` (`private`) | `stock` (`default`) | `discount` (`protected`) | `name` (`public`) |
 | :--- | :---: | :---: | :---: | :---: |
@@ -902,7 +902,7 @@ public class Main {
 
 **Sơ đồ bộ nhớ:**
 
-![list và thuộc tính students cùng trỏ một ArrayList](./images/enc-leaky-getter.png)
+![list và thuộc tính students cùng trỏ một ArrayList](../../images/enc-leaky-getter.png)
 
 **Giải thích:**
 
@@ -1025,7 +1025,7 @@ public class Main {
 
 **Sơ đồ bộ nhớ** ngay sau dòng `grades.getScores()[1] = 0;`:
 
-![Ba mảng riêng biệt: mảng input, bản sao bên trong Grades và bản sao trả ra](./images/enc-defensive-copy.png)
+![Ba mảng riêng biệt: mảng input, bản sao bên trong Grades và bản sao trả ra](../../images/enc-defensive-copy.png)
 
 Có **ba mảng khác nhau**: mảng của bên ngoài, mảng riêng của `Grades` và mảng tạm trả ra. Bên ngoài sửa mảng nào cũng không chạm được tới bản riêng của `Grades`.
 
@@ -1082,7 +1082,7 @@ true
 false
 ```
 
-![Sao chép nông dùng chung mảng con, sao chép sâu tạo mảng con mới](./images/enc-shallow-deep.png)
+![Sao chép nông dùng chung mảng con, sao chép sâu tạo mảng con mới](../../images/enc-shallow-deep.png)
 
 **Giải thích:**
 
@@ -1158,7 +1158,7 @@ public class Main {
 - `add()` **không sửa** `a` mà tạo đối tượng mới `b`.
 - Đối tượng bất biến an toàn khi chia sẻ cho nhiều nơi dùng chung, kể cả khi nhiều luồng (thread) cùng đọc, vì không ai thay đổi được nó.
 
-![add() tạo đối tượng Money mới, a giữ nguyên](./images/enc-immutable.png)
+![add() tạo đối tượng Money mới, a giữ nguyên](../../images/enc-immutable.png)
 
 `String` cũng hoạt động đúng như vậy, mọi phương thức "sửa chuỗi" đều trả về chuỗi mới:
 

@@ -107,7 +107,7 @@ flowchart LR
 
 Trong **cơ sở dữ liệu quan hệ**, dữ liệu nằm trong các **bảng** trông giống trang tính Excel:
 
-![Bảng instructor: cột là thuộc tính, dòng là bản ghi, cả bảng là quan hệ](./images/sql-table-anatomy.png)
+![Bảng instructor: cột là thuộc tính, dòng là bản ghi, cả bảng là quan hệ](../images/sql-table-anatomy.png)
 
 | Thuật ngữ thực hành | Thuật ngữ lý thuyết | Ý nghĩa |
 | :--- | :--- | :--- |
@@ -156,7 +156,7 @@ WHERE dept_name = 'Khoa An toàn Thông tin';
 
 Toàn bộ bài dùng chung CSDL `school` dưới đây. Danh sách 13 giảng viên lấy đúng từ slide (trang `INSERT INTO`), các bảng khác được thêm để minh họa đủ các câu lệnh.
 
-![Sơ đồ CSDL mẫu school gồm department, instructor, course, teaches và students](./images/sql-school-schema.png)
+![Sơ đồ CSDL mẫu school gồm department, instructor, course, teaches và students](../images/sql-school-schema.png)
 
 | Bảng | Ý nghĩa | Khóa chính | Khóa ngoại |
 | :--- | :--- | :--- | :--- |
@@ -313,7 +313,7 @@ Bảng `course` có 8 môn (cột `id` tự tăng từ 1 đến 8 theo đúng th
 
 Khi tạo bảng, **mỗi cột phải có một kiểu dữ liệu**. Kiểu quyết định cột lưu được giá trị gì (số, chữ, ngày), lớn tới đâu và tốn bao nhiêu bộ nhớ. Đưa giá trị sai kiểu hay vượt giới hạn vào thì MySQL báo lỗi. Nguyên tắc chọn kiểu: **vừa đủ dùng**.
 
-![Bốn nhóm kiểu dữ liệu: số nguyên, số thực, chuỗi, ngày giờ](./images/sql-data-types.png)
+![Bốn nhóm kiểu dữ liệu: số nguyên, số thực, chuỗi, ngày giờ](../images/sql-data-types.png)
 
 ### 3.1. Số nguyên (Integer Types)
 
@@ -985,7 +985,7 @@ WHERE P;
 
 **Kết quả của câu truy vấn là một quan hệ**, tức là một bảng mới gồm các cột và các dòng. Bảng kết quả chỉ được **hiển thị**, không được lưu vào CSDL và **không làm thay đổi** dữ liệu gốc.
 
-![Thứ tự thực hiện: FROM lấy bảng, WHERE lọc dòng, SELECT chọn cột](./images/sql-query-order.png)
+![Thứ tự thực hiện: FROM lấy bảng, WHERE lọc dòng, SELECT chọn cột](../images/sql-query-order.png)
 
 Câu truy vấn viết theo thứ tự `SELECT → FROM → WHERE` nhưng **thực hiện** theo thứ tự `FROM → WHERE → SELECT`: lấy bảng, gạch bỏ dòng không thỏa điều kiện, rồi chép lại các cột cần lấy.
 
@@ -1093,7 +1093,7 @@ SELECT DISTINCT dept_name FROM instructor;
 6 rows in set
 ```
 
-![DISTINCT giữ lại mỗi giá trị một lần, các dòng trùng bị loại](./images/sql-distinct.png)
+![DISTINCT giữ lại mỗi giá trị một lần, các dòng trùng bị loại](../images/sql-distinct.png)
 
 Khi `SELECT DISTINCT` **nhiều cột**, hai dòng chỉ bị coi là trùng khi giống nhau ở **tất cả** các cột được chọn:
 
@@ -1285,7 +1285,7 @@ FROM instructor, teaches;
 
 Cả năm dòng ghép giảng viên An (`id = 1`) với phân công của **người khác** (`instructor_id` là 9, 13, 11, 7, 6), đây là các trường hợp **"không khớp nhau"**, không có ý nghĩa. Vì vậy thông thường **không dùng tích Đề-các trực tiếp** mà phải kết hợp với `WHERE`.
 
-![Tích Đề-các ghép mọi cặp dòng, điều kiện nối chỉ giữ các cặp khớp](./images/sql-cartesian.png)
+![Tích Đề-các ghép mọi cặp dòng, điều kiện nối chỉ giữ các cặp khớp](../images/sql-cartesian.png)
 
 > [!NOTE]
 > Slide ghi "những thuộc tính trùng tên (VD: `ID`) sẽ được đổi tên thành `instructor.ID`". Ý là khi hai bảng có cột trùng tên, trong câu truy vấn phải phân biệt bằng **tên bảng đứng trước** ([mục 9.3](#93-ghi-tên-bảng-trước-tên-cột)). Trong ví dụ trên hai bảng không có cột nào trùng tên nên không gặp vấn đề này.
@@ -1489,7 +1489,7 @@ WHERE A.student_code < B.student_code
 2 rows in set
 ```
 
-![Tự nối: hai bản sao A và B của bảng students, 25 cặp còn 2 cặp](./images/sql-self-join.png)
+![Tự nối: hai bản sao A và B của bảng students, 25 cặp còn 2 cặp](../images/sql-self-join.png)
 
 **Giải thích:**
 

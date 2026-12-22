@@ -85,7 +85,7 @@ Lớp là **bản thiết kế (khuôn mẫu)** mô tả một loại đối tư
 > [!TIP]
 > **Hình dung dễ nhớ:** lớp giống **bản vẽ thiết kế ngôi nhà**, ghi rõ nhà có mấy phòng, cửa ở đâu, sơn màu gì, nhưng không ai ở được trong bản vẽ. Từ một bản vẽ có thể xây **nhiều ngôi nhà thật** (đối tượng), mỗi nhà có địa chỉ riêng, sơn màu khác nhau, sửa nhà này không ảnh hưởng nhà kia.
 
-![Lớp Car là bản thiết kế, ba đối tượng car1, car2, car3 có dữ liệu riêng](./images/oop-class-objects.png)
+![Lớp Car là bản thiết kế, ba đối tượng car1, car2, car3 có dữ liệu riêng](../../images/oop-class-objects.png)
 
 Một số ví dụ khác để thấy rõ mối quan hệ "một lớp, nhiều đối tượng":
 
@@ -239,7 +239,7 @@ Câu lệnh `Car car1 = new Car();` thực chất gồm **ba bước**:
 | 2. Cấp phát | `new` | Xin vùng nhớ mới trên **heap**, gán giá trị mặc định cho thuộc tính (xem [mục 6](#6-giá-trị-mặc-định)) |
 | 3. Khởi tạo | `Car()` | Constructor chạy để gán giá trị ban đầu, `new` trả về tham chiếu và gán cho `car1` |
 
-![Ba bước của Car car1 = new Car(): khai báo trên stack, cấp phát trên heap, khởi tạo và gán tham chiếu](./images/oop-new-steps.png)
+![Ba bước của Car car1 = new Car(): khai báo trên stack, cấp phát trên heap, khởi tạo và gán tham chiếu](../../images/oop-new-steps.png)
 
 Mục 4 sẽ phân tích chi tiết ba bước này ở mức bộ nhớ và bytecode.
 
@@ -292,7 +292,7 @@ Muốn hiểu thật sự lớp và đối tượng, cần biết khi chương t
 
 Khi chạy lệnh `java Main`, hệ điều hành cấp cho **JVM** (Java Virtual Machine, máy ảo Java) một vùng bộ nhớ, JVM tự chia vùng nhớ đó thành các khu vực có nhiệm vụ khác nhau:
 
-![Các vùng nhớ của JVM: stack riêng từng thread, heap và metaspace dùng chung](./images/oop-jvm-memory.png)
+![Các vùng nhớ của JVM: stack riêng từng thread, heap và metaspace dùng chung](../../images/oop-jvm-memory.png)
 
 | Vùng nhớ | Riêng hay chung | Chứa gì | Lỗi khi đầy |
 | :--- | :--- | :--- | :--- |
@@ -310,7 +310,7 @@ Với lập trình hằng ngày và phỏng vấn, cần nắm chắc ba vùng: 
 
 **Mỗi lần gọi một phương thức**, JVM đẩy (push) lên đỉnh stack một **khung** (stack frame) dành riêng cho lần gọi đó. **Khi phương thức kết thúc** (chạy hết, gặp `return` hoặc ném ngoại lệ), khung đó bị lấy ra (pop) và **toàn bộ biến trong khung biến mất ngay lập tức**, không cần bộ thu gom rác.
 
-![Các khung được đẩy lên khi gọi phương thức và lấy ra khi phương thức kết thúc](./images/oop-stack-frames.png)
+![Các khung được đẩy lên khi gọi phương thức và lấy ra khi phương thức kết thúc](../../images/oop-stack-frames.png)
 
 Một khung gồm ba phần chính:
 
@@ -422,7 +422,7 @@ Do sau > 1000: true
 
 **Bên trong một đối tượng có gì?** Trên HotSpot 64-bit, mỗi đối tượng gồm ba phần:
 
-![Bố cục bộ nhớ của Point, Car và int[3]: header, thuộc tính, phần đệm](./images/oop-object-layout.png)
+![Bố cục bộ nhớ của Point, Car và int[3]: header, thuộc tính, phần đệm](../../images/oop-object-layout.png)
 
 | Phần | Kích thước | Ý nghĩa |
 | :--- | :--- | :--- |
@@ -631,7 +631,7 @@ An 20 8.5
 
 Cùng thời điểm ở bước 2, vẽ bằng mũi tên cho dễ hình dung:
 
-![Bộ nhớ khi constructor Student đang chạy: ba khung trên stack, đối tượng Student, mảng double và chuỗi An trên heap](./images/oop-memory-walkthrough.png)
+![Bộ nhớ khi constructor Student đang chạy: ba khung trên stack, đối tượng Student, mảng double và chuỗi An trên heap](../../images/oop-memory-walkthrough.png)
 
 **Bước 3:** constructor chạy xong, `create` gán `s = @A`, sửa `s.scores[0] = 8.5`, chạy `return s;` rồi kết thúc, `main` nhận kết quả vào `st`.
 
@@ -709,7 +709,7 @@ true
 true
 ```
 
-![s1 và s2 cùng trỏ một chuỗi trong String Pool, s3 trỏ chuỗi mới ngoài Pool](./images/oop-string-pool.png)
+![s1 và s2 cùng trỏ một chuỗi trong String Pool, s3 trỏ chuỗi mới ngoài Pool](../../images/oop-string-pool.png)
 
 **Giải thích:**
 
@@ -757,7 +757,7 @@ false
 
 **Sơ đồ bộ nhớ:**
 
-![p1 và p2 cùng trỏ một Point, p3 trỏ Point khác](./images/oop-reference-assign.png)
+![p1 và p2 cùng trỏ một Point, p3 trỏ Point khác](../../images/oop-reference-assign.png)
 
 **Giải thích:**
 
@@ -807,7 +807,7 @@ public class Main {
 
 **Sơ đồ bộ nhớ** bên trong `replace()`, sau lệnh `b = new Box()`:
 
-![Trong replace(), b là bản sao tham chiếu, gán b sang Box mới không ảnh hưởng box của main](./images/oop-pass-by-value.png)
+![Trong replace(), b là bản sao tham chiếu, gán b sang Box mới không ảnh hưởng box của main](../../images/oop-pass-by-value.png)
 
 **Giải thích:**
 
@@ -900,7 +900,7 @@ Java **không** yêu cầu lập trình viên tự giải phóng bộ nhớ như
 | Biến `static` của các lớp đã nạp | `static List<String> cache` |
 | Thread đang chạy, tham chiếu do JVM hoặc code native giữ | Đối tượng `Thread` của luồng `main` |
 
-![GC đi từ GC roots theo tham chiếu, đối tượng không với tới được là rác](./images/oop-gc-roots.png)
+![GC đi từ GC roots theo tham chiếu, đối tượng không với tới được là rác](../../images/oop-gc-roots.png)
 
 **Giải thích:**
 
@@ -1239,7 +1239,7 @@ public class Main {
 
 **Sơ đồ bộ nhớ** sau khi tạo ba đối tượng:
 
-![Mỗi đối tượng Counter có id riêng, static count chỉ có một bản](./images/oop-static-instance.png)
+![Mỗi đối tượng Counter có id riêng, static count chỉ có một bản](../../images/oop-static-instance.png)
 
 Ba đối tượng mỗi cái có `id` **riêng nằm bên trong nó**, còn `count` **không nằm trong đối tượng nào** mà thuộc về lớp, cả ba cùng đọc và sửa chung một ô đó.
 
@@ -1458,7 +1458,7 @@ true
 - `a == b` vẫn false vì đó là hai đối tượng khác nhau.
 - `equals()` giờ so sánh theo `x` và `y` nên trả về true, và hai đối tượng bằng nhau có cùng `hashCode()`.
 
-![a và b trỏ hai đối tượng Point khác nhau có cùng nội dung](./images/oop-equals.png)
+![a và b trỏ hai đối tượng Point khác nhau có cùng nội dung](../../images/oop-equals.png)
 
 | Phép so sánh | So sánh cái gì | Kết quả |
 | :--- | :--- | :---: |

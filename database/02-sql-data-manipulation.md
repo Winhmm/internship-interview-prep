@@ -659,7 +659,7 @@ Query OK, 5 rows affected
 7 rows in set
 ```
 
-![INSERT INTO SELECT chép 5 dòng từ suppliers sang customers](./images/sql-insert-select.png)
+![INSERT INTO SELECT chép 5 dòng từ suppliers sang customers](../images/sql-insert-select.png)
 
 - Cột được ghép **theo thứ tự**: `supplier_name` → `customer_name`, `contact_name` → `contact_name`... Tên cột hai bên không cần giống nhau.
 - `id` tự tăng tiếp từ 18, `email` không có trong danh sách nên nhận `NULL`.
@@ -761,7 +761,7 @@ Query OK, 3 rows affected
 3 rows in set
 ```
 
-![UPDATE chỉ sửa các dòng thỏa WHERE](./images/sql-update.png)
+![UPDATE chỉ sửa các dòng thỏa WHERE](../images/sql-update.png)
 
 Đây chính là lý do ở slide hàm gộp, `MAX(salary)` cho ra **33,050,000** chứ không phải 33,000,000: câu `UPDATE` này đã chạy trước đó.
 
@@ -1036,7 +1036,7 @@ Query OK, 1 row affected
 2 rows in set
 ```
 
-![Ba chiến lược khi xóa dòng cha: RESTRICT, CASCADE, SET NULL](./images/sql-fk-delete.png)
+![Ba chiến lược khi xóa dòng cha: RESTRICT, CASCADE, SET NULL](../images/sql-fk-delete.png)
 
 - Xóa tác giả Nguyễn Nhật Ánh thành công (không bị chặn như `RESTRICT`).
 - `book` có `ON DELETE CASCADE` nên hai cuốn của ông **bị xóa theo**.
@@ -1184,7 +1184,7 @@ SELECT TRUE AND NULL, FALSE AND NULL, TRUE OR NULL, FALSE OR NULL, NOT NULL;
 1 row in set
 ```
 
-![Bảng chân trị AND, OR, NOT với TRUE, FALSE, NULL](./images/sql-null-logic.png)
+![Bảng chân trị AND, OR, NOT với TRUE, FALSE, NULL](../images/sql-null-logic.png)
 
 **Hệ quả quan trọng:** `WHERE` chỉ giữ dòng có điều kiện **TRUE**, nên dòng có `NULL` bị loại **ở cả điều kiện lẫn phủ định của điều kiện**:
 
@@ -1256,7 +1256,7 @@ WHERE id IN (1, 14);
 | `SUM(cột)` | Tổng các giá trị | Cột số |
 | `COUNT(...)` | Số lượng giá trị (số dòng) | Mọi kiểu |
 
-![Năm hàm gộp biến cột salary 14 dòng thành một giá trị](./images/sql-aggregate.png)
+![Năm hàm gộp biến cột salary 14 dòng thành một giá trị](../images/sql-aggregate.png)
 
 Cú pháp chung, có thể kèm `WHERE` để chỉ gộp các dòng thỏa điều kiện:
 
@@ -1533,7 +1533,7 @@ WHERE columnN LIKE pattern;
 | `%` | **0, 1 hoặc nhiều** ký tự bất kỳ | `'A%'` | `A`, `An`, `Angel` |
 | `_` | **Đúng 1** ký tự bất kỳ | `'_a%'` | `Hanson`, `Mart 24` |
 
-![Cách % và _ khớp với từng ký tự](./images/sql-like.png)
+![Cách % và _ khớp với từng ký tự](../images/sql-like.png)
 
 ### 6.2. Dấu phần trăm %
 
@@ -2172,7 +2172,7 @@ WHERE price BETWEEN 10 AND 20;
 6 rows in set
 ```
 
-![BETWEEN 10 AND 20 trên trục số, hai đầu mút được tính](./images/sql-between.png)
+![BETWEEN 10 AND 20 trên trục số, hai đầu mút được tính](../images/sql-between.png)
 
 `Aniseed Syrup` (đúng 10) và `Sữa tươi Vinamilk` (đúng 20) **vẫn được lấy**. `Cranberry Sauce` có giá `NULL` không thuộc khoảng nào.
 

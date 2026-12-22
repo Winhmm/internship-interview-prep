@@ -365,7 +365,7 @@ FROM employees;
 8 rows in set
 ```
 
-![CASE xét từng điều kiện từ trên xuống, dừng ở điều kiện đầu tiên đúng](./images/sql-case-flow.png)
+![CASE xét từng điều kiện từ trên xuống, dừng ở điều kiện đầu tiên đúng](../images/sql-case-flow.png)
 
 **Giải thích:**
 
@@ -749,7 +749,7 @@ FROM employees;
 
 Vì vậy vẫn nên viết `NULLIF`: vừa rõ ý định, vừa chạy được ở mọi nơi.
 
-![IFNULL thay NULL bằng giá trị khác, NULLIF biến một giá trị thành NULL](./images/sql-ifnull-nullif.png)
+![IFNULL thay NULL bằng giá trị khác, NULLIF biến một giá trị thành NULL](../images/sql-ifnull-nullif.png)
 
 ### 2.8. Khi nào dùng cái nào?
 
@@ -815,7 +815,7 @@ Hàm lồng vào nhau được, MySQL tính **từ trong ra ngoài**: `UPPER(LEF
 
 Các hàm `YEAR`, `MONTH`, `DAY` trả về **số**, nên tháng bảy là `7` chứ không phải `07`.
 
-![Một giá trị DATETIME được tách thành năm, tháng, ngày, giờ, phút, giây](./images/sql-date-parts.png)
+![Một giá trị DATETIME được tách thành năm, tháng, ngày, giờ, phút, giây](../images/sql-date-parts.png)
 
 **Ví dụ (slide):** lấy ngày trong tháng của mỗi đơn hàng.
 
@@ -969,7 +969,7 @@ SELECT TIMESTAMPDIFF(DAY, '2024-07-01', '2024-07-03') AS days,
 
 Từ 15/01 tới 14/03 mới được **1 tháng trọn vẹn** (tới 15/02), còn thiếu một ngày nữa mới đủ 2 tháng, nên kết quả là `1`. Hàm luôn **bỏ phần lẻ, không làm tròn**.
 
-![TIMESTAMPDIFF theo YEAR chỉ đếm số năm trọn vẹn đã qua](./images/sql-timestampdiff.png)
+![TIMESTAMPDIFF theo YEAR chỉ đếm số năm trọn vẹn đã qua](../images/sql-timestampdiff.png)
 
 Nhờ tính chất này, `TIMESTAMPDIFF(YEAR, birth_date, CURDATE())` là cách **tính tuổi** chính xác. Cách hay bị viết sai là lấy hiệu hai năm:
 
@@ -1212,7 +1212,7 @@ Giống như tra từ điển: tìm các từ bắt đầu bằng "ba" thì lậ
 > [!IMPORTANT]
 > Trong SQL, ký tự đầu tiên ở vị trí **1**. Java, JavaScript, Python bắt đầu từ 0. Đây là chỗ nhầm nhiều nhất khi chuyển qua lại giữa hai bên.
 
-![Chuỗi Hello SQL đánh số vị trí từ 1, minh họa LEFT, RIGHT, SUBSTRING và INSTR](./images/sql-string-positions.png)
+![Chuỗi Hello SQL đánh số vị trí từ 1, minh họa LEFT, RIGHT, SUBSTRING và INSTR](../images/sql-string-positions.png)
 
 So với `substring` của Java còn khác **tham số thứ ba**: SQL là **số ký tự** cần lấy, Java là **vị trí kết thúc** (không lấy ký tự tại đó).
 
@@ -1317,7 +1317,7 @@ WHERE id <= 4;
 4 rows in set
 ```
 
-![Chữ Bình có 4 ký tự nhưng chiếm 5 byte trong UTF-8](./images/sql-length-bytes.png)
+![Chữ Bình có 4 ký tự nhưng chiếm 5 byte trong UTF-8](../images/sql-length-bytes.png)
 
 Trong bảng mã `utf8mb4`, chữ cái không dấu chiếm 1 byte, chữ như `ì`, `ă` chiếm 2 byte, chữ như `ễ`, `ị` chiếm 3 byte, biểu tượng cảm xúc chiếm 4 byte.
 
@@ -1389,7 +1389,7 @@ SUBSTRING_INDEX(str, delim, count)
 - `count` **dương**: lấy mọi thứ **bên trái** của `delim` thứ `count`, đếm từ trái qua.
 - `count` **âm**: lấy mọi thứ **bên phải** của `delim` thứ `|count|`, đếm từ phải qua.
 
-![SUBSTRING_INDEX với count dương lấy từ trái, count âm lấy từ phải](./images/sql-substring-index.png)
+![SUBSTRING_INDEX với count dương lấy từ trái, count âm lấy từ phải](../images/sql-substring-index.png)
 
 **Ví dụ (slide):** tách tên đăng nhập và tên miền từ email.
 
@@ -1533,7 +1533,7 @@ SELECT -4.9, CEIL(-4.9), FLOOR(-4.9), ROUND(-4.9), TRUNCATE(-4.9, 0);
 4 rows in set
 ```
 
-![CEIL luôn đi về bên phải trục số, FLOOR luôn đi về bên trái, kể cả với số âm](./images/sql-rounding.png)
+![CEIL luôn đi về bên phải trục số, FLOOR luôn đi về bên trái, kể cả với số âm](../images/sql-rounding.png)
 
 - "Lên" nghĩa là **về phía số lớn hơn** (bên phải trục số). Với số âm, `CEIL(-4.2)` là `-4`, vì `-4` lớn hơn `-4.2`.
 - `FLOOR` ngược lại, luôn về bên trái: `FLOOR(-4.2)` là `-5`.
@@ -1619,7 +1619,7 @@ Câu này gán cho mỗi dòng một số ngẫu nhiên rồi sắp xếp, nên 
 
 Kết quả của một câu `SELECT` là một **tập các dòng**. Phép toán tập hợp ghép kết quả của **hai câu `SELECT`** thành một, giống phép hợp, giao, hiệu trong toán.
 
-![Bốn phép toán tập hợp minh họa bằng quốc gia của khách hàng và nhà cung cấp](./images/sql-set-operations.png)
+![Bốn phép toán tập hợp minh họa bằng quốc gia của khách hàng và nhà cung cấp](../images/sql-set-operations.png)
 
 | Phép toán | Lấy những dòng | Giữ dòng trùng? |
 | :--- | :--- | :--- |
@@ -1745,7 +1745,7 @@ SELECT country FROM suppliers;
 
 4 dòng của `customers` cộng 4 dòng của `suppliers` thành đúng **8 dòng**.
 
-![UNION loại dòng trùng còn 4 dòng, UNION ALL giữ đủ 8 dòng](./images/sql-union-vs-union-all.png)
+![UNION loại dòng trùng còn 4 dòng, UNION ALL giữ đủ 8 dòng](../images/sql-union-vs-union-all.png)
 
 > [!NOTE]
 > **So với slide:** hình ở slide 25 cho kết quả **12 dòng**, vì lúc chụp bảng `suppliers` có 8 dòng (câu `INSERT` đã bị chạy hai lần, bốn nhà cung cấp lặp lại với mã từ 5 đến 8). Chạy script đúng một lần thì có 8 dòng như trên. Kết quả của `UNION`, `INTERSECT`, `EXCEPT` thì không bị ảnh hưởng, vì ba phép này loại dòng trùng.
@@ -2092,7 +2092,7 @@ ORDER BY salary;
 
 "Lớn hơn tất cả" nghĩa là phải **lớn hơn số lớn nhất**, tức là lớn hơn 600.
 
-![Lương lớn hơn ANY là lớn hơn giá trị nhỏ nhất, lớn hơn ALL là lớn hơn giá trị lớn nhất](./images/sql-any-all.png)
+![Lương lớn hơn ANY là lớn hơn giá trị nhỏ nhất, lớn hơn ALL là lớn hơn giá trị lớn nhất](../images/sql-any-all.png)
 
 Vì vậy có thể thay `ANY`, `ALL` bằng `MIN`, `MAX`, thường dễ đọc hơn (trừ hai trường hợp đặc biệt ở [mục 7.4](#74-các-bẫy-của-any-và-all)):
 
@@ -2212,7 +2212,7 @@ WHERE EXISTS (
 
 Điểm mấu chốt là truy vấn con có nhắc tới `suppliers.supplier_id`, một cột của bảng **bên ngoài**. Truy vấn con như vậy gọi là **truy vấn con tương quan** (correlated subquery). Hãy hình dung nó như vòng lặp lồng nhau trong Java: với **mỗi** nhà cung cấp, đi kiểm tra xem có sản phẩm nào khớp không.
 
-![Với mỗi nhà cung cấp, EXISTS kiểm tra có sản phẩm nào giá 22 hay không](./images/sql-exists.png)
+![Với mỗi nhà cung cấp, EXISTS kiểm tra có sản phẩm nào giá 22 hay không](../images/sql-exists.png)
 
 | Nhà cung cấp | Sản phẩm giá 22 tìm được | `EXISTS` | Vào kết quả? |
 | :--- | :--- | :---: | :---: |
@@ -2347,7 +2347,7 @@ INSERT INTO sales VALUES
 
 Bảng `sales` cho biết sản phẩm nào do nhà cung cấp nào bán. Một sản phẩm có thể có nhiều nhà cung cấp:
 
-![Gom bảng sales theo sản phẩm, chỉ P1 có duy nhất nhà cung cấp S1](./images/sql-only-s1.png)
+![Gom bảng sales theo sản phẩm, chỉ P1 có duy nhất nhà cung cấp S1](../images/sql-only-s1.png)
 
 **Cách làm sai hay gặp:**
 
