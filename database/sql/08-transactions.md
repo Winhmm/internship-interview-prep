@@ -1,6 +1,6 @@
 # Bài 8: Giao dịch (Transactions)
 
-> **Database · SQL · Bài 8/8**
+> **Database · SQL · Bài 8/9**
 >
 > Bài này nối tiếp [bài 7 về index](./07-indexes.md). Từ đầu tới giờ ta chỉ viết câu lệnh cho **một** người dùng. Bài này trả lời hai câu hỏi của hệ thống thật: **đang làm dở thì hỏng, dữ liệu sẽ ra sao?** và **nhiều người cùng sửa một dòng thì ai đúng?** Đây là phần được hỏi nhiều bậc nhất khi phỏng vấn backend, thường qua các tình huống như trừ tiền, bán hàng giới hạn, đăng ký tín chỉ.
 
@@ -319,6 +319,8 @@ Mua một sản phẩm giá 500.000 cần ba câu lệnh: trừ tiền trong ví
 | **C** | Consistency (nhất quán) | Dữ liệu luôn thỏa các ràng buộc | `CHECK (stock >= 0)` không cho kho âm | Ràng buộc, **cộng với** logic đúng của ứng dụng |
 | **I** | Isolation (cô lập) | Chạy song song không giẫm chân nhau | Không đọc phải số tiền mà người khác chưa chốt | **MVCC** và **lock** |
 | **D** | Durability (bền vững) | Đã `COMMIT` thì sự cố cũng không mất | Đã báo "đặt hàng thành công" thì mất điện xong đơn vẫn còn | **Redo log** ghi xuống đĩa |
+
+Bảng này là bản tóm tắt. [Bài 9](./09-acid.md) đi sâu từng chữ, kèm thí nghiệm tắt ngang máy chủ MySQL trước và sau `COMMIT`.
 
 Hai điều hay bị hiểu nhầm:
 
@@ -1889,5 +1891,5 @@ Khi đã đo và thấy database là nút thắt, thường là hàng nghìn yê
 
 ---
 
-| [« Bài 7: Chỉ mục](./07-indexes.md) | [Về đầu trang](#bài-8-giao-dịch-transactions) |   |
+| [« Bài 7: Chỉ mục](./07-indexes.md) | [Về đầu trang](#bài-8-giao-dịch-transactions) | [Bài 9: ACID »](./09-acid.md) |
 | :--- | :---: | ---: |

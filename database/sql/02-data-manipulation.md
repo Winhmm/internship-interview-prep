@@ -1,6 +1,6 @@
 # Bài 2: Thao tác và lọc dữ liệu (Data Manipulation)
 
-> **Database · SQL · Bài 2/8**
+> **Database · SQL · Bài 2/9**
 >
 > Bài này nối tiếp [SQL cơ bản](./01-fundamentals.md): bổ sung các ràng buộc `UNIQUE`, `DEFAULT`, `CHECK`, chỉ mục `INDEX`, các lệnh sửa và xóa dữ liệu `INSERT INTO ... SELECT`, `UPDATE`, `DELETE`, cách xử lý giá trị `NULL`, năm hàm gộp `MIN`, `MAX`, `COUNT`, `AVG`, `SUM`, và các toán tử lọc `LIKE`, `REGEXP`, `IN`, `BETWEEN`. Bài tiếp theo: [Rẽ nhánh, hàm có sẵn và phép toán tập hợp](./03-functions-and-set-operations.md).
 

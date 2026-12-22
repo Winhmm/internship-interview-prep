@@ -1,6 +1,6 @@
 # Bài 6: Truy vấn con (Subqueries)
 
-> **Database · SQL · Bài 6/8**
+> **Database · SQL · Bài 6/9**
 >
 > Bài này nối tiếp [bài 5 về JOIN](./05-joins.md). **Truy vấn con** là câu `SELECT` nằm bên trong một câu lệnh khác. Bài phân loại truy vấn con theo **kết quả trả về** (một giá trị, một cột, nhiều cột, bảng ảo) và theo **sự phụ thuộc** vào truy vấn cha, chỉ ra các lỗi hay gặp, và khi nào nên thay bằng `JOIN`. Bài tiếp theo: [Chỉ mục (Index)](./07-indexes.md).
 

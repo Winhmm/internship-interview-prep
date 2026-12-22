@@ -1,6 +1,6 @@
 # Bài 4: Sắp xếp và gom nhóm dữ liệu (Sorting and Grouping)
 
-> **Database · SQL · Bài 4/8**
+> **Database · SQL · Bài 4/9**
 >
 > Bài này nối tiếp [bài 3 về hàm và phép toán tập hợp](./03-functions-and-set-operations.md). Nội dung gồm: sắp xếp kết quả bằng `ORDER BY`, lấy một phần kết quả bằng `LIMIT`, `OFFSET`, gom dữ liệu thành nhóm để thống kê bằng `GROUP BY`, lọc nhóm bằng `HAVING`, và **thứ tự thực thi** của câu lệnh SQL, chìa khóa để hiểu vì sao câu này chạy được còn câu kia báo lỗi. Bài tiếp theo: [Kết hợp nhiều bảng với JOIN](./05-joins.md).
 

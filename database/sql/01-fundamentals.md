@@ -1,6 +1,6 @@
 # Bài 1: Làm quen với SQL (SQL Fundamentals)
 
-> **Database · SQL · Bài 1/8**
+> **Database · SQL · Bài 1/9**
 >
 > SQL là kỹ năng gần như bắt buộc với mọi vị trí lập trình viên backend, kể cả thực tập sinh. Bài này dành cho người **chưa biết gì về cơ sở dữ liệu**: bắt đầu từ việc cài đặt và chạy câu lệnh đầu tiên, sau đó đi từ kiểu dữ liệu, toán tử so sánh, ràng buộc toàn vẹn, thay đổi cấu trúc bảng đến câu truy vấn `SELECT ... FROM ... WHERE`, đổi tên bằng `AS` và thêm dữ liệu bằng `INSERT INTO`. Bài tiếp theo: [SQL nâng cao về ràng buộc, thao tác dữ liệu và toán tử lọc](./02-data-manipulation.md).
 
@@ -135,9 +135,9 @@ Bạn vừa dùng SQL để làm ba việc quan trọng nhất: **tạo** bảng
 
 Workbench hiện kết quả dạng lưới thay vì khung `+---+` như trên, nội dung thì giống nhau. Xem xong hãy xóa đi cho gọn: `DROP DATABASE first_try;`. Nếu chạy lại mà gặp lỗi `database exists` thì cũng chạy câu này trước.
 
-### Lộ trình 8 bài SQL
+### Lộ trình 9 bài SQL
 
-![Lộ trình 8 bài: hỏi một bảng, hỏi nhiều bảng, chạy nhanh và chạy đúng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/01-roadmap.png)
+![Lộ trình 9 bài: hỏi một bảng, hỏi nhiều bảng, chạy nhanh và chạy đúng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/01-roadmap.png)
 
 | Bài | Bạn sẽ trả lời được |
 | :--- | :--- |
@@ -148,7 +148,8 @@ Workbench hiện kết quả dạng lưới thay vì khung `+---+` như trên, n
 | [5. Kết hợp nhiều bảng](./05-joins.md) | Thông tin nằm ở hai bảng thì ghép lại thế nào? |
 | [6. Truy vấn con](./06-subqueries.md) | Ai có lương cao hơn mức trung bình? |
 | [7. Chỉ mục](./07-indexes.md) | Vì sao câu này chạy 5 giây, làm sao còn 5 mili giây? |
-| [8. Giao dịch](./08-transactions.md) | Đang chuyển tiền mà mất điện thì tiền có mất không? |
+| [8. Giao dịch](./08-transactions.md) | Nhiều người cùng sửa một dòng thì ai đúng? |
+| [9. ACID](./09-acid.md) | Đang chuyển tiền mà mất điện thì tiền có mất không? |
 
 Mỗi bài dựa trên bài trước, nên hãy học **theo thứ tự**.
 

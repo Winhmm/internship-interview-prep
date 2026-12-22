@@ -1,6 +1,6 @@
 # Bài 7: Chỉ mục (Indexes)
 
-> **Database · SQL · Bài 7/8**
+> **Database · SQL · Bài 7/9**
 >
 > Bài này nối tiếp [bài 6 về truy vấn con](./06-subqueries.md). **Index** là cách hiệu quả nhất để tăng tốc câu truy vấn, và cũng là chủ đề được hỏi nhiều nhất về database khi phỏng vấn backend. Bài đi từ cấu trúc bên trong (B+ tree, clustered, secondary) tới các loại index (composite, covering, prefix, functional, full-text, hash), rồi cách đọc `EXPLAIN` để biết index có được dùng hay không.
 

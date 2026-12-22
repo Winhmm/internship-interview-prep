@@ -1,6 +1,6 @@
 # Bài 3: Hàm và phép toán tập hợp (Functions and Set Operations)
 
-> **Database · SQL · Bài 3/8**
+> **Database · SQL · Bài 3/9**
 >
 > Bài này nối tiếp [bài 2 về thao tác dữ liệu](./02-data-manipulation.md). Nội dung gồm bốn phần: rẽ nhánh ngay trong câu truy vấn (`CASE`, `IF`, `IFNULL`, `NULLIF`), các hàm có sẵn để xử lý ngày giờ, chuỗi và số, phép toán tập hợp (`UNION`, `INTERSECT`, `EXCEPT`), và so sánh với truy vấn con bằng `ANY`, `ALL`, `EXISTS`. Bài tiếp theo: [Sắp xếp và nhóm dữ liệu](./04-sorting-and-grouping.md).
 
