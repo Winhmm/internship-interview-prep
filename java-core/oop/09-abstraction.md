@@ -1346,5 +1346,5 @@ Viết test hoặc ít nhất ghi lại kết quả hiện tại để so sánh,
 
 ---
 
-| [« Bài 8: Giao diện](./08-interface.md) | [Về đầu trang](#bài-9-tính-trừu-tượng-abstraction) |   |
+| [« Bài 8: Giao diện](./08-interface.md) | [Về đầu trang](#bài-9-tính-trừu-tượng-abstraction) | [Phần Collections: Tổng quan »](../collections/01-overview.md) |
 | :--- | :---: | ---: |
