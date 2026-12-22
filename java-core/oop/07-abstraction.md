@@ -52,7 +52,7 @@ mindmap
 > 4. [Mục 7](#7-abstract-class-và-interface) là phần hay bị hỏi nhất khi phỏng vấn. Đừng chỉ thuộc bảng so sánh, hãy tập trả lời "khi nào dùng cái nào" kèm ví dụ.
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [Inheritance](./03-inheritance.md), [Override](./04-method-overriding.md), [Polymorphism](./06-polymorphism.md). Interface được nhắc tới để so sánh, chi tiết sẽ nằm ở bài riêng.
+> **Kiến thức cần có trước:** [Inheritance](./03-inheritance.md), [Override](./04-method-overriding.md), [Polymorphism](./06-polymorphism.md). Interface được nhắc tới để so sánh, chi tiết nằm ở [bài 8](./08-interface.md).
 >
 > **Cách chạy thử code:** mỗi ví dụ lưu thành một file `Main.java` riêng. Mọi ví dụ đã được biên dịch và chạy thật bằng JDK 21.
 

@@ -1047,7 +1047,7 @@ Printer starts
 Scanner starts
 ```
 
-Interface sẽ được học ở bài riêng. Ở đây chỉ cần nhớ: **`extends` một lớp, `implements` nhiều interface**.
+Interface có bài riêng ở [bài 8](./08-interface.md). Ở đây chỉ cần nhớ: **`extends` một lớp, `implements` nhiều interface**.
 
 > [!TIP]
 > Đừng để cây kế thừa **quá sâu**. Muốn hiểu một lớp ở tầng thứ 5 phải đọc cả 4 lớp phía trên. Thực tế nên dừng ở 2 đến 3 tầng do mình tự viết.

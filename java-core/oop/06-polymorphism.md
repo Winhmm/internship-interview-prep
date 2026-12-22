@@ -55,7 +55,7 @@ mindmap
 > 4. Khi phỏng vấn, đừng dừng ở ví dụ chó mèo. Hãy nói về `List` và `ArrayList`, hoặc cổng thanh toán ở [mục 13](#13-ví-dụ-tổng-hợp-thanh-toán-đơn-hàng).
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [Inheritance](./03-inheritance.md) (upcasting, `instanceof`), [Override](./04-method-overriding.md). Interface sẽ có bài riêng, ở đây chỉ cần biết: interface là bản cam kết "lớp này làm được những việc gì", lớp nào `implements` thì phải viết đủ các việc đó.
+> **Kiến thức cần có trước:** [Inheritance](./03-inheritance.md) (upcasting, `instanceof`), [Override](./04-method-overriding.md). Interface có [bài riêng](./08-interface.md), ở đây chỉ cần biết: interface là bản cam kết "lớp này làm được những việc gì", lớp nào `implements` thì phải viết đủ các việc đó.
 >
 > **Cách chạy thử code:** mỗi ví dụ lưu thành một file `Main.java` riêng. Mọi ví dụ đã được biên dịch và chạy thật bằng JDK 21.
 
