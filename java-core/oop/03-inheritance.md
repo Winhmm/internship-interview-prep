@@ -817,6 +817,9 @@ Woof!
 
 ### 5.5. Ghi đè (override) và nạp chồng (overload)
 
+> [!TIP]
+> Nạp chồng có bài riêng, gồm quy tắc chọn phương thức và các bẫy thường gặp: [Overload](./05-method-overloading.md).
+
 Hai khái niệm tên gần giống nhau và gần như chắc chắn được hỏi khi phỏng vấn:
 
 | | Override (ghi đè) | Overload (nạp chồng) |

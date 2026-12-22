@@ -1051,7 +1051,7 @@ false
 
 ### 9.1. Nạp chồng (overload)
 
-Phân biệt override và overload đã có bảng ở [bài 3, mục 5.5](./03-inheritance.md#55-ghi-đè-override-và-nạp-chồng-overload). Điều cần nhớ thêm: khi hai thứ xuất hiện cùng lúc, trình biên dịch **chọn chữ ký trước** (overload), rồi JVM mới **chọn bản** của đúng chữ ký đó (override):
+Nạp chồng được nói kỹ ở [bài 5](./05-method-overloading.md). Phân biệt override và overload đã có bảng ở [bài 3, mục 5.5](./03-inheritance.md#55-ghi-đè-override-và-nạp-chồng-overload). Điều cần nhớ thêm: khi hai thứ xuất hiện cùng lúc, trình biên dịch **chọn chữ ký trước** (overload), rồi JVM mới **chọn bản** của đúng chữ ký đó (override):
 
 ```java
 class Animal {
