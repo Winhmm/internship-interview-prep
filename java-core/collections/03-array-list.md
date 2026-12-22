@@ -1,8 +1,8 @@
-# Bài 2: Danh sách mảng (ArrayList)
+# Bài 3: Danh sách mảng (ArrayList)
 
-> **Java Core · Collections · Bài 2/16**
+> **Java Core · Collections · Bài 3/17**
 >
-> `ArrayList` là collection được dùng nhiều nhất trong Java. [Bài 1](./01-overview.md) đã cho thấy nó "tự có thêm chỗ" khi đầy. Bài này mở nắp ra xem: bên trong nó **chỉ là một mảng bình thường**, và gần như mọi điểm mạnh, điểm yếu của nó đều suy ra được từ đó. Học xong, bạn sẽ dùng thành thạo mọi thao tác và tự viết được một `ArrayList` thu nhỏ.
+> `ArrayList` là collection được dùng nhiều nhất trong Java. [Bài 2](./02-list.md) đã học `List` hứa làm được những gì. Bài này mở nắp ra xem: bên trong nó **chỉ là một mảng bình thường**, và gần như mọi điểm mạnh, điểm yếu của nó đều suy ra được từ đó. Học xong, bạn sẽ dùng thành thạo mọi thao tác và tự viết được một `ArrayList` thu nhỏ.
 
 **Sau bài này bạn sẽ nắm được:**
 
@@ -49,7 +49,7 @@ mindmap
 > 3. [Mục 5](#5-tự-viết-một-arraylist-thu-nhỏ) là phần đáng công nhất. Tự gõ lại được 40 dòng đó thì các câu hỏi phỏng vấn về `ArrayList` đều dễ.
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [Tổng quan Collections](./01-overview.md), nhất là generics và cách khai báo bằng interface.
+> **Kiến thức cần có trước:** [Tổng quan Collections](./01-overview.md) và [List](./02-list.md).
 >
 > **Cách chạy thử code:** mỗi ví dụ lưu thành một file `Main.java` riêng. Mọi ví dụ đã được biên dịch và chạy thật bằng JDK 21.
 
@@ -92,7 +92,7 @@ Bạn có một kệ sách 10 ô, đánh số từ 0 tới 9, sách luôn xếp 
 
 `ArrayList` hoạt động y như chiếc kệ đó. Bạn chỉ cần nhớ hình ảnh này là đoán được thao tác nào nhanh, thao tác nào chậm.
 
-![Kệ sách đánh số: lấy theo ô thì nhanh, thêm ở cuối thì nhanh, chen vào giữa phải dịch cả hàng, đầy thì đổi kệ to hơn](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/02-story.png)
+![Kệ sách đánh số: lấy theo ô thì nhanh, thêm ở cuối thì nhanh, chen vào giữa phải dịch cả hàng, đầy thì đổi kệ to hơn](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/03-story.png)
 
 ### Từ mới trong bài
 
@@ -352,7 +352,7 @@ public class Main {
 [10, 99, 30, 40, 50]
 ```
 
-![subList là khung nhìn vào ba ô giữa của danh sách gốc, sửa qua khung là sửa danh sách gốc](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/02-sublist.png)
+![subList là khung nhìn vào ba ô giữa của danh sách gốc, sửa qua khung là sửa danh sách gốc](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/03-sublist.png)
 
 `subList` là **khung nhìn**, không phải bản sao. Sửa trong khung là sửa thẳng danh sách gốc. Cần một danh sách độc lập thì bọc bằng `new ArrayList<>(...)`.
 
@@ -393,7 +393,7 @@ public class ArrayList<E> {
 - **`elementData`** là mảng chứa phần tử. Độ dài của nó gọi là **sức chứa** (capacity).
 - **`size`** là số phần tử đang có thật.
 
-![Mảng 10 ô, 4 ô đầu có dữ liệu, size bằng 4, capacity bằng 10](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/02-size-capacity.png)
+![Mảng 10 ô, 4 ô đầu có dữ liệu, size bằng 4, capacity bằng 10](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/03-size-capacity.png)
 
 `list.size()` trả về `size`, không phải sức chứa. Những ô phía sau vẫn tồn tại nhưng bạn không được chạm vào. Không có phương thức nào cho hỏi sức chứa, vì đó là chuyện nội bộ, đúng tinh thần [đóng gói](../oop/02-encapsulation.md).
 
@@ -407,7 +407,7 @@ Các ô của mảng nằm **liền nhau** trong bộ nhớ và rộng bằng nh
 
 Một phép nhân và một phép cộng, dù danh sách có 10 hay 10 triệu phần tử. Đó là `O(1)`.
 
-![Muốn lấy ô 3 thì nhân ra khoảng cách rồi nhảy thẳng tới, không đi qua các ô trước](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/02-random-access.png)
+![Muốn lấy ô 3 thì nhân ra khoảng cách rồi nhảy thẳng tới, không đi qua các ô trước](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/03-random-access.png)
 
 > [!NOTE]
 > Mỗi ô của mảng chứa **tham chiếu** tới đối tượng, không chứa bản thân đối tượng. Nhớ lại [bài lớp và đối tượng](../oop/01-class-and-object.md): ô giống tờ giấy ghi địa chỉ nhà. Chuyện này quan trọng ở [mục 9](#9-danh-sách-chứa-đối-tượng).
@@ -416,7 +416,7 @@ Một phép nhân và một phép cộng, dù danh sách có 10 hay 10 triệu p
 
 Phần tử phải nằm sát nhau, nên muốn chen vào vị trí 1 thì mọi phần tử từ vị trí 1 trở đi phải **dịch sang phải một ô** trước:
 
-![Chen X vào vị trí 1: dịch D, rồi C, rồi B sang phải, sau đó đặt X vào ô 1](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/02-insert-middle.png)
+![Chen X vào vị trí 1: dịch D, rồi C, rồi B sang phải, sau đó đặt X vào ô 1](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/03-insert-middle.png)
 
 Danh sách có `n` phần tử, chen vào vị trí `i` thì phải dời `n - i` phần tử:
 
@@ -430,7 +430,7 @@ Danh sách có `n` phần tử, chen vào vị trí `i` thì phải dời `n - i
 
 Ngược với chen: xóa ở vị trí `i` thì các phần tử phía sau **dịch sang trái** để lấp chỗ trống, rồi ô cuối được gán `null`.
 
-![Xóa B ở vị trí 1: C và D dịch sang trái, ô cuối thành null](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/02-remove-shift.png)
+![Xóa B ở vị trí 1: C và D dịch sang trái, ô cuối thành null](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/03-remove-shift.png)
 
 Gán `null` cho ô cuối để đối tượng cũ không còn bị danh sách giữ tham chiếu, nhờ đó [Garbage Collector](../oop/01-class-and-object.md#413-thu-gom-rác-garbage-collection) dọn được nó.
 
@@ -448,7 +448,7 @@ Gọi `add` mà mảng đã hết ô trống thì `ArrayList` làm ba việc:
 2. Chép toàn bộ phần tử sang.
 3. Dùng mảng mới, mảng cũ bị bỏ đi.
 
-![Mảng 10 ô đã đầy, tạo mảng 15 ô, chép 10 phần tử sang rồi thêm phần tử thứ 11](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/02-grow.png)
+![Mảng 10 ô đã đầy, tạo mảng 15 ô, chép 10 phần tử sang rồi thêm phần tử thứ 11](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/03-grow.png)
 
 ### 4.2. Sức chứa tăng ra sao?
 
@@ -497,7 +497,7 @@ Grow by 1 slot: 49994955
 Grow by half:   28096
 ```
 
-![Thêm 10.000 phần tử: tăng từng ô phải chép gần 50 triệu lần, tăng gấp rưỡi chỉ khoảng 28 nghìn lần](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/02-growth-cost.png)
+![Thêm 10.000 phần tử: tăng từng ô phải chép gần 50 triệu lần, tăng gấp rưỡi chỉ khoảng 28 nghìn lần](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/03-growth-cost.png)
 
 Tăng gấp rưỡi thì tính ra mỗi phần tử chỉ bị chép khoảng 2 tới 3 lần. Thỉnh thoảng có một lần `add` chậm vì phải đổi kệ, nhưng chia đều ra thì mỗi lần `add` vẫn là `O(1)`. Cách nói chính xác là **`O(1)` khấu hao** (amortized).
 
@@ -714,7 +714,7 @@ backward: [10, 30]
 removeIf: [10, 30]
 ```
 
-![Xóa ở vị trí 1 thì số 20 thứ hai dồn về vị trí 1, trong khi i đã nhảy sang 2 nên bỏ sót](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/02-skip-bug.png)
+![Xóa ở vị trí 1 thì số 20 thứ hai dồn về vị trí 1, trong khi i đã nhảy sang 2 nên bỏ sót](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/03-skip-bug.png)
 
 Xóa ở vị trí 1 xong, số `20` thứ hai **dồn về đúng vị trí 1**. Nhưng `i++` đã đưa bạn sang vị trí 2, nên nó không bao giờ được xét. Đi từ cuối về thì những phần tử bị dồn là những phần tử **đã xét rồi**, nên không sót.
 
@@ -879,7 +879,7 @@ public class Main {
 [Rain, Sun, Wind]
 ```
 
-![Ba ô của danh sách cùng trỏ tới một đối tượng Song, nên cả ba đều thấy giá trị cuối cùng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/02-shared-object.png)
+![Ba ô của danh sách cùng trỏ tới một đối tượng Song, nên cả ba đều thấy giá trị cuối cùng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/03-shared-object.png)
 
 Danh sách chứa **tham chiếu**. Thêm cùng một đối tượng ba lần là ghi cùng một địa chỉ vào ba ô. Đối tượng đó đổi tên thành `Wind` thì cả ba ô đều thấy `Wind`.
 
@@ -964,7 +964,7 @@ Class 1: [Dung, Em]
 Class 2: []
 ```
 
-![Danh sách ngoài có ba ô, mỗi ô trỏ tới một danh sách tên dài ngắn khác nhau](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/02-nested.png)
+![Danh sách ngoài có ba ô, mỗi ô trỏ tới một danh sách tên dài ngắn khác nhau](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/03-nested.png)
 
 Đọc `classes.get(0).get(2)` từ trái sang: lấy lớp số 0, rồi trong lớp đó lấy bạn số 2.
 
@@ -987,7 +987,7 @@ Class 2: []
 | Khóa khi nhiều luồng | Không | Không | Có, ở mọi thao tác | Không |
 | Nên dùng | Kích thước cố định | **Mặc định** | Không, đã cũ | Hiếm khi |
 
-`LinkedList` nghe có vẻ hợp khi hay chen vào giữa, nhưng thực tế thường không nhanh hơn, vì nó phải đi từng nút để tới được chỗ cần chen. [Bài 1](./01-overview.md#10-nhanh-hay-chậm-big-o) đã có bảng tốc độ, còn bài 3 sẽ so sánh hai lớp này bằng số đo thật.
+`LinkedList` nghe có vẻ hợp khi hay chen vào giữa, nhưng thực tế thường không nhanh hơn, vì nó phải đi từng nút để tới được chỗ cần chen. [Bài 1](./01-overview.md#10-nhanh-hay-chậm-big-o) đã có bảng tốc độ, còn [bài 4](./04-linked-list.md#5-tốc-độ-lý-thuyết-và-thực-tế) so sánh hai lớp này bằng số đo thật.
 
 ---
 
@@ -1541,5 +1541,5 @@ Tạo với sức chứa ước lượng trước: `new ArrayList<>(1_000_000)`,
 
 ---
 
-| [« Bài 1: Tổng quan Collections Framework](./01-overview.md) | [Về đầu trang](#bài-2-danh-sách-mảng-arraylist) |   |
+| [« Bài 2: Danh sách (List)](./02-list.md) | [Về đầu trang](#bài-3-danh-sách-mảng-arraylist) | [Bài 4: Danh sách liên kết (LinkedList) »](./04-linked-list.md) |
 | :--- | :---: | ---: |

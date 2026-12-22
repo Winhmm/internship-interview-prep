@@ -1,6 +1,6 @@
 # Bài 1: Tổng quan Collections Framework (Collections Overview)
 
-> **Java Core · Collections · Bài 1/16**
+> **Java Core · Collections · Bài 1/17**
 >
 > Gần như chương trình nào cũng phải giữ **nhiều thứ cùng lúc**: danh sách đơn hàng, các khách thành viên, bảng giá, hàng người đang chờ. Collections Framework là bộ "hộp đựng" Java làm sẵn cho việc đó. Bài này cho bạn cái nhìn toàn cảnh: có **những loại hộp nào**, chúng **khác nhau ở đâu**, và gặp một bài toán thì **chọn hộp nào**. Cách hoạt động bên trong của từng loại sẽ được học kỹ ở các bài sau.
 
@@ -48,7 +48,7 @@ mindmap
 > 1. Đừng học thuộc tên lớp. Hãy nhớ **bốn câu hỏi** ở [mục 2.1](#21-bốn-kiểu-cất-đồ): cần thứ tự? cấm trùng? ai trước phục vụ trước? tra bằng tên?
 > 2. Khi dạy, phát cho lớp một xấp giấy ghi món nước có vài tờ trùng nhau, rồi yêu cầu bốn nhóm xếp theo bốn cách: danh sách, tập hợp, hàng đợi, bảng tra. Ai cũng thấy ngay cùng dữ liệu mà kết quả khác nhau.
 > 3. Hãy gõ lại [mục 2.2](#22-cùng-dữ-liệu-bốn-kết-quả) và đổi thử `ArrayList` thành `LinkedList`. Chương trình vẫn chạy, và đó là ý chính của [mục 7](#7-khai-báo-bằng-interface).
-> 4. Bài này rộng chứ không sâu. Câu "bên trong `HashMap` hoạt động thế nào" để dành cho bài 13.
+> 4. Bài này rộng chứ không sâu. Câu "bên trong `HashMap` hoạt động thế nào" để dành cho bài 14.
 
 > [!NOTE]
 > **Kiến thức cần có trước:** [Lớp và đối tượng](../oop/01-class-and-object.md), [Tính đa hình](../oop/06-polymorphism.md), [Interface](../oop/08-interface.md).
@@ -98,28 +98,29 @@ Java có sẵn cả bốn loại sổ: `List`, `Set`, `Map` và `Queue`. Bài n�
 
 ![Quán trà sữa cần bốn kiểu ghi chép: sổ đơn hàng, danh sách thành viên, bảng giá và hàng chờ](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/01-story.png)
 
-### Lộ trình 16 bài Collections
+### Lộ trình 17 bài Collections
 
-![Lộ trình 16 bài chia theo năm nhóm: nền tảng, List, Queue, Set và Map](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/01-roadmap.png)
+![Lộ trình 17 bài chia theo năm nhóm: nền tảng, List, Queue, Set và Map](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/01-roadmap.png)
 
 | Bài | Bạn sẽ trả lời được |
 | :--- | :--- |
 | **1. Tổng quan** | Có những loại nào, khi nào dùng loại nào? |
-| [2. ArrayList](./02-array-list.md) | Mảng tự lớn lên bằng cách nào? |
-| 3. LinkedList | Vì sao chèn nhanh mà tìm lại chậm? |
-| 4. Stack | Nút "hoàn tác" hoạt động ra sao? |
-| 5. Queue và Deque | Xếp hàng một đầu và hai đầu khác nhau thế nào? |
-| 6. PriorityQueue | Làm sao cho ca cấp cứu lên trước? |
-| 7. equals và hashCode | Thế nào là hai đối tượng "giống nhau"? |
-| 8. Set | Vì sao tập hợp không có phần tử trùng? |
-| 9. HashSet | Tìm trong một triệu phần tử sao nhanh vậy? |
-| 10. LinkedHashSet | Bỏ trùng mà vẫn giữ thứ tự? |
-| 11. TreeSet | Lúc nào cũng được xếp sẵn? |
-| 12. Map | Tra cứu theo khóa là gì? |
-| 13. HashMap | Bên trong có gì mà ai cũng hỏi? |
-| 14. LinkedHashMap | Làm bộ nhớ đệm đơn giản thế nào? |
-| 15. TreeMap | Tìm khóa gần nhất? |
-| 16. Iterator | Duyệt và xóa cùng lúc sao cho đúng? |
+| [2. List](./02-list.md) | Mọi danh sách đều hứa làm được gì? |
+| [3. ArrayList](./03-array-list.md) | Mảng tự lớn lên bằng cách nào? |
+| [4. LinkedList](./04-linked-list.md) | Vì sao chèn nhanh mà tìm lại chậm? |
+| 5. Stack | Nút "hoàn tác" hoạt động ra sao? |
+| 6. Queue và Deque | Xếp hàng một đầu và hai đầu khác nhau thế nào? |
+| 7. PriorityQueue | Làm sao cho ca cấp cứu lên trước? |
+| 8. equals và hashCode | Thế nào là hai đối tượng "giống nhau"? |
+| 9. Set | Vì sao tập hợp không có phần tử trùng? |
+| 10. HashSet | Tìm trong một triệu phần tử sao nhanh vậy? |
+| 11. LinkedHashSet | Bỏ trùng mà vẫn giữ thứ tự? |
+| 12. TreeSet | Lúc nào cũng được xếp sẵn? |
+| 13. Map | Tra cứu theo khóa là gì? |
+| 14. HashMap | Bên trong có gì mà ai cũng hỏi? |
+| 15. LinkedHashMap | Làm bộ nhớ đệm đơn giản thế nào? |
+| 16. TreeMap | Tìm khóa gần nhất? |
+| 17. Iterator | Duyệt và xóa cùng lúc sao cho đúng? |
 
 ### Từ mới trong bài
 
@@ -702,7 +703,7 @@ false
 true
 ```
 
-Với `HashSet` và `HashMap` còn cần cả `hashCode`. Bạn đã gặp chuyện này ở [bài ghi đè phương thức, mục 7](../oop/04-method-overriding.md#7-ghi-đè-tostring-equals-và-hashcode), và bài 7 của phần này sẽ nói kỹ.
+Với `HashSet` và `HashMap` còn cần cả `hashCode`. Bạn đã gặp chuyện này ở [bài ghi đè phương thức, mục 7](../oop/04-method-overriding.md#7-ghi-đè-tostring-equals-và-hashcode), và bài 8 của phần này sẽ nói kỹ.
 
 ---
 
@@ -851,7 +852,7 @@ ConcurrentModificationException
 Hãy hình dung bạn đang đếm ghế trong phòng mà có người rút bớt ghế ra. Bạn không còn biết mình đã đếm tới đâu. Java phát hiện điều đó và dừng lại, thay vì cho ra kết quả sai.
 
 > [!TIP]
-> Cần xóa theo điều kiện thì dùng **`removeIf`**. Bài 16 sẽ dạy cách còn lại là dùng `Iterator`.
+> Cần xóa theo điều kiện thì dùng **`removeIf`**. Bài 17 sẽ dạy cách còn lại là dùng `Iterator`.
 
 ---
 
@@ -1824,5 +1825,5 @@ Danh sách rỗng, ví dụ `List.of()`. Nơi gọi cứ việc duyệt mà khô
 
 ---
 
-| [« Phần OOP: Tính trừu tượng](../oop/09-abstraction.md) | [Về đầu trang](#bài-1-tổng-quan-collections-framework-collections-overview) | [Bài 2: Danh sách mảng (ArrayList) »](./02-array-list.md) |
+| [« Phần OOP: Tính trừu tượng](../oop/09-abstraction.md) | [Về đầu trang](#bài-1-tổng-quan-collections-framework-collections-overview) | [Bài 2: Danh sách (List) »](./02-list.md) |
 | :--- | :---: | ---: |
