@@ -1133,7 +1133,7 @@ flowchart TD
 - Khởi tạo tại chỗ và khối khởi tạo chạy **theo thứ tự xuất hiện** trong lớp, và luôn chạy **trước thân constructor**.
 
 > [!NOTE]
-> Khi học kế thừa sẽ thấy thêm một bước nữa: constructor của **lớp cha** luôn chạy trước (qua lời gọi `super()` ngầm định ở đầu constructor), rồi mới tới các bước của lớp con.
+> Khi học [kế thừa](./03-inheritance.md#43-thứ-tự-khởi-tạo-đầy-đủ) sẽ thấy thêm một bước nữa: constructor của **lớp cha** luôn chạy trước (qua lời gọi `super()` ngầm định ở đầu constructor), rồi mới tới các bước của lớp con.
 
 ## 6. Giá trị mặc định
 

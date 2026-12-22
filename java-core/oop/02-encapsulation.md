@@ -2,7 +2,7 @@
 
 > **SESSION 1 · Java Core · OOP**
 >
-> Đóng gói là tính chất nền tảng nhất trong bốn tính chất của OOP (đóng gói, kế thừa, đa hình, trừu tượng). Đây cũng là chủ đề gần như luôn xuất hiện trong phỏng vấn Java, từ câu hỏi cơ bản về `private`, getter, setter đến các câu nâng cao về sao chép phòng vệ và lớp bất biến.
+> Đóng gói là tính chất nền tảng nhất trong bốn tính chất của OOP (đóng gói, kế thừa, đa hình, trừu tượng). Đây cũng là chủ đề gần như luôn xuất hiện trong phỏng vấn Java, từ câu hỏi cơ bản về `private`, getter, setter đến các câu nâng cao về sao chép phòng vệ và lớp bất biến. Bài tiếp theo: [Inheritance](./03-inheritance.md).
 
 **Sau bài này bạn sẽ nắm được:**
 
