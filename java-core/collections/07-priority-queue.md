@@ -1247,5 +1247,5 @@ Một heap lớn nhất giữ nửa nhỏ, một heap nhỏ nhất giữ nửa l
 
 ---
 
-| [« Bài 6: Hàng đợi (Queue và Deque)](./06-queue-and-deque.md) | [Về đầu trang](#bài-7-hàng-đợi-ưu-tiên-priorityqueue) |   |
+| [« Bài 6: Hàng đợi (Queue và Deque)](./06-queue-and-deque.md) | [Về đầu trang](#bài-7-hàng-đợi-ưu-tiên-priorityqueue) | [Bài 8: So sánh đối tượng (equals và hashCode) »](./08-equals-and-hash-code.md) |
 | :--- | :---: | ---: |

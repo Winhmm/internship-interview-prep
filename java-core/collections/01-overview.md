@@ -111,7 +111,7 @@ Java có sẵn cả bốn loại sổ: `List`, `Set`, `Map` và `Queue`. Bài n�
 | [5. Stack](./05-stack.md) | Nút "hoàn tác" hoạt động ra sao? |
 | [6. Queue và Deque](./06-queue-and-deque.md) | Xếp hàng một đầu và hai đầu khác nhau thế nào? |
 | [7. PriorityQueue](./07-priority-queue.md) | Làm sao cho ca cấp cứu lên trước? |
-| 8. equals và hashCode | Thế nào là hai đối tượng "giống nhau"? |
+| [8. equals và hashCode](./08-equals-and-hash-code.md) | Thế nào là hai đối tượng "giống nhau"? |
 | 9. Set | Vì sao tập hợp không có phần tử trùng? |
 | 10. HashSet | Tìm trong một triệu phần tử sao nhanh vậy? |
 | 11. LinkedHashSet | Bỏ trùng mà vẫn giữ thứ tự? |
@@ -703,7 +703,7 @@ false
 true
 ```
 
-Với `HashSet` và `HashMap` còn cần cả `hashCode`. Bạn đã gặp chuyện này ở [bài ghi đè phương thức, mục 7](../oop/04-method-overriding.md#7-ghi-đè-tostring-equals-và-hashcode), và bài 8 của phần này sẽ nói kỹ.
+Với `HashSet` và `HashMap` còn cần cả `hashCode`. Bạn đã gặp chuyện này ở [bài ghi đè phương thức, mục 7](../oop/04-method-overriding.md#7-ghi-đè-tostring-equals-và-hashcode), và [bài 8](./08-equals-and-hash-code.md) của phần này sẽ nói kỹ.
 
 ---
 
