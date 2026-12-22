@@ -2,7 +2,7 @@
 
 > **SESSION 2 · Database · SQL thao tác dữ liệu**
 >
-> Bài này bám theo **Slide B7**, nối tiếp [SQL cơ bản](./01-sql-basic.md): bổ sung các ràng buộc `UNIQUE`, `DEFAULT`, `CHECK`, chỉ mục `INDEX`, các lệnh sửa và xóa dữ liệu `INSERT INTO ... SELECT`, `UPDATE`, `DELETE`, cách xử lý giá trị `NULL`, năm hàm gộp `MIN`, `MAX`, `COUNT`, `AVG`, `SUM`, và các toán tử lọc `LIKE`, `REGEXP`, `IN`, `BETWEEN`.
+> Bài này bám theo **Slide B7**, nối tiếp [SQL cơ bản](./01-sql-basic.md): bổ sung các ràng buộc `UNIQUE`, `DEFAULT`, `CHECK`, chỉ mục `INDEX`, các lệnh sửa và xóa dữ liệu `INSERT INTO ... SELECT`, `UPDATE`, `DELETE`, cách xử lý giá trị `NULL`, năm hàm gộp `MIN`, `MAX`, `COUNT`, `AVG`, `SUM`, và các toán tử lọc `LIKE`, `REGEXP`, `IN`, `BETWEEN`. Bài tiếp theo: [Rẽ nhánh, hàm có sẵn và phép toán tập hợp](./03-sql-functions-and-set-operations.md).
 
 **Sau bài này bạn sẽ nắm được:**
 
@@ -2132,7 +2132,7 @@ WHERE id NOT IN (SELECT customer_id FROM orders WHERE customer_id IS NOT NULL);
 Câu này trả về lại đúng **11 khách hàng** chưa đặt hàng. Xóa đơn hàng thử nghiệm trước khi sang mục 9: `DELETE FROM orders WHERE customer_id IS NULL;`.
 
 > [!CAUTION]
-> Đây là câu hỏi phỏng vấn SQL kinh điển. Khi dùng `NOT IN (truy vấn con)`, luôn đảm bảo truy vấn con **không trả về `NULL`**, hoặc dùng `NOT EXISTS` (học ở bài truy vấn con).
+> Đây là câu hỏi phỏng vấn SQL kinh điển. Khi dùng `NOT IN (truy vấn con)`, luôn đảm bảo truy vấn con **không trả về `NULL`**, hoặc dùng `NOT EXISTS` (học ở [bài 3](./03-sql-functions-and-set-operations.md#8-kiểm-tra-tồn-tại-với-exists)).
 
 ---
 
