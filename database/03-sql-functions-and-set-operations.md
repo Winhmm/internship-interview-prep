@@ -1844,7 +1844,7 @@ WHERE country IN (SELECT country FROM suppliers);
 2 rows in set
 ```
 
-`INNER JOIN` ghép mỗi khách với **từng** nhà cung cấp cùng quốc gia, bài sau học kỹ hơn.
+`INNER JOIN` ghép mỗi khách với **từng** nhà cung cấp cùng quốc gia, học kỹ ở [bài 5](./05-sql-join.md#3-inner-join).
 
 > [!WARNING]
 > **So với slide:** slide ghi "có thể dùng `INNER JOIN` thay thế" nhưng không nhắc phải có **`DISTINCT`**. Thiếu nó, câu trên trả về **5 dòng**: 2 khách ở USA ghép với 2 nhà cung cấp ở USA thành 4 dòng `USA`, cộng 1 dòng `UK`. Ngoài ra, `INTERSECT` coi hai `NULL` là **giống nhau**, còn `JOIN` và `IN` dùng phép `=` nên bỏ qua `NULL`.

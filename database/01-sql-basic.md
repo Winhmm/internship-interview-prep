@@ -992,7 +992,7 @@ Câu truy vấn viết theo thứ tự `SELECT → FROM → WHERE` nhưng **th�
 > [!NOTE]
 > **Hai điểm khác giữa bảng SQL và "quan hệ" trong lý thuyết:**
 > 1. Quan hệ trong toán học là **tập hợp** nên không có phần tử trùng. Bảng SQL là **túi** (multiset): **được phép có dòng trùng**, muốn loại trùng phải dùng `DISTINCT` ([mục 8.3](#83-loại-bỏ-trùng-lặp-với-distinct)).
-> 2. Các dòng trong kết quả **không có thứ tự cố định** nếu không dùng `ORDER BY` (học ở bài sau). MySQL thường trả về theo chỉ mục mà nó chọn để đọc, nên thứ tự có thể khác thứ tự thêm dữ liệu.
+> 2. Các dòng trong kết quả **không có thứ tự cố định** nếu không dùng `ORDER BY` (học ở [bài 4](./04-sql-sorting-and-grouping.md#2-sắp-xếp-với-order-by)). MySQL thường trả về theo chỉ mục mà nó chọn để đọc, nên thứ tự có thể khác thứ tự thêm dữ liệu.
 
 > [!TIP]
 > Vì `WHERE` chạy **trước** `SELECT`, tên mới đặt cho cột trong `SELECT` (bằng `AS`) **không dùng được trong `WHERE`**. Viết `SELECT salary * 12 AS yearly FROM instructor WHERE yearly > 370000000;` sẽ báo `ERROR 1054 (42S22): Unknown column 'yearly' in 'where clause'`, phải viết lại biểu thức: `WHERE salary * 12 > 370000000`.
@@ -1353,7 +1353,7 @@ WHERE instructor.id = teaches.instructor_id
 `WHERE` lúc này có hai loại điều kiện: **điều kiện nối** (`instructor.id = teaches.instructor_id`) để ghép đúng cặp, và **điều kiện lọc** (`dept_name = ...`) để chọn khoa.
 
 > [!TIP]
-> Cách viết điều kiện nối trong `WHERE` là cách viết cổ điển hay gặp trong giáo trình. Thực tế còn có cách viết tương đương `JOIN ... ON`, tách điều kiện nối (sau `ON`) khỏi điều kiện lọc (sau `WHERE`) nên dễ đọc hơn, cho cùng 5 dòng như ví dụ 2. `JOIN` được học kỹ ở bài sau:
+> Cách viết điều kiện nối trong `WHERE` là cách viết cổ điển hay gặp trong giáo trình. Thực tế còn có cách viết tương đương `JOIN ... ON`, tách điều kiện nối (sau `ON`) khỏi điều kiện lọc (sau `WHERE`) nên dễ đọc hơn, cho cùng 5 dòng như ví dụ 2. `JOIN` được học kỹ ở [bài 5](./05-sql-join.md):
 >
 > ```sql
 > SELECT full_name, course_id

@@ -2,7 +2,7 @@
 
 > **SESSION 4 · Database · ORDER BY, GROUP BY, HAVING**
 >
-> Bài này bám theo **Slide B9**, nối tiếp [bài 3 về hàm và phép toán tập hợp](./03-sql-functions-and-set-operations.md). Nội dung gồm: sắp xếp kết quả bằng `ORDER BY`, lấy một phần kết quả bằng `LIMIT`, `OFFSET`, gom dữ liệu thành nhóm để thống kê bằng `GROUP BY`, lọc nhóm bằng `HAVING`, và **thứ tự thực thi** của câu lệnh SQL, chìa khóa để hiểu vì sao câu này chạy được còn câu kia báo lỗi.
+> Bài này bám theo **Slide B9**, nối tiếp [bài 3 về hàm và phép toán tập hợp](./03-sql-functions-and-set-operations.md). Nội dung gồm: sắp xếp kết quả bằng `ORDER BY`, lấy một phần kết quả bằng `LIMIT`, `OFFSET`, gom dữ liệu thành nhóm để thống kê bằng `GROUP BY`, lọc nhóm bằng `HAVING`, và **thứ tự thực thi** của câu lệnh SQL, chìa khóa để hiểu vì sao câu này chạy được còn câu kia báo lỗi. Bài tiếp theo: [Kết hợp nhiều bảng với JOIN](./05-sql-join.md).
 
 **Sau bài này bạn sẽ nắm được:**
 
@@ -1526,7 +1526,7 @@ ORDER BY b.end_time DESC;
 
 - Truy vấn con trong `FROM` cho biết **mỗi xe trả lần cuối lúc nào**. Nối theo cả hai cột `bike_number` và thời gian để tìm lại đúng dòng của chuyến đó.
 - `W004` không còn xuất hiện vì `NULL = NULL` không đúng, nên không nối được.
-- Mẫu "tìm **dòng** có giá trị lớn nhất của **mỗi nhóm**" (greatest per group) rất hay gặp khi phỏng vấn: nhân viên lương cao nhất mỗi phòng, đơn hàng mới nhất của mỗi khách. `JOIN` sẽ được học kỹ ở bài sau.
+- Mẫu "tìm **dòng** có giá trị lớn nhất của **mỗi nhóm**" (greatest per group) rất hay gặp khi phỏng vấn: nhân viên lương cao nhất mỗi phòng, đơn hàng mới nhất của mỗi khách. `JOIN` được học kỹ ở [bài 5](./05-sql-join.md), còn truy vấn con ở [bài 6](./06-sql-subquery.md).
 
 ---
 
