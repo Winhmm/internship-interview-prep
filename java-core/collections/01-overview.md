@@ -112,10 +112,10 @@ Java có sẵn cả bốn loại sổ: `List`, `Set`, `Map` và `Queue`. Bài n�
 | [6. Queue và Deque](./06-queue-and-deque.md) | Xếp hàng một đầu và hai đầu khác nhau thế nào? |
 | [7. PriorityQueue](./07-priority-queue.md) | Làm sao cho ca cấp cứu lên trước? |
 | [8. equals và hashCode](./08-equals-and-hash-code.md) | Thế nào là hai đối tượng "giống nhau"? |
-| 9. Set | Vì sao tập hợp không có phần tử trùng? |
-| 10. HashSet | Tìm trong một triệu phần tử sao nhanh vậy? |
-| 11. LinkedHashSet | Bỏ trùng mà vẫn giữ thứ tự? |
-| 12. TreeSet | Lúc nào cũng được xếp sẵn? |
+| [9. Set](./09-set.md) | Vì sao tập hợp không có phần tử trùng? |
+| [10. HashSet](./10-hash-set.md) | Tìm trong một triệu phần tử sao nhanh vậy? |
+| [11. LinkedHashSet](./11-linked-hash-set.md) | Bỏ trùng mà vẫn giữ thứ tự? |
+| [12. TreeSet](./12-tree-set.md) | Lúc nào cũng được xếp sẵn? |
 | 13. Map | Tra cứu theo khóa là gì? |
 | 14. HashMap | Bên trong có gì mà ai cũng hỏi? |
 | 15. LinkedHashMap | Làm bộ nhớ đệm đơn giản thế nào? |
