@@ -2,7 +2,7 @@
 
 > **SESSION 3 · Database · Điều kiện rẽ nhánh, hàm, tập hợp**
 >
-> Bài này bám theo **Slide B8**, nối tiếp [bài 2 về thao tác dữ liệu](./02-sql-data-manipulation.md). Nội dung gồm bốn phần: rẽ nhánh ngay trong câu truy vấn (`CASE`, `IF`, `IFNULL`, `NULLIF`), các hàm có sẵn để xử lý ngày giờ, chuỗi và số, phép toán tập hợp (`UNION`, `INTERSECT`, `EXCEPT`), và so sánh với truy vấn con bằng `ANY`, `ALL`, `EXISTS`.
+> Bài này bám theo **Slide B8**, nối tiếp [bài 2 về thao tác dữ liệu](./02-sql-data-manipulation.md). Nội dung gồm bốn phần: rẽ nhánh ngay trong câu truy vấn (`CASE`, `IF`, `IFNULL`, `NULLIF`), các hàm có sẵn để xử lý ngày giờ, chuỗi và số, phép toán tập hợp (`UNION`, `INTERSECT`, `EXCEPT`), và so sánh với truy vấn con bằng `ANY`, `ALL`, `EXISTS`. Bài tiếp theo: [Sắp xếp và nhóm dữ liệu](./04-sql-sorting-and-grouping.md).
 
 **Sau bài này bạn sẽ nắm được:**
 
@@ -2400,7 +2400,7 @@ WHERE supplier_id <> 'S1';
 
 ### 9.3. Cách 2: GROUP BY và HAVING
 
-`GROUP BY product_id` gom các dòng cùng sản phẩm thành một nhóm. `HAVING` lọc **theo nhóm**, dùng được hàm gộp (khác với `WHERE` lọc từng dòng trước khi gom). Hai lệnh này sẽ học kỹ ở bài sau, ở đây chỉ cần hiểu ý tưởng:
+`GROUP BY product_id` gom các dòng cùng sản phẩm thành một nhóm. `HAVING` lọc **theo nhóm**, dùng được hàm gộp (khác với `WHERE` lọc từng dòng trước khi gom). Hai lệnh này học kỹ ở [bài 4](./04-sql-sorting-and-grouping.md#4-lọc-nhóm-với-having), ở đây chỉ cần hiểu ý tưởng:
 
 ```sql
 SELECT product_id

@@ -1512,7 +1512,7 @@ ERROR 1111 (HY000): Invalid use of group function
 `WHERE` xét **từng dòng một**, lúc đó chưa có "trung bình" để so sánh. Cách đúng cũng là truy vấn con: `WHERE salary > (SELECT AVG(salary) FROM instructor)`.
 
 > [!NOTE]
-> Muốn tính hàm gộp **theo từng nhóm** (lương trung bình của **mỗi khoa**, số môn của **mỗi giảng viên**) cần mệnh đề `GROUP BY` và lọc nhóm bằng `HAVING`, sẽ học ở bài sau.
+> Muốn tính hàm gộp **theo từng nhóm** (lương trung bình của **mỗi khoa**, số môn của **mỗi giảng viên**) cần mệnh đề `GROUP BY` và lọc nhóm bằng `HAVING`, học ở [bài 4](./04-sql-sorting-and-grouping.md#3-gom-nhóm-với-group-by).
 
 ---
 
