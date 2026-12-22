@@ -1359,5 +1359,5 @@ Mỗi bước đã `COMMIT` thật và người khác có thể đã thấy. Khi
 
 ---
 
-| [« Bài 8: Giao dịch](./08-transactions.md) | [Về đầu trang](#bài-9-bốn-tính-chất-acid-acid) |   |
+| [« Bài 8: Giao dịch](./08-transactions.md) | [Về đầu trang](#bài-9-bốn-tính-chất-acid-acid) | [Phần System Design: Race Condition »](../../system-design/01-race-condition.md) |
 | :--- | :---: | ---: |

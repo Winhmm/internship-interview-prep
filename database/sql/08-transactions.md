@@ -1593,6 +1593,9 @@ Ghi nhớ: **MySQL vẫn là nguồn sự thật**. Redis chỉ là người gá
 | Điểm yếu | Quá tải vì một dòng nóng | Dữ liệu lệch giữa các hệ thống |
 | Nên dùng khi | Vài trăm yêu cầu mỗi giây vào một dòng | Hàng nghìn yêu cầu mỗi giây vào vài dòng nóng |
 
+> [!TIP]
+> Muốn đi sâu hơn về chuyện nhiều server tranh nhau, khóa phân tán và cách trình bày một thiết kế flash sale? Học tiếp [bài Race Condition](../../system-design/01-race-condition.md) ở phần System Design.
+
 > [!IMPORTANT]
 > **Bắt đầu bằng `atomic`**, đo đạc, chỉ thêm Redis và hàng đợi khi số liệu cho thấy database đã là nút thắt. Trả lời được "khi nào **không** cần" thường gây ấn tượng tốt hơn là kể tên nhiều công nghệ.
 
