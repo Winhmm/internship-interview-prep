@@ -2,7 +2,7 @@
 
 > **SESSION 1 · Java Core · OOP**
 >
-> Kế thừa cho phép xây lớp mới dựa trên lớp có sẵn, thay vì viết lại từ đầu. Đây là nền tảng để hiểu tính đa hình ở bài sau, và là chủ đề có nhiều câu hỏi "bẫy" khi phỏng vấn: thứ tự chạy constructor, ghi đè hay nạp chồng, vì sao Java không cho kế thừa nhiều lớp, và khi nào **không nên** dùng kế thừa.
+> Kế thừa cho phép xây lớp mới dựa trên lớp có sẵn, thay vì viết lại từ đầu. Đây là nền tảng để hiểu [tính đa hình](./06-polymorphism.md), và là chủ đề có nhiều câu hỏi "bẫy" khi phỏng vấn: thứ tự chạy constructor, ghi đè hay nạp chồng, vì sao Java không cho kế thừa nhiều lớp, và khi nào **không nên** dùng kế thừa.
 
 **Sau bài này bạn sẽ nắm được:**
 

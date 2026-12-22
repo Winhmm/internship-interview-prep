@@ -148,7 +148,7 @@ Bảng so sánh đầy đủ ở [bài 3, mục 5.5](./03-inheritance.md#55-ghi-
 | Tham số | **Phải khác** | **Phải giống** |
 | Ai chọn | **Trình biên dịch**, theo kiểu khai báo | **JVM**, theo đối tượng thật |
 
-Vì được chốt lúc biên dịch, nạp chồng còn gọi là **đa hình lúc biên dịch** (compile-time polymorphism), còn ghi đè là **đa hình lúc chạy**.
+Vì được chốt lúc biên dịch, nạp chồng còn gọi là **đa hình lúc biên dịch** (compile-time polymorphism), còn ghi đè là **đa hình lúc chạy**. Cả hai được nói kỹ ở [bài 6](./06-polymorphism.md).
 
 ---
 
