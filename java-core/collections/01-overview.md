@@ -105,7 +105,7 @@ Java có sẵn cả bốn loại sổ: `List`, `Set`, `Map` và `Queue`. Bài n�
 | Bài | Bạn sẽ trả lời được |
 | :--- | :--- |
 | **1. Tổng quan** | Có những loại nào, khi nào dùng loại nào? |
-| 2. ArrayList | Mảng tự lớn lên bằng cách nào? |
+| [2. ArrayList](./02-array-list.md) | Mảng tự lớn lên bằng cách nào? |
 | 3. LinkedList | Vì sao chèn nhanh mà tìm lại chậm? |
 | 4. Stack | Nút "hoàn tác" hoạt động ra sao? |
 | 5. Queue và Deque | Xếp hàng một đầu và hai đầu khác nhau thế nào? |
@@ -1824,5 +1824,5 @@ Danh sách rỗng, ví dụ `List.of()`. Nơi gọi cứ việc duyệt mà khô
 
 ---
 
-| [« Phần OOP: Tính trừu tượng](../oop/09-abstraction.md) | [Về đầu trang](#bài-1-tổng-quan-collections-framework-collections-overview) |   |
+| [« Phần OOP: Tính trừu tượng](../oop/09-abstraction.md) | [Về đầu trang](#bài-1-tổng-quan-collections-framework-collections-overview) | [Bài 2: Danh sách mảng (ArrayList) »](./02-array-list.md) |
 | :--- | :---: | ---: |
