@@ -539,7 +539,7 @@ Query OK, 1 row affected
 
 ### 2.7. CREATE INDEX
 
-**Chỉ mục** (index) giống **mục lục của cuốn sách**: thay vì lật từng trang để tìm một từ, ta tra mục lục để nhảy thẳng tới trang cần đọc. Không có chỉ mục, MySQL phải đọc **toàn bộ bảng** (full table scan) để tìm dòng thỏa `WHERE`.
+**Chỉ mục** (index) giống **mục lục của cuốn sách**: thay vì lật từng trang để tìm một từ, ta tra mục lục để nhảy thẳng tới trang cần đọc. Không có chỉ mục, MySQL phải đọc **toàn bộ bảng** (full table scan) để tìm dòng thỏa `WHERE`. Phần này chỉ giới thiệu, chỉ mục được học kỹ ở [bài 7](./07-sql-index.md).
 
 ```sql
 CREATE INDEX idx_customers_country ON customers (country);   -- tạo chỉ mục

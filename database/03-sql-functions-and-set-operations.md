@@ -1181,7 +1181,7 @@ Thử trên một bảng 1000 dòng có chỉ mục ở `order_date`, `EXPLAIN` 
 Giống như tra từ điển: tìm các từ bắt đầu bằng "ba" thì lật tới ngay, còn tìm các từ có **chữ cái thứ ba** là "n" thì phải đọc cả quyển.
 
 > [!IMPORTANT]
-> Quy tắc: trong `WHERE`, **để cột đứng một mình một vế**, đưa phần tính toán sang vế kia. Với bảng nhỏ thì không cần lo, nhưng đây là câu hỏi phỏng vấn hay gặp về tối ưu truy vấn.
+> Quy tắc: trong `WHERE`, **để cột đứng một mình một vế**, đưa phần tính toán sang vế kia. Với bảng nhỏ thì không cần lo, nhưng đây là câu hỏi phỏng vấn hay gặp về tối ưu truy vấn, học kỹ ở [bài 7](./07-sql-index.md#10-functional-index-và-những-cách-viết-làm-mất-index).
 
 ---
 
