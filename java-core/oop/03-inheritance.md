@@ -591,6 +591,9 @@ Child: Hello
 
 ## 5. Ghi đè phương thức (Override)
 
+> [!TIP]
+> Mục này là phần cần biết để hiểu kế thừa. Cơ chế bên trong JVM, từng quy tắc kèm lỗi thật và cách ghi đè `equals`, `hashCode` nằm ở bài riêng: [Override](./04-method-overriding.md).
+
 ### 5.1. Khái niệm
 
 **Ghi đè** là lớp con **viết lại phần thân** của một phương thức đã có ở lớp cha, giữ nguyên tên và danh sách tham số:
