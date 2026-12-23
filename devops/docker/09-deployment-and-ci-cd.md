@@ -1000,5 +1000,5 @@ Chạy trên nhiều máy, tự thay container bị bệnh, cập nhật không 
 
 ---
 
-| [« Bài 8: Vận hành và tìm lỗi](./08-production-and-troubleshooting.md) | [Về đầu trang](#bài-9-đưa-lên-máy-chủ-và-tự-động-hóa-deployment-and-cicd) |   |
+| [« Bài 8: Vận hành và tìm lỗi](./08-production-and-troubleshooting.md) | [Về đầu trang](#bài-9-đưa-lên-máy-chủ-và-tự-động-hóa-deployment-and-cicd) | [Phần Spring Boot »](../../spring-boot/01-overview.md) |
 | :--- | :---: | ---: |
