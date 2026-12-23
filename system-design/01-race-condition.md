@@ -1,18 +1,16 @@
-# Bài 1: Tranh chấp dữ liệu (Race Condition)
+# Bài 1: Tranh chấp dữ liệu trong database (Race Condition)
 
 > **System Design · Bài 1**
 >
-> Cửa hàng có 100 đôi giày, nhưng bán ra 200 đơn. Code không báo lỗi nào, chạy thử trên máy thì đúng, lên hệ thống thật thì sai. Thủ phạm là **race condition**. Bài này đi theo một cửa hàng lớn dần: từ một server, tới nhiều server, tới có cache và hàng đợi. Mỗi lần hệ thống lớn thêm, lỗi cũ lại quay về ở một chỗ mới, và cách sửa của tầng trước không còn đủ.
+> Trang bán vé chỉ còn 1 vé VIP, nhưng hai người cùng mua được. Database không báo lỗi, câu SQL nào cũng đúng cú pháp. Lỗi này tên là **race condition**. Bài này chỉ dùng SQL: bạn sẽ thấy lỗi xảy ra từng bước trên MySQL, học cách nhận ra nó, và biết chọn cách sửa phù hợp.
 
 **Sau bài này bạn sẽ nắm được:**
 
-- [x] Nhận ra race condition khi đọc code, trước khi nó xảy ra
-- [x] Sửa được race trong một server bằng `synchronized` và `AtomicInteger`
-- [x] Giải thích vì sao thêm server thứ hai thì `synchronized` hết tác dụng
-- [x] Biết để database làm trọng tài, bằng một câu lệnh
-- [x] Hiểu khóa phân tán với Redis, và ba cái bẫy của nó
-- [x] Xử lý race giữa cache và database, và chuyện bấm nút hai lần
-- [x] Trình bày một thiết kế flash sale khi phỏng vấn
+- [x] Giải thích race condition là gì và vì sao dùng transaction rồi vẫn bị
+- [x] Nhận ra năm kiểu race condition hay gặp khi đọc câu SQL
+- [x] Sửa bằng `UPDATE` có điều kiện, `FOR UPDATE`, cột `version`, `UNIQUE`
+- [x] Tự dựng lại lỗi trên máy mình bằng hai cửa sổ MySQL, và bằng `mysqlslap`
+- [x] Thiết kế phần database cho một trang bán vé, trình bày được khi phỏng vấn
 
 **Bản đồ bài học:**
 
@@ -22,30 +20,32 @@ mindmap
     Nguyên nhân
       Đọc rồi ghi
       Kiểm tra rồi làm
-    Một server
-      synchronized
-      Atomic
-    Nhiều server
-      Database làm trọng tài
-      Khóa phân tán
-      Hàng đợi
-    Chỗ khác
-      Cache
-      Bấm hai lần
+    Năm kiểu lỗi
+      Mất cập nhật
+      Bán lố
+      Tạo trùng
+      Vượt giới hạn
+      Đổi trạng thái đè nhau
+    Cách sửa
+      UPDATE có điều kiện
+      FOR UPDATE
+      Cột version
+      UNIQUE
+      SERIALIZABLE
     Thiết kế
-      Flash sale
+      Trang bán vé
 ```
 
 > [!TIP]
 > **Cách học (và cách dạy) bài này hiệu quả:**
-> 1. Với mỗi đoạn code, hãy đóng vai **kẻ phá đám**: "nếu tôi dừng người này đúng ở dòng này, rồi cho người khác chạy vào thì sao?".
-> 2. Khi dạy, gọi hai bạn lên bảng, mỗi bạn cầm một tờ giấy ghi ba bước *đọc, tính, ghi*. Cả lớp ra lệnh ai được đi bước nào. Lớp sẽ tự tìm ra cách làm mất dữ liệu.
-> 3. Luôn hỏi "**có mấy server?**" trước khi chọn cách sửa. Câu hỏi này loại ngay một nửa số đáp án sai.
+> 1. Mở **hai cửa sổ** MySQL cạnh nhau, một bên là Session A, một bên là Session B. Gõ từng bước theo bảng trong bài, đúng thứ tự.
+> 2. Khi dạy, mời hai bạn lên đóng vai hai khách, cả lớp ra lệnh ai được chạy câu nào trước. Lớp sẽ tự tìm ra cách làm hỏng dữ liệu.
+> 3. Với mỗi đoạn SQL, tập hỏi một câu: "**nếu có người chen vào giữa hai dòng này thì sao?**"
 
 > [!NOTE]
-> **Kiến thức cần có trước:** Java cơ bản ([bài nhập môn](../java-core/basics/01-java-basics.md)), biết `UPDATE` và `COMMIT` ([bài SQL số 8](../database/sql/08-transactions.md), mục 1 đến 4). Chưa biết gì về luồng (thread) hay Redis cũng không sao, bài sẽ giải thích.
+> **Kiến thức cần có trước:** `SELECT`, `UPDATE`, `INSERT` ([bài SQL số 1](../database/sql/01-fundamentals.md) và [số 2](../database/sql/02-data-manipulation.md)), biết `START TRANSACTION`, `COMMIT`, `ROLLBACK` ([bài SQL số 8](../database/sql/08-transactions.md), mục 1 đến 4).
 >
-> **Môi trường:** mọi thí nghiệm trong bài đã chạy thật trên JDK 21, MySQL 8.0, Redis 7.0. Race condition vốn là may rủi, nên **con số trên máy bạn sẽ khác**, và mỗi lần chạy mỗi khác. Hãy nhìn xem nó đúng hay sai, đừng so từng con số.
+> **Môi trường:** mọi kết quả trong bài đều chạy thật trên MySQL 8.0, InnoDB, mức cô lập mặc định `REPEATABLE READ`.
 
 ---
 
@@ -53,22 +53,23 @@ mindmap
 
 **[Trước khi bắt đầu: câu chuyện, từ mới, nên đọc gì trước](#trước-khi-bắt-đầu)**
 
-1. [Race condition là gì?](#1-race-condition-là-gì)
-2. [Một server, nhiều luồng](#2-một-server-nhiều-luồng)
-3. [Thêm server thứ hai](#3-thêm-server-thứ-hai)
-4. [Để database làm trọng tài](#4-để-database-làm-trọng-tài)
-5. [Khóa phân tán với Redis](#5-khóa-phân-tán-với-redis)
-6. [Đừng tranh nữa: xếp hàng](#6-đừng-tranh-nữa-xếp-hàng)
-7. [Race giữa cache và database](#7-race-giữa-cache-và-database)
-8. [Làm hai lần: idempotency](#8-làm-hai-lần-idempotency)
-9. [Chọn cách nào?](#9-chọn-cách-nào)
-10. [Tìm ra và phòng ngừa](#10-tìm-ra-và-phòng-ngừa)
-11. [Ví dụ tổng hợp: thiết kế flash sale](#11-ví-dụ-tổng-hợp-thiết-kế-flash-sale)
-12. [Đoán kết quả](#12-đoán-kết-quả)
-13. [Lỗi thường gặp](#13-lỗi-thường-gặp)
-14. [Tóm tắt nhanh](#14-tóm-tắt-nhanh)
-15. [Bài tập thực hành](#15-bài-tập-thực-hành)
-16. [Câu hỏi ôn tập](#16-câu-hỏi-ôn-tập)
+1. [Chuẩn bị dữ liệu](#1-chuẩn-bị-dữ-liệu)
+2. [Race condition trong database là gì?](#2-race-condition-trong-database-là-gì)
+3. [Năm kiểu race condition hay gặp](#3-năm-kiểu-race-condition-hay-gặp)
+4. [Cách 1: UPDATE có điều kiện](#4-cách-1-update-có-điều-kiện)
+5. [Cách 2: khóa dòng bằng FOR UPDATE](#5-cách-2-khóa-dòng-bằng-for-update)
+6. [Cách 3: cột version](#6-cách-3-cột-version)
+7. [Cách 4: để ràng buộc chặn giúp](#7-cách-4-để-ràng-buộc-chặn-giúp)
+8. [Cách 5: mức SERIALIZABLE](#8-cách-5-mức-serializable)
+9. [Đo thử với 1.000 người mua](#9-đo-thử-với-1000-người-mua)
+10. [Chọn cách nào?](#10-chọn-cách-nào)
+11. [Cái giá của khóa](#11-cái-giá-của-khóa)
+12. [Ví dụ tổng hợp: thiết kế database cho trang bán vé](#12-ví-dụ-tổng-hợp-thiết-kế-database-cho-trang-bán-vé)
+13. [Đoán kết quả](#13-đoán-kết-quả)
+14. [Lỗi thường gặp](#14-lỗi-thường-gặp)
+15. [Tóm tắt nhanh](#15-tóm-tắt-nhanh)
+16. [Bài tập thực hành](#16-bài-tập-thực-hành)
+17. [Câu hỏi ôn tập](#17-câu-hỏi-ôn-tập)
 
 ---
 
@@ -84,22 +85,9 @@ An và Bình ở chung nhà, chung một tủ lạnh. Quy ước: **thấy hết
 
 Không ai làm sai quy ước. Lỗi nằm ở **khoảng thời gian giữa lúc nhìn và lúc làm xong**: trong khoảng đó, điều Bình nhìn thấy đã cũ mà Bình không biết.
 
-Họ nghĩ ra cách: ai đi mua thì dán **tờ giấy** "đang đi mua" lên tủ, người sau thấy giấy thì thôi. Đó là một chiếc **khóa**. Nhưng rồi lại nảy ra chuyện mới:
-
-- Nhà có **hai tủ lạnh**, mỗi người nhìn một cái. Tờ giấy dán ở tủ này, người nhìn tủ kia không thấy.
-- An dán giấy xong thì **kẹt ở ngoài đường tới khuya**. Không ai dám đi mua, cả nhà nhịn sữa.
-
-Ba chuyện này chính là ba phần lớn của bài: khóa trong một server, nhiều server, và khóa có hạn dùng.
-
 ![An thấy hết sữa đi mua, Bình về sau cũng thấy hết sữa và đi mua, cuối cùng thừa một hộp](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-story.png)
 
-### System design là gì?
-
-**System design** (thiết kế hệ thống) là trả lời câu hỏi: *cần những phần nào, chúng nói chuyện với nhau ra sao, để hệ thống vẫn chạy đúng và chạy nhanh khi có rất nhiều người dùng?* Bài học OOP dạy cách sắp xếp code trong **một** chương trình. System design sắp xếp **nhiều** chương trình.
-
-Vài phần sẽ gặp trong bài, xem hình trước cho quen mặt:
-
-![Khách hàng đi qua bộ chia tải tới hai server, hai server dùng chung một Redis, một MySQL và một hàng đợi](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-parts.png)
+Thay tủ lạnh bằng **một dòng trong database**, thay An và Bình bằng **hai khách hàng**, ta có đúng bài học hôm nay.
 
 ### Từ mới trong bài
 
@@ -108,16 +96,13 @@ Chưa cần học thuộc. Khi đọc gặp từ lạ thì quay lại đây tra:
 | Từ | Nghĩa đơn giản | Giống như trong đời thường |
 | :--- | :--- | :--- |
 | **Race condition** | Kết quả đúng hay sai tùy ai chạy nhanh hơn | Hai người cùng đi mua sữa |
-| **Luồng (thread)** | Một dòng công việc đang chạy trong chương trình | Một nhân viên trong cửa hàng |
-| **Server** | Một máy, hoặc một chương trình, phục vụ yêu cầu | Một chi nhánh cửa hàng |
-| **Bộ chia tải (load balancer)** | Chia khách về các server | Người đứng cửa chỉ khách vào quầy nào |
-| **Vùng nguy hiểm (critical section)** | Đoạn code mỗi lúc chỉ được một người chạy | Phòng thử đồ |
-| **Khóa (lock)** | Cách bắt người sau phải chờ | Chốt cửa phòng thử đồ |
+| **Session** | Một kết nối đang mở tới database | Một khách đang đứng ở quầy |
+| **Transaction** | Nhóm câu lệnh: lưu hết hoặc bỏ hết | Một lần giao dịch trọn vẹn |
+| **Khóa (lock)** | Giữ một dòng, người khác muốn sửa phải chờ | Chốt cửa phòng thử đồ |
+| **Khe hở** | Khoảng giữa lúc đọc và lúc ghi | Lúc Bình đang trên đường đi siêu thị |
 | **Nguyên tử (atomic)** | Làm liền một mạch, không ai chen vào giữa được | Quẹt thẻ: hoặc xong, hoặc chưa |
-| **Cache** | Bản sao để đọc cho nhanh | Tờ giá dán ở cửa, giá thật nằm trong sổ |
-| **Redis** | Kho dữ liệu nằm trong bộ nhớ, rất nhanh, dùng chung cho nhiều server | Tấm bảng trắng ai cũng nhìn thấy |
-| **Hàng đợi (queue)** | Chỗ để việc chờ được làm lần lượt | Khay phiếu gọi món trong bếp |
-| **Idempotent** | Làm nhiều lần vẫn như làm một lần | Bấm nút thang máy năm lần, thang vẫn tới một lần |
+| **Bản chụp (snapshot)** | Hình ảnh dữ liệu tại một thời điểm | Tấm ảnh tủ lạnh lúc 17:00 |
+| **Deadlock** | Hai bên chờ nhau, không ai đi tiếp được | Hai xe đối đầu trong hẻm nhỏ |
 
 ### Nên đọc mục nào trước?
 
@@ -125,1654 +110,1389 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 
 | Lượt đọc | Các mục | Đọc xong bạn sẽ |
 | :--- | :--- | :--- |
-| **Lần đầu** | 1, 2.1 đến 2.3, 3.1 đến 3.3, 4 | Hiểu race là gì, và sửa đúng trong phần lớn dự án |
-| **Lần hai** | 2.4, 2.5, 3.4, 7, 8, 9, 12 | Tránh được những cái bẫy hay gặp |
-| **Khi ôn phỏng vấn** | 5, 6, 10, 11 | Khóa phân tán, hàng đợi, thiết kế flash sale |
+| **Lần đầu** | 1, 2, 3, 4 | Hiểu lỗi, và sửa đúng phần lớn trường hợp bằng một câu `UPDATE` |
+| **Lần hai** | 5, 6, 7, 10, 13 | Biết thêm ba cách sửa khác và chọn khi nào dùng cách nào |
+| **Khi ôn phỏng vấn** | 8, 9, 11, 12 | Xử lý trường hợp khó, đo đạc, trình bày một thiết kế |
 
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
 
-Học xong, hãy tự làm [bài tập thực hành](#15-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
+Đọc xong mỗi lượt, hãy làm [bài tập thực hành](#16-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua.
 
 ---
 
-## 1. Race condition là gì?
+## 1. Chuẩn bị dữ liệu
 
-### 1.1. Nhiều người cùng làm một lúc
+Cả bài dùng một trang bán vé concert:
 
-Từ trước tới giờ, chương trình của bạn có **một** luồng: chạy từ trên xuống, xong dòng này mới tới dòng kia. Một server thật thì phục vụ hàng trăm khách cùng lúc, nên có nhiều luồng, giống cửa hàng có nhiều nhân viên.
-
-```java
-public class Main {
-    public static void main(String[] args) throws InterruptedException {
-        Thread an = new Thread(() -> System.out.println("An is working"));
-        Thread binh = new Thread(() -> System.out.println("Binh is working"));
-
-        an.start();                 // bắt đầu làm, main không đứng chờ
-        binh.start();
-
-        an.join();                  // main chờ An làm xong
-        binh.join();
-        System.out.println("Everyone is done");
-    }
-}
-```
-
-**Kết quả:**
-
-```text
-An is working
-Binh is working
-Everyone is done
-```
-
-- `new Thread(việc)` thuê một người, `start()` bảo người đó bắt đầu, `join()` là chờ người đó xong.
-- Hai dòng đầu có thể **đổi chỗ cho nhau**, vì không ai quy định An xong trước Bình. Dòng cuối thì luôn ở cuối, nhờ `join()`.
-
-Trong Spring Boot bạn không tự tạo luồng, nhưng **mỗi yêu cầu của khách chạy trên một luồng riêng**. Vì vậy code trong service luôn có thể bị nhiều người chạy cùng lúc.
-
-### 1.2. count++ không phải là một bước
-
-Hai người, mỗi người đếm 100.000 lần vào cùng một biến. Kết quả phải là 200.000:
-
-```java
-public class Main {
-    static int count;
-
-    public static void main(String[] args) throws InterruptedException {
-        Runnable work = () -> {
-            for (int i = 0; i < 100_000; i++) {
-                count++;
-            }
-        };
-        Thread a = new Thread(work);
-        Thread b = new Thread(work);
-        a.start();
-        b.start();
-        a.join();
-        b.join();
-        System.out.println(count);
-    }
-}
-```
-
-**Kết quả của mười lần chạy trên máy mình:**
-
-```text
-108097  200000  156349  114194  150054
-136230  200000  141262  164935  200000
-```
-
-Bảy lần thiếu, ba lần đúng. Không có thông báo lỗi nào. Ba lần đúng mới là phần đáng sợ: nếu bạn chỉ chạy thử một lần và gặp đúng lần đó, bạn sẽ tin là code không có vấn đề gì.
-
-`count++` trông như một việc, nhưng máy làm **ba** việc: đọc số cũ, cộng 1, ghi số mới. Nếu hai người xen vào nhau:
-
-![Hai luồng cùng đọc 5, cùng tính ra 6, cùng ghi 6, nên hai lần đếm chỉ tăng một](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-three-steps.png)
-
-Hai lần đếm mà số chỉ tăng 1. Lần đếm của A **bị ghi đè**, nên lỗi này có tên là **lost update** (mất cập nhật).
-
-> [!IMPORTANT]
-> **Race condition** là khi kết quả phụ thuộc vào thứ tự chạy tình cờ của nhiều người, và có ít nhất một thứ tự cho ra kết quả **sai**.
-
-### 1.3. Hai khuôn mẫu cần nhớ
-
-Gần như mọi race condition trong thực tế rơi vào một trong hai khuôn:
-
-| Khuôn | Hình dạng | Ví dụ | Hậu quả |
-| :--- | :--- | :--- | :--- |
-| **Đọc, sửa, ghi** (read-modify-write) | Đọc số cũ, tính số mới, ghi đè | `count++`, `balance = balance - 100` | Mất cập nhật của người khác |
-| **Kiểm tra rồi làm** (check-then-act) | Nếu điều kiện đúng thì làm | Còn hàng thì bán, chưa có email thì tạo tài khoản | Làm hai lần, vượt giới hạn |
-
-![Khuôn đọc sửa ghi và khuôn kiểm tra rồi làm, ở giữa đều có một khe hở](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-two-patterns.png)
-
-Cả hai có chung một điểm: **khe hở** giữa lúc nhìn và lúc làm. Mọi cách sửa trong bài đều là một trong ba ý:
-
-1. **Đóng khe hở:** gộp nhìn và làm thành một bước nguyên tử.
-2. **Canh khe hở:** dùng khóa, mỗi lúc một người.
-3. **Đừng để nhiều người cùng vào:** đưa việc cho một người làm lần lượt.
-
-### 1.4. Khi nào mới có race?
-
-Phải đủ **cả ba** điều kiện. Bỏ được một là hết lỗi:
-
-| Điều kiện | Bỏ đi bằng cách |
-| :--- | :--- |
-| Dữ liệu **dùng chung** | Mỗi yêu cầu dùng biến riêng (biến cục bộ trong hàm) |
-| Có người **ghi** | Dùng đối tượng bất biến, như `record` |
-| Chạy **cùng lúc**, không có phối hợp | Khóa, thao tác nguyên tử, hoặc xếp hàng |
-
-> [!TIP]
-> Trong Spring, service là **một đối tượng dùng chung cho mọi yêu cầu**. Một thuộc tính như `private int count;` trong service là dữ liệu dùng chung. Biến cục bộ trong phương thức thì không, mỗi luồng có một bản riêng trên stack ([bài OOP số 1, mục 4](../java-core/oop/01-class-and-object.md#4-bộ-nhớ-dữ-liệu-được-lưu-ở-đâu)).
-
----
-
-## 2. Một server, nhiều luồng
-
-### 2.1. Cửa hàng bán lố
-
-Cửa hàng có 10 đôi giày, 200 khách bấm mua cùng lúc. Code đọc rất hợp lý: còn hàng thì trừ đi một.
-
-```java
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
-
-class Shop {
-    private int stock = 10;
-
-    boolean buy() {
-        if (stock > 0) {            // 1. nhìn
-            pause();                // giả lập thời gian xử lý: gọi API, ghi log...
-            stock--;                // 2. làm
-            return true;
-        }
-        return false;
-    }
-
-    int getStock() {
-        return stock;
-    }
-
-    static void pause() {
-        try {
-            Thread.sleep(1);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-    }
-}
-
-public class Main {
-    public static void main(String[] args) throws InterruptedException {
-        Shop shop = new Shop();
-        AtomicInteger sold = new AtomicInteger();
-
-        ExecutorService staff = Executors.newFixedThreadPool(20);     // 20 nhân viên
-        for (int i = 0; i < 200; i++) {                               // 200 khách
-            staff.submit(() -> {
-                if (shop.buy()) {
-                    sold.incrementAndGet();
-                }
-            });
-        }
-        staff.shutdown();
-        staff.awaitTermination(10, TimeUnit.SECONDS);
-
-        System.out.println("Sold: " + sold);
-        System.out.println("Stock: " + shop.getStock());
-    }
-}
-```
-
-**Kết quả:**
-
-```text
-Sold: 16
-Stock: -6
-```
-
-`Executors.newFixedThreadPool(20)` là thuê sẵn 20 nhân viên, việc nào tới thì người rảnh nhận. Đây là cách server thật làm việc, thay vì thuê người mới cho từng khách.
-
-Bán nhiều hơn 10 đôi. Nhiều nhân viên cùng thấy còn 1 đôi, và ai cũng tin là đôi đó của khách mình.
-
-### 2.2. synchronized: chốt cửa phòng thử đồ
-
-`synchronized` bảo Java: đoạn này mỗi lúc chỉ **một** người được vào, người khác đứng chờ ngoài cửa. Chỉ cần thêm một chữ vào `buy()`:
-
-```java
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
-
-class Shop {
-    private int stock = 10;
-
-    synchronized boolean buy() {        // khóa cả nhìn lẫn làm
-        if (stock > 0) {
-            stock--;
-            return true;
-        }
-        return false;
-    }
-
-    synchronized int getStock() {
-        return stock;
-    }
-}
-
-public class Main {
-    public static void main(String[] args) throws InterruptedException {
-        Shop shop = new Shop();
-        AtomicInteger sold = new AtomicInteger();
-
-        ExecutorService staff = Executors.newFixedThreadPool(20);
-        for (int i = 0; i < 200; i++) {
-            staff.submit(() -> {
-                if (shop.buy()) {
-                    sold.incrementAndGet();
-                }
-            });
-        }
-        staff.shutdown();
-        staff.awaitTermination(10, TimeUnit.SECONDS);
-
-        System.out.println("Sold: " + sold);
-        System.out.println("Stock: " + shop.getStock());
-    }
-}
-```
-
-**Kết quả:**
-
-```text
-Sold: 10
-Stock: 0
-```
-
-Ba điều phải nhớ:
-
-- **Khóa phải trùm cả nhìn lẫn làm.** Chỉ khóa phần trừ kho thì khe hở vẫn còn.
-- **Mọi nơi đụng tới `stock` phải dùng cùng một khóa.** `synchronized` trên phương thức khóa bằng chính đối tượng `shop`. Có một chỗ quên khóa là cả hệ thống khóa vô nghĩa, như phòng thử đồ có cửa sau.
-- **Đừng làm việc chậm trong lúc giữ khóa**, như gọi API hay gửi email. Mọi người khác đang đứng chờ.
-
-Khi cần linh hoạt hơn, ví dụ "chờ tối đa 1 giây, không được thì báo bận", dùng `ReentrantLock` với `tryLock(1, TimeUnit.SECONDS)`. Ý tưởng thì vẫn vậy.
-
-### 2.3. AtomicInteger: không khóa, thử lại nếu lỡ
-
-`AtomicInteger` là một con số biết tự bảo vệ. `incrementAndGet()` làm ba việc đọc, cộng, ghi **liền một mạch**, không ai chen vào giữa được. Bên trong nó dùng một lệnh của CPU tên là **CAS** (compare-and-set, so rồi mới ghi):
-
-> "Nếu số đang là **5** thì ghi **6**. Không còn là 5 nữa thì đừng ghi gì, báo lại cho tôi."
-
-![CAS: A ghi 6 thành công vì số vẫn là 5, B thất bại vì số đã là 6 nên đọc lại rồi thử lại](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-cas.png)
-
-Người thua không ghi đè, mà **đọc lại rồi thử lại**. Viết lại cửa hàng theo cách này:
-
-```java
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
-
-class Shop {
-    private final AtomicInteger stock = new AtomicInteger(10);
-
-    boolean buy() {
-        while (true) {
-            int current = stock.get();
-            if (current <= 0) {
-                return false;
-            }
-            if (stock.compareAndSet(current, current - 1)) {   // vẫn là current thì mới trừ
-                return true;
-            }
-            // có người vừa đổi, quay lại đọc số mới
-        }
-    }
-
-    int getStock() {
-        return stock.get();
-    }
-}
-
-public class Main {
-    public static void main(String[] args) throws InterruptedException {
-        Shop shop = new Shop();
-        AtomicInteger sold = new AtomicInteger();
-
-        ExecutorService staff = Executors.newFixedThreadPool(20);
-        for (int i = 0; i < 200; i++) {
-            staff.submit(() -> {
-                if (shop.buy()) {
-                    sold.incrementAndGet();
-                }
-            });
-        }
-        staff.shutdown();
-        staff.awaitTermination(10, TimeUnit.SECONDS);
-
-        System.out.println("Sold: " + sold);
-        System.out.println("Stock: " + shop.getStock());
-    }
-}
-```
-
-**Kết quả:**
-
-```text
-Sold: 10
-Stock: 0
-```
-
-Hãy nhớ khuôn "**so rồi mới ghi, thua thì thử lại**". Lát nữa bạn sẽ gặp lại y hệt trong database, dưới cái tên optimistic lock.
-
-### 2.4. Bẫy: ghép hai thao tác an toàn vẫn không an toàn
-
-Nhiều người đổi `int` thành `AtomicInteger`, đổi `HashMap` thành `ConcurrentHashMap` rồi yên tâm. Xem thử:
-
-```java
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-
-public class Main {
-    static void runTwice(Runnable work) throws InterruptedException {
-        Thread a = new Thread(work);
-        Thread b = new Thread(work);
-        a.start();
-        b.start();
-        a.join();
-        b.join();
-    }
-
-    public static void main(String[] args) throws InterruptedException {
-        Map<String, Integer> views = new ConcurrentHashMap<>();
-        views.put("home", 0);
-        views.put("cart", 0);
-
-        runTwice(() -> {
-            for (int i = 0; i < 100_000; i++) {
-                views.put("home", views.get("home") + 1);       // hai thao tác
-            }
-        });
-        runTwice(() -> {
-            for (int i = 0; i < 100_000; i++) {
-                views.merge("cart", 1, Integer::sum);           // một thao tác
-            }
-        });
-
-        System.out.println("get then put: " + views.get("home"));
-        System.out.println("merge:        " + views.get("cart"));
-    }
-}
-```
-
-**Kết quả:**
-
-```text
-get then put: 131481
-merge:        200000
-```
-
-`get` an toàn, `put` cũng an toàn, nhưng **giữa** hai lệnh vẫn có khe hở. Lớp an toàn chỉ bảo đảm cho **từng phương thức**. Vì vậy hãy tìm một phương thức làm trọn cả việc:
-
-| Đừng viết | Hãy viết |
-| :--- | :--- |
-| `map.put(k, map.get(k) + 1)` | `map.merge(k, 1, Integer::sum)` |
-| `if (!map.containsKey(k)) map.put(k, v)` | `map.putIfAbsent(k, v)` |
-| `if (stock.get() > 0) stock.decrementAndGet()` | Vòng lặp `compareAndSet` ở mục 2.3 |
-
-### 2.5. Bẫy: volatile không cứu được count++
-
-Từ khóa `volatile` bảo đảm người này ghi thì người khác **nhìn thấy ngay** bản mới nhất. Nó giải quyết chuyện nhìn thấy, không giải quyết chuyện chen vào giữa:
-
-```java
-public class Main {
-    static volatile int count;
-
-    public static void main(String[] args) throws InterruptedException {
-        Runnable work = () -> {
-            for (int i = 0; i < 100_000; i++) {
-                count++;
-            }
-        };
-        Thread a = new Thread(work);
-        Thread b = new Thread(work);
-        a.start();
-        b.start();
-        a.join();
-        b.join();
-        System.out.println(count == 200_000 ? "Correct" : "Wrong");
-    }
-}
-```
-
-**Kết quả:**
-
-```text
-Wrong
-```
-
-`volatile` hợp với một lá cờ kiểu `volatile boolean stopped`, khi một người ghi và những người khác chỉ đọc.
-
-### 2.6. So sánh nhanh
-
-| Cách | Hợp khi | Lưu ý |
+| Bảng | Chứa gì | Dữ liệu ban đầu |
 | :--- | :--- | :--- |
-| `synchronized` | Cần sửa nhiều biến cùng lúc | Dễ dùng nhất, giữ khóa thật ngắn |
-| `ReentrantLock` | Cần chờ có giới hạn | Nhớ `unlock()` trong `finally` |
-| `AtomicInteger` | Chỉ một con số | Tranh nhau quá đông thì thử lại nhiều |
-| `ConcurrentHashMap` | Một bảng tra dùng chung | Dùng `merge`, `putIfAbsent`, `computeIfAbsent` |
-
-> [!WARNING]
-> Khóa cũng mang theo một căn bệnh mới: **deadlock**. A giữ khóa 1 chờ khóa 2, B giữ khóa 2 chờ khóa 1, cả hai đứng chờ mãi. Cách tránh: ai cũng lấy khóa theo **cùng một thứ tự**. Xem ví dụ ở [bài SQL số 8, mục 11](../database/sql/08-transactions.md#11-deadlock).
-
-Cả bốn cách có chung một giới hạn, và đó là mục tiếp theo.
-
----
-
-## 3. Thêm server thứ hai
-
-### 3.1. Vì sao lại có nhiều server?
-
-Cửa hàng đông khách, một server không kham nổi. Người ta chạy thêm một bản y hệt trên máy khác, đặt **bộ chia tải** ở trước để chia khách. Thêm nữa, có hai bản thì một bản hỏng vẫn còn bản kia.
-
-Tồn kho lúc này phải nằm ở chỗ **cả hai server đều thấy**, tức là database. Code vẫn giữ `synchronized` như cũ, vì "đã sửa race rồi mà".
-
-### 3.2. Đo thử
-
-Thí nghiệm: 100 đôi giày trong MySQL, 1.000 khách. Mỗi lượt mua chạy đoạn sau bên trong `synchronized`: đọc `stock`, còn thì ghi `stock - 1`, tạo đơn, `COMMIT`. Chạy với 1, 2, 3, rồi 4 server (mỗi server là một chương trình Java riêng):
-
-| Số server | Đơn hàng tạo ra | Đúng ra phải là |
-| :---: | ---: | ---: |
-| 1 | 100 | 100 |
-| 2 | **199** | 100 |
-| 3 | **300** | 100 |
-| 4 | **402** | 100 |
-
-![Số đơn bán ra tăng theo số server: một server 100, hai server 199, ba server 300, bốn server 402](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-servers-oversell.png)
-
-Có bao nhiêu server thì bán gấp chừng đó lần.
-
-### 3.3. Vì sao khóa hết tác dụng?
-
-![Mỗi server có một chiếc khóa riêng, hai người cầm hai chìa khác nhau cùng vào sửa một dòng trong database](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-two-servers.png)
-
-Khóa của `synchronized` nằm trong **bộ nhớ của một JVM**. Server 1 có khóa của server 1, server 2 có khóa của server 2. Mỗi bên giữ trật tự rất tốt trong nhà mình, nhưng không biết bên kia tồn tại. Đây là chuyện **hai tủ lạnh**.
-
-> [!IMPORTANT]
-> **Quy tắc:** khóa phải nằm ở nơi mà **mọi người tranh nhau đều nhìn thấy**. Một server thì trong bộ nhớ. Nhiều server thì ở database, hoặc một kho dùng chung như Redis.
-
-Điều đáng sợ là trên máy của bạn chỉ có một server, nên chạy thử **luôn đúng**. Lỗi chỉ xuất hiện khi đã lên thật.
-
-### 3.4. Bẫy: @Transactional đi cùng synchronized
-
-Kể cả khi chỉ có **một** server, đoạn code Spring rất phổ biến này vẫn sai:
-
-```java
-@Transactional
-public synchronized void buy(long shoeId, long customerId) {
-    // đọc stock, kiểm tra, ghi stock - 1, tạo đơn
-}
-```
-
-Spring bọc bên ngoài phương thức của bạn: mở transaction, gọi `buy`, rồi mới `COMMIT`. Nghĩa là khóa được nhả **trước** khi `COMMIT`. Người kế tiếp vào ngay, đọc được số cũ vì dữ liệu mới chưa chốt.
-
-![A nhả khóa rồi mới commit, B vào giữa hai thời điểm đó và đọc được số cũ](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-commit-after-unlock.png)
-
-Mình mô phỏng bằng JDBC đúng thứ tự này (nhả khóa rồi mới `COMMIT`), một server, 1.000 khách, chạy ba lần: bán **198**, **196**, **197** đơn cho 100 đôi giày.
-
----
-
-## 4. Để database làm trọng tài
-
-### 4.1. Ý tưởng
-
-Dù có bao nhiêu server, tất cả đều hỏi **một** database. Vậy hãy để chính nó quyết định ai được mua. Đây là cách nên nghĩ tới **đầu tiên**, vì không cần thêm phần mềm nào.
-
-![Hai server cùng gửi câu UPDATE có điều kiện, MySQL cho một bên 1 row và bên kia 0 rows](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-db-referee.png)
+| `users` | Khách hàng | 1 An, 2 Bình, 3 Chi |
+| `ticket_types` | Loại vé và số vé còn lại (`stock`) | Standard còn 100, VIP còn **1** |
+| `orders` | Đơn vé. `HELD` là đang giữ chỗ, `PAID` là đã trả tiền | Đơn 101 của Chi, đang `HELD` |
+| `voucher_claims` | Ai đã nhận mã giảm giá nào | Trống |
+| `email_jobs` | Email chờ gửi | 4 email, đều `NEW` |
 
 <details>
-<summary><b>Bấm để mở script tạo CSDL <code>flash_sale</code></b></summary>
+<summary><b>Bấm để mở script tạo CSDL <code>ticket_db</code></b></summary>
 
 ```sql
-DROP DATABASE IF EXISTS flash_sale;
-CREATE DATABASE flash_sale CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE flash_sale;
+DROP DATABASE IF EXISTS ticket_db;
+CREATE DATABASE ticket_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE ticket_db;
 
-CREATE TABLE shoes (
+CREATE TABLE users (
     id INT PRIMARY KEY,
+    name VARCHAR(30) NOT NULL
+);
+
+CREATE TABLE ticket_types (
+    id INT PRIMARY KEY,
+    name VARCHAR(30) NOT NULL,
     stock INT NOT NULL,
     version INT NOT NULL DEFAULT 0
 );
 
 CREATE TABLE orders (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    customer INT NOT NULL
+    user_id INT NOT NULL,
+    ticket_type_id INT NOT NULL,
+    status VARCHAR(10) NOT NULL DEFAULT 'HELD',
+    KEY idx_orders_user (user_id)
 );
 
-INSERT INTO shoes (id, stock) VALUES (1, 100);
+CREATE TABLE voucher_claims (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    code VARCHAR(20) NOT NULL
+);
+
+CREATE TABLE email_jobs (
+    id INT PRIMARY KEY,
+    recipient VARCHAR(30) NOT NULL,
+    status VARCHAR(10) NOT NULL DEFAULT 'NEW'
+);
+
+DELIMITER //
+CREATE PROCEDURE reset_data()
+BEGIN
+    TRUNCATE TABLE users;
+    TRUNCATE TABLE ticket_types;
+    TRUNCATE TABLE orders;
+    TRUNCATE TABLE voucher_claims;
+    TRUNCATE TABLE email_jobs;
+
+    INSERT INTO users (id, name) VALUES (1, 'An'), (2, 'Bình'), (3, 'Chi');
+    INSERT INTO ticket_types (id, name, stock) VALUES (1, 'Standard', 100), (2, 'VIP', 1);
+    INSERT INTO orders (id, user_id, ticket_type_id, status) VALUES (101, 3, 1, 'HELD');
+    INSERT INTO email_jobs (id, recipient) VALUES (1, 'An'), (2, 'Bình'), (3, 'Chi'), (4, 'Dũng');
+END //
+DELIMITER ;
+
+CALL reset_data();
 ```
 
 </details>
 
-### 4.2. Một câu UPDATE là đủ
+Script cố ý **chưa** có ràng buộc `UNIQUE` hay `CHECK`, để ta nhìn thấy lỗi. Làm xong mỗi thí nghiệm, chạy `CALL reset_data();` để dữ liệu trở lại như cũ.
 
-```sql
-START TRANSACTION;
+**Cách mở hai session:** trong MySQL Workbench, bấm vào kết nối ở màn hình chính **hai lần** để có hai tab kết nối. Hoặc mở hai cửa sổ dòng lệnh, cùng chạy `mysql -u root -p`. Ở mỗi bên chạy `USE ticket_db;`.
 
-UPDATE shoes SET stock = stock - 1
-WHERE id = 1 AND stock > 0;         -- 1 row: mua được, 0 rows: hết hàng
-
-INSERT INTO orders (customer) VALUES (42);     -- chỉ chạy khi câu trên báo 1 row
-
-COMMIT;
-```
-
-Kiểm tra `stock > 0` và trừ kho nằm trong **cùng một câu lệnh**. MySQL khóa dòng đó lại, xem bản mới nhất, rồi mới sửa. Không còn khe hở. Trong Java, điều quan trọng nhất là **đọc số dòng** trả về:
-
-```java
-int changed = statement.executeUpdate();
-if (changed == 0) {
-    connection.rollback();
-    return false;                   // hết hàng, dừng lại ở đây
-}
-```
-
-Ba cách khác cũng đúng, học kỹ ở [bài SQL số 8, mục 10.3](../database/sql/08-transactions.md#103-ba-cách-sửa):
-
-- **`SELECT ... FOR UPDATE`**: khóa dòng ngay lúc đọc, người sau chờ.
-- **Optimistic lock**: không khóa, lúc ghi thì so cột `version`. Chính là CAS của mục 2.3, nhưng nằm trong database.
-- **Ràng buộc `UNIQUE`**: để chặn "tạo hai lần".
-
-### 4.3. Kết quả đo
-
-1.000 khách, 100 đôi giày, **hai server**, mỗi server 25 kết nối:
-
-| Cách | Số đơn | Kho còn | Tổng thời gian | 95% khách chờ không quá |
-| :--- | ---: | ---: | ---: | ---: |
-| Đọc rồi ghi, không bảo vệ | **1.000** | 79 | 1.470 ms | 118 ms |
-| `synchronized` | **199** | 0 | 693 ms | 156 ms |
-| `SELECT ... FOR UPDATE` | 100 | 0 | 770 ms | 98 ms |
-| `UPDATE ... AND stock > 0` | 100 | 0 | **572 ms** | **89 ms** |
-| Optimistic lock, thử lại tới khi được | 100 | 0 | 1.531 ms | 681 ms |
-
-**Đọc bảng:**
-
-- Dòng đầu tệ nhất: **cả 1.000 khách** đều mua được, mà kho vẫn báo còn 79. Vừa kiểm tra sai, vừa mất cập nhật.
-- Ba dòng cuối đều đúng. Câu `UPDATE` có điều kiện vừa ngắn nhất, vừa nhanh nhất.
-- Optimistic lock chậm vì đây là **điểm nóng**: 1.000 người tranh một dòng, tổng cộng phải thử lại hơn 2.300 lần. Nó hợp với chỗ **ít** tranh nhau, như hai người cùng sửa một bài viết.
-
-> Database ở đây nằm cùng máy với chương trình. Ngoài thực tế có thêm thời gian đi mạng, nên chênh lệch sẽ khác. Hãy nhìn thứ hạng, đừng nhớ con số.
-
-### 4.4. UNIQUE: chặn làm hai lần
-
-"Mỗi người chỉ được mua một đôi" là khuôn kiểm tra rồi làm. Đừng `SELECT` xem đã mua chưa. Hãy khai báo luật, rồi cứ `INSERT`:
-
-```sql
-ALTER TABLE orders ADD CONSTRAINT uk_orders_customer UNIQUE (customer);
-```
-
-Hai yêu cầu của cùng một khách tới cùng lúc thì một cái thành công, cái kia nhận lỗi **1062** (trùng khóa). Ứng dụng bắt lỗi này và trả lời "bạn đã mua rồi".
-
-> [!TIP]
-> Dù đã có khóa ở tầng khác, vẫn nên khai báo `UNIQUE` và `CHECK (stock >= 0)`. Chúng là chốt chặn cuối cùng: code có sai thì database vẫn không nhận dữ liệu sai.
+> Hai tab câu lệnh trong **cùng một** kết nối Workbench vẫn chỉ là một session, không thấy được lỗi.
 
 ---
 
-## 5. Khóa phân tán với Redis
+## 2. Race condition trong database là gì?
 
-*Phần nâng cao, lần đầu học có thể bỏ qua.*
+### 2.1. Database luôn có nhiều người dùng cùng lúc
 
-### 5.1. Khi nào mới cần?
+Khi bạn học SQL, chỉ có một mình bạn gõ lệnh. Trang bán vé thật thì khác: mỗi khách bấm nút là một session, và hàng trăm session cùng làm việc trên **một** database.
 
-Mục 4 giải quyết được khi mọi thứ nằm trong **một** database. Có những việc thì không:
+![Nhiều khách bấm mua cùng lúc, các câu SQL của họ cùng đi vào một database và cùng đụng tới một dòng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-many-sessions.png)
 
-- Gọi một API bên ngoài mà mỗi lúc chỉ được một người gọi.
-- Việc chạy theo giờ (gửi báo cáo 8 giờ sáng), có 5 server mà chỉ được **một** server chạy.
-- Sửa một file dùng chung, hoặc dữ liệu nằm ở hai database khác nhau.
+MySQL chạy xen kẽ các câu lệnh của mọi người. Câu 1 của An, câu 1 của Bình, rồi câu 2 của An... Bạn không quyết định được thứ tự đó.
 
-Khi đó cần một tờ giấy dán ở chỗ ai cũng thấy: **khóa phân tán** (distributed lock). Redis hay được chọn vì nhanh và xử lý lệnh **lần lượt từng cái một**.
+### 2.2. Tận mắt thấy lỗi
 
-### 5.2. Dán giấy: SET NX PX
+Còn **một** vé VIP. An (Session A) và Bình (Session B) cùng bấm mua. Code của trang web làm ba việc rất hợp lý: xem còn vé không, trừ một vé, tạo đơn.
 
-Mở hai cửa sổ, cùng chạy `redis-cli`, đóng vai hai server:
-
-| Bước | Server A | Server B |
+| Bước | Session A | Session B |
 | :---: | :--- | :--- |
-| 1 | `SET lock:shoes:1 token-A NX PX 1000`<br>→ OK |  |
-| 2 |  | `SET lock:shoes:1 token-B NX PX 1000`<br>→ (nil) |
-
-Đọc từng phần của lệnh:
-
-| Phần | Nghĩa | Thiếu nó thì sao? |
-| :--- | :--- | :--- |
-| `lock:shoes:1` | Tên khóa, mỗi sản phẩm một khóa | Dùng một tên chung thì mua giày phải chờ người mua áo |
-| `token-A` | Mã riêng của người cầm khóa, nên dùng `UUID` | Không biết tờ giấy trên tủ là của ai |
-| `NX` | Chỉ đặt khi **chưa có** | Người sau đè lên người trước |
-| `PX 1000` | Tự xóa sau 1.000 mili giây | Server chết khi đang giữ khóa thì **không ai** vào được nữa |
-
-A được `OK` là cầm khóa. B nhận `(nil)` là chưa được, chờ một chút rồi thử lại, hoặc báo bận.
-
-> [!WARNING]
-> Đừng tách thành hai lệnh `SETNX` rồi `EXPIRE`. Server chết đúng giữa hai lệnh thì khóa không bao giờ hết hạn. Một lần nữa, đó là khe hở giữa hai thao tác.
-
-### 5.3. Bẫy thứ nhất: xóa nhầm giấy của người khác
-
-A làm xong thì xóa khóa bằng `DEL`. Nghe rất đúng, cho tới khi A làm **lâu hơn** hạn 1.000 ms:
-
-| Bước | Server A | Server B | Server C |
-| :---: | :--- | :--- | :--- |
-| 1 | Cầm khóa, làm việc rất lâu |  |  |
-| 2 | Khóa **hết hạn** mà A không hay | `SET ... token-B NX PX 1000`<br>→ OK |  |
-| 3 | Xong việc, `DEL lock:shoes:1`<br>→ 1 |  |  |
-| 4 |  | Vẫn tưởng mình đang cầm khóa | `SET ... token-C NX PX 1000`<br>→ OK |
-
-A xóa nhầm khóa của **B**, nên C vào được trong khi B đang làm dở. Cách sửa: chỉ xóa khi tờ giấy **đúng là của mình**. So mã và xóa phải là một bước, nên dùng script Lua, Redis chạy trọn cả script không cho ai chen vào:
-
-```lua
-if redis.call('GET', KEYS[1]) == ARGV[1] then
-    return redis.call('DEL', KEYS[1])
-else
-    return 0
-end
-```
-
-Chạy lại tình huống trên, sau khi C đã cầm khóa: A gọi script với `token-A` thì nhận `0`, không xóa gì. C gọi với `token-C` thì nhận `1`.
-
-### 5.4. Bẫy thứ hai: hai người cùng tin mình đang cầm khóa
-
-Script ở trên không xóa nhầm nữa, nhưng nhìn lại bước 2: có lúc **A và B cùng làm việc**. Đặt hạn dài hơn chỉ làm chuyện này hiếm đi. Server có thể đứng hình vài giây vì dọn bộ nhớ (GC), vì mạng nghẽn, vì máy quá tải, và không ai đoán trước được là bao lâu.
-
-![A cầm khóa rồi đứng hình, khóa hết hạn, B cầm khóa và ghi, A tỉnh lại ghi đè lên B](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-lock-expired.png)
-
-Cách chặn triệt để là **fencing token** (số thứ tự hàng rào). Mỗi lần được khóa, lấy kèm một số luôn tăng bằng `INCR fence:shoes:1`. Lúc ghi, đưa số đó cho database, và database **từ chối số cũ hơn số nó từng thấy**:
-
-```sql
-UPDATE shoes
-SET stock = 99, last_token = 34
-WHERE id = 1 AND last_token < 34;
-```
-
-| Bước | Ai | Số | Kết quả |
-| :---: | :--- | :---: | :--- |
-| 1 | A được khóa, rồi đứng hình | 33 |  |
-| 2 | B được khóa, ghi vào database | 34 | 1 row |
-| 3 | A tỉnh lại, ghi vào database | 33 | **0 rows**, bị từ chối |
-
-Để ý: người bảo vệ cuối cùng vẫn là **database**, không phải Redis.
-
-### 5.5. Bẫy thứ ba: Redis cũng hỏng được
-
-Hệ thống thật thường có một Redis chính và một bản sao. Bản chính ghi nhận khóa của A, chưa kịp chép sang bản sao thì sập. Bản sao lên thay, không biết có khóa nào, và đưa khóa cho B.
-
-Vì vậy, hãy chia rõ hai mục đích:
-
-| Dùng khóa để | Sai một lần thì | Khóa Redis có đủ không? |
-| :--- | :--- | :--- |
-| **Đỡ tốn công**: khỏi gửi báo cáo hai lần, khỏi tính lại cache | Phí chút công, hơi phiền | Đủ |
-| **Giữ dữ liệu đúng**: tiền, tồn kho | Mất tiền thật | **Không đủ một mình.** Cần thêm chốt chặn ở database |
-
-> Trong dự án Java, đừng tự viết khóa. Thư viện **Redisson** lo sẵn việc thử lại, mã riêng, và tự gia hạn khi việc chưa xong. Hiểu ba cái bẫy trên là để biết nó **không** che được gì.
-
-### 5.6. Đo thử
-
-Vẫn bài toán cũ, hai server, bọc đoạn đọc rồi ghi trong khóa Redis: ra **đúng 100 đơn**, nhưng mất **1.605 ms**, chậm gần gấp ba câu `UPDATE` có điều kiện (572 ms). Mỗi lượt mua tốn thêm hai lần đi Redis, và người chờ phải thử lại nhiều lần. Làm được bằng một câu `UPDATE` thì đừng dùng khóa phân tán.
-
----
-
-## 6. Đừng tranh nữa: xếp hàng
-
-*Phần nâng cao, lần đầu học có thể bỏ qua.*
-
-### 6.1. Một người làm lần lượt
-
-Bếp nhà hàng không cho 20 bồi bàn cùng vào nấu. Bồi bàn chỉ **kẹp phiếu** lên dây, một đầu bếp lấy từng phiếu ra làm. Không ai tranh ai, nên không cần khóa.
-
-```java
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
-
-class Shop {
-    private int stock = 10;         // không khóa, không atomic
-    private int sold = 0;
-
-    void handle(int customer) {
-        if (stock > 0) {
-            stock--;
-            sold++;
-        }
-    }
-
-    @Override
-    public String toString() {
-        return "Sold: " + sold + ", stock: " + stock;
-    }
-}
-
-public class Main {
-    public static void main(String[] args) throws InterruptedException {
-        Shop shop = new Shop();
-        ExecutorService waiters = Executors.newFixedThreadPool(20);
-        ExecutorService chef = Executors.newSingleThreadExecutor();    // một người, có sẵn hàng đợi
-
-        for (int i = 1; i <= 200; i++) {
-            int customer = i;
-            waiters.submit(() -> chef.submit(() -> shop.handle(customer)));   // chỉ kẹp phiếu
-        }
-        waiters.shutdown();
-        waiters.awaitTermination(10, TimeUnit.SECONDS);
-        chef.shutdown();
-        chef.awaitTermination(10, TimeUnit.SECONDS);
-
-        System.out.println(shop);
-    }
-}
-```
-
-**Kết quả:**
-
-```text
-Sold: 10, stock: 0
-```
-
-`Shop` ở đây là code ngây thơ của mục 2.1, vậy mà luôn đúng. Ta bỏ đi điều kiện thứ ba của race: **chạy cùng lúc**.
-
-Với nhiều server, dây kẹp phiếu là một **hàng đợi tin nhắn** như RabbitMQ hay Kafka, còn đầu bếp là một chương trình riêng gọi là **worker**. Cái giá phải trả: khách không có câu trả lời ngay, chỉ nhận được "đã nhận đơn, đang xử lý".
-
-### 6.2. Nhiều đầu bếp, mỗi người một loại món
-
-Một đầu bếp thì chậm. Nhưng hai khách mua hai món **khác nhau** có tranh nhau đâu. Vậy hãy chia làn: **cùng một sản phẩm thì luôn vào cùng một làn**.
-
-![Đơn hàng được chia vào ba làn theo mã sản phẩm, cùng sản phẩm luôn vào cùng làn và được xử lý lần lượt](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-lanes.png)
-
-```java
-import java.util.List;
-
-public class Main {
-    static int lane(String product, int lanes) {
-        return Math.floorMod(product.hashCode(), lanes);
-    }
-
-    public static void main(String[] args) {
-        for (String product : List.of("shoes", "bag", "shirt", "shoes", "bag")) {
-            System.out.println(product + " -> lane " + lane(product, 3));
-        }
-    }
-}
-```
-
-**Kết quả:**
-
-```text
-shoes -> lane 0
-bag -> lane 1
-shirt -> lane 2
-shoes -> lane 0
-bag -> lane 1
-```
-
-Đây là cách chọn ngăn của `HashMap` ([bài Collections số 10](../java-core/collections/10-hash-set.md#3-các-ngăn-hoạt-động-thế-nào)), dùng lại ở quy mô hệ thống. Kafka gọi mỗi làn là một **partition**. Điểm yếu: nếu cả nước cùng mua **một** đôi giày thì mọi đơn dồn vào một làn, các làn khác ngồi chơi. Đó gọi là **khóa nóng** (hot key).
-
----
-
-## 7. Race giữa cache và database
-
-Trang sản phẩm được xem hàng nghìn lần mỗi giây, nên giá được chép ra cache cho nhanh. Cách làm quen thuộc:
-
-- **Đọc:** hỏi cache trước. Không có thì đọc database, rồi chép vào cache.
-- **Ghi:** sửa database, rồi **xóa** bản trong cache để lần sau đọc lại.
-
-Trông kín kẽ, nhưng vẫn có một thứ tự làm sai. Đoạn code dưới đây sắp đúng thứ tự xui xẻo đó, dùng hai `Map` đóng vai database và cache:
-
-```java
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CountDownLatch;
-
-public class Main {
-    static final Map<String, Integer> database = new ConcurrentHashMap<>(Map.of("shoes", 100));
-    static final Map<String, Integer> cache = new ConcurrentHashMap<>();
-
-    public static void main(String[] args) throws InterruptedException {
-        CountDownLatch readerHasOldPrice = new CountDownLatch(1);
-        CountDownLatch writerIsDone = new CountDownLatch(1);
-
-        Thread reader = new Thread(() -> {
-            int price = database.get("shoes");          // cache trống, đọc database: 100
-            readerHasOldPrice.countDown();
-            await(writerIsDone);                        // xui: bị chậm lại đúng lúc này
-            cache.put("shoes", price);                  // chép giá cũ vào cache
-        });
-        Thread writer = new Thread(() -> {
-            await(readerHasOldPrice);
-            database.put("shoes", 80);                  // giảm giá
-            cache.remove("shoes");                      // xóa cache, nhưng cache đang trống
-            writerIsDone.countDown();
-        });
-
-        reader.start();
-        writer.start();
-        reader.join();
-        writer.join();
-        System.out.println("database = " + database.get("shoes"));
-        System.out.println("cache    = " + cache.get("shoes"));
-    }
-
-    static void await(CountDownLatch latch) {
-        try {
-            latch.await();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-    }
-}
-```
-
-**Kết quả:**
-
-```text
-database = 80
-cache    = 100
-```
-
-`CountDownLatch` là một cánh cổng: `await()` đứng chờ, `countDown()` mở cổng. Nhờ nó mà ta **ép** được thứ tự muốn xem, thay vì chờ may rủi.
-
-![Người đọc cầm giá cũ 100, người ghi sửa thành 80 và xóa cache, người đọc chép 100 vào cache](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-cache-race.png)
-
-Khách nhìn thấy giá 100 cho tới khi cache hết hạn. Các cách giảm nhẹ:
-
-| Cách | Làm gì | Còn lại rủi ro gì |
-| :--- | :--- | :--- |
-| **Luôn đặt hạn dùng (TTL)** cho cache | Sai thì cũng chỉ sai vài phút | Vẫn có lúc sai, nhưng tự lành |
-| **Sửa database trước, xóa cache sau** | Khe hở rất hẹp | Chính là trường hợp ở trên, hiếm |
-| **Xóa cache lần hai** sau một khoảng ngắn | Dọn bản cũ lỡ chép vào | Khoảng chờ là con số ước lượng |
-| **Không tin cache khi ra quyết định** | Lúc trừ tiền thì đọc giá ở database | Không còn sai về tiền |
+| 1 | `START TRANSACTION;` | `START TRANSACTION;` |
+| 2 | `SELECT stock FROM ticket_types`<br>`WHERE id = 2;`<br>→ 1 | `SELECT stock FROM ticket_types`<br>`WHERE id = 2;`<br>→ 1 |
+| 3 | `UPDATE ticket_types`<br>`SET stock = stock - 1`<br>`WHERE id = 2;`<br>→ 1 row |  |
+| 4 | `INSERT INTO orders (user_id, ticket_type_id)`<br>`VALUES (1, 2);`<br>→ 1 row |  |
+| 5 | `COMMIT;` |  |
+| 6 |  | `UPDATE ticket_types`<br>`SET stock = stock - 1`<br>`WHERE id = 2;`<br>→ 1 row |
+| 7 |  | `INSERT INTO orders (user_id, ticket_type_id)`<br>`VALUES (2, 2);`<br>→ 1 row |
+| 8 |  | `COMMIT;` |
+| 9 | `SELECT stock FROM ticket_types`<br>`WHERE id = 2;`<br>→ -1 |  |
+
+![An và Bình cùng đọc thấy còn 1 vé, An mua xong, Bình vẫn mua tiếp nên kho còn âm 1](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-oversell.png)
+
+Kho còn **-1** vé, và có hai đơn cho một ghế. Không có thông báo lỗi nào.
+
+Lỗi bắt đầu từ **bước 2**: cả hai cùng thấy còn 1 vé. Tới bước 6, con số 1 mà Bình nhớ trong đầu đã cũ, nhưng Bình vẫn làm theo nó.
 
 > [!IMPORTANT]
-> Cache dùng để **hiển thị**, database dùng để **quyết định**. Khách thấy giá cũ trong một phút thì khó chịu, tính tiền theo giá cũ thì là sự cố.
+> **Race condition** là khi kết quả phụ thuộc vào thứ tự chạy tình cờ của nhiều người, và có ít nhất một thứ tự cho ra kết quả **sai**.
 
-Vì sao xóa cache mà không ghi giá mới vào? Hai người cùng sửa giá, database nhận A rồi B, nhưng cache có thể nhận B rồi A, và cache giữ giá của A mãi. Xóa thì thứ tự nào cũng như nhau.
+### 2.3. Khe hở: nơi mọi lỗi bắt đầu
+
+Mọi race condition trong bài đều có hình dạng này:
+
+![Khuôn đọc sửa ghi và khuôn kiểm tra rồi làm, ở giữa đều có một khe hở](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-two-patterns.png)
+
+| Khuôn | Hình dạng | Ví dụ |
+| :--- | :--- | :--- |
+| **Đọc, sửa, ghi** | `SELECT` lấy số cũ, tính số mới, `UPDATE` ghi đè | Đọc kho 100, bán 1, ghi 99 |
+| **Kiểm tra rồi làm** | `SELECT` xem điều kiện, đúng thì `INSERT` hoặc `UPDATE` | Còn vé thì bán, chưa nhận mã thì phát |
+
+> **Dấu hiệu để nhận ra:** một câu `SELECT`, rồi một quyết định dựa vào kết quả đó, rồi một câu ghi. Thấy ba thứ này đi liền nhau thì dừng lại và kiểm tra.
+
+### 2.4. Đã có transaction, sao vẫn lỗi?
+
+Đây là câu hỏi quan trọng nhất của bài. Ở mục 2.2, cả An và Bình đều dùng `START TRANSACTION` và `COMMIT` đầy đủ.
+
+Transaction hứa rằng nhóm câu lệnh sẽ được **lưu hết hoặc bỏ hết**. Nó **không** hứa rằng người khác phải đứng chờ trong lúc bạn đang đọc. Câu `SELECT` thường trong MySQL **không khóa gì cả**.
+
+| Bạn tưởng transaction làm | Thật ra |
+| :--- | :--- |
+| Lưu hết hoặc bỏ hết | Đúng |
+| Người khác không thấy dữ liệu dở dang của mình | Đúng, ở mức cô lập mặc định |
+| Dữ liệu mình vừa đọc sẽ không bị ai đổi | **Sai.** Người khác vẫn sửa được ngay |
+
+### 2.5. Sao không khóa ở trong code của ứng dụng?
+
+Nhiều ngôn ngữ có sẵn khóa, như `synchronized` của Java. Khóa đó nằm trong bộ nhớ của **một** chương trình. Trang web đông khách thường chạy nhiều bản trên nhiều máy, mỗi bản có một chiếc khóa riêng, không ai biết ai.
+
+![Mỗi server có một chiếc khóa riêng, hai người cầm hai chìa khác nhau cùng vào sửa một dòng trong database](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-two-servers.png)
+
+Dù có bao nhiêu máy, tất cả đều đi qua **một** database. Vì vậy database là nơi thích hợp nhất để làm trọng tài.
 
 ---
 
-## 8. Làm hai lần: idempotency
+## 3. Năm kiểu race condition hay gặp
 
-Mạng chậm, khách sốt ruột bấm "Đặt hàng" lần nữa. Hoặc ứng dụng không nhận được trả lời nên **tự gửi lại**. Server nhận hai yêu cầu giống hệt nhau, có thể cùng lúc, ở hai server khác nhau. Khóa không giúp được: hai yêu cầu chạy lần lượt vẫn tạo hai đơn.
+![Năm kiểu lỗi: mất cập nhật, bán lố, tạo trùng, vượt giới hạn, đổi trạng thái đè nhau](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-five-kinds.png)
 
-Cách làm: ứng dụng tạo một **mã yêu cầu** khi khách mở màn hình đặt hàng, gửi lại bao nhiêu lần vẫn dùng mã đó. Server ghi nhớ mã đã xử lý.
+Kiểu **bán lố** đã gặp ở mục 2.2. Dưới đây là bốn kiểu còn lại. Mục này chỉ để **nhận mặt** lỗi, cách sửa nằm ở các mục sau.
+
+### 3.1. Mất cập nhật (lost update)
+
+Kho vé Standard có 100. Session A là nhân viên nhập thêm 50 vé. Session B là một khách mua 1 vé. Cả hai đọc số cũ, tự tính, rồi ghi đè:
+
+| Bước | Session A | Session B |
+| :---: | :--- | :--- |
+| 1 | `START TRANSACTION;` | `START TRANSACTION;` |
+| 2 | `SELECT stock FROM ticket_types`<br>`WHERE id = 1;`<br>→ 100 | `SELECT stock FROM ticket_types`<br>`WHERE id = 1;`<br>→ 100 |
+| 3 | `UPDATE ticket_types SET stock = 150`<br>`WHERE id = 1;`<br>→ 1 row |  |
+| 4 | `COMMIT;` |  |
+| 5 |  | `UPDATE ticket_types SET stock = 99`<br>`WHERE id = 1;`<br>→ 1 row |
+| 6 |  | `COMMIT;` |
+| 7 | `SELECT stock FROM ticket_types`<br>`WHERE id = 1;`<br>→ 99 |  |
+
+Đúng ra phải còn 149. Kết quả là 99: **50 vé vừa nhập đã biến mất**. B tính `100 - 1` từ con số 100 đã cũ, rồi ghi đè lên 150 của A.
+
+![A ghi 150, B ghi đè 99, nên 50 vé vừa nhập bị mất](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-lost-update.png)
+
+**Dấu hiệu:** câu `UPDATE` ghi một **con số cụ thể** (`SET stock = 99`) mà con số đó được tính từ một câu `SELECT` trước.
+
+### 3.2. Tạo trùng
+
+Mỗi khách chỉ được nhận mã `WELCOME` một lần. An bấm nút hai lần thật nhanh, thành hai session:
+
+| Bước | Session A | Session B |
+| :---: | :--- | :--- |
+| 1 | `SELECT COUNT(*) FROM voucher_claims`<br>`WHERE user_id = 1 AND code = 'WELCOME';`<br>→ 0 | `SELECT COUNT(*) FROM voucher_claims`<br>`WHERE user_id = 1 AND code = 'WELCOME';`<br>→ 0 |
+| 2 | `INSERT INTO voucher_claims (user_id, code)`<br>`VALUES (1, 'WELCOME');`<br>→ 1 row |  |
+| 3 |  | `INSERT INTO voucher_claims (user_id, code)`<br>`VALUES (1, 'WELCOME');`<br>→ 1 row |
+| 4 | `SELECT COUNT(*) FROM voucher_claims`<br>`WHERE user_id = 1 AND code = 'WELCOME';`<br>→ 2 |  |
+
+An có hai mã. Cả hai session đều đã kiểm tra, và đều thấy 0.
+
+**Dấu hiệu:** `SELECT` xem **chưa có**, rồi `INSERT`.
+
+### 3.3. Vượt giới hạn
+
+Mỗi khách được giữ tối đa **2** vé. Chi đang giữ 1 vé (đơn 101), rồi mở trang web trên cả điện thoại lẫn máy tính, cùng bấm mua thêm:
+
+| Bước | Session A | Session B |
+| :---: | :--- | :--- |
+| 1 | `START TRANSACTION;` | `START TRANSACTION;` |
+| 2 | `SELECT COUNT(*) FROM orders`<br>`WHERE user_id = 3;`<br>→ 1 | `SELECT COUNT(*) FROM orders`<br>`WHERE user_id = 3;`<br>→ 1 |
+| 3 | `INSERT INTO orders (user_id, ticket_type_id)`<br>`VALUES (3, 1);`<br>→ 1 row |  |
+| 4 |  | `INSERT INTO orders (user_id, ticket_type_id)`<br>`VALUES (3, 1);`<br>→ 1 row |
+| 5 | `COMMIT;` | `COMMIT;` |
+| 6 | `SELECT COUNT(*) FROM orders`<br>`WHERE user_id = 3;`<br>→ 3 |  |
+
+Chi có 3 vé. Kiểu này khó hơn các kiểu trước: hai bên **không sửa chung dòng nào**, mỗi bên thêm một dòng mới. Luật bị phá là luật tính trên **nhiều dòng**.
+
+**Dấu hiệu:** `COUNT` hoặc `SUM` để kiểm tra giới hạn, rồi `INSERT`.
+
+### 3.4. Đổi trạng thái đè nhau
+
+Đơn 101 sắp hết hạn giữ chỗ. Đúng lúc đó Chi bấm trả tiền (Session A), còn chương trình dọn dẹp thì hủy những đơn quá hạn (Session B). Cả hai cùng xem trạng thái trước khi làm:
+
+| Bước | Session A | Session B |
+| :---: | :--- | :--- |
+| 1 | `SELECT status FROM orders`<br>`WHERE id = 101;`<br>→ HELD | `SELECT status FROM orders`<br>`WHERE id = 101;`<br>→ HELD |
+| 2 | `UPDATE orders SET status = 'PAID'`<br>`WHERE id = 101;`<br>→ 1 row |  |
+| 3 |  | `UPDATE orders SET status = 'CANCELLED'`<br>`WHERE id = 101;`<br>→ 1 row |
+| 4 | `SELECT status FROM orders`<br>`WHERE id = 101;`<br>→ CANCELLED |  |
+
+Chi đã trả tiền nhưng đơn bị hủy. Đây là kiểu lỗi làm khách giận nhất.
+
+**Dấu hiệu:** `SELECT status`, rồi `UPDATE ... SET status = ...` mà `WHERE` chỉ có `id`.
+
+---
+
+## 4. Cách 1: UPDATE có điều kiện
+
+**Ý tưởng:** đừng hỏi trước rồi mới làm. Hãy gộp câu hỏi và hành động vào **một câu lệnh**, để không còn khe hở.
+
+### 4.1. Sửa lỗi bán lố
+
+Thêm `AND stock > 0` vào chính câu `UPDATE`:
+
+| Bước | Session A | Session B |
+| :---: | :--- | :--- |
+| 1 | `START TRANSACTION;` | `START TRANSACTION;` |
+| 2 | `UPDATE ticket_types`<br>`SET stock = stock - 1`<br>`WHERE id = 2 AND stock > 0;`<br>→ 1 row |  |
+| 3 |  | `UPDATE ticket_types`<br>`SET stock = stock - 1`<br>`WHERE id = 2 AND stock > 0;`<br>→ **chờ...** |
+| 4 | `INSERT INTO orders (user_id, ticket_type_id)`<br>`VALUES (1, 2);`<br>→ 1 row |  |
+| 5 | `COMMIT;` | → hết chờ: 0 rows |
+| 6 |  | `ROLLBACK;` |
+| 7 | `SELECT stock FROM ticket_types`<br>`WHERE id = 2;`<br>→ 0 |  |
+
+![Hai session cùng gửi câu UPDATE có điều kiện, MySQL cho một bên 1 row và bên kia 0 rows](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-db-referee.png)
+
+- **Bước 3:** Bình phải **chờ**, vì An đang giữ dòng VIP. Một câu `UPDATE` tự khóa dòng nó sửa, tới khi `COMMIT`.
+- **Bước 5:** An xong. MySQL cho câu lệnh của Bình chạy tiếp, và kiểm tra `stock > 0` trên **số mới nhất**. Kho đã là 0, nên không dòng nào khớp: `0 rows`.
+- **Bước 6:** Bình không mua được, nên `ROLLBACK`.
+
+### 4.2. Phải đọc số dòng
+
+`0 rows` **không phải là lỗi**. MySQL chỉ nói "không có dòng nào khớp điều kiện" rồi đi tiếp. Ứng dụng phải tự đọc con số này:
+
+| Số dòng | Nghĩa là | Phải làm |
+| :---: | :--- | :--- |
+| 1 | Trừ được vé | Tạo đơn, `COMMIT` |
+| 0 | Hết vé, hoặc có người nhanh hơn | `ROLLBACK`, báo hết vé |
+
+Trong stored procedure, đọc bằng hàm `ROW_COUNT()` ngay sau câu `UPDATE`:
+
+```sql
+UPDATE ticket_types SET stock = stock - 1 WHERE id = 2 AND stock > 0;
+IF ROW_COUNT() = 0 THEN
+    ROLLBACK;            -- hết vé, không tạo đơn
+END IF;
+```
+
+> [!CAUTION]
+> Quên kiểm tra số dòng là lỗi hay gặp nhất với cách này. Kho thì đúng, nhưng vẫn tạo đơn cho người không mua được.
+
+### 4.3. Sửa lỗi mất cập nhật
+
+Đừng ghi con số đã tính sẵn. Hãy nói cho database biết cần **thay đổi bao nhiêu**:
+
+| Đừng viết | Hãy viết |
+| :--- | :--- |
+| `SET stock = 150` | `SET stock = stock + 50` |
+| `SET stock = 99` | `SET stock = stock - 1` |
+
+| Bước | Session A | Session B |
+| :---: | :--- | :--- |
+| 1 | `UPDATE ticket_types`<br>`SET stock = stock + 50`<br>`WHERE id = 1;`<br>→ 1 row |  |
+| 2 |  | `UPDATE ticket_types`<br>`SET stock = stock - 1`<br>`WHERE id = 1 AND stock > 0;`<br>→ 1 row |
+| 3 | `SELECT stock FROM ticket_types`<br>`WHERE id = 1;`<br>→ 149 |  |
+
+Ai chạy trước cũng ra 149.
+
+### 4.4. Sửa lỗi đổi trạng thái
+
+Luôn ghi **trạng thái cũ** vào `WHERE`:
+
+| Bước | Session A | Session B |
+| :---: | :--- | :--- |
+| 1 | `UPDATE orders SET status = 'PAID'`<br>`WHERE id = 101 AND status = 'HELD';`<br>→ 1 row |  |
+| 2 |  | `UPDATE orders SET status = 'CANCELLED'`<br>`WHERE id = 101 AND status = 'HELD';`<br>→ 0 rows |
+| 3 | `SELECT status FROM orders`<br>`WHERE id = 101;`<br>→ PAID |  |
+
+B nhận `0 rows` và biết: đơn không còn ở trạng thái giữ chỗ nữa, đừng hủy.
+
+![Đơn hàng chỉ đi từ HELD sang PAID hoặc CANCELLED, mỗi mũi tên là một câu UPDATE kèm trạng thái cũ](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-status.png)
+
+> [!TIP]
+> Vẽ sơ đồ trạng thái như trên cho mọi bảng có cột `status`. Mỗi mũi tên là một câu `UPDATE` có trạng thái cũ trong `WHERE`. Không có mũi tên thì không được phép đổi.
+
+### 4.5. Khi nào cách này không đủ?
+
+Khi quyết định cần **nhiều hơn một dòng**, hoặc cần tính toán mà một câu `UPDATE` không diễn đạt gọn được. Ví dụ ở mục 3.3: phải đếm nhiều đơn rồi mới biết có được thêm đơn mới không.
+
+---
+
+## 5. Cách 2: khóa dòng bằng FOR UPDATE
+
+**Ý tưởng:** vẫn đọc rồi mới ghi, nhưng **chốt cửa** ngay từ lúc đọc. Người sau phải đứng chờ tới khi mình xong. Cách này còn gọi là **pessimistic lock** (khóa bi quan): lo rằng sẽ có người chen vào, nên khóa trước cho chắc.
+
+### 5.1. Đọc và khóa cùng lúc
+
+| Bước | Session A | Session B |
+| :---: | :--- | :--- |
+| 1 | `START TRANSACTION;` | `START TRANSACTION;` |
+| 2 | `SELECT stock FROM ticket_types`<br>`WHERE id = 2 FOR UPDATE;`<br>→ 1 |  |
+| 3 |  | `SELECT stock FROM ticket_types`<br>`WHERE id = 2 FOR UPDATE;`<br>→ **chờ...** |
+| 4 | `UPDATE ticket_types`<br>`SET stock = stock - 1`<br>`WHERE id = 2;`<br>→ 1 row |  |
+| 5 | `COMMIT;` | → hết chờ: 0 |
+| 6 |  | `ROLLBACK;` |
+
+![A giữ khóa dòng VIP, B đứng chờ ngoài cửa, A COMMIT xong B mới vào và đọc thấy 0](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-for-update.png)
+
+Bình phải chờ ngay ở câu `SELECT`. Tới khi đọc được thì con số đã là 0, nên Bình biết là hết vé.
+
+**Hai điều kiện để cách này có tác dụng:**
+
+1. Phải nằm trong `START TRANSACTION`. Không có nó, khóa được nhả ngay khi câu `SELECT` chạy xong.
+2. **Mọi nơi** cần quyết định dựa trên dòng đó đều phải đọc bằng `FOR UPDATE`. Câu `SELECT` thường không chờ khóa, nên một chỗ quên là một cửa sau.
+
+### 5.2. Bẫy: đọc thường trước, khóa sau
+
+Ở mức cô lập mặc định, câu `SELECT` thường đầu tiên **chụp một bản ảnh** dữ liệu, và các câu `SELECT` thường sau đó chỉ nhìn vào tấm ảnh ấy:
+
+| Bước | Session A | Session B |
+| :---: | :--- | :--- |
+| 1 |  | `START TRANSACTION;` |
+| 2 |  | `SELECT stock FROM ticket_types`<br>`WHERE id = 2;`<br>→ 1 |
+| 3 | `UPDATE ticket_types SET stock = 0`<br>`WHERE id = 2;`<br>→ 1 row |  |
+| 4 |  | `SELECT stock FROM ticket_types`<br>`WHERE id = 2;`<br>→ 1 |
+| 5 |  | `SELECT stock FROM ticket_types`<br>`WHERE id = 2 FOR UPDATE;`<br>→ 0 |
+| 6 |  | `COMMIT;` |
+
+Cùng một transaction, cùng một dòng: đọc thường thấy **1**, đọc với `FOR UPDATE` thấy **0**. Câu thứ hai mới là sự thật.
+
+> [!WARNING]
+> Đã khóa thì phải **dùng kết quả của câu `FOR UPDATE`**, đừng dùng con số đã đọc trước đó.
+
+### 5.3. Sửa lỗi vượt giới hạn: khóa dòng đại diện
+
+Ở mục 3.3, hai bên thêm hai dòng khác nhau nên không có dòng chung nào để khóa. Mẹo là chọn một dòng **đại diện** mà cả hai chắc chắn đều đi qua. Giới hạn tính theo khách, vậy khóa dòng của khách trong bảng `users`:
+
+| Bước | Session A | Session B |
+| :---: | :--- | :--- |
+| 1 | `START TRANSACTION;` | `START TRANSACTION;` |
+| 2 | `SELECT id FROM users`<br>`WHERE id = 3 FOR UPDATE;`<br>→ 3 |  |
+| 3 |  | `SELECT id FROM users`<br>`WHERE id = 3 FOR UPDATE;`<br>→ **chờ...** |
+| 4 | `SELECT COUNT(*) FROM orders`<br>`WHERE user_id = 3;`<br>→ 1 |  |
+| 5 | `INSERT INTO orders (user_id, ticket_type_id)`<br>`VALUES (3, 1);`<br>→ 1 row |  |
+| 6 | `COMMIT;` | → hết chờ: 3 |
+| 7 |  | `SELECT COUNT(*) FROM orders`<br>`WHERE user_id = 3;`<br>→ 2 |
+| 8 |  | `ROLLBACK;` |
+
+![Điện thoại và máy tính của Chi cùng phải qua cửa là dòng users số 3, nên chỉ một bên được đếm và thêm đơn mỗi lúc](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-parent-lock.png)
+
+Dòng `users` số 3 không hề bị sửa. Nó chỉ đóng vai **cánh cửa**: ai muốn đếm đơn của Chi thì phải qua cửa này trước. Khách khác đi cửa khác, không ai phải chờ Chi.
+
+Để ý bước 7: B đếm được **2**, đã gồm đơn mới của A. Vì B chưa đọc thường lần nào trước đó, tấm ảnh được chụp sau khi A đã `COMMIT`. Nếu B lỡ `SELECT COUNT(*)` trước khi khóa thì vẫn dính bẫy ở mục 5.2.
+
+### 5.4. Không muốn chờ: NOWAIT và SKIP LOCKED
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
+| Viết thêm | Khi dòng đang bị người khác khóa | Dùng khi |
+| :--- | :--- | :--- |
+| (không gì cả) | Đứng chờ, tối đa 50 giây theo mặc định | Việc nhanh, chờ được |
+| `NOWAIT` | Báo lỗi 3572 ngay | Muốn báo "đang bận, thử lại sau" |
+| `SKIP LOCKED` | Bỏ qua dòng đó, lấy dòng khác | Nhiều người chia nhau một danh sách việc |
+
+Hai chương trình cùng gửi email, mỗi bên lấy 2 email và không được gửi trùng:
+
+| Bước | Session A | Session B |
+| :---: | :--- | :--- |
+| 1 | `START TRANSACTION;` | `START TRANSACTION;` |
+| 2 | `SELECT id FROM email_jobs`<br>`WHERE status = 'NEW' ORDER BY id`<br>`LIMIT 2 FOR UPDATE SKIP LOCKED;`<br>→ 1, 2 |  |
+| 3 |  | `SELECT id FROM email_jobs`<br>`WHERE status = 'NEW' ORDER BY id`<br>`LIMIT 2 FOR UPDATE SKIP LOCKED;`<br>→ 3, 4 |
+| 4 | `UPDATE email_jobs SET status = 'SENT'`<br>`WHERE id IN (1, 2);`<br>→ 2 rows |  |
+| 5 |  | `UPDATE email_jobs SET status = 'SENT'`<br>`WHERE id IN (3, 4);`<br>→ 2 rows |
+| 6 | `COMMIT;` | `COMMIT;` |
+
+Bên B không chờ, cũng không lấy trùng: thấy email 1 và 2 đã có người giữ thì lấy luôn 3 và 4.
+
+---
+
+## 6. Cách 3: cột version
+
+**Ý tưởng:** không khóa ai cả. Lúc đọc thì nhớ số phiên bản, lúc ghi thì kiểm tra "**từ lúc tôi đọc tới giờ có ai sửa chưa?**". Cách này gọi là **optimistic lock** (khóa lạc quan): tin rằng hiếm khi đụng nhau, đụng thì làm lại.
+
+Hai nhân viên cùng mở form sửa thông tin vé Standard. A đổi tên, B cũng đổi tên:
+
+| Bước | Session A | Session B |
+| :---: | :--- | :--- |
+| 1 | `SELECT name, version`<br>`FROM ticket_types WHERE id = 1;`<br>→ (Standard, 0) | `SELECT name, version`<br>`FROM ticket_types WHERE id = 1;`<br>→ (Standard, 0) |
+| 2 | `UPDATE ticket_types`<br>`SET name = 'Khu A',`<br>`version = version + 1`<br>`WHERE id = 1 AND version = 0;`<br>→ 1 row |  |
+| 3 |  | `UPDATE ticket_types`<br>`SET name = 'Khu B',`<br>`version = version + 1`<br>`WHERE id = 1 AND version = 0;`<br>→ 0 rows |
+| 4 |  | `SELECT name, version`<br>`FROM ticket_types WHERE id = 1;`<br>→ (Khu A, 1) |
+
+![Hai nhân viên cùng đọc bản số 0, A lưu thành bản số 1, B lưu với bản số 0 nên bị từ chối](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-version.png)
+
+B nhận `0 rows`. Ứng dụng báo: "Thông tin này vừa được người khác sửa, mời bạn xem lại." B thấy tên mới là `Khu A` rồi tự quyết định.
+
+**Vì sao không dùng `FOR UPDATE` ở đây?** Vì giữa lúc mở form và lúc bấm Lưu có thể là **năm phút**. Không ai giữ khóa năm phút được, và hai lần bấm thường là hai kết nối khác nhau.
+
+| | `FOR UPDATE` | Cột `version` |
+| :--- | :--- | :--- |
+| Người đến sau | Chờ | Không chờ, nhưng có thể phải làm lại |
+| Hợp với | Nhiều người tranh một dòng | Ít khi đụng nhau |
+| Hợp với | Đọc và ghi liền nhau | Đọc và ghi cách nhau lâu |
+| Phải nhớ | `COMMIT` sớm | Kiểm tra số dòng |
+
+---
+
+## 7. Cách 4: để ràng buộc chặn giúp
+
+**Ý tưởng:** viết luật thẳng vào bảng. Code có quên, có chen nhau thế nào, database cũng không nhận dữ liệu sai.
+
+### 7.1. UNIQUE chặn tạo trùng
+
+```sql
+ALTER TABLE voucher_claims
+ADD CONSTRAINT uk_voucher_claims_user_code UNIQUE (user_id, code);
+```
+
+Luật này đọc là: cặp *khách và mã giảm giá* không được lặp lại. Giờ bỏ luôn câu `SELECT` kiểm tra, cứ `INSERT` thẳng:
+
+| Bước | Session A | Session B |
+| :---: | :--- | :--- |
+| 1 | `START TRANSACTION;` | `START TRANSACTION;` |
+| 2 | `INSERT INTO voucher_claims (user_id, code)`<br>`VALUES (1, 'WELCOME');`<br>→ 1 row |  |
+| 3 |  | `INSERT INTO voucher_claims (user_id, code)`<br>`VALUES (1, 'WELCOME');`<br>→ **chờ...** |
+| 4 | `COMMIT;` | → hết chờ: **ERROR 1062** |
+| 5 |  | `ROLLBACK;` |
+
+Lỗi **1062** (Duplicate entry) là điều ta **mong muốn**. Ứng dụng bắt lỗi này và trả lời "bạn đã nhận mã rồi".
 
 ![Hai yêu cầu cùng mã req-7, yêu cầu đầu tạo đơn, yêu cầu sau nhận lại đúng kết quả cũ](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-idempotency.png)
 
-```java
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
+Cùng ý tưởng đó dùng cho chuyện **bấm nút hai lần**: ứng dụng gửi kèm một mã yêu cầu (`request_id`), bảng đơn hàng có `UNIQUE (request_id)`. Gửi lại bao nhiêu lần cũng chỉ có một đơn. Bài làm đầy đủ ở [bài SQL số 9, mục 14.3](../database/sql/09-acid.md#143-khó-bấm-nút-hai-lần).
 
-class OrderService {
-    private final AtomicInteger nextId = new AtomicInteger(100);
-    private final Map<String, Integer> done = new ConcurrentHashMap<>();
+### 7.2. CHECK chặn số âm
 
-    int place(String requestId) {
-        // Mã này chưa có thì tạo đơn, có rồi thì trả lại đơn cũ. Một thao tác nguyên tử.
-        return done.computeIfAbsent(requestId, id -> nextId.incrementAndGet());
-    }
-}
-
-public class Main {
-    public static void main(String[] args) {
-        OrderService service = new OrderService();
-        System.out.println("req-7: order " + service.place("req-7"));
-        System.out.println("req-7: order " + service.place("req-7"));
-        System.out.println("req-8: order " + service.place("req-8"));
-    }
-}
+```sql
+ALTER TABLE ticket_types
+ADD CONSTRAINT chk_ticket_types_stock CHECK (stock >= 0);
 ```
 
-**Kết quả:**
+Chạy lại đúng kịch bản bán lố ở mục 2.2, lần này có `CHECK`:
 
-```text
-req-7: order 101
-req-7: order 101
-req-8: order 102
+| Bước | Session A | Session B |
+| :---: | :--- | :--- |
+| 1 | `START TRANSACTION;` | `START TRANSACTION;` |
+| 2 | `SELECT stock FROM ticket_types`<br>`WHERE id = 2;`<br>→ 1 | `SELECT stock FROM ticket_types`<br>`WHERE id = 2;`<br>→ 1 |
+| 3 | `UPDATE ticket_types`<br>`SET stock = stock - 1`<br>`WHERE id = 2;`<br>→ 1 row |  |
+| 4 | `COMMIT;` |  |
+| 5 |  | `UPDATE ticket_types`<br>`SET stock = stock - 1`<br>`WHERE id = 2;`<br>→ **ERROR 3819** |
+| 6 |  | `ROLLBACK;` |
+
+Lỗi **3819**: vi phạm ràng buộc `CHECK`. Vé không bị bán lố nữa, dù code vẫn còn sai.
+
+> [!WARNING]
+> `CHECK` chỉ bắt được khi con số **thật sự xuống âm**. Nếu code ghi `SET stock = 0` (con số tính sẵn) thì `CHECK` không thấy gì sai, vẫn có hai đơn cho một vé. Coi `CHECK` là **lưới an toàn**, không phải cách sửa chính.
+
+### 7.3. Ghi đếm mà không cần kiểm tra trước
+
+Muốn đếm lượt xem: có dòng rồi thì cộng 1, chưa có thì tạo mới. Đừng `SELECT` trước, hãy dùng một câu:
+
+```sql
+CREATE TABLE page_views (page VARCHAR(30) PRIMARY KEY, views INT NOT NULL);
+
+INSERT INTO page_views (page, views) VALUES ('home', 1)
+ON DUPLICATE KEY UPDATE views = views + 1;
 ```
 
-Ví dụ trên chỉ đúng cho **một** server, vì `Map` nằm trong bộ nhớ. Nhiều server thì mã phải nằm trong database, với `UNIQUE`, và được ghi **trong cùng transaction** với đơn hàng. Bài làm đầy đủ, có chạy thật, ở [bài SQL số 9, mục 14.3](../database/sql/09-acid.md#143-khó-bấm-nút-hai-lần).
-
-> Khóa nút bấm sau lần bấm đầu là nên làm, nhưng chỉ để đẹp. Nó không chặn được ứng dụng tự gửi lại, hay hai tab cùng mở.
+Đọc là: thêm dòng `home` với 1 lượt xem, **nếu trùng khóa** thì cộng thêm 1. Cả hai trường hợp nằm trong một câu nguyên tử.
 
 ---
 
-## 9. Chọn cách nào?
+## 8. Cách 5: mức SERIALIZABLE
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
+MySQL có bốn mức cô lập ([bài SQL số 8, mục 7](../database/sql/08-transactions.md#7-bốn-isolation-level)). Ở mức cao nhất, `SERIALIZABLE`, mọi câu `SELECT` trong transaction đều **tự động khóa** dữ liệu nó đọc. Chạy lại lỗi vượt giới hạn ở mục 3.3:
+
+| Bước | Session A | Session B |
+| :---: | :--- | :--- |
+| 1 | `SET SESSION TRANSACTION`<br>`ISOLATION LEVEL SERIALIZABLE;` | `SET SESSION TRANSACTION`<br>`ISOLATION LEVEL SERIALIZABLE;` |
+| 2 | `START TRANSACTION;` | `START TRANSACTION;` |
+| 3 | `SELECT COUNT(*) FROM orders`<br>`WHERE user_id = 3;`<br>→ 1 | `SELECT COUNT(*) FROM orders`<br>`WHERE user_id = 3;`<br>→ 1 |
+| 4 | `INSERT INTO orders (user_id, ticket_type_id)`<br>`VALUES (3, 1);`<br>→ **chờ...** |  |
+| 5 | → hết chờ: 1 row | `INSERT INTO orders (user_id, ticket_type_id)`<br>`VALUES (3, 1);`<br>→ **ERROR 1213** |
+| 6 | `COMMIT;` |  |
+| 7 | `SELECT COUNT(*) FROM orders`<br>`WHERE user_id = 3;`<br>→ 2 |  |
+
+Chi có đúng 2 vé. Nhưng để được vậy, một bên bị hủy với lỗi **1213** (deadlock), và ứng dụng phải chạy lại cả transaction từ đầu.
+
+| Ưu điểm | Nhược điểm |
+| :--- | :--- |
+| Không cần nghĩ xem phải khóa dòng nào | Hay bị lỗi 1213, bắt buộc có vòng lặp thử lại |
+| Bảo vệ được cả luật trên nhiều dòng | Người đọc cũng chặn người ghi, chậm khi đông |
+
+Hầu hết dự án giữ mức mặc định, và dùng `FOR UPDATE` đúng chỗ cần.
+
+---
+
+## 9. Đo thử với 1.000 người mua
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
+Gõ tay hai cửa sổ thì chậm. MySQL có sẵn công cụ **`mysqlslap`** (cài chung với MySQL) để giả làm nhiều khách cùng lúc, không cần viết chương trình nào.
+
+**Thí nghiệm:** 100 vé Standard, 1.000 lượt mua, 50 kết nối cùng lúc. Mỗi cách là một stored procedure.
+
+<details>
+<summary><b>Bấm để mở bốn stored procedure</b></summary>
+
+```sql
+DELIMITER //
+
+-- Đọc, tự tính, rồi ghi: không bảo vệ gì
+CREATE PROCEDURE buy_naive(IN p_user INT)
+BEGIN
+    DECLARE v_stock INT;
+    START TRANSACTION;
+    SELECT stock INTO v_stock FROM ticket_types WHERE id = 1;
+    IF v_stock > 0 THEN
+        UPDATE ticket_types SET stock = v_stock - 1 WHERE id = 1;
+        INSERT INTO orders (user_id, ticket_type_id) VALUES (p_user, 1);
+    END IF;
+    COMMIT;
+END //
+
+-- Một câu UPDATE có điều kiện
+CREATE PROCEDURE buy_atomic(IN p_user INT)
+BEGIN
+    START TRANSACTION;
+    UPDATE ticket_types SET stock = stock - 1 WHERE id = 1 AND stock > 0;
+    IF ROW_COUNT() = 1 THEN
+        INSERT INTO orders (user_id, ticket_type_id) VALUES (p_user, 1);
+    END IF;
+    COMMIT;
+END //
+
+-- Khóa dòng ngay lúc đọc
+CREATE PROCEDURE buy_locked(IN p_user INT)
+BEGIN
+    DECLARE v_stock INT;
+    START TRANSACTION;
+    SELECT stock INTO v_stock FROM ticket_types WHERE id = 1 FOR UPDATE;
+    IF v_stock > 0 THEN
+        UPDATE ticket_types SET stock = v_stock - 1 WHERE id = 1;
+        INSERT INTO orders (user_id, ticket_type_id) VALUES (p_user, 1);
+    END IF;
+    COMMIT;
+END //
+
+-- Không khóa, so version lúc ghi, thua thì làm lại
+CREATE PROCEDURE buy_optimistic(IN p_user INT)
+BEGIN
+    DECLARE v_stock INT;
+    DECLARE v_version INT;
+    DECLARE v_done BOOLEAN DEFAULT FALSE;
+    WHILE NOT v_done DO
+        START TRANSACTION;
+        SELECT stock, version INTO v_stock, v_version FROM ticket_types WHERE id = 1;
+        IF v_stock <= 0 THEN
+            SET v_done = TRUE;
+        ELSE
+            UPDATE ticket_types SET stock = v_stock - 1, version = version + 1
+            WHERE id = 1 AND version = v_version;
+            IF ROW_COUNT() = 1 THEN
+                INSERT INTO orders (user_id, ticket_type_id) VALUES (p_user, 1);
+                SET v_done = TRUE;
+            END IF;
+        END IF;
+        COMMIT;
+    END WHILE;
+END //
+
+DELIMITER ;
+```
+
+</details>
+
+Chạy từ cửa sổ dòng lệnh của máy (không phải trong MySQL):
+
+```bash
+mysqlslap -u root -p --create-schema=ticket_db --no-drop \
+  --concurrency=50 --number-of-queries=1000 \
+  --query="CALL ticket_db.buy_naive(1)"
+```
+
+> [!CAUTION]
+> Chỉ chạy trên database để học, **đừng bao giờ** chạy trên database thật. `--no-drop` dặn công cụ này không xóa schema sau khi đo. Trước mỗi lần đo: `CALL reset_data(); DELETE FROM orders;`.
+
+Kết quả ba lần chạy trên máy mình:
+
+| Cách | Số đơn tạo ra | Kho còn | Đúng không? | Thời gian ba lần |
+| :--- | ---: | ---: | :---: | :--- |
+| `buy_naive`: đọc, tính, ghi | **1.000** | 76 đến 79 | Sai | 0,51 / 0,70 / 1,35 giây |
+| `buy_atomic`: `UPDATE` có điều kiện | 100 | 0 | Đúng | 0,21 / 0,44 / 0,34 giây |
+| `buy_locked`: `FOR UPDATE` | 100 | 0 | Đúng | 0,22 / 0,24 / 0,20 giây |
+| `buy_optimistic`: cột `version` | 100 | 0 | Đúng | 0,60 / 0,57 / 0,61 giây |
+
+![Cách không bảo vệ bán 1.000 vé cho kho 100 vé, ba cách còn lại bán đúng 100](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-measure.png)
+
+**Đọc bảng:**
+
+- Cách không bảo vệ bán **1.000 vé** trong khi chỉ có 100, mà kho vẫn báo còn hơn 70. Vừa bán lố, vừa mất cập nhật.
+- Đúng **không** đồng nghĩa với chậm. Bán sai còn chậm hơn `buy_atomic` và `buy_locked`, vì phải tạo tới 1.000 đơn.
+- `buy_atomic` và `buy_locked` ngang nhau, chênh lệch giữa các lần chạy còn lớn hơn chênh lệch giữa hai cách.
+- `buy_optimistic` chậm hơn vì 50 người tranh **một** dòng, thua thì phải làm lại. Cách này hợp với chỗ ít đụng nhau.
+
+Thời gian trên máy bạn sẽ khác. Điều cần xem là cột **số đơn**.
+
+---
+
+## 10. Chọn cách nào?
 
 Đi từ trên xuống, dừng ở câu đầu tiên trả lời "có":
 
 ```mermaid
 flowchart TD
-    A{"Dữ liệu chỉ nằm trong<br/>bộ nhớ của một server?"} -- "Có" --> A1["synchronized, AtomicInteger,<br/>ConcurrentHashMap"]
+    A{"Chỉ cần không trùng<br/>một giá trị?"} -- "Có" --> A1["UNIQUE<br/>rồi bắt lỗi 1062"]
     A -- "Không" --> B{"Gộp được thành<br/>một câu UPDATE?"}
-    B -- "Có" --> B1["UPDATE ... WHERE điều kiện<br/>rồi đọc số dòng"]
-    B -- "Không" --> C{"Là chuyện<br/>chỉ được có một bản ghi?"}
-    C -- "Có" --> C1["Ràng buộc UNIQUE"]
-    C -- "Không" --> D{"Mọi thứ nằm trong<br/>một database?"}
-    D -- "Có" --> D1["FOR UPDATE khi hay tranh nhau<br/>version khi ít tranh nhau"]
-    D -- "Không" --> E{"Khách chờ<br/>kết quả sau được?"}
-    E -- "Có" --> E1["Hàng đợi, chia làn theo khóa"]
-    E -- "Không" --> E2["Khóa phân tán<br/>kèm chốt chặn ở nơi ghi"]
+    B -- "Có" --> B1["UPDATE có điều kiện<br/>rồi đọc số dòng"]
+    B -- "Không" --> C{"Đọc và ghi cách nhau lâu,<br/>ví dụ mở form?"}
+    C -- "Có" --> C1["Cột version"]
+    C -- "Không" --> D{"Có một dòng chung<br/>để khóa?"}
+    D -- "Có" --> D1["FOR UPDATE<br/>dòng đó"]
+    D -- "Không" --> E["Khóa dòng đại diện,<br/>hoặc SERIALIZABLE"]
 ```
 
-| Cách | Chạy đúng với nhiều server? | Phải cài thêm gì? | Điểm yếu chính |
-| :--- | :---: | :--- | :--- |
-| `synchronized`, atomic | Không | Không | Chỉ trong một JVM |
-| `UPDATE` có điều kiện | Có | Không | Chỉ hợp khi logic gọn |
-| `FOR UPDATE` | Có | Không | Người sau phải chờ |
-| Optimistic lock | Có | Không | Đông người tranh thì thử lại nhiều |
-| `UNIQUE` | Có | Không | Chỉ chặn trùng |
-| Khóa Redis | Có, với ba cái bẫy | Redis | Hết hạn giữa chừng |
-| Hàng đợi | Có | RabbitMQ hoặc Kafka | Không trả lời ngay được |
-
-Phần lớn dự án dừng ở câu thứ hai hoặc thứ ba. Thêm Redis hay Kafka là thêm một thứ có thể hỏng lúc 2 giờ sáng.
-
----
-
-## 10. Tìm ra và phòng ngừa
-
-*Phần nâng cao, lần đầu học có thể bỏ qua.*
-
-### 10.1. Vì sao test bình thường không bắt được?
-
-Đoạn code sau tạo một đối tượng khi chưa có, tức là khuôn kiểm tra rồi làm. Test thường gọi nó lần lượt, nên luôn đúng. Muốn thấy lỗi, phải ép hai luồng **xuất phát cùng lúc** và **lặp lại** thật nhiều vòng:
-
-```java
-import java.util.concurrent.atomic.AtomicInteger;
-
-public class Main {
-    static final int ROUNDS = 20_000;
-    static final AtomicInteger arrived = new AtomicInteger();
-    static final AtomicInteger created = new AtomicInteger();
-    static volatile Object instance;
-    static int bad = 0;
-
-    static void getOrCreate() {                 // đoạn code cần kiểm tra
-        if (instance == null) {
-            instance = new Object();
-            created.incrementAndGet();
-        }
-    }
-
-    static void meet(int total) {               // điểm hẹn: chờ nhau rồi mới đi tiếp
-        arrived.incrementAndGet();
-        while (arrived.get() < total) {
-            Thread.onSpinWait();
-        }
-    }
-
-    static void play(boolean judge) {
-        for (int i = 0; i < ROUNDS; i++) {
-            meet(6 * i + 2);                    // cùng xuất phát
-            getOrCreate();
-            meet(6 * i + 4);                    // cả hai đã xong
-            if (judge) {
-                if (created.get() > 1) {
-                    bad++;
-                }
-                created.set(0);                 // dọn bàn cho vòng sau
-                instance = null;
-            }
-            meet(6 * i + 6);
-        }
-    }
-
-    public static void main(String[] args) throws InterruptedException {
-        Thread a = new Thread(() -> play(true));
-        Thread b = new Thread(() -> play(false));
-        a.start();
-        b.start();
-        a.join();
-        b.join();
-        System.out.println(bad > 0 ? "Race found" : "No race this time");
-        System.out.println("More than 1% of rounds: " + (bad > ROUNDS / 100));
-    }
-}
-```
-
-**Kết quả:**
-
-```text
-Race found
-More than 1% of rounds: true
-```
-
-Mình chạy bốn lần, số vòng bị lỗi là 3.750, 3.063, 2.773 và 1.008 trên 20.000. Ngay cả khi đã ép xuất phát cùng lúc, phần lớn các vòng vẫn **đúng**. Trong hệ thống thật, hai yêu cầu trùng nhau tới từng phần triệu giây còn hiếm hơn nhiều, nhưng với hàng triệu lượt mỗi ngày thì chuyện hiếm vẫn xảy ra mỗi ngày.
-
-> [!CAUTION]
-> Test qua không có nghĩa là hết race, chỉ có nghĩa là lần này chưa gặp. Cách đáng tin nhất vẫn là **đọc code tìm khe hở**.
-
-### 10.2. Danh sách kiểm tra khi đọc code
-
-- [ ] Có `if` nào đọc dữ liệu dùng chung, rồi ghi dựa trên kết quả đó không?
-- [ ] Có chỗ nào đọc ra, tính trong Java, rồi ghi đè lại không?
-- [ ] Nếu có 2 server thì khóa này còn tác dụng không?
-- [ ] Sau `UPDATE` có đọc số dòng không?
-- [ ] Yêu cầu này gửi tới hai lần thì sao?
-- [ ] Khóa có được nhả trước khi `COMMIT` không?
-
-### 10.3. Lưới an toàn khi đã chạy thật
-
-- **Ràng buộc trong database**: `UNIQUE`, `CHECK (stock >= 0)`.
-- **Đối soát định kỳ**: mỗi đêm so *số đơn đã bán + kho còn lại* với *số nhập ban đầu*. Lệch là báo ngay.
-- **Theo dõi**: đếm số lần thử lại, số lỗi 1062, thời gian chờ khóa. Con số tự nhiên tăng vọt là có chuyện.
-
----
-
-## 11. Ví dụ tổng hợp: thiết kế flash sale
-
-*Phần nâng cao, lần đầu học có thể bỏ qua.*
-
-Đề phỏng vấn: *"Thiết kế hệ thống mở bán 100 đôi giày lúc 12 giờ trưa. Dự kiến 50.000 người bấm mua trong 10 giây đầu. Mỗi người tối đa một đôi, không được bán lố."*
-
-Đừng vẽ ngay. Đi theo sáu bước, nói to từng bước cho người phỏng vấn nghe.
-
-### 11.1. Hỏi cho rõ và ước lượng
-
-| Hỏi gì | Giả sử trả lời |
+| Kiểu lỗi | Cách nên dùng trước |
 | :--- | :--- |
-| Khách có cần biết kết quả ngay không? | Có, trong 1 giây |
-| Bán thiếu một, hai đôi có sao không? | Chấp nhận được, bán bù sau |
-| Bán **lố** một đôi? | Không được |
-| Thanh toán ngay hay giữ chỗ? | Giữ chỗ 10 phút |
-
-Ước lượng: 50.000 người chia 10 giây là khoảng **5.000 yêu cầu mỗi giây**. Chỉ 100 người mua được, tức **99,8%** câu trả lời là "hết hàng". Nhận xét này quyết định cả thiết kế: phải làm sao để nói "hết hàng" **thật nhanh và thật rẻ**.
-
-### 11.2. Vẽ đường đi của một yêu cầu
-
-![Yêu cầu qua bộ chia tải, server, cổng Redis chặn phần lớn, MySQL chốt đơn, hàng đợi gửi email](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-flash-sale.png)
-
-1. Khách bấm mua, gửi kèm **mã yêu cầu**. Bộ chia tải đưa tới một server bất kỳ.
-2. Server hỏi **cổng Redis**: còn chỗ không? Kiểm tra và trừ trong một script. Hết thì trả lời ngay, **không đụng tới MySQL**.
-3. Qua được cổng thì vào **MySQL**: `UPDATE ... AND stock > 0`, rồi `INSERT` đơn hàng có `UNIQUE (customer)`. Bước nào thất bại thì `ROLLBACK`, và cộng trả một chỗ cho cổng Redis.
-4. `COMMIT` xong mới báo khách "giữ chỗ thành công".
-5. Email xác nhận đi qua **hàng đợi**, gửi chậm vài giây cũng không sao.
-
-Script ở cổng:
-
-```lua
-local left = tonumber(redis.call('GET', KEYS[1]) or '0')
-if left <= 0 then
-    return -1                          -- hết chỗ
-end
-return redis.call('DECR', KEYS[1])     -- giữ một chỗ
-```
-
-Vì sao không dùng thẳng `DECR`? `DECR` là nguyên tử, nhưng nó trừ luôn cả khi đã hết: với kho bằng 1, gọi hai lần ra `0` rồi `-1`. Dùng cũng được nếu coi số âm là "hết", nhưng con số trong Redis sẽ xuống rất sâu và khó cộng trả lại cho đúng.
-
-### 11.3. Đo thử cái cổng
-
-Hai server, 1.000 khách, 100 đôi giày:
-
-| Thiết kế | Số đơn | Yêu cầu tới MySQL | Tổng thời gian |
-| :--- | ---: | ---: | ---: |
-| Chỉ MySQL, `UPDATE` có điều kiện | 100 | 1.000 | 572 ms |
-| Có cổng Redis ở trước | 100 | **100** | **298 ms** |
-
-Cả hai đều đúng. Cổng không làm cho hệ thống **đúng hơn**, nó làm cho hệ thống **nhẹ hơn**. Càng đông người, chênh lệch càng lớn, vì MySQL lúc nào cũng chỉ phải xử lý khoảng 100 yêu cầu.
-
-### 11.4. Chỉ ra race ở từng chỗ
-
-| Chỗ | Race gì | Ai chặn |
-| :--- | :--- | :--- |
-| Hai khách, một đôi cuối cùng | Kiểm tra rồi làm | Script Redis, rồi `stock > 0` ở MySQL |
-| Một khách bấm hai lần | Làm hai lần | `UNIQUE (customer)` |
-| Hết 10 phút giữ chỗ đúng lúc khách trả tiền | Hủy đơn và thanh toán cùng sửa một đơn | `UPDATE orders SET status = 'PAID' WHERE id = ? AND status = 'HELD'` |
-| Trang sản phẩm hiện "còn hàng" khi đã hết | Cache cũ | Chấp nhận, vì lúc mua sẽ kiểm tra lại |
-
-Dòng thứ ba đáng chú ý: chuyển trạng thái đơn hàng luôn kèm **trạng thái cũ** trong `WHERE`. Bên nào nhận 1 row là thắng, bên kia nhận 0 rows thì dừng.
-
-### 11.5. Nếu hỏng giữa chừng thì sao?
-
-- **Server chết sau khi qua cổng, trước khi ghi MySQL:** Redis đã trừ một chỗ mà không có đơn. Hậu quả là bán **thiếu**, không bán lố. Công việc đối soát chạy mỗi phút sẽ so hai bên và cộng trả lại.
-- **Khách quá 10 phút không trả tiền:** hủy đơn, cộng lại `stock` ở MySQL trước, rồi cộng ở Redis.
-- **Redis chết:** cho yêu cầu đi thẳng vào MySQL nhưng giới hạn số lượng, hoặc tạm dừng bán. Dữ liệu vẫn đúng vì MySQL mới là nơi quyết định.
-
-### 11.6. Nói về giới hạn
-
-Kết thúc bằng câu mà nhiều ứng viên bỏ qua: *"Nếu chỉ có vài trăm người mua thì em bỏ Redis và hàng đợi, chỉ giữ câu `UPDATE` có điều kiện cùng ràng buộc `UNIQUE`. Hai thứ đó đã đủ đúng, phần còn lại chỉ để chịu tải."*
+| Mất cập nhật | `SET stock = stock - 1` |
+| Bán lố | `UPDATE ... AND stock > 0`, kèm `CHECK` |
+| Tạo trùng | `UNIQUE` |
+| Vượt giới hạn | `FOR UPDATE` dòng đại diện |
+| Đổi trạng thái đè nhau | `UPDATE ... AND status = 'HELD'` |
+| Hai người sửa một form | Cột `version` |
 
 ---
 
-## 12. Đoán kết quả
+## 11. Cái giá của khóa
 
-### 12.1. Hai khóa khác nhau
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
 
-```java
-import java.util.concurrent.atomic.AtomicInteger;
+### 11.1. Deadlock
 
-public class Main {
-    static int stock = 1;
+Khóa nhiều dòng theo thứ tự khác nhau thì hai bên có thể chờ nhau mãi. MySQL tự phát hiện và hủy một bên:
 
-    static boolean buy(Object lock) throws InterruptedException {
-        synchronized (lock) {
-            if (stock > 0) {
-                Thread.sleep(50);
-                stock--;
-                return true;
-            }
-            return false;
-        }
-    }
+| Bước | Session A | Session B |
+| :---: | :--- | :--- |
+| 1 | `START TRANSACTION;` | `START TRANSACTION;` |
+| 2 | `UPDATE ticket_types SET stock = stock - 1`<br>`WHERE id = 1;`<br>→ 1 row |  |
+| 3 |  | `UPDATE ticket_types SET stock = stock - 1`<br>`WHERE id = 2;`<br>→ 1 row |
+| 4 | `UPDATE ticket_types SET stock = stock - 1`<br>`WHERE id = 2;`<br>→ **chờ...** |  |
+| 5 | → hết chờ: 1 row | `UPDATE ticket_types SET stock = stock - 1`<br>`WHERE id = 1;`<br>→ **ERROR 1213** |
+| 6 | `ROLLBACK;` |  |
 
-    public static void main(String[] args) throws InterruptedException {
-        AtomicInteger sold = new AtomicInteger();
-        Runnable customer = () -> {
-            try {
-                if (buy(new Object())) {
-                    sold.incrementAndGet();
-                }
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-        };
-        Thread a = new Thread(customer);
-        Thread b = new Thread(customer);
-        a.start();
-        b.start();
-        a.join();
-        b.join();
-        System.out.println("sold " + sold + ", stock " + stock);
-    }
-}
-```
+Hai việc cần làm:
 
-**Kết quả:**
+1. **Khóa theo cùng một thứ tự**, ví dụ luôn từ `id` nhỏ tới `id` lớn. Mọi người đi cùng chiều thì không đối đầu.
+2. **Có vòng lặp thử lại** cho lỗi 1213. Bị hủy là bình thường, chạy lại cả transaction là xong.
 
-```text
-sold 2, stock -1
-```
+Đọc thêm ở [bài SQL số 8, mục 11](../database/sql/08-transactions.md#11-deadlock).
 
-Có `synchronized` hẳn hoi mà vẫn bán hai. Mỗi khách tạo một `new Object()`, tức là mỗi người mang một ổ khóa riêng tới. Đây đúng là chuyện hai server ở mục 3, thu nhỏ lại trong một chương trình.
+### 11.2. Giữ khóa quá lâu
 
-### 12.2. DECR trên Redis
+Khóa chỉ được nhả khi `COMMIT` hoặc `ROLLBACK`. Trong lúc đó mọi người đang đứng chờ. Vì vậy:
 
-Trong Redis, `stock` đang là 1. Ba khách cùng gọi `DECR stock`. Mỗi người nhận được số mấy, và ai được mua?
+- Đừng gọi cổng thanh toán, gửi email hay chờ khách bấm nút **trong lúc transaction đang mở**.
+- Cột trong `WHERE` của câu khóa phải có index. Không có index, MySQL phải quét và có thể khóa **cả bảng** ([bài SQL số 8, mục 9.4](../database/sql/08-transactions.md#94-thiếu-index-thì-khóa-cả-bảng)).
 
-<details>
-<summary><b>Xem đáp án</b></summary>
+### 11.3. Xem ai đang chặn ai
 
-Ba số `0`, `-1`, `-2`, mỗi người một số, không ai trùng ai. Người nhận số **từ 0 trở lên** thì mua được. `DECR` vừa trừ vừa trả lời trong một bước, nên kết quả trả về đáng tin hơn nhiều so với `GET` rồi `DECR`.
-
-</details>
-
-### 12.3. Thêm điều kiện ở đâu?
-
-Đoạn này đã dùng `UPDATE` trừ trực tiếp. Còn race không?
+Khi thấy hệ thống bị treo, mở một session thứ ba:
 
 ```sql
-SELECT stock FROM shoes WHERE id = 1;            -- ứng dụng thấy còn 1, đi tiếp
-UPDATE shoes SET stock = stock - 1 WHERE id = 1;
+SELECT waiting_pid, waiting_query, blocking_pid, blocking_query
+FROM sys.innodb_lock_waits;
+```
+
+`waiting_pid` là session đang chờ, `blocking_pid` là session đang giữ khóa. Cần gấp thì `KILL` số của bên giữ khóa, transaction của họ sẽ được hoàn tác.
+
+---
+
+## 12. Ví dụ tổng hợp: thiết kế database cho trang bán vé
+
+*Phần nâng cao, lần đầu học có thể bỏ qua.*
+
+Đề phỏng vấn: *"Mở bán 100 vé concert lúc 12 giờ trưa, rất nhiều người vào cùng lúc. Mỗi người tối đa 2 vé. Khách giữ chỗ rồi có 10 phút để trả tiền. Không được bán lố. Hãy thiết kế phần database."*
+
+### 12.1. Liệt kê luật, tìm race cho từng luật
+
+Đừng vẽ bảng ngay. Viết các luật ra trước, rồi hỏi "**hai người cùng lúc thì luật này hỏng thế nào?**":
+
+| Luật | Race có thể xảy ra | Cách chặn |
+| :--- | :--- | :--- |
+| Không bán quá số vé | Bán lố | `UPDATE ... AND stock > 0`, thêm `CHECK` |
+| Mỗi người tối đa 2 vé | Vượt giới hạn | Khóa dòng `users` bằng `FOR UPDATE` |
+| Bấm hai lần chỉ một đơn | Tạo trùng | `UNIQUE (request_id)` |
+| Đơn đã trả tiền thì không bị hủy | Đổi trạng thái đè nhau | `UPDATE ... AND status = 'HELD'` |
+
+### 12.2. Bảng và ràng buộc
+
+Chạy lại script ở [mục 1](#1-chuẩn-bị-dữ-liệu) cho sạch, rồi bổ sung ràng buộc. Từ đây `orders` bắt buộc có mã yêu cầu và hạn giữ chỗ, nên thủ tục `reset_data()` cũ không dùng được nữa. Muốn làm lại từ đầu thì chạy lại script.
+
+```sql
+TRUNCATE TABLE orders;
+
+ALTER TABLE ticket_types
+ADD CONSTRAINT chk_stock CHECK (stock >= 0);
+
+ALTER TABLE orders
+ADD COLUMN request_id VARCHAR(36) NOT NULL,
+ADD COLUMN expires_at DATETIME NOT NULL,
+ADD CONSTRAINT uk_orders_request UNIQUE (request_id),
+ADD CONSTRAINT chk_orders_status CHECK (status IN ('HELD', 'PAID', 'CANCELLED'));
+```
+
+### 12.3. Giữ chỗ
+
+```sql
+DELIMITER //
+CREATE PROCEDURE hold_ticket(
+    IN p_request VARCHAR(36), IN p_user INT, IN p_type INT, OUT p_result VARCHAR(20)
+)
+proc: BEGIN
+    DECLARE v_user INT;
+    DECLARE v_count INT;
+
+    DECLARE EXIT HANDLER FOR 1062            -- lưới an toàn: trùng mã yêu cầu
+    BEGIN
+        ROLLBACK;
+        SET p_result = 'already done';
+    END;
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION    -- lỗi khác: hủy hết rồi báo lỗi lên trên
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    START TRANSACTION;
+
+    -- Cửa 1: mỗi khách một lượt
+    SELECT id INTO v_user FROM users WHERE id = p_user FOR UPDATE;
+
+    -- Yêu cầu này đã xử lý rồi thì trả lời lại y như cũ
+    SELECT COUNT(*) INTO v_count FROM orders WHERE request_id = p_request;
+    IF v_count > 0 THEN
+        ROLLBACK;
+        SET p_result = 'already done';
+        LEAVE proc;
+    END IF;
+
+    SELECT COUNT(*) INTO v_count FROM orders
+    WHERE user_id = p_user AND status IN ('HELD', 'PAID');
+    IF v_count >= 2 THEN
+        ROLLBACK;
+        SET p_result = 'limit reached';
+        LEAVE proc;
+    END IF;
+
+    -- Cửa 2: dòng vé, nơi đông người tranh nhất
+    UPDATE ticket_types SET stock = stock - 1 WHERE id = p_type AND stock > 0;
+    IF ROW_COUNT() = 0 THEN
+        ROLLBACK;
+        SET p_result = 'sold out';
+        LEAVE proc;
+    END IF;
+
+    INSERT INTO orders (request_id, user_id, ticket_type_id, expires_at)
+    VALUES (p_request, p_user, p_type, NOW() + INTERVAL 10 MINUTE);
+
+    COMMIT;
+    SET p_result = 'ok';
+END //
+DELIMITER ;
+```
+
+![Yêu cầu qua cửa một là dòng khách hàng, kiểm tra, cửa hai là dòng vé, thêm đơn, cuối cùng COMMIT](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/system-design/01-design.png)
+
+Trong thủ tục này, bước tìm mã yêu cầu cũ là kiểm tra rồi làm, nhưng **an toàn**, vì đã khóa dòng khách ở cửa 1. Hai yêu cầu của cùng một khách không thể chạy đoạn này cùng lúc.
+
+Vì sao trừ vé **trước** rồi mới thêm đơn? Vì lúc mở bán, phần lớn người bấm là người **hết vé**. Trừ vé trước thì họ dừng ngay ở cửa 2, chưa ghi gì. Thêm đơn trước thì họ phải ghi một đơn rồi lại hủy đi. Đo với cách thử ở mục 12.5, mỗi kiểu 12 lần: trừ vé trước mất 0,49 đến 0,69 giây, thêm đơn trước mất 0,68 đến 0,80 giây.
+
+> [!WARNING]
+> **Bẫy khó thấy:** để tìm đơn cũ, nhiều người viết gọn `IF EXISTS (SELECT 1 FROM orders WHERE request_id = p_request) THEN`. Chạy một mình thì đúng, nhưng thử tải là deadlock liên tục: gần 590 lần trong 12 lượt chạy.
+>
+> Lý do: `SELECT` nằm **bên trong một câu lệnh khác** (như `IF`) thì MySQL khóa phần dữ liệu nó đọc. Hai người cùng giữ khóa đọc đó, rồi cùng muốn `INSERT` vào đúng chỗ đó, thế là chờ nhau. Viết `SELECT ... INTO` riêng một dòng như trên thì không khóa, và 12 lượt chạy không có deadlock nào.
+
+Thử từng trường hợp:
+
+```sql
+CALL hold_ticket('req-1', 1, 2, @r);     -- An mua vé VIP cuối cùng
+SELECT @r;
+-- → ok
+CALL hold_ticket('req-1', 1, 2, @r);     -- An bấm lại lần nữa
+SELECT @r;
+-- → already done
+CALL hold_ticket('req-2', 2, 2, @r);     -- Bình cũng muốn VIP
+SELECT @r;
+-- → sold out
+CALL hold_ticket('req-3', 1, 1, @r);     -- An mua thêm một vé Standard
+SELECT @r;
+-- → ok
+CALL hold_ticket('req-4', 1, 1, @r);     -- An muốn vé thứ ba
+SELECT @r;
+-- → limit reached
+CALL hold_ticket('req-3', 1, 1, @r);     -- mạng chậm, ứng dụng gửi lại req-3
+SELECT @r;
+-- → already done
+SELECT id, stock FROM ticket_types;
+-- → (1, 99); (2, 0)
+```
+
+### 12.4. Trả tiền và hủy đơn quá hạn
+
+```sql
+-- Khách trả tiền
+UPDATE orders SET status = 'PAID'
+WHERE request_id = 'req-1' AND status = 'HELD' AND expires_at > NOW();
+```
+
+1 row là thành công. 0 rows thì **đọc lại trạng thái đơn** rồi mới quyết định:
+
+- Đang là `PAID`: cổng thanh toán gửi thông báo hai lần, không cần làm gì thêm.
+- Đã hủy hoặc đã hết hạn: tiền đã trừ mà không giữ được vé, phải hoàn tiền cho khách.
+
+Hủy một đơn quá hạn và trả vé về kho phải đi **cùng nhau**, và chỉ trả vé khi thật sự hủy được:
+
+```sql
+DELIMITER //
+CREATE PROCEDURE cancel_order(IN p_order INT)
+BEGIN
+    DECLARE v_type INT;
+    START TRANSACTION;
+    UPDATE orders SET status = 'CANCELLED'
+    WHERE id = p_order AND status = 'HELD' AND expires_at <= NOW();
+    IF ROW_COUNT() = 1 THEN
+        SELECT ticket_type_id INTO v_type FROM orders WHERE id = p_order;
+        UPDATE ticket_types SET stock = stock + 1 WHERE id = v_type;
+    END IF;
+    COMMIT;
+END //
+DELIMITER ;
+```
+
+Quên câu `IF ROW_COUNT() = 1` thì chạy hủy hai lần sẽ cộng trả hai vé cho một đơn.
+
+### 12.5. Thử với nhiều người cùng lúc
+
+Cho 200 khách, 50 kết nối, tổng cộng 2.000 lượt bấm vào 100 vé Standard. Mỗi lượt chọn ngẫu nhiên một khách:
+
+```sql
+DELIMITER //
+CREATE PROCEDURE one_customer()
+BEGIN
+    CALL hold_ticket(UUID(), 1 + FLOOR(RAND() * 200), 1, @r);
+END //
+DELIMITER ;
+```
+
+```bash
+mysqlslap -u root -p --create-schema=ticket_db --no-drop \
+  --concurrency=50 --number-of-queries=2000 \
+  --query="CALL ticket_db.one_customer()"
+```
+
+| Kiểm tra | Kết quả | Luật |
+| :--- | :---: | :--- |
+| Số đơn | 100 | Không quá 100 |
+| Vé còn lại | 0 | Không âm |
+| Khách có nhiều vé nhất | 2 vé | Không quá 2 |
+
+Chạy lại 12 lần, lần nào cũng đúng 100 đơn, không ai quá 2 vé. Dù vậy ứng dụng **vẫn cần** vòng lặp thử lại lỗi 1213, vì hệ thống thật còn nhiều transaction khác chạy chung.
+
+> Đừng bỏ qua bước này. Cái bẫy `IF EXISTS` ở mục 12.3 không lộ ra khi thử một mình, chỉ lộ ra khi thử tải.
+
+### 12.6. Lưới an toàn: đối soát
+
+Mỗi đêm chạy một câu so *vé còn lại cộng vé đã giao* với *số vé phát hành*. Lệch là có lỗi ở đâu đó, biết sớm còn sửa kịp:
+
+```sql
+SELECT t.name, t.stock,
+       COUNT(o.id) AS active_orders,
+       t.stock + COUNT(o.id) AS should_match_issued
+FROM ticket_types AS t
+LEFT JOIN orders AS o ON o.ticket_type_id = t.id AND o.status IN ('HELD', 'PAID')
+WHERE t.id = 1
+GROUP BY t.id, t.name, t.stock;
+```
+
+**Kết quả:**
+
+```text
++----------+-------+---------------+---------------------+
+| name     | stock | active_orders | should_match_issued |
++----------+-------+---------------+---------------------+
+| Standard |     0 |           100 |                 100 |
++----------+-------+---------------+---------------------+
+1 row in set
+```
+
+### 12.7. Nói về giới hạn
+
+Kết thúc phần trình bày bằng một câu: *"Thiết kế này đúng, nhưng mọi khách đều tranh một dòng vé nên tốc độ có trần. Khi lượng truy cập vượt quá sức database, em đặt thêm một lớp chặn phía trước như Redis hoặc hàng đợi, để phần lớn người đến muộn được trả lời 'hết vé' mà không đụng tới MySQL. Database vẫn là nơi quyết định cuối cùng."*
+
+Cách làm lớp chặn đó có ở [bài SQL số 8, mục 15](../database/sql/08-transactions.md#15-khi-database-thành-nút-thắt-redis-và-rabbitmq).
+
+---
+
+## 13. Đoán kết quả
+
+### 13.1. Ai mua được?
+
+VIP còn 1 vé. Đoán số dòng ở bước 3 và 4, rồi mới mở đáp án.
+
+| Bước | Session A | Session B |
+| :---: | :--- | :--- |
+| 1 | `START TRANSACTION;` | `START TRANSACTION;` |
+| 2 | `UPDATE ticket_types SET stock = stock - 1`<br>`WHERE id = 2 AND stock > 0;` |  |
+| 3 |  | Cùng câu lệnh đó |
+| 4 | `ROLLBACK;` |  |
+
+<details>
+<summary><b>Xem đáp án</b></summary>
+
+| Bước | Session A | Session B |
+| :---: | :--- | :--- |
+| 1 | `START TRANSACTION;` | `START TRANSACTION;` |
+| 2 | `UPDATE ticket_types SET stock = stock - 1`<br>`WHERE id = 2 AND stock > 0;`<br>→ 1 row |  |
+| 3 |  | `UPDATE ticket_types SET stock = stock - 1`<br>`WHERE id = 2 AND stock > 0;`<br>→ **chờ...** |
+| 4 | `ROLLBACK;` | → hết chờ: 1 row |
+| 5 |  | `COMMIT;` |
+
+A đổi ý và `ROLLBACK`, nên vé trở lại kho và **B mua được**. Đây là lý do B phải chờ thay vì bị từ chối ngay: lúc đó chưa ai biết A có `COMMIT` hay không.
+
+</details>
+
+### 13.2. Đoạn này còn lỗi không?
+
+```sql
+START TRANSACTION;
+SELECT stock FROM ticket_types WHERE id = 2;                     -- ứng dụng thấy còn 1, đi tiếp
+UPDATE ticket_types SET stock = stock - 1 WHERE id = 2;
+COMMIT;
 ```
 
 <details>
 <summary><b>Xem đáp án</b></summary>
 
-Còn. Hết **mất cập nhật** (vì trừ trực tiếp), nhưng vẫn **kiểm tra rồi làm**: hai người cùng thấy còn 1, cùng trừ, kho thành **-1**. Điều kiện phải nằm trong chính câu `UPDATE`: `... WHERE id = 1 AND stock > 0`.
+Còn. Viết `stock = stock - 1` đã hết **mất cập nhật**, nhưng vẫn **bán lố**: hai người cùng thấy còn 1, cùng trừ, kho thành -1 như mục 2.2. Phải thêm `AND stock > 0` và đọc số dòng.
+
+</details>
+
+### 13.3. Khóa có giữ được không?
+
+```sql
+SELECT stock FROM ticket_types WHERE id = 2 FOR UPDATE;          -- không có START TRANSACTION
+UPDATE ticket_types SET stock = stock - 1 WHERE id = 2;
+```
+
+<details>
+<summary><b>Xem đáp án</b></summary>
+
+Không. Mặc định MySQL bật `autocommit`: mỗi câu lệnh đứng riêng là một transaction trọn vẹn. Khóa được nhả ngay khi câu `SELECT` xong, trước khi `UPDATE` kịp chạy.
 
 </details>
 
 ---
 
-## 13. Lỗi thường gặp
+## 14. Lỗi thường gặp
 
 | # | Lỗi | Hậu quả / Cách đúng |
 | :---: | :--- | :--- |
-| 1 | Nghĩ `count++` là một bước | Mất cập nhật. Dùng `AtomicInteger` hoặc khóa |
-| 2 | Chỉ khóa phần ghi, để phần kiểm tra ở ngoài | Khe hở còn nguyên. Khóa cả hai |
-| 3 | Dùng `synchronized` khi có nhiều server | Bán gấp số lần số server. Để database quyết định |
-| 4 | `@Transactional` cùng `synchronized` trên một phương thức | Nhả khóa trước khi `COMMIT` |
-| 5 | `UPDATE` có điều kiện nhưng không đọc số dòng | Vẫn tạo đơn cho người không mua được |
-| 6 | Gọi `get` rồi `put` trên `ConcurrentHashMap` | Vẫn race. Dùng `merge`, `putIfAbsent` |
-| 7 | Dùng `volatile` cho bộ đếm | Nhìn thấy số mới nhưng vẫn ghi đè nhau |
-| 8 | Khóa Redis không có hạn dùng | Server chết là kẹt mãi. Luôn có `PX` |
-| 9 | Xóa khóa Redis bằng `DEL` không kiểm tra | Xóa nhầm khóa của người khác. So mã bằng script |
-| 10 | Tin rằng khóa Redis đủ để giữ tiền | Khóa có thể hết hạn giữa chừng. Thêm chốt chặn ở database |
-| 11 | Dùng giá trong cache để tính tiền | Tính theo giá cũ. Đọc database khi ra quyết định |
-| 12 | Chỉ khóa nút bấm ở giao diện | Vẫn trùng đơn. Mã yêu cầu cùng `UNIQUE` |
+| 1 | Nghĩ rằng có `START TRANSACTION` là an toàn | `SELECT` thường không khóa gì. Vẫn bị chen vào giữa |
+| 2 | `SELECT` xem còn hàng rồi mới `UPDATE` | Bán lố. Đưa điều kiện vào câu `UPDATE` |
+| 3 | `SET stock = 99` với số tính sẵn | Mất cập nhật. Viết `stock = stock - 1` |
+| 4 | Không đọc số dòng sau `UPDATE` | Tạo đơn cho người không mua được |
+| 5 | `SELECT` xem đã có chưa rồi `INSERT` | Tạo trùng. Dùng `UNIQUE` và bắt lỗi 1062 |
+| 6 | Đổi `status` mà `WHERE` chỉ có `id` | Đơn đã trả tiền bị hủy. Thêm trạng thái cũ |
+| 7 | Dùng `FOR UPDATE` ngoài transaction | Khóa nhả ngay lập tức |
+| 8 | Đọc thường trước, `FOR UPDATE` sau, rồi dùng số cũ | Quyết định dựa trên tấm ảnh cũ |
+| 9 | Một chỗ khóa, một chỗ quên khóa | Chỗ quên là cửa sau, race vẫn xảy ra |
+| 10 | Gọi API thanh toán khi transaction đang mở | Mọi người đứng chờ. Gọi bên ngoài transaction |
+| 11 | Không có vòng lặp thử lại lỗi 1213 | Khách gặp lỗi dù chỉ cần chạy lại là xong |
+| 12 | Chỉ dựa vào `CHECK` | Không bắt được khi code ghi con số tính sẵn |
 
 ---
 
-## 14. Tóm tắt nhanh
+## 15. Tóm tắt nhanh
 
 > [!NOTE]
-> - **Race condition:** kết quả phụ thuộc ai nhanh hơn, và có thứ tự cho ra kết quả sai. Hai khuôn: **đọc, sửa, ghi** và **kiểm tra rồi làm**. Cả hai đều có **khe hở**.
-> - **Ba hướng sửa:** đóng khe hở (nguyên tử), canh khe hở (khóa), không để ai tranh (xếp hàng).
-> - **Khóa phải nằm ở nơi mọi người tranh nhau đều thấy.** `synchronized` chỉ có tác dụng trong một server.
-> - **Mặc định nên chọn:** `UPDATE ... WHERE điều kiện` rồi **đọc số dòng**, cộng với `UNIQUE`.
-> - **Khóa Redis:** `SET khóa mã NX PX hạn`, xóa bằng script so mã. Nó có thể hết hạn giữa chừng, nên dữ liệu quan trọng cần thêm **fencing token** hoặc chốt chặn ở database.
-> - **Hàng đợi:** một người làm lần lượt, chia làn theo khóa để nhanh hơn. Đổi lại khách không có kết quả ngay.
-> - **Cache để hiển thị, database để quyết định.** Luôn có TTL.
-> - **Gửi lại là chuyện chắc chắn xảy ra.** Dùng mã yêu cầu để làm nhiều lần vẫn như một lần.
+> - **Race condition:** nhiều người cùng đọc rồi ghi, kết quả tùy ai nhanh hơn. Gốc rễ là **khe hở** giữa lúc đọc và lúc ghi.
+> - **Transaction không tự chống race.** Nó bảo đảm lưu hết hoặc bỏ hết, không bảo đảm dữ liệu vừa đọc còn đúng.
+> - **Năm kiểu:** mất cập nhật, bán lố, tạo trùng, vượt giới hạn, đổi trạng thái đè nhau.
+> - **Mặc định nên chọn:** `UPDATE ... WHERE điều kiện`, rồi **đọc số dòng**.
+> - **`UNIQUE`** để chặn trùng, **`FOR UPDATE`** khi phải đọc rồi mới quyết định, **`version`** khi đọc và ghi cách nhau lâu.
+> - **Luật trên nhiều dòng:** khóa một dòng đại diện mà ai cũng phải đi qua.
+> - **Khóa thì phải nhả sớm**, khóa theo cùng thứ tự, và có vòng lặp thử lại lỗi 1213.
+> - **Ràng buộc trong bảng** là lưới an toàn cuối cùng, luôn nên có.
 
-**Trả lời phỏng vấn trong 30 giây:** *"Race condition là khi nhiều luồng hoặc nhiều server cùng sửa một dữ liệu và kết quả phụ thuộc vào thứ tự chạy, thường do đọc rồi mới ghi. Trong một JVM em dùng synchronized hoặc atomic. Nhưng chạy nhiều server thì khóa trong JVM vô hiệu, nên em đưa điều kiện vào câu UPDATE và kiểm tra số dòng, kèm ràng buộc UNIQUE. Khi việc nằm ngoài một database thì em cân nhắc khóa phân tán hoặc hàng đợi, và nhớ rằng khóa Redis có thể hết hạn giữa chừng. Ví dụ với flash sale..."*
+**Trả lời phỏng vấn trong 30 giây:** *"Race condition trong database là khi hai transaction cùng đọc một dữ liệu rồi cùng ghi dựa trên thứ vừa đọc, ví dụ cùng thấy còn 1 vé nên cùng bán. Bọc trong transaction là chưa đủ, vì SELECT thường không khóa. Em ưu tiên gộp điều kiện vào câu UPDATE và kiểm tra số dòng. Cần đọc rồi mới quyết định thì em dùng SELECT FOR UPDATE, sửa qua form thì dùng cột version, chống trùng thì dùng UNIQUE. Em luôn giữ transaction ngắn và có thử lại khi gặp deadlock."*
 
 ---
 
-## 15. Bài tập thực hành
+## 16. Bài tập thực hành
 
 > [!TIP]
-> **Cách luyện:** tự làm trước, trên giấy hoặc trên máy. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Cách của bạn khác lời giải mà ra đúng kết quả thì vẫn đúng.
+> **Cách luyện:** tự làm trước với hai cửa sổ MySQL. Bí quá 10 phút thì mở gợi ý, làm xong mới mở lời giải để so. Trước khi làm, hãy **chạy lại toàn bộ script ở [mục 1](#1-chuẩn-bị-dữ-liệu)**, vì các mục sau đã thêm ràng buộc và cột mới.
 
-### 15.1. Dễ: Tìm khe hở
+### 16.1. Dễ: Gọi tên lỗi
 
-Với mỗi đoạn, trả lời: có race condition không? Nếu có thì thuộc khuôn nào? Giả sử `views`, `emails`, `total` được mọi yêu cầu dùng chung.
-
-```java
-// 1. Trong một service của Spring
-private int views = 0;
-void open() { views = views + 1; }
-
-// 2. Trong một phương thức
-int sum(int[] numbers) {
-    int total = 0;
-    for (int n : numbers) { total += n; }
-    return total;
-}
-
-// 3. emails là một ConcurrentHashMap
-if (!emails.containsKey(email)) {
-    emails.put(email, user);
-}
-
-// 4. total là một AtomicInteger
-total.addAndGet(5);
-```
-
-<details>
-<summary><b>Gợi ý</b></summary>
-
-Hỏi hai câu cho từng đoạn: biến này có ai khác đang dùng chung không? Có khe hở nào giữa lúc đọc và lúc ghi không?
-
-</details>
-
-<details>
-<summary><b>Lời giải</b></summary>
-
-| Đoạn | Có race? | Vì sao |
-| :---: | :---: | :--- |
-| 1 | **Có** | Đọc, sửa, ghi. Service là một đối tượng dùng chung cho mọi yêu cầu |
-| 2 | Không | `total` ở đây là biến **cục bộ**, mỗi luồng có một bản riêng |
-| 3 | **Có** | Kiểm tra rồi làm. Hai người cùng thấy "chưa có", người sau đè người trước. Sửa: `emails.putIfAbsent(email, user)` |
-| 4 | Không | Một thao tác nguyên tử duy nhất |
-
-Đoạn 3 dễ bị lừa nhất, vì `ConcurrentHashMap` nghe rất an toàn. Nó an toàn cho từng phương thức, không an toàn cho cả hai gộp lại.
-
-</details>
-
-### 15.2. Vừa: Mỗi người tối đa ba mã giảm giá
-
-Lớp dưới đây phát mã giảm giá, mỗi khách nhận tối đa 3. Một khách bấm liên tục từ 20 luồng. Viết lại `claim` để không bao giờ phát quá 3, chỉ dùng **một** lời gọi trên `ConcurrentHashMap`, không dùng `synchronized`.
-
-```java
-boolean claim(String customer) {
-    int current = claimed.getOrDefault(customer, 0);
-    if (current >= 3) {
-        return false;
-    }
-    claimed.put(customer, current + 1);
-    return true;
-}
-```
-
-**Kết quả cần in ra** khi An bấm 100 lần cùng lúc:
-
-```text
-An got 3 vouchers
-```
-
-<details>
-<summary><b>Gợi ý</b></summary>
-
-`merge(khóa, 1, Integer::sum)` cộng và trả về số mới trong một bước. Ai nhận được số lớn hơn 3 thì là người đến trễ. Không cần giữ con số dừng đúng ở 3, chỉ cần quyết định đúng.
-
-</details>
-
-<details>
-<summary><b>Lời giải</b></summary>
-
-```java
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
-
-class VoucherService {
-    private final Map<String, Integer> claimed = new ConcurrentHashMap<>();
-
-    boolean claim(String customer) {
-        return claimed.merge(customer, 1, Integer::sum) <= 3;
-    }
-}
-
-public class Main {
-    public static void main(String[] args) throws InterruptedException {
-        VoucherService service = new VoucherService();
-        AtomicInteger success = new AtomicInteger();
-
-        ExecutorService pool = Executors.newFixedThreadPool(20);
-        for (int i = 0; i < 100; i++) {
-            pool.submit(() -> {
-                if (service.claim("An")) {
-                    success.incrementAndGet();
-                }
-            });
-        }
-        pool.shutdown();
-        pool.awaitTermination(10, TimeUnit.SECONDS);
-        System.out.println("An got " + success + " vouchers");
-    }
-}
-```
-
-Mỗi lần gọi nhận một con số khác nhau: 1, 2, 3, 4... nên chỉ đúng ba người thấy số không quá 3. Ý tưởng này giống hệt `DECR` của Redis: **làm trước, rồi nhìn số nhận được mà quyết định**, thay vì nhìn trước rồi mới làm.
-
-Câu hỏi thêm: chạy hai server thì sao? An nhận được 6 mã. Khi đó bộ đếm phải nằm trong database hoặc Redis (`INCR voucher:An`).
-
-</details>
-
-### 15.3. Khó: Báo cáo chỉ được gửi một lần
-
-Lúc 8 giờ sáng, hệ thống gửi báo cáo doanh thu cho giám đốc. Có 3 server chạy cùng một code, nên cả ba cùng tới giờ, và giám đốc nhận **ba** email. Hãy thiết kế để chỉ một server gửi.
-
-1. Nêu cách làm chỉ dùng MySQL, không cần Redis.
-2. Server được chọn bị chết **trước khi** gửi xong thì sao?
-3. Viết mô phỏng bằng Java: ba luồng đóng vai ba server, một `Map` đóng vai bảng trong database.
-
-**Kết quả cần in ra** của phần mô phỏng:
-
-```text
-Emails sent: 1
-Servers recorded: 1
-```
-
-<details>
-<summary><b>Gợi ý</b></summary>
-
-Biến câu hỏi "ai được gửi?" thành "ai `INSERT` được trước?". Khóa chính gồm tên công việc và ngày. Trong `Map`, thao tác tương ứng là `putIfAbsent`.
-
-</details>
-
-<details>
-<summary><b>Lời giải</b></summary>
-
-**Câu 1.** Tạo một bảng ghi nhận, và để khóa chính làm trọng tài:
+Mỗi đoạn dưới đây dính kiểu race nào trong năm kiểu? Đoạn nào an toàn?
 
 ```sql
-CREATE TABLE job_runs (
-    job_name VARCHAR(50),
-    run_date DATE,
-    status VARCHAR(10) NOT NULL DEFAULT 'RUNNING',
-    started_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (job_name, run_date)
-);
+-- 1. Đăng ký tài khoản
+SELECT COUNT(*) FROM users WHERE name = 'Mai';          -- ra 0 thì chạy tiếp
+INSERT INTO users (id, name) VALUES (4, 'Mai');
 
-INSERT INTO job_runs (job_name, run_date) VALUES ('daily-report', '2025-03-15');
+-- 2. Thích một bài viết
+UPDATE posts SET likes = likes + 1 WHERE id = 7;
+
+-- 3. Rút tiền
+SELECT balance FROM wallets WHERE user_id = 1;          -- ra 500, rút 200
+UPDATE wallets SET balance = 300 WHERE user_id = 1;
+
+-- 4. Duyệt đơn xin nghỉ
+UPDATE leave_requests SET status = 'APPROVED' WHERE id = 5;
 ```
 
-Ai `INSERT` thành công thì gửi. Hai server kia nhận lỗi 1062 và thôi.
+<details>
+<summary><b>Gợi ý</b></summary>
 
-**Câu 2.** Bảng còn dòng `RUNNING` mà không ai làm nữa. Cho phép giành lại nếu đã quá lâu, và giành bằng câu `UPDATE` có điều kiện để vẫn chỉ một người thắng:
+Tìm câu `SELECT` đứng trước câu ghi. Với đoạn 4, hỏi: nếu cùng lúc đó người khác bấm "Từ chối" thì sao?
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+| Đoạn | Kiểu lỗi | Cách sửa |
+| :---: | :--- | :--- |
+| 1 | Tạo trùng | `UNIQUE` trên cột tên đăng nhập |
+| 2 | **An toàn** | Một câu, cộng trực tiếp |
+| 3 | Mất cập nhật | `SET balance = balance - 200 ... AND balance >= 200` |
+| 4 | Đổi trạng thái đè nhau | Thêm `AND status = 'PENDING'` |
+
+</details>
+
+### 16.2. Vừa: Mã giảm giá có số lượng
+
+Mã `SALE50` chỉ còn **1** lượt, và mỗi khách chỉ được dùng một lần. Tạo bảng `vouchers (code, remaining)`, rồi viết transaction nhận mã sao cho cả hai luật đều giữ được khi An và Bình cùng bấm. Thử bằng hai session.
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Hai luật, hai cách chặn: "mỗi khách một lần" là chuyện trùng lặp, "còn 1 lượt" là chuyện trừ kho. Đặt câu nào trước để người hết lượt dừng lại sớm, chưa kịp ghi gì?
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
 
 ```sql
-UPDATE job_runs SET started_at = NOW()
-WHERE job_name = 'daily-report' AND run_date = '2025-03-15'
-  AND status = 'RUNNING' AND started_at < NOW() - INTERVAL 10 MINUTE;
+CREATE TABLE vouchers (code VARCHAR(20) PRIMARY KEY, remaining INT NOT NULL);
+INSERT INTO vouchers VALUES ('SALE50', 1);
+
+ALTER TABLE voucher_claims ADD CONSTRAINT uk_claims UNIQUE (user_id, code);
 ```
 
-Nhưng nếu server chết **sau khi** gửi email, trước khi ghi `DONE`? Người giành lại sẽ gửi lần hai. Không có cách nào tuyệt đối với một hệ thống bên ngoài như email. Phải chọn: thà gửi hai lần, hay thà không gửi. Với báo cáo thì gửi hai lần đỡ tệ hơn. Nói được sự đánh đổi này là điểm cộng lớn khi phỏng vấn.
+| Bước | Session A | Session B |
+| :---: | :--- | :--- |
+| 1 | `START TRANSACTION;` | `START TRANSACTION;` |
+| 2 | `UPDATE vouchers SET remaining = remaining - 1`<br>`WHERE code = 'SALE50' AND remaining > 0;`<br>→ 1 row |  |
+| 3 |  | `UPDATE vouchers SET remaining = remaining - 1`<br>`WHERE code = 'SALE50' AND remaining > 0;`<br>→ **chờ...** |
+| 4 | `INSERT INTO voucher_claims (user_id, code)`<br>`VALUES (1, 'SALE50');`<br>→ 1 row |  |
+| 5 | `COMMIT;` | → hết chờ: 0 rows |
+| 6 |  | `ROLLBACK;` |
+| 7 | `SELECT user_id FROM voucher_claims`<br>`WHERE code = 'SALE50';`<br>→ 1 |  |
 
-**Câu 3.**
+Bình nhận 0 rows nên dừng lại, chưa ghi gì vào `voucher_claims`.
 
-```java
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
+Còn nếu An bấm hai lần khi mã vẫn còn lượt? Lần hai trừ được lượt, nhưng `INSERT` gặp lỗi 1062. Lúc này phải `ROLLBACK` để **trả lại lượt vừa trừ**. Đó là lý do hai câu phải nằm trong cùng một transaction.
 
-public class Main {
-    static final Map<String, String> jobRuns = new ConcurrentHashMap<>();
-    static final AtomicInteger emails = new AtomicInteger();
+</details>
 
-    static void eightOClock(String server) {
-        String key = "daily-report 2025-03-15";
-        if (jobRuns.putIfAbsent(key, server) == null) {     // null nghĩa là mình là người đầu tiên
-            emails.incrementAndGet();
-        }
-    }
+### 16.3. Khó: Chọn ghế
 
-    public static void main(String[] args) throws InterruptedException {
-        Thread[] servers = new Thread[3];
-        for (int i = 0; i < 3; i++) {
-            String name = "server-" + (i + 1);
-            servers[i] = new Thread(() -> eightOClock(name));
-            servers[i].start();
-        }
-        for (Thread t : servers) {
-            t.join();
-        }
-        System.out.println("Emails sent: " + emails);
-        System.out.println("Servers recorded: " + jobRuns.size());
-    }
-}
+Rạp có bảng `seats (id, label, user_id)`, `user_id` là `NULL` khi ghế còn trống. Làm hai chức năng:
+
+1. Khách **tự chọn** ghế A1. Hai người cùng chọn A1 thì chỉ một người được.
+2. Khách bấm "**ghế nào cũng được**". Nhiều người bấm cùng lúc thì mỗi người một ghế khác nhau, và không ai phải chờ ai.
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Câu 1 giống đổi trạng thái: chỉ lấy ghế khi nó **đang trống**. Câu 2: cần tìm một ghế mà chưa ai giữ, xem lại [mục 5.4](#54-không-muốn-chờ-nowait-và-skip-locked).
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```sql
+CREATE TABLE seats (id INT PRIMARY KEY, label VARCHAR(5) NOT NULL, user_id INT);
+INSERT INTO seats VALUES (1, 'A1', NULL), (2, 'A2', NULL), (3, 'A3', NULL);
 ```
 
-Đây là ví dụ cho thấy **không phải lúc nào cũng cần khóa phân tán**. Có sẵn database thì một khóa chính là đủ.
+**Câu 1:** một câu `UPDATE`, điều kiện là ghế còn trống:
+
+| Bước | Session A | Session B |
+| :---: | :--- | :--- |
+| 1 | `UPDATE seats SET user_id = 1`<br>`WHERE label = 'A1' AND user_id IS NULL;`<br>→ 1 row |  |
+| 2 |  | `UPDATE seats SET user_id = 2`<br>`WHERE label = 'A1' AND user_id IS NULL;`<br>→ 0 rows |
+
+**Câu 2:** tìm ghế trống, bỏ qua ghế đang có người giữ:
+
+| Bước | Session A | Session B |
+| :---: | :--- | :--- |
+| 1 | `START TRANSACTION;` | `START TRANSACTION;` |
+| 2 | `SELECT id, label FROM seats`<br>`WHERE user_id IS NULL ORDER BY id`<br>`LIMIT 1 FOR UPDATE SKIP LOCKED;`<br>→ (1, A1) |  |
+| 3 |  | `SELECT id, label FROM seats`<br>`WHERE user_id IS NULL ORDER BY id`<br>`LIMIT 1 FOR UPDATE SKIP LOCKED;`<br>→ (2, A2) |
+| 4 | `UPDATE seats SET user_id = 1 WHERE id = 1;`<br>→ 1 row |  |
+| 5 |  | `UPDATE seats SET user_id = 2 WHERE id = 2;`<br>→ 1 row |
+| 6 | `COMMIT;` | `COMMIT;` |
+
+Nếu dùng `FOR UPDATE` thường, B sẽ đứng chờ ghế A1, rồi mới biết ghế đó đã mất. Với 1.000 người thì họ xếp thành một hàng dài trước **một** ghế, trong khi còn hàng trăm ghế trống.
 
 </details>
 
 ---
 
-## 16. Câu hỏi ôn tập
+## 17. Câu hỏi ôn tập
 
 ### Khái niệm
 
 <details>
-<summary><b>Câu 1:</b> Race condition là gì?</summary>
+<summary><b>Câu 1:</b> Race condition trong database là gì?</summary>
 
-Là khi kết quả phụ thuộc vào thứ tự chạy tình cờ của nhiều luồng hoặc nhiều server, và có ít nhất một thứ tự cho ra kết quả sai.
-
-</details>
-
-<details>
-<summary><b>Câu 2:</b> Vì sao <code>count++</code> không an toàn khi có nhiều luồng?</summary>
-
-Vì nó gồm ba bước: đọc, cộng, ghi. Hai luồng cùng đọc một số cũ thì cùng ghi một số mới, và một lần đếm bị mất.
+Là khi nhiều session cùng đọc rồi ghi một dữ liệu, kết quả phụ thuộc vào thứ tự chạy tình cờ, và có thứ tự cho ra kết quả sai.
 
 </details>
 
 <details>
-<summary><b>Câu 3:</b> Hai khuôn mẫu race condition hay gặp nhất là gì?</summary>
+<summary><b>Câu 2:</b> Khe hở trong race condition nằm ở đâu?</summary>
 
-Đọc, sửa, ghi (read-modify-write), ví dụ trừ số dư. Và kiểm tra rồi làm (check-then-act), ví dụ còn hàng thì bán.
-
-</details>
-
-<details>
-<summary><b>Câu 4:</b> Race cần đủ ba điều kiện nào?</summary>
-
-Có dữ liệu dùng chung, có ít nhất một người ghi, và chạy cùng lúc mà không phối hợp. Bỏ được một điều kiện là hết race.
+Ở khoảng giữa lúc đọc dữ liệu và lúc ghi dựa trên dữ liệu đó. Trong khoảng này người khác có thể đã đổi dữ liệu.
 
 </details>
 
 <details>
-<summary><b>Câu 5:</b> Vùng nguy hiểm (critical section) là gì?</summary>
+<summary><b>Câu 3:</b> Đã bọc trong transaction, vì sao vẫn có thể bán lố?</summary>
 
-Đoạn code đụng tới dữ liệu dùng chung mà mỗi lúc chỉ được một người chạy, thường gồm cả phần kiểm tra lẫn phần ghi.
-
-</details>
-
-<details>
-<summary><b>Câu 6:</b> Vì sao race condition khó tìm?</summary>
-
-Nó chỉ xảy ra với vài thứ tự chạy xui xẻo, không báo lỗi, và chạy thử một mình thì luôn đúng.
-
-</details>
-
-### Một server
-
-<details>
-<summary><b>Câu 7:</b> <code>synchronized</code> giải quyết race bằng cách nào?</summary>
-
-Mỗi lúc chỉ một luồng giữ khóa được vào đoạn code đó, các luồng khác đứng chờ. Nhờ vậy không ai chen vào giữa lúc kiểm tra và lúc ghi.
+Transaction chỉ bảo đảm lưu hết hoặc bỏ hết. Câu `SELECT` thường không khóa gì, nên hai người vẫn cùng đọc thấy còn vé.
 
 </details>
 
 <details>
-<summary><b>Câu 8:</b> Chỉ đặt khóa quanh lệnh trừ kho, để <code>if (stock &gt; 0)</code> ở ngoài thì sao?</summary>
+<summary><b>Câu 4:</b> Kể năm kiểu race condition hay gặp.</summary>
 
-Vẫn bán lố. Hai luồng cùng qua được `if` rồi lần lượt vào trừ. Khóa phải trùm cả phần kiểm tra.
-
-</details>
-
-<details>
-<summary><b>Câu 9:</b> CAS (compare-and-set) hoạt động thế nào?</summary>
-
-Chỉ ghi giá trị mới nếu giá trị hiện tại vẫn đúng như lúc mình đọc. Không đúng thì báo thất bại, chương trình đọc lại và thử lại.
+Mất cập nhật, bán lố, tạo trùng, vượt giới hạn trên nhiều dòng, và đổi trạng thái đè nhau.
 
 </details>
 
 <details>
-<summary><b>Câu 10:</b> Vì sao <code>map.put(k, map.get(k) + 1)</code> trên <code>ConcurrentHashMap</code> vẫn sai?</summary>
+<summary><b>Câu 5:</b> Dấu hiệu nào trong code cho thấy có thể có race?</summary>
 
-`get` và `put` là hai thao tác, giữa chúng có khe hở. Hãy dùng `map.merge(k, 1, Integer::sum)`.
-
-</details>
-
-<details>
-<summary><b>Câu 11:</b> <code>volatile</code> có làm cho <code>count++</code> an toàn không?</summary>
-
-Không. Nó chỉ bảo đảm mọi luồng nhìn thấy giá trị mới nhất, không gộp ba bước đọc, cộng, ghi thành một.
-
-</details>
-
-### Nhiều server
-
-<details>
-<summary><b>Câu 12:</b> Vì sao thêm server thứ hai thì <code>synchronized</code> không còn đủ?</summary>
-
-Khóa nằm trong bộ nhớ của từng JVM. Mỗi server có khóa riêng, nên hai luồng ở hai server vẫn cùng vào được.
+Một câu `SELECT`, rồi một quyết định dựa trên kết quả đó, rồi một câu `UPDATE` hoặc `INSERT`.
 
 </details>
 
 <details>
-<summary><b>Câu 13:</b> Vì sao đặt <code>@Transactional</code> và <code>synchronized</code> trên cùng một phương thức lại nguy hiểm?</summary>
+<summary><b>Câu 6:</b> Vì sao không nên chỉ khóa trong code của ứng dụng?</summary>
 
-Spring `COMMIT` sau khi phương thức kết thúc, tức là sau khi khóa đã nhả. Luồng khác vào giữa hai thời điểm đó và đọc được dữ liệu cũ.
+Khóa đó nằm trong bộ nhớ của một chương trình. Chạy nhiều bản trên nhiều máy thì mỗi bản một khóa riêng, không chặn được nhau.
+
+</details>
+
+### UPDATE có điều kiện
+
+<details>
+<summary><b>Câu 7:</b> Viết câu lệnh trừ một vé mà không bán lố.</summary>
+
+`UPDATE ticket_types SET stock = stock - 1 WHERE id = 2 AND stock > 0`, rồi kiểm tra số dòng.
 
 </details>
 
 <details>
-<summary><b>Câu 14:</b> Cách gọn nhất để không bán lố khi có nhiều server?</summary>
+<summary><b>Câu 8:</b> Vì sao câu lệnh đó an toàn khi hai người cùng chạy?</summary>
 
-`UPDATE shoes SET stock = stock - 1 WHERE id = 1 AND stock > 0`, rồi đọc số dòng: 1 là mua được, 0 là hết hàng.
-
-</details>
-
-<details>
-<summary><b>Câu 15:</b> Vì sao phải đọc số dòng sau câu <code>UPDATE</code> có điều kiện?</summary>
-
-Không dòng nào khớp thì database không báo lỗi, chỉ trả về 0. Không đọc thì ứng dụng vẫn tạo đơn cho người không mua được.
+`UPDATE` khóa dòng nó sửa. Người sau phải chờ, rồi điều kiện `stock > 0` được kiểm tra lại trên số mới nhất.
 
 </details>
 
 <details>
-<summary><b>Câu 16:</b> Khi nào chọn <code>FOR UPDATE</code>, khi nào chọn optimistic lock?</summary>
+<summary><b>Câu 9:</b> Câu <code>UPDATE</code> trả về 0 rows nghĩa là gì, và phải làm gì?</summary>
 
-Hay tranh nhau thì `FOR UPDATE`, người sau chờ một lần là xong. Ít tranh nhau, hoặc đọc và ghi cách nhau lâu, thì optimistic lock.
-
-</details>
-
-<details>
-<summary><b>Câu 17:</b> Ràng buộc <code>UNIQUE</code> chống được loại race nào?</summary>
-
-Loại kiểm tra chưa có rồi mới tạo, ví dụ một khách mua hai lần. Hai lệnh `INSERT` cùng lúc thì chỉ một lệnh thành công.
-
-</details>
-
-### Khóa phân tán và hàng đợi
-
-<details>
-<summary><b>Câu 18:</b> Khóa phân tán là gì, khi nào cần?</summary>
-
-Là khóa nằm ở một nơi mọi server đều thấy, như Redis. Cần khi việc không gói gọn trong một database, ví dụ việc chạy theo giờ chỉ được một server làm.
+Không dòng nào khớp điều kiện, tức là hết vé hoặc có người nhanh hơn. Ứng dụng phải `ROLLBACK` và không tạo đơn.
 
 </details>
 
 <details>
-<summary><b>Câu 19:</b> Trong <code>SET lock mã NX PX 1000</code>, <code>NX</code> và <code>PX</code> để làm gì?</summary>
+<summary><b>Câu 10:</b> <code>SET stock = 99</code> và <code>SET stock = stock - 1</code> khác nhau thế nào khi có nhiều người?</summary>
 
-`NX` là chỉ đặt khi chưa có, để người sau không đè lên. `PX 1000` là tự hết hạn sau 1.000 ms, để server chết thì khóa không kẹt mãi.
-
-</details>
-
-<details>
-<summary><b>Câu 20:</b> Vì sao mỗi lần khóa phải có một mã riêng?</summary>
-
-Để lúc xóa biết khóa còn là của mình không. Khóa có thể đã hết hạn và người khác đang giữ, xóa bừa là mở cửa cho người thứ ba.
+Cách đầu ghi đè một số tính từ dữ liệu cũ nên làm mất cập nhật của người khác. Cách sau để database tính trên số mới nhất.
 
 </details>
 
 <details>
-<summary><b>Câu 21:</b> Vì sao việc so mã rồi xóa khóa phải viết bằng script Lua?</summary>
+<summary><b>Câu 11:</b> Làm sao để đơn đã trả tiền không bị chương trình dọn dẹp hủy mất?</summary>
 
-Vì `GET` rồi `DEL` là hai lệnh, giữa chúng khóa có thể đổi chủ. Redis chạy trọn cả script, không ai chen vào được.
-
-</details>
-
-<details>
-<summary><b>Câu 22:</b> Fencing token giải quyết chuyện gì?</summary>
-
-Chuyện người giữ khóa bị đứng hình, khóa hết hạn, rồi tỉnh lại và ghi đè. Mỗi lần khóa có một số tăng dần, nơi lưu dữ liệu từ chối số cũ.
+Ghi trạng thái cũ vào điều kiện: `UPDATE orders SET status = 'CANCELLED' WHERE id = 101 AND status = 'HELD'`.
 
 </details>
 
 <details>
-<summary><b>Câu 23:</b> Vì sao dùng hàng đợi thì không cần khóa?</summary>
+<summary><b>Câu 12:</b> <code>stock = stock - 1</code> mà không có <code>AND stock &gt; 0</code> còn lỗi gì?</summary>
 
-Việc được làm lần lượt bởi một người, nên không có hai người cùng đụng vào dữ liệu một lúc.
+Hết mất cập nhật nhưng vẫn bán lố, kho có thể xuống âm.
+
+</details>
+
+### FOR UPDATE
+
+<details>
+<summary><b>Câu 13:</b> <code>SELECT ... FOR UPDATE</code> làm gì?</summary>
+
+Đọc bản mới nhất và khóa các dòng đọc được. Người khác muốn sửa, hoặc cũng đọc bằng `FOR UPDATE`, phải chờ tới khi mình `COMMIT` hoặc `ROLLBACK`.
 
 </details>
 
 <details>
-<summary><b>Câu 24:</b> Muốn hàng đợi chạy nhanh hơn mà vẫn không race thì làm sao?</summary>
+<summary><b>Câu 14:</b> Vì sao <code>FOR UPDATE</code> phải nằm trong transaction?</summary>
 
-Chia nhiều làn theo khóa, ví dụ mã sản phẩm. Cùng khóa vào cùng làn và được xử lý lần lượt, khác khóa thì chạy song song.
-
-</details>
-
-### Cache, gửi lại và thiết kế
-
-<details>
-<summary><b>Câu 25:</b> Vì sao cache vẫn có thể giữ giá cũ dù đã xóa cache sau khi sửa database?</summary>
-
-Một người đọc đã lấy giá cũ từ database trước khi sửa, rồi chép vào cache sau khi cache bị xóa.
+Khi `autocommit` đang bật, câu lệnh đứng riêng là một transaction trọn vẹn, nên khóa được nhả ngay khi câu đó chạy xong.
 
 </details>
 
 <details>
-<summary><b>Câu 26:</b> Kể một cách giới hạn hậu quả khi cache bị lệch.</summary>
+<summary><b>Câu 15:</b> Trong cùng transaction, vì sao <code>SELECT</code> thường ra 1 mà <code>SELECT ... FOR UPDATE</code> ra 0?</summary>
 
-Luôn đặt hạn dùng (TTL) để tự lành, và đọc database khi ra quyết định về tiền hay tồn kho.
-
-</details>
-
-<details>
-<summary><b>Câu 27:</b> Idempotent nghĩa là gì, và làm thế nào?</summary>
-
-Làm nhiều lần vẫn cho kết quả như làm một lần. Gắn mã yêu cầu, lưu mã với ràng buộc `UNIQUE` trong cùng transaction, gặp lại mã thì trả kết quả cũ.
+Ở mức `REPEATABLE READ`, `SELECT` thường nhìn vào bản chụp lúc đọc lần đầu, còn `FOR UPDATE` đọc bản mới nhất đã commit.
 
 </details>
 
 <details>
-<summary><b>Câu 28:</b> Trong flash sale, cổng Redis làm hệ thống đúng hơn hay nhẹ hơn?</summary>
+<summary><b>Câu 16:</b> Mỗi khách tối đa 2 vé thì khóa dòng nào?</summary>
 
-Nhẹ hơn. Nó chặn phần lớn yêu cầu khi đã hết hàng. Việc bảo đảm đúng vẫn là của MySQL.
-
-</details>
-
-<details>
-<summary><b>Câu 29:</b> Server chết sau khi trừ chỗ ở Redis nhưng chưa ghi MySQL thì hậu quả là gì?</summary>
-
-Bán thiếu một đôi, không bán lố. Công việc đối soát định kỳ so hai bên rồi cộng trả lại.
+Khóa dòng của khách trong bảng `users` làm dòng đại diện, rồi mới đếm và thêm đơn. Hai đơn mới là hai dòng khác nhau nên không khóa trực tiếp được.
 
 </details>
 
 <details>
-<summary><b>Câu 30:</b> Viết một test để bắt race condition thế nào?</summary>
+<summary><b>Câu 17:</b> <code>NOWAIT</code> và <code>SKIP LOCKED</code> khác nhau thế nào?</summary>
 
-Cho nhiều luồng xuất phát cùng lúc bằng một điểm hẹn như `CountDownLatch`, lặp lại hàng nghìn vòng, rồi kiểm tra bất biến, ví dụ số bán cộng số còn bằng số ban đầu.
+Gặp dòng đang bị khóa, `NOWAIT` báo lỗi ngay, còn `SKIP LOCKED` bỏ qua dòng đó và lấy dòng khác.
+
+</details>
+
+<details>
+<summary><b>Câu 18:</b> Cho một ví dụ nên dùng <code>SKIP LOCKED</code>.</summary>
+
+Nhiều chương trình chia nhau gửi email, hoặc khách bấm chọn ghế bất kỳ: mỗi bên lấy dòng chưa ai giữ, không phải chờ.
+
+</details>
+
+### Version, ràng buộc và isolation
+
+<details>
+<summary><b>Câu 19:</b> Optimistic lock bằng cột <code>version</code> hoạt động thế nào?</summary>
+
+Lúc đọc thì nhớ `version`, lúc ghi thì thêm `AND version = số đã nhớ` và tăng `version`. Nhận 0 rows nghĩa là đã có người sửa trước.
+
+</details>
+
+<details>
+<summary><b>Câu 20:</b> Khi nào chọn <code>version</code> thay cho <code>FOR UPDATE</code>?</summary>
+
+Khi ít đụng nhau, hoặc đọc và ghi cách nhau lâu như mở form rồi mới bấm Lưu, vì không thể giữ khóa suốt thời gian đó.
+
+</details>
+
+<details>
+<summary><b>Câu 21:</b> Vì sao <code>version</code> chậm khi 1.000 người tranh một dòng?</summary>
+
+Gần như ai cũng thua ở mỗi lượt và phải đọc lại, làm lại từ đầu nhiều lần.
+
+</details>
+
+<details>
+<summary><b>Câu 22:</b> Vì sao nên dùng <code>UNIQUE</code> thay vì <code>SELECT</code> kiểm tra trước khi <code>INSERT</code>?</summary>
+
+Hai người cùng `SELECT` đều thấy chưa có. `UNIQUE` được kiểm tra ngay lúc ghi nên chỉ một người thành công, người kia nhận lỗi 1062.
+
+</details>
+
+<details>
+<summary><b>Câu 23:</b> <code>CHECK (stock &gt;= 0)</code> có đủ để chống bán lố không?</summary>
+
+Không. Nó bắt được khi số xuống âm, nhưng không bắt được khi code ghi thẳng `stock = 0`. Nên coi là lưới an toàn.
+
+</details>
+
+<details>
+<summary><b>Câu 24:</b> <code>SERIALIZABLE</code> chống race ra sao, và cái giá là gì?</summary>
+
+Mọi `SELECT` trong transaction đều khóa dữ liệu nó đọc. Đổi lại hay gặp deadlock, nên bắt buộc phải thử lại, và chậm hơn khi đông.
+
+</details>
+
+### Vận hành và thiết kế
+
+<details>
+<summary><b>Câu 25:</b> Deadlock là gì, giảm bằng cách nào?</summary>
+
+Hai transaction giữ khóa mà bên kia cần nên chờ nhau mãi. Khóa các dòng theo cùng một thứ tự, giữ transaction ngắn.
+
+</details>
+
+<details>
+<summary><b>Câu 26:</b> Gặp lỗi 1213 thì ứng dụng nên làm gì?</summary>
+
+Chạy lại toàn bộ transaction từ đầu, giới hạn vài lần. MySQL đã hoàn tác hết phần vừa làm.
+
+</details>
+
+<details>
+<summary><b>Câu 27:</b> Vì sao không gọi API thanh toán khi transaction đang mở?</summary>
+
+API có thể mất vài giây, trong lúc đó khóa vẫn bị giữ và mọi người khác phải chờ.
+
+</details>
+
+<details>
+<summary><b>Câu 28:</b> Trong thiết kế bán vé, vì sao trừ vé trước rồi mới thêm đơn?</summary>
+
+Phần lớn người bấm là người hết vé. Trừ vé trước thì họ dừng ngay khi nhận 0 rows, không phải thêm đơn rồi hủy.
+
+</details>
+
+<details>
+<summary><b>Câu 29:</b> Làm sao dựng lại race condition mà không cần viết chương trình?</summary>
+
+Mở hai session và chạy từng bước xen kẽ, hoặc dùng `mysqlslap` cho nhiều kết nối cùng gọi một stored procedure.
+
+</details>
+
+<details>
+<summary><b>Câu 30:</b> Đối soát là gì, giúp gì cho race condition?</summary>
+
+Là câu truy vấn định kỳ so vé còn lại cộng vé đã giao với số vé phát hành. Lệch là biết có lỗi để sửa sớm.
 
 </details>
 
 ---
 
-| [« Phần Database: ACID](../database/sql/09-acid.md) | [Về đầu trang](#bài-1-tranh-chấp-dữ-liệu-race-condition) |   |
+| [« Phần Database: ACID](../database/sql/09-acid.md) | [Về đầu trang](#bài-1-tranh-chấp-dữ-liệu-trong-database-race-condition) |   |
 | :--- | :---: | ---: |
