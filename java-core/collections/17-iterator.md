@@ -1873,5 +1873,5 @@ Tách việc duyệt ra khỏi việc lưu trữ, nên code bên ngoài duyệt 
 
 ---
 
-| [« Bài 16: Bảng tra cứu sắp xếp (TreeMap)](./16-tree-map.md) | [Về đầu trang](#bài-17-con-trỏ-duyệt-iterator) | [Về lộ trình Collections »](./01-overview.md#lộ-trình-17-bài-collections) |
+| [« Bài 16: Bảng tra cứu sắp xếp (TreeMap)](./16-tree-map.md) | [Về đầu trang](#bài-17-con-trỏ-duyệt-iterator) | [Phần Exceptions: Làm quen với ngoại lệ »](../exceptions/01-overview.md) |
 | :--- | :---: | ---: |

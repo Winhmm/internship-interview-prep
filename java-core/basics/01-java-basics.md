@@ -1393,7 +1393,7 @@ public class Main {
 still running
 ```
 
-`e` là vật chứa thông tin về lỗi, `e.getMessage()` cho biết nội dung. Chỉ bắt những lỗi bạn **biết cách xử lý**. Bắt hết mọi lỗi rồi im lặng bỏ qua thì chương trình sai mà không ai hay.
+`e` là vật chứa thông tin về lỗi, `e.getMessage()` cho biết nội dung. Chỉ bắt những lỗi bạn **biết cách xử lý**. Bắt hết mọi lỗi rồi im lặng bỏ qua thì chương trình sai mà không ai hay. Muốn học kỹ phần này, xem [loạt bài Exceptions](../exceptions/01-overview.md).
 
 ### 10.4. Tìm lỗi logic
 
