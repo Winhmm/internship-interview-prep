@@ -1,21 +1,27 @@
 # 1667. Fix Names in a Table
 
-> **Mức độ:** Easy · **Kiến thức:** `CONCAT`, `UPPER`, `LOWER`, `SUBSTRING` · [Đề gốc trên LeetCode](https://leetcode.com/problems/fix-names-in-a-table/)
+> **Mức độ:** Easy · **Kiến thức:** `SUBSTRING`, `UPPER`, `LOWER`, `CONCAT` · [Đề gốc trên LeetCode](https://leetcode.com/problems/fix-names-in-a-table/)
 
-## Đề bài
+## 1. Đề bài
 
-Bảng `Users` lưu người dùng. Tên chỉ gồm chữ cái, nhưng viết hoa viết thường lộn xộn:
+### Bối cảnh
+
+Người dùng tự gõ tên khi đăng ký, nên tên trong bảng `Users` viết hoa viết thường lộn xộn. Ta cần in lại cho đẹp.
+
+### Bảng dữ liệu
 
 | Cột | Kiểu dữ liệu | Ý nghĩa |
 | :--- | :--- | :--- |
-| `user_id` | `INT` | Mã người dùng, khóa chính |
-| `name` | `VARCHAR` | Tên người dùng |
+| `user_id` | `INT` (số nguyên) | Mã người dùng. Là **khóa chính**, không trùng nhau |
+| `name` | `VARCHAR` (chữ) | Tên, chỉ gồm chữ cái viết hoa và viết thường |
 
-**Yêu cầu:** sửa tên sao cho **chỉ chữ cái đầu viết hoa**, các chữ còn lại viết thường. Xếp theo `user_id`.
+### Yêu cầu
 
-**Ví dụ:**
+Sửa tên sao cho **chỉ chữ cái đầu tiên viết hoa**, các chữ còn lại viết thường. In mã người dùng và tên đã sửa (cột vẫn tên là `name`), xếp theo `user_id`.
 
-Bảng `Users`:
+### Ví dụ
+
+**Dữ liệu trong bảng `Users`:**
 
 | user_id | name |
 | ---: | :--- |
@@ -23,7 +29,7 @@ Bảng `Users`:
 | 2 | bOB |
 | 3 | CHI |
 
-Kết quả cần in ra:
+**Kết quả cần in ra:**
 
 | user_id | name |
 | ---: | :--- |
@@ -31,7 +37,47 @@ Kết quả cần in ra:
 | 2 | Bob |
 | 3 | Chi |
 
-## Đáp án
+<details>
+<summary><b>Script tạo bảng để chạy thử</b></summary>
+
+```sql
+CREATE DATABASE IF NOT EXISTS leetcode;
+USE leetcode;
+
+DROP TABLE IF EXISTS Users;
+CREATE TABLE Users (
+    user_id INT PRIMARY KEY,
+    name VARCHAR(30)
+);
+
+INSERT INTO Users (user_id, name) VALUES
+(1, 'aLice'),
+(2, 'bOB'),
+(3, 'CHI');
+```
+
+</details>
+
+## 2. Hiểu đề
+
+**Đọc một dòng trong bảng:** dòng đầu tiên nghĩa là "Người dùng số 1 đã gõ tên mình là `aLice`".
+
+**Làm bằng tay trước.** Lấy tên `aLice`:
+
+1. **Cắt** tên thành hai mảnh: chữ đầu `a`, và phần còn lại `Lice`.
+2. **Sửa** từng mảnh: `a` viết hoa thành `A`, `Lice` viết thường thành `lice`.
+3. **Dán** hai mảnh lại: `A` và `lice` thành `Alice`.
+
+SQL không có sẵn một hàm "viết hoa chữ đầu", nên ta ghép ba việc nhỏ này lại.
+
+| Việc | Hàm trong SQL |
+| :--- | :--- |
+| Cắt | `SUBSTRING` |
+| Viết hoa | `UPPER` |
+| Viết thường | `LOWER` |
+| Dán | `CONCAT` |
+
+## 3. Đáp án
 
 ```sql
 SELECT
@@ -44,26 +90,71 @@ FROM Users
 ORDER BY user_id;
 ```
 
-## Giải thích
+## 4. Giải thích đáp án
 
-Ý tưởng: **cắt** tên làm hai phần, sửa từng phần, rồi **nối** lại.
+### Từ mới trong câu lệnh
 
-1. `SUBSTRING(name, 1, 1)`: lấy 1 ký tự, bắt đầu từ vị trí 1. Trong SQL, vị trí đầu tiên là **1**, không phải 0 như Java.
-2. `SUBSTRING(name, 2)`: lấy từ vị trí 2 tới hết, vì không ghi độ dài.
-3. `UPPER(...)` đổi thành chữ hoa, `LOWER(...)` đổi thành chữ thường.
-4. `CONCAT(a, b)`: nối hai phần lại.
-5. `AS name`: đặt tên cột kết quả là `name` như đề yêu cầu.
+**Hàm** giống một cái máy: đưa vào một thứ, nhận lại một kết quả. Thứ đưa vào viết trong ngoặc tròn, nhiều thứ thì cách nhau bằng dấu phẩy.
 
-Áp vào ví dụ:
+| Hàm | Việc nó làm | Ví dụ | Kết quả |
+| :--- | :--- | :--- | :--- |
+| `SUBSTRING(chữ, bắt đầu, số ký tự)` | Cắt lấy một đoạn | `SUBSTRING('aLice', 1, 1)` | `a` |
+| `SUBSTRING(chữ, bắt đầu)` | Cắt từ đó **tới hết** | `SUBSTRING('aLice', 2)` | `Lice` |
+| `UPPER(chữ)` | Đổi thành viết hoa | `UPPER('a')` | `A` |
+| `LOWER(chữ)` | Đổi thành viết thường | `LOWER('Lice')` | `lice` |
+| `CONCAT(chữ 1, chữ 2)` | Dán lại với nhau | `CONCAT('A', 'lice')` | `Alice` |
 
-| Tên gốc | Chữ đầu, viết hoa | Phần còn lại, viết thường | Kết quả |
-| :--- | :---: | :--- | :--- |
-| `aLice` | `A` | `lice` | `Alice` |
-| `bOB` | `B` | `ob` | `Bob` |
-| `CHI` | `C` | `hi` | `Chi` |
+Trong SQL, ký tự đầu tiên ở vị trí **1**:
 
-**Lỗi hay gặp:**
+| a | L | i | c | e |
+| :---: | :---: | :---: | :---: | :---: |
+| 1 | 2 | 3 | 4 | 5 |
 
-- Viết `SUBSTRING(name, 0, 1)`: trả về chuỗi rỗng, tên bị mất chữ đầu.
-- Quên `LOWER`: `bOB` thành `BOB`.
-- Nối bằng dấu `+`: trong MySQL, `+` là phép cộng số, phải dùng `CONCAT`.
+Hai từ khác: `AS name` đặt tên cho cột kết quả, `ORDER BY user_id` xếp theo mã từ nhỏ tới lớn.
+
+### Đọc các hàm lồng nhau
+
+Khi hàm này nằm trong hàm kia, đọc **từ trong ra ngoài**. Với tên `aLice`:
+
+```text
+CONCAT( UPPER( SUBSTRING('aLice', 1, 1) ),  LOWER( SUBSTRING('aLice', 2) ) )
+CONCAT( UPPER( 'a'                      ),  LOWER( 'Lice'                ) )
+CONCAT( 'A'                              ,  'lice'                         )
+'Alice'
+```
+
+### Câu lệnh chạy từng bước
+
+**Bước 1. `FROM Users`:** mở bảng, có 3 dòng.
+
+**Bước 2. `SELECT`:** tính tên mới cho từng dòng:
+
+| Tên gốc | Chữ đầu | Viết hoa | Phần còn lại | Viết thường | Dán lại |
+| :--- | :---: | :---: | :--- | :--- | :--- |
+| `aLice` | `a` | `A` | `Lice` | `lice` | `Alice` |
+| `bOB` | `b` | `B` | `OB` | `ob` | `Bob` |
+| `CHI` | `C` | `C` | `HI` | `hi` | `Chi` |
+
+**Bước 3. `ORDER BY user_id`:** xếp theo mã người dùng.
+
+Câu này chỉ **in ra** tên đẹp, dữ liệu trong bảng vẫn như cũ.
+
+### Lỗi hay gặp
+
+**1. Quên `LOWER`.** Chữ đầu đã đúng nhưng phần sau vẫn lộn xộn:
+
+| user_id | name |
+| ---: | :--- |
+| 1 | ALice |
+| 2 | BOB |
+| 3 | CHI |
+
+**2. Bắt đầu từ vị trí 0**, viết `SUBSTRING(name, 0, 1)`. Nhiều ngôn ngữ lập trình đếm từ 0, nhưng SQL đếm từ 1. MySQL trả về chuỗi rỗng, tên mất chữ đầu:
+
+| user_id | name |
+| ---: | :--- |
+| 1 | lice |
+| 2 | ob |
+| 3 | hi |
+
+**3. Thiếu dấu ngoặc.** Bài này có nhiều ngoặc lồng nhau. Đếm lại: có bao nhiêu dấu `(` thì phải có bấy nhiêu dấu `)`.
