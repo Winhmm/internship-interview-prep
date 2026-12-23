@@ -48,7 +48,7 @@ mindmap
 >
 > **Cách thử code:** trong project `demo`, tạo package `com.example.lab` (**ngoài** package `com.example.demo`, để không lẫn với ứng dụng web), chép các class vào rồi chạy hàm `main` của class `Lab`.
 >
-> **Về kết quả trong bài:** mọi kết quả ở mục 1 đến 9 đều chạy thật, bằng Spring Framework 4.3. Spring Boot 4 dùng Spring Framework 7, các nhãn và cách viết trong bài **giống hệt nhau** ở hai bản, chỉ câu chữ của thông báo lỗi có thể khác đôi chút. Ở mục 8, máy soạn bài chạy `AppConfig` với nhãn `@Component` thay cho `@Configuration`, vì bản Spring cũ này lỗi với `@Configuration`; khi viết thật bạn cứ dùng `@Configuration`. Riêng mục 10 viết theo tài liệu, chưa chạy lại.
+> **Về kết quả trong bài:** mọi kết quả ở mục 1 đến 9 đều chạy thật, bằng Spring Framework 4.3. Spring Boot 4 dùng Spring Framework 7, các nhãn và cách viết trong bài **giống hệt nhau** ở hai bản, chỉ câu chữ của thông báo lỗi có thể khác đôi chút. Riêng mục 10 viết theo tài liệu, chưa chạy lại.
 
 ---
 
@@ -1267,5 +1267,5 @@ Chạy một đoạn code ngay sau khi ứng dụng khởi động xong.
 
 ---
 
-| [« Bài 2: HTTP, REST và JSON](./02-http-and-json.md) | [Về đầu trang](#bài-3-để-spring-lắp-ráp-giúp-bạn-ioc-di-and-beans) |   |
+| [« Bài 2: HTTP, REST và JSON](./02-http-and-json.md) | [Về đầu trang](#bài-3-để-spring-lắp-ráp-giúp-bạn-ioc-di-and-beans) | [Bài 4: Viết REST API đầu tiên »](./04-rest-controller.md) |
 | :--- | :---: | ---: |
