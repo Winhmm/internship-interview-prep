@@ -1316,7 +1316,7 @@ $ curl -s -G localhost:8080/api/books/search --data-urlencode "keyword=đất" -
 $ curl -s -G localhost:8080/api/books/search --data-urlencode "keyword=đất" -d page=1 -d size=2
 {"items":[{"id":4,"title":"Hòn đất","price":50000,"inStock":true}],"page":1,"totalPages":2,"totalItems":3}
 $ curl -s "localhost:8080/api/books/search?size=1000000"
-{"timestamp":"2026-12-23T16:49:32.791Z","status":400,"error":"Bad Request","message":"page must be >= 0 and size between 1 and 50","path":"/api/books/search"}
+{"timestamp":"2026-12-23T17:40:21.864Z","status":400,"error":"Bad Request","message":"page must be >= 0 and size between 1 and 50","path":"/api/books/search"}
 ```
 
 Sắp thêm theo `id` để hai cuốn trùng tên luôn giữ thứ tự cố định giữa các trang.
@@ -1465,9 +1465,9 @@ $ curl -s -X POST "localhost:8080/api/books/1/reviews?stars=5"
 $ curl -s -X POST "localhost:8080/api/books/1/reviews?stars=4"
 {"average":4.5,"count":2}
 $ curl -s -X POST "localhost:8080/api/books/1/reviews?stars=9"
-{"timestamp":"2026-12-23T16:49:37.473Z","status":400,"error":"Bad Request","message":"stars must be between 1 and 5","path":"/api/books/1/reviews"}
+{"timestamp":"2026-12-23T17:40:26.934Z","status":400,"error":"Bad Request","message":"stars must be between 1 and 5","path":"/api/books/1/reviews"}
 $ curl -s localhost:8080/api/books/99/rating
-{"timestamp":"2026-12-23T16:49:37.502Z","status":404,"error":"Not Found","message":"book 99 not found","path":"/api/books/99/rating"}
+{"timestamp":"2026-12-23T17:40:26.960Z","status":404,"error":"Not Found","message":"book 99 not found","path":"/api/books/99/rating"}
 ```
 
 Trong `add`, gọi `rating(...)` là gọi nội bộ, nên nhãn `readOnly` của nó không có tác dụng. Ở đây không sao, vì `add` đã mở transaction rồi, và chạy chung với nó đúng là điều ta muốn. `@ResponseStatus` đặt trên phương thức là cách ngắn để trả 201 khi không cần header `Location`.
@@ -1700,5 +1700,5 @@ Quản lý thay đổi cấu trúc bảng bằng các file SQL đánh số, ch�
 
 ---
 
-| [« Bài 5: Chia ba lớp](./05-layered-architecture.md) | [Về đầu trang](#bài-6-cất-dữ-liệu-vào-mysql-spring-data-jpa) |   |
+| [« Bài 5: Chia ba lớp](./05-layered-architecture.md) | [Về đầu trang](#bài-6-cất-dữ-liệu-vào-mysql-spring-data-jpa) | [Bài 7: Kiểm tra dữ liệu và xử lý lỗi »](./07-validation-and-error-handling.md) |
 | :--- | :---: | ---: |
