@@ -579,7 +579,7 @@ text
 nho mua sua
 ```
 
-Container là cái mới, dữ liệu là cái cũ. **Chạy database bằng Docker thì luôn dùng `-v`.** Volume còn nhiều chuyện hay, sẽ có một bài riêng.
+Container là cái mới, dữ liệu là cái cũ. **Chạy database bằng Docker thì luôn dùng `-v`.** Volume còn nhiều chuyện hay, xem tiếp ở [bài 4](./04-volumes.md).
 
 > [!CAUTION]
 > Mật khẩu cũng nằm trong volume. Đã có dữ liệu cũ thì đổi `MYSQL_ROOT_PASSWORD` ở lệnh `docker run` **không có tác dụng**, vì MySQL chỉ đọc biến này ở lần khởi tạo đầu tiên.
@@ -643,7 +643,7 @@ OOMKilled=true ExitCode=137
 | `--restart on-failure:3` | Chỉ khởi động lại khi có lỗi, tối đa 3 lần |
 | `--restart unless-stopped` | Luôn khởi động lại, trừ khi chính bạn đã `docker stop` |
 
-Trên máy chủ, `unless-stopped` là lựa chọn hay dùng. Nhưng đừng dùng nó để che lỗi: container cứ vài giây lại khởi động một lần thì phải xem log.
+Trên máy chủ, `unless-stopped` là lựa chọn hay dùng (chi tiết ở [bài 8](./08-production-and-troubleshooting.md#1-tự-sống-lại)). Nhưng đừng dùng nó để che lỗi: container cứ vài giây lại khởi động một lần thì phải xem log.
 
 ---
 

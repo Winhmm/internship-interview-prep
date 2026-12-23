@@ -685,7 +685,7 @@ spring.datasource.url=${DB_URL:jdbc:mysql://localhost:3306/shop}
 spring.datasource.password=${DB_PASSWORD}
 ```
 
-Cách để container ứng dụng nói chuyện với container MySQL là nội dung về mạng và Docker Compose, sẽ học sau.
+Cách để container ứng dụng nói chuyện với container MySQL có ở [bài 5](./05-networks.md) và [bài 6](./06-docker-compose.md).
 
 ---
 
@@ -894,7 +894,7 @@ Phở chay: 35000
 
 Đây là ý tưởng quan trọng: **một image dùng cho mọi nơi, khác nhau ở cấu hình đưa vào lúc chạy**. Máy bạn, máy chạy thử, máy chủ thật đều dùng chung một image đã được kiểm tra.
 
-`docker cp` thì vẫn mất khi xóa container. Cách bền hơn là gắn file từ máy bạn vào container bằng `-v`, sẽ học ở bài về dữ liệu.
+`docker cp` thì vẫn mất khi xóa container. Cách bền hơn là gắn file từ máy bạn vào container bằng `-v`, xem ở [bài 4](./04-volumes.md#3-bind-mount-sửa-trên-máy-container-thấy-ngay).
 
 </details>
 
@@ -1124,5 +1124,5 @@ Ai có image cũng đọc được bằng `docker history` hoặc `docker inspec
 
 ---
 
-| [« Bài 2: Làm việc với container](./02-containers.md) | [Về đầu trang](#bài-3-image-và-dockerfile-images-and-dockerfile) |   |
+| [« Bài 2: Làm việc với container](./02-containers.md) | [Về đầu trang](#bài-3-image-và-dockerfile-images-and-dockerfile) | [Bài 4: Lưu giữ dữ liệu »](./04-volumes.md) |
 | :--- | :---: | ---: |
