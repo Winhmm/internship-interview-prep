@@ -888,6 +888,9 @@ CHI
 DUNG
 ```
 
+> [!NOTE]
+> Đây mới là phần làm quen. Muốn học kỹ lambda, method reference và Stream, xem [loạt bài Lambda và Stream](../lambda-and-streams/01-lambda-expressions.md).
+
 ---
 
 ## 8. Comparable và Comparator

@@ -1439,5 +1439,5 @@ Khối `static` của lớp đó đã hỏng ở lần nạp đầu. Tìm `Excep
 
 ---
 
-| [« Bài 5: try-with-resources](./05-try-with-resources.md) | [Về đầu trang](#bài-6-quy-tắc-thực-tế-best-practices) | [Về lộ trình Exceptions »](./01-overview.md#9-lộ-trình-6-bài-exceptions) |
+| [« Bài 5: try-with-resources](./05-try-with-resources.md) | [Về đầu trang](#bài-6-quy-tắc-thực-tế-best-practices) | [Phần Lambda và Stream: Hàm không tên »](../lambda-and-streams/01-lambda-expressions.md) |
 | :--- | :---: | ---: |

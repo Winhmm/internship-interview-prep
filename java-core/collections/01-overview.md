@@ -133,7 +133,7 @@ Các bài Collections dùng một số cú pháp mà người mới có thể ch
 | `a > b ? x : y` | Nếu `a > b` thì lấy `x`, không thì lấy `y` | [Nhập môn Java](../basics/01-java-basics.md#54-toán-tử-ba-ngôi) |
 | `try { ... } catch (E e) { ... }` | Làm thử, nếu gặp lỗi `E` thì làm phần trong `catch` thay vì sập | [Nhập môn Java](../basics/01-java-basics.md#103-try-và-catch) |
 | `record Task(String name, int days) { }` | Lớp chỉ để chứa dữ liệu, Java viết sẵn constructor, `name()`, `days()`, `equals`, `toString` | [Đóng gói](../oop/02-encapsulation.md) |
-| `x -> x * 2` | **Lambda**: một hàm nhỏ không tên, nhận `x`, trả về `x * 2` | [Interface, mục 7](../oop/08-interface.md#7-functional-interface-và-lambda) |
+| `x -> x * 2` | **Lambda**: một hàm nhỏ không tên, nhận `x`, trả về `x * 2` | [Loạt bài Lambda và Stream](../lambda-and-streams/01-lambda-expressions.md) |
 | `(a, b) -> a + b` | Lambda nhận hai tham số | Như trên |
 | `Task::name` | Viết gọn của `t -> t.name()` | Như trên |
 | `Integer::sum` | Viết gọn của `(a, b) -> a + b` | Như trên |
