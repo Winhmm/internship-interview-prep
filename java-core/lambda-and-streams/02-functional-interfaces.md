@@ -47,7 +47,7 @@ mindmap
 > 3. Thấy kiểu lạ như `ToIntBiFunction`, đừng tra. Tách tên ra mà đọc: To-Int (ra `int`), Bi (hai tham số), Function (biến đổi).
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [Bài 1: Lambda](./01-lambda-expressions.md) và [Generics](../collections/01-overview.md#4-generics-dấu--nghĩa-là-gì).
+> **Kiến thức cần có trước:** [Bài 1: Lambda](./01-lambda-expressions.md) và [Generics](../generics/01-generic-classes.md).
 >
 > **Cách chạy thử code:** mỗi ví dụ lưu thành một file `Main.java` riêng. Mọi ví dụ đã được biên dịch và chạy thật bằng JDK 21.
 

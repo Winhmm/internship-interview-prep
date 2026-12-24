@@ -488,6 +488,8 @@ Mẹo nhớ: có chữ **s** ở cuối là **hộp dụng cụ**.
 
 ## 4. Generics: dấu <> nghĩa là gì?
 
+Mục này chỉ giới thiệu vừa đủ để dùng collection. Muốn học trọn vẹn, xem [phần Generics](../generics/01-generic-classes.md) gồm 6 bài.
+
 ### 4.1. Khi không ghi kiểu
 
 Trong `List<String>`, phần `<String>` nói rằng danh sách này **chỉ chứa chuỗi**. Trước Java 5 chưa có cách viết này, và chuyện sau hay xảy ra:

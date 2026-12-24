@@ -915,6 +915,8 @@ Vậy `switch` trên lớp `sealed` cũng an toàn, có phải lúc nào cũng n
 
 ## 8. Đa hình với mảng và generics
 
+Mục này là phần tóm tắt. Bài đầy đủ, có hình và bài tập, là [Wildcard](../generics/04-wildcards.md) trong phần Generics.
+
 ### 8.1. List\<Dog\> không phải là List\<Animal\>
 
 `Dog` là `Animal`, nên nhiều người nghĩ `List<Dog>` cũng là `List<Animal>`. **Không phải**:

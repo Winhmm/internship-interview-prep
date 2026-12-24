@@ -1066,7 +1066,7 @@ Bình bị bỏ mất chỉ vì bằng điểm An. Cách sửa: thêm `.thenComp
 
 *Phần nâng cao, lần đầu học có thể bỏ qua.*
 
-Interface nhận tham số kiểu, để một hợp đồng dùng được cho nhiều loại dữ liệu. `Comparable<T>` chính là một ví dụ. Bạn tự viết cũng dễ:
+Interface nhận tham số kiểu, để một hợp đồng dùng được cho nhiều loại dữ liệu. `Comparable<T>` chính là một ví dụ (học kỹ ở [phần Generics](../generics/01-generic-classes.md)). Bạn tự viết cũng dễ:
 
 ```java
 interface Converter<S, T> {
