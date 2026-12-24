@@ -1080,7 +1080,7 @@ true
 ```
 
 > [!IMPORTANT]
-> So sánh chữ thì **luôn dùng `equals`**. `==` với chuỗi hỏi "có phải **cùng một vật** không?", còn `equals` mới hỏi "**nội dung** có giống nhau không?". Hai tờ giấy cùng ghi chữ "yes" vẫn là hai tờ giấy. Lý do sâu hơn nằm ở [bài Lớp và đối tượng](../oop/01-class-and-object.md#9-tostring-và-equals).
+> So sánh chữ thì **luôn dùng `equals`**. `==` với chuỗi hỏi "có phải **cùng một vật** không?", còn `equals` mới hỏi "**nội dung** có giống nhau không?". Hai tờ giấy cùng ghi chữ "yes" vẫn là hai tờ giấy. Lý do sâu hơn nằm ở [bài Lớp và đối tượng](../oop/01-class-and-object.md#9-tostring-và-equals). Muốn học kỹ về chuỗi thì có hẳn [phần String](../strings/01-string-basics.md) gồm 7 bài.
 
 ### 8.3. Chuỗi không bao giờ thay đổi
 

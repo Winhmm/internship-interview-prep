@@ -875,6 +875,7 @@ true
 - `intern()` trả về bản chuỗi trong Pool có cùng nội dung, nên `s1 == s3.intern()` là `true`.
 - So sánh nội dung chuỗi luôn dùng `equals()`, không dùng `==`.
 - `String` là lớp **bất biến** (immutable), nhờ vậy nhiều biến dùng chung một đối tượng trong Pool mà không sợ bị ai sửa mất (xem bài [Encapsulation](./02-encapsulation.md), mục lớp bất biến).
+- Đọc kỹ hơn ở [bài So sánh chuỗi và String Pool](../strings/02-string-comparison-and-pool.md).
 
 ### 4.9. Gán tham chiếu không tạo bản sao
 
