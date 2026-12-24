@@ -1088,7 +1088,7 @@ Viết một lớp dùng cho nhiều kiểu mà trình biên dịch vẫn kiểm
 <details>
 <summary><b>Câu 2:</b> Trước khi có generics, người ta làm lớp "đựng gì cũng được" bằng cách nào?</summary>
 
-Dùng kiểu `Object`, rồi ép kiểu khi lấy ra.
+Dùng kiểu `Object`, rồi ép kiểu khi lấy ra. Ví dụ `Object o = box.get(); String s = (String) o;`. Trình biên dịch tin lời bạn, nên ép nhầm thì tới lúc chạy mới nổ.
 
 </details>
 
@@ -1102,21 +1102,21 @@ Phải ép kiểu mỗi lần lấy, và bỏ nhầm kiểu thì tới lúc ch�
 <details>
 <summary><b>Câu 4:</b> Bỏ nhầm kiểu vào <code>Box&lt;String&gt;</code> thì lỗi xuất hiện lúc nào?</summary>
 
-Lúc biên dịch.
+Lúc biên dịch. Ví dụ `Box<String> b = new Box<>(42);` bị báo ngay `incompatible types`, chưa chạy dòng nào.
 
 </details>
 
 <details>
 <summary><b>Câu 5:</b> Vì sao lỗi lúc biên dịch tốt hơn lỗi lúc chạy?</summary>
 
-Phát hiện ngay tại dòng sai, trước khi tới tay người dùng.
+Phát hiện ngay tại dòng sai, trước khi tới tay người dùng. Lỗi lúc chạy có thể nằm im nhiều tháng rồi mới nổ trên máy của khách, và nổ ở một dòng khác xa chỗ sai.
 
 </details>
 
 <details>
 <summary><b>Câu 6:</b> Generics có từ Java mấy?</summary>
 
-Java 5.
+Java 5. Cùng đợt với autoboxing, `enum`, varargs và vòng `for` kiểu `for (String s : list)`.
 
 </details>
 
@@ -1125,42 +1125,42 @@ Java 5.
 <details>
 <summary><b>Câu 7:</b> Trong <code>class Box&lt;T&gt;</code>, <code>T</code> gọi là gì?</summary>
 
-Tham số kiểu (type parameter).
+Tham số kiểu (type parameter). Nó là một chỗ trống, giống ô "tên người nhận" in sẵn trên phiếu gửi hàng, chưa ghi gì vào.
 
 </details>
 
 <details>
 <summary><b>Câu 8:</b> Trong <code>Box&lt;String&gt;</code>, <code>String</code> gọi là gì?</summary>
 
-Đối số kiểu (type argument), kiểu thật được điền vào.
+Đối số kiểu (type argument), kiểu thật được điền vào. Hai từ này giống cặp "tham số" và "đối số" của phương thức: cái khai báo và cái truyền vào.
 
 </details>
 
 <details>
 <summary><b>Câu 9:</b> <code>E</code>, <code>K</code>, <code>V</code>, <code>R</code> thường là viết tắt của gì?</summary>
 
-Element, Key, Value, Result.
+Element, Key, Value, Result. Vì vậy đọc `Map<K, V>` là hiểu ngay khóa và giá trị, đọc `List<E>` là danh sách các phần tử.
 
 </details>
 
 <details>
 <summary><b>Câu 10:</b> Có bắt buộc phải đặt tên tham số kiểu là một chữ hoa không?</summary>
 
-Không, nhưng đó là quy ước giúp phân biệt với lớp thật.
+Không, nhưng đó là quy ước giúp phân biệt với lớp thật. Một vài thư viện dùng tên dài như `TItem`. Đặt tên trùng lớp thật, ví dụ `class Box<String>`, thì hợp lệ nhưng cực kỳ dễ nhầm.
 
 </details>
 
 <details>
 <summary><b>Câu 11:</b> Viết lớp có hai tham số kiểu thế nào?</summary>
 
-`class Pair<A, B>`, dùng là `Pair<String, Integer>`.
+`class Pair<A, B>`, dùng là `Pair<String, Integer>`. Hai chỗ trống độc lập với nhau, điền cùng một kiểu cũng được: `Pair<String, String>`.
 
 </details>
 
 <details>
 <summary><b>Câu 12:</b> Record và interface có generic được không?</summary>
 
-Có, ví dụ `record Page<T>(...)`, `interface Formatter<T>`.
+Có, ví dụ `record Page<T>(...)`, `interface Formatter<T>`. Riêng `enum` thì không thể generic, và lớp kế thừa `Throwable` cũng không.
 
 </details>
 
@@ -1183,35 +1183,35 @@ Cặp `<>` rỗng ở bên phải, Java tự suy ra kiểu từ bên trái. Có 
 <details>
 <summary><b>Câu 15:</b> <code>var list = new ArrayList&lt;&gt;();</code> ra kiểu gì?</summary>
 
-`ArrayList<Object>`.
+`ArrayList<Object>`. Bên trái không ghi gì, bên phải `<>` để trống, nên Java không có manh mối nào và lấy `Object`. Dùng `var` thì phải ghi kiểu ở bên phải: `new ArrayList<String>()`.
 
 </details>
 
 <details>
 <summary><b>Câu 16:</b> Vì sao không viết được <code>List&lt;int&gt;</code>?</summary>
 
-Generics chỉ nhận kiểu tham chiếu. Dùng `List<Integer>`.
+Generics chỉ nhận kiểu tham chiếu. Dùng `List<Integer>`. Lý do sâu hơn: lúc chạy `T` trở thành `Object`, mà `int` không phải là đối tượng.
 
 </details>
 
 <details>
 <summary><b>Câu 17:</b> Autoboxing là gì?</summary>
 
-Java tự gói `int` thành `Integer` và ngược lại.
+Java tự gói `int` thành `Integer` và ngược lại. Nhờ vậy viết được `list.add(5)` và `int x = list.get(0)`. Tiện, nhưng mỗi lần gói có thể tạo một đối tượng, nên vòng lặp hàng chục triệu lần thì nên dùng `int[]`.
 
 </details>
 
 <details>
 <summary><b>Câu 18:</b> Lấy <code>null</code> từ <code>List&lt;Integer&gt;</code> gán vào <code>int</code> thì sao?</summary>
 
-Ném `NullPointerException`.
+Ném `NullPointerException`. Java âm thầm gọi `intValue()` trên `null`. Hay gặp nhất với `int n = map.get(key)` khi khóa không tồn tại.
 
 </details>
 
 <details>
 <summary><b>Câu 19:</b> <code>Box&lt;Box&lt;String&gt;&gt;</code> có hợp lệ không?</summary>
 
-Có. Đối số kiểu có thể là một kiểu generic khác.
+Có. Đối số kiểu có thể là một kiểu generic khác. Đọc từ ngoài vào: hộp chứa một cái hộp chứa chuỗi. Trong thực tế hay gặp `Map<String, List<Order>>`.
 
 </details>
 
@@ -1227,21 +1227,21 @@ Phần tử ở vị trí số 1. Muốn xóa giá trị 1 thì `remove(Integer.
 <details>
 <summary><b>Câu 21:</b> Raw type là gì?</summary>
 
-Dùng lớp generic mà không ghi `<>`, như `List`.
+Dùng lớp generic mà không ghi `<>`, như `List`. Java hiểu là "danh sách không rõ kiểu", tắt hết kiểm tra và lấy phần tử ra luôn là `Object`.
 
 </details>
 
 <details>
 <summary><b>Câu 22:</b> Vì sao Java vẫn cho phép raw type?</summary>
 
-Để tương thích với code viết trước Java 5.
+Để tương thích với code viết trước Java 5. Hàng triệu dòng code cũ viết `List` trần vẫn phải chạy được trên Java mới. Code mới thì không có lý do gì để viết như vậy.
 
 </details>
 
 <details>
 <summary><b>Câu 23:</b> Raw type nguy hiểm ở đâu?</summary>
 
-Bỏ được sai kiểu vào, và lỗi nổ ở chỗ khác lúc chạy.
+Bỏ được sai kiểu vào, và lỗi nổ ở chỗ khác lúc chạy. Dòng `list.add(42)` chạy êm, tới dòng `String s = names.get(0)` ở một file khác mới ném `ClassCastException`.
 
 </details>
 
@@ -1262,7 +1262,7 @@ Trình biên dịch không còn bảo đảm được an toàn kiểu ở chỗ 
 <details>
 <summary><b>Câu 26:</b> Quên <code>&lt;&gt;</code> trong <code>new Box("x")</code> thì sao?</summary>
 
-Đó là raw type, có cảnh báo và mất bảo vệ.
+Đó là raw type, có cảnh báo và mất bảo vệ. Thêm hai ký tự `<>` là đủ: `new Box<>("x")`.
 
 </details>
 
@@ -1278,14 +1278,14 @@ Trình biên dịch không còn bảo đảm được an toàn kiểu ở chỗ 
 <details>
 <summary><b>Câu 28:</b> <code>new Box&lt;String&gt;().getClass() == new Box&lt;Integer&gt;().getClass()</code> ra gì?</summary>
 
-`true`, vì lúc chạy chỉ có một lớp `Box`.
+`true`, vì lúc chạy chỉ có một lớp `Box`. Thông tin `String` hay `Integer` chỉ có lúc biên dịch, sau đó bị xóa đi. [Bài 5](./05-type-erasure.md) nói kỹ chuyện này.
 
 </details>
 
 <details>
 <summary><b>Câu 29:</b> Trong lớp <code>Box&lt;T&gt;</code>, gọi được những phương thức nào trên biến kiểu <code>T</code>?</summary>
 
-Chỉ phương thức của `Object`, trừ khi có giới hạn cho `T`.
+Chỉ phương thức của `Object`, trừ khi có giới hạn cho `T`. Tức là `equals`, `hashCode`, `toString`, vì kiểu nào cũng có. Muốn gọi thêm thì giới hạn `T`, xem [bài 3](./03-bounded-types.md).
 
 </details>
 

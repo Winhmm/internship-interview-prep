@@ -256,6 +256,15 @@ $ docker inspect -f "{{.Config.Image}}" web
 nginx
 ```
 
+Phần trong `{{ }}` là đường đi tới một mục của hồ sơ, đọc như gọi thuộc tính trong Java: vào `State` rồi lấy `Status`. Không nhớ tên mục thì cứ gõ `docker inspect web` rồi kéo lên xem. Vài mục hay cần nhất:
+
+| Muốn biết | Lệnh |
+| :--- | :--- |
+| Mã thoát của lần chạy cuối | `docker inspect -f "{{.State.ExitCode}}" web` |
+| Có bị tắt vì hết RAM không | `docker inspect -f "{{.State.OOMKilled}}" web` |
+| Các biến môi trường đã truyền vào | `docker inspect -f "{{.Config.Env}}" web` |
+| Các volume và thư mục đang gắn | `docker inspect -f "{{json .Mounts}}" web` |
+
 ---
 
 ## 4. Vào bên trong container
@@ -1028,7 +1037,7 @@ Không. Chỉ `bash` kết thúc, tiến trình chính của container vẫn ch�
 <details>
 <summary><b>Câu 12:</b> Chép file <code>a.txt</code> từ máy vào <code>/tmp</code> của container <code>web</code> bằng lệnh nào?</summary>
 
-`docker cp a.txt web:/tmp/`.
+`docker cp a.txt web:/tmp/`. Đổi chỗ hai vế thì chép ngược ra ngoài: `docker cp web:/tmp/a.txt .`. Container đang dừng cũng chép được.
 
 </details>
 
@@ -1072,14 +1081,14 @@ Cách đầu chỉ cho chính máy bạn truy cập. Cách sau mở cho mọi m�
 <details>
 <summary><b>Câu 18:</b> Làm sao biết một image nhận những biến môi trường nào?</summary>
 
-Đọc trang giới thiệu của image đó trên Docker Hub.
+Đọc trang giới thiệu của image đó trên Docker Hub. Ví dụ trang của `mysql` liệt kê `MYSQL_ROOT_PASSWORD`, `MYSQL_DATABASE`. Đặt một biến mà image không hiểu thì không có lỗi gì, chỉ là không có tác dụng.
 
 </details>
 
 <details>
 <summary><b>Câu 19:</b> Vì sao không nên coi biến môi trường là nơi giấu mật khẩu an toàn?</summary>
 
-Ai chạy được `docker inspect` đều đọc được các biến đó.
+Ai chạy được `docker inspect` đều đọc được các biến đó. Thử gõ `docker inspect db` rồi tìm mục `Env` là thấy ngay. Với máy ở nhà thì chấp nhận được, trên máy chủ thật thì xem phần secrets ở [bài 8](./08-production-and-troubleshooting.md).
 
 </details>
 
@@ -1088,7 +1097,7 @@ Ai chạy được `docker inspect` đều đọc được các biến đó.
 <details>
 <summary><b>Câu 20:</b> Container sống tới khi nào?</summary>
 
-Tới khi tiến trình chính của nó kết thúc.
+Tới khi tiến trình chính của nó kết thúc. Các tiến trình phụ mở bằng `docker exec` không tính. Vì vậy muốn container sống lâu thì tiến trình chính phải chạy mãi, như một máy chủ web.
 
 </details>
 
@@ -1102,7 +1111,7 @@ Tiến trình chính là `bash`, không có ai gõ phím nên nó hết việc v
 <details>
 <summary><b>Câu 22:</b> Kể ba bước tìm nguyên nhân khi container vừa chạy đã tắt.</summary>
 
-Xem `docker ps -a`, đọc mã thoát, rồi đọc `docker logs`.
+Xem `docker ps -a`, đọc mã thoát, rồi đọc `docker logs`. Mã 0 là chạy xong việc, mã 1 là lỗi của chương trình, 137 là bị ép tắt, 127 là không tìm thấy lệnh. Dòng cuối của log thường nói ra nguyên nhân.
 
 </details>
 
@@ -1146,7 +1155,7 @@ Là chỗ chứa dữ liệu do Docker quản lý, nằm ngoài container, nên 
 <details>
 <summary><b>Câu 28:</b> Viết tùy chọn để MySQL cất dữ liệu trong volume <code>db-data</code>.</summary>
 
-`-v db-data:/var/lib/mysql`.
+`-v db-data:/var/lib/mysql`. Phần sau dấu `:` phải đúng là thư mục MySQL cất dữ liệu. Gõ sai thì không có lỗi gì, chỉ là xóa container vẫn mất dữ liệu.
 
 </details>
 
@@ -1160,7 +1169,7 @@ MySQL chỉ đọc biến này ở lần khởi tạo đầu tiên. Volume cũ �
 <details>
 <summary><b>Câu 30:</b> Lệnh nào xem Docker đang chiếm bao nhiêu ổ đĩa?</summary>
 
-`docker system df`.
+`docker system df`. Nó chia ra image, container, volume, cache build, và cho biết dọn được bao nhiêu. Dọn bằng `docker system prune`, đọc kỹ câu hỏi trước khi gõ `y`.
 
 </details>
 

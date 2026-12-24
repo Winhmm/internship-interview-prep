@@ -1522,7 +1522,7 @@ Không ném `NullPointerException` khi `a` là `null`. Cả hai cùng `null` th�
 <details>
 <summary><b>Câu 8:</b> So hai thuộc tính <code>double</code> trong <code>equals</code> nên viết thế nào?</summary>
 
-`Double.compare(a, b) == 0`, để xử lý đúng `NaN`.
+`Double.compare(a, b) == 0`, để xử lý đúng `NaN`. Dùng `==` thì `NaN == NaN` ra `false`, nên một đối tượng có thể không bằng chính nó, trái với quy tắc của `equals`.
 
 </details>
 
@@ -1559,7 +1559,7 @@ Hai đối tượng `equals` nhau phải có cùng `hashCode`. Chiều ngược 
 <details>
 <summary><b>Câu 13:</b> Hai đối tượng cùng <code>hashCode</code> thì có chắc bằng nhau không?</summary>
 
-Không. Đó có thể là va chạm, ví dụ `"Aa"` và `"BB"`.
+Không. Đó có thể là va chạm, ví dụ `"Aa"` và `"BB"`. Chiều ngược lại thì chắc: đã bằng nhau theo `equals` thì phải cùng `hashCode`.
 
 </details>
 
@@ -1594,7 +1594,7 @@ Hai bước: dùng `hashCode` để chọn ngăn, rồi dùng `equals` so với 
 <details>
 <summary><b>Câu 18:</b> Va chạm băm có làm <code>HashSet</code> cho kết quả sai không?</summary>
 
-Không, chỉ làm chậm đi, vì phải gọi `equals` nhiều hơn.
+Không, chỉ làm chậm đi, vì phải gọi `equals` nhiều hơn. Kết quả chỉ sai khi `equals` và `hashCode` không khớp nhau, không phải vì va chạm.
 
 </details>
 
@@ -1603,7 +1603,7 @@ Không, chỉ làm chậm đi, vì phải gọi `equals` nhiều hơn.
 <details>
 <summary><b>Câu 19:</b> Viết <code>hashCode</code> cho lớp so theo <code>street</code> và <code>number</code>.</summary>
 
-`return Objects.hash(street, number);`
+`return Objects.hash(street, number);` Phải dùng đúng những thuộc tính đã so trong `equals`, không hơn không kém. IntelliJ sinh được cả cặp, còn `record` thì có sẵn.
 
 </details>
 

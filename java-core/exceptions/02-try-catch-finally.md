@@ -1291,7 +1291,7 @@ public class Main {
 <details>
 <summary><b>Câu 1:</b> Có lỗi ở dòng thứ hai của <code>try</code> thì dòng thứ ba có chạy không?</summary>
 
-Không. Chương trình nhảy ngay vào `catch` phù hợp.
+Không. Chương trình nhảy ngay vào `catch` phù hợp. Dòng thứ nhất đã chạy rồi thì không được hoàn lại. Ví dụ đã trừ tiền ở dòng một mà dòng hai lỗi thì tiền vẫn bị trừ.
 
 </details>
 
@@ -1305,14 +1305,14 @@ Chạy `finally` nếu có, rồi đi tiếp dòng sau toàn bộ khối. Không
 <details>
 <summary><b>Câu 3:</b> Không có lỗi thì <code>catch</code> có chạy không?</summary>
 
-Không, nó bị bỏ qua hoàn toàn.
+Không, nó bị bỏ qua hoàn toàn. Chương trình chạy hết `try`, qua `finally` nếu có, rồi đi tiếp.
 
 </details>
 
 <details>
 <summary><b>Câu 4:</b> Biến khai báo trong <code>try</code> có dùng được trong <code>catch</code> không?</summary>
 
-Không. Muốn dùng ở cả hai thì khai báo trước `try`.
+Không. Muốn dùng ở cả hai thì khai báo trước `try`. Mỗi cặp `{ }` là một phạm vi riêng. Lý do: nếu lỗi xảy ra trước dòng khai báo thì biến đó còn chưa tồn tại.
 
 </details>
 
@@ -1356,7 +1356,7 @@ Một `catch` nhận nhiều loại, viết `catch (A | B e)`, dùng khi cách x
 <details>
 <summary><b>Câu 10:</b> Vì sao không viết được <code>catch (NumberFormatException | IllegalArgumentException e)</code>?</summary>
 
-Vì hai lớp là cha con. Viết mỗi lớp cha là đủ.
+Vì hai lớp là cha con. Viết mỗi lớp cha là đủ. Lỗi báo là `Alternatives in a multi-catch statement cannot be related by subclassing`. Multi-catch dành cho các loại không có quan hệ họ hàng.
 
 </details>
 
@@ -1379,14 +1379,14 @@ Dọn dẹp, trả lại những gì đã mượn: đóng file, trả kết nố
 <details>
 <summary><b>Câu 13:</b> <code>finally</code> có chạy khi <code>try</code> đã <code>return</code> không?</summary>
 
-Có. Nó chạy trước khi hàm thật sự kết thúc.
+Có. Nó chạy trước khi hàm thật sự kết thúc. Nhờ vậy đặt `lock.unlock()` hay `connection.close()` ở đây là yên tâm, dù hàm thoát ở dòng nào.
 
 </details>
 
 <details>
 <summary><b>Câu 14:</b> Có được viết <code>try</code> với <code>finally</code> mà không có <code>catch</code> không?</summary>
 
-Có. Exception vẫn đi lên, sau khi `finally` chạy xong.
+Có. Exception vẫn đi lên, sau khi `finally` chạy xong. Nghĩa là "tôi không xử lý lỗi này, nhưng phải dọn dẹp trước khi để nó đi". Chỉ có `try` trơ trọi thì không biên dịch được.
 
 </details>
 
@@ -1400,7 +1400,7 @@ Khi gọi `System.exit`, khi máy ảo bị tắt đột ngột, hoặc khi `try
 <details>
 <summary><b>Câu 16:</b> Exception không được bắt thì <code>finally</code> chạy trước hay sau khi nó đi lên hàm gọi?</summary>
 
-Trước. Exception ghé `finally` rồi mới đi lên.
+Trước. Exception ghé `finally` rồi mới đi lên. Vì vậy trên màn hình, dòng in trong `finally` hiện ra trước stack trace.
 
 </details>
 
@@ -1416,7 +1416,7 @@ Nó thay thế kết quả đang chuẩn bị trả về, và làm biến mất 
 <details>
 <summary><b>Câu 18:</b> <code>try { return x; } finally { x = 99; }</code> với <code>x</code> là <code>int</code> bằng 1 thì trả về mấy?</summary>
 
-Trả về 1. Giá trị đã được chép ra trước khi `finally` chạy.
+Trả về 1. Giá trị đã được chép ra trước khi `finally` chạy. Muốn thấy khác biệt thì trả về một đối tượng, xem câu tiếp theo.
 
 </details>
 
@@ -1437,7 +1437,7 @@ Lỗi B. Lỗi A bị mất. Nên dùng `try-with-resources` để giữ cả ha
 <details>
 <summary><b>Câu 21:</b> <code>break</code> và <code>continue</code> trong <code>try</code> có bỏ qua <code>finally</code> không?</summary>
 
-Không, `finally` vẫn chạy.
+Không, `finally` vẫn chạy. Mỗi vòng lặp chạy `finally` một lần, kể cả vòng bị `continue` bỏ dở.
 
 </details>
 

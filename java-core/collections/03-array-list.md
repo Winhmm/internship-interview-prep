@@ -1526,7 +1526,7 @@ Xóa phần tử ở vị trí 1, tức là số 5, còn lại 1, 3. Muốn xóa
 <details>
 <summary><b>Câu 6:</b> <code>indexOf</code> trả về gì khi không tìm thấy?</summary>
 
-Trả về `-1`.
+Trả về `-1`. Nó so bằng `equals` và trả về vị trí **đầu tiên**. Muốn vị trí cuối cùng thì dùng `lastIndexOf`.
 
 </details>
 
@@ -1542,7 +1542,7 @@ Size là số phần tử đang có. Capacity là số ô của mảng bên tron
 <details>
 <summary><b>Câu 8:</b> <code>new ArrayList&lt;&gt;(50)</code> có <code>size()</code> bằng bao nhiêu?</summary>
 
-Bằng 0. Số 50 chỉ là sức chứa ban đầu.
+Bằng 0. Số 50 chỉ là sức chứa ban đầu. Vì vậy `get(0)` ngay sau đó ném `IndexOutOfBoundsException`, và `set(0, x)` cũng vậy. Phải `add` thì mới có phần tử.
 
 </details>
 

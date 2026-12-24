@@ -945,14 +945,14 @@ Nối được các bước tiếp theo, gộp nhiều việc và xử lý lỗi
 <details>
 <summary><b>Câu 2:</b> <code>supplyAsync</code> và <code>runAsync</code> khác nhau thế nào?</summary>
 
-`supplyAsync` có kết quả, `runAsync` thì không.
+`supplyAsync` có kết quả, `runAsync` thì không. Cái đầu nhận `Supplier<T>` và trả về `CompletableFuture<T>`. Cái sau nhận `Runnable` và trả về `CompletableFuture<Void>`.
 
 </details>
 
 <details>
 <summary><b>Câu 3:</b> Bất đồng bộ nghĩa là gì?</summary>
 
-Giao việc rồi làm tiếp việc khác, không đứng chờ kết quả.
+Giao việc rồi làm tiếp việc khác, không đứng chờ kết quả. Giống gọi món rồi về bàn ngồi nói chuyện, món xong thì có người mang ra, thay vì đứng nhìn đầu bếp nấu.
 
 </details>
 
@@ -996,14 +996,14 @@ Biến đổi kết quả bằng một hàm và trả về `CompletableFuture` m
 <details>
 <summary><b>Câu 9:</b> <code>thenCompose</code> giống phương thức nào của Stream?</summary>
 
-`flatMap`.
+`flatMap`. `thenApply` thì giống `map`. Nhớ cặp này là khỏi nhầm.
 
 </details>
 
 <details>
 <summary><b>Câu 10:</b> Gọi <code>f.thenApply(...)</code> mà bỏ kết quả thì <code>f</code> có đổi không?</summary>
 
-Không. `thenApply` trả về đối tượng mới.
+Không. `thenApply` trả về đối tượng mới. Vì vậy phải nối tiếp trên kết quả, hoặc gán lại vào một biến.
 
 </details>
 
@@ -1040,7 +1040,7 @@ Việc sau cần kết quả việc trước thì `thenCompose`. Hai việc khô
 <details>
 <summary><b>Câu 15:</b> <code>join()</code> bên trong <code>thenApply</code> của <code>allOf</code> có phải chờ không?</summary>
 
-Không, vì khi đó mọi việc đã xong.
+Không, vì khi đó mọi việc đã xong. `allOf` chỉ hoàn thành khi mọi future đã hoàn thành, nên `join()` lúc này chỉ là mở hộp lấy kết quả.
 
 </details>
 
@@ -1063,35 +1063,35 @@ Stream xử lý xong từng phần tử rồi mới tới phần tử sau, nên 
 <details>
 <summary><b>Câu 18:</b> <code>exceptionally</code> làm gì?</summary>
 
-Khi các bước trước có lỗi thì cung cấp giá trị thay thế.
+Khi các bước trước có lỗi thì cung cấp giá trị thay thế. Ví dụ `.exceptionally(e -> List.of())` để phần gợi ý bị hỏng thì hiện danh sách trống, trang vẫn mở được.
 
 </details>
 
 <details>
 <summary><b>Câu 19:</b> <code>handle</code> khác <code>exceptionally</code> thế nào?</summary>
 
-`handle` luôn chạy, nhận cả kết quả lẫn lỗi.
+`handle` luôn chạy, nhận cả kết quả lẫn lỗi. Trong hàm `(result, error)`, một trong hai là `null`. Kiểm tra `error != null` để biết đang ở trường hợp nào.
 
 </details>
 
 <details>
 <summary><b>Câu 20:</b> <code>whenComplete</code> có đổi được kết quả không?</summary>
 
-Không. Nó chỉ quan sát, thường để ghi log.
+Không. Nó chỉ quan sát, thường để ghi log. Lỗi cũng đi xuyên qua nó tới bước sau. Muốn đổi thì dùng `handle`.
 
 </details>
 
 <details>
 <summary><b>Câu 21:</b> Bước giữa bị lỗi thì các <code>thenApply</code> phía sau ra sao?</summary>
 
-Bị bỏ qua cho tới `exceptionally` hoặc `handle` đầu tiên.
+Bị bỏ qua cho tới `exceptionally` hoặc `handle` đầu tiên. Giống một exception bay qua các hàm cho tới khi gặp `catch`.
 
 </details>
 
 <details>
 <summary><b>Câu 22:</b> Lỗi thật nằm ở đâu?</summary>
 
-Trong `getCause()` của `CompletionException`.
+Trong `getCause()` của `CompletionException`. Lớp bọc này xuất hiện khi lỗi đi qua một bước nối tiếp, nên in thẳng `e` ra thì thấy tên lớp bọc trước, lỗi thật nằm phía sau.
 
 </details>
 
@@ -1107,7 +1107,7 @@ Hết giờ, `orTimeout` coi là lỗi `TimeoutException`. `completeOnTimeout` d
 <details>
 <summary><b>Câu 24:</b> Hết giờ thì việc đang chạy có dừng không?</summary>
 
-Không, nó vẫn chạy tới hết và vẫn chiếm luồng.
+Không, nó vẫn chạy tới hết và vẫn chiếm luồng. Đặt thêm thời hạn ở chính lời gọi bên trong, ví dụ thời gian chờ của HTTP client, thì luồng mới thật sự được trả lại.
 
 </details>
 
@@ -1116,7 +1116,7 @@ Không, nó vẫn chạy tới hết và vẫn chiếm luồng.
 <details>
 <summary><b>Câu 25:</b> <code>supplyAsync</code> không truyền đội luồng thì chạy ở đâu?</summary>
 
-Trên common pool của `ForkJoinPool`.
+Trên common pool của `ForkJoinPool`. Máy chỉ có một hoặc hai lõi thì ở Java 21 mỗi việc được cấp một luồng mới. Truyền đội luồng của mình vào tham số thứ hai thì luôn biết chắc nó chạy ở đâu.
 
 </details>
 
@@ -1144,7 +1144,7 @@ Tạo `new CompletableFuture<>()` và gọi `complete(...)` trong callback.
 <details>
 <summary><b>Câu 29:</b> Gọi <code>complete</code> hai lần thì sao?</summary>
 
-Chỉ lần đầu có tác dụng, lần sau trả về `false`.
+Chỉ lần đầu có tác dụng, lần sau trả về `false`. Vì vậy đua giữa kết quả thật và giá trị hết giờ là an toàn: ai tới trước thì thắng.
 
 </details>
 

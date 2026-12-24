@@ -1023,7 +1023,7 @@ Thử `everything.pipeTo(orders)`: không biên dịch được, vì không ph�
 <details>
 <summary><b>Câu 1:</b> <code>List&lt;Dog&gt;</code> có phải là <code>List&lt;Animal&gt;</code> không?</summary>
 
-Không, dù `Dog` là con của `Animal`.
+Không, dù `Dog` là con của `Animal`. Một thùng "chỉ đựng chó" không phải là thùng "đựng mọi con vật", vì thùng thứ hai còn cho bỏ mèo vào.
 
 </details>
 
@@ -1044,7 +1044,7 @@ Có, vì phần trong `<>` giống nhau và `ArrayList` cài đặt `List`.
 <details>
 <summary><b>Câu 4:</b> Tính chất này của generics gọi là gì?</summary>
 
-Bất biến (invariant).
+Bất biến (invariant). Đối lập với nó là hiệp biến (covariant) như mảng: `Dog[]` được coi là một `Animal[]`.
 
 </details>
 
@@ -1058,7 +1058,7 @@ Bất biến (invariant).
 <details>
 <summary><b>Câu 6:</b> Vì sao generics phải chặn từ lúc biên dịch?</summary>
 
-Vì lúc chạy danh sách không còn nhớ nó chứa kiểu gì.
+Vì lúc chạy danh sách không còn nhớ nó chứa kiểu gì. Mảng thì nhớ, nên nó tự kiểm tra lúc ghi và ném `ArrayStoreException`. Danh sách không nhớ nên phải chặn sớm hơn.
 
 </details>
 
@@ -1074,28 +1074,28 @@ Danh sách của một kiểu nào đó là `Number` hoặc con của `Number`.
 <details>
 <summary><b>Câu 8:</b> Lấy phần tử ra từ <code>List&lt;? extends Number&gt;</code> thì được kiểu gì?</summary>
 
-`Number`.
+`Number`. Dù danh sách thật là `List<Integer>` hay `List<Double>`, phần tử nào cũng chắc chắn là một `Number`.
 
 </details>
 
 <details>
 <summary><b>Câu 9:</b> Vì sao không <code>add(5)</code> vào <code>List&lt;? extends Number&gt;</code> được?</summary>
 
-Vì danh sách thật có thể là `List<Double>`.
+Vì danh sách thật có thể là `List<Double>`. Trình biên dịch chỉ biết "một kiểu con nào đó của `Number`", không biết là kiểu nào, nên từ chối mọi thứ.
 
 </details>
 
 <details>
 <summary><b>Câu 10:</b> Bỏ được thứ gì vào <code>List&lt;? extends T&gt;</code>?</summary>
 
-Chỉ `null`.
+Chỉ `null`. Vì `null` gán được cho mọi kiểu tham chiếu. Trên thực tế, cứ coi danh sách này là để đọc.
 
 </details>
 
 <details>
 <summary><b>Câu 11:</b> <code>? extends</code> có làm danh sách thành không sửa được không?</summary>
 
-Không. Vẫn xóa và sắp xếp được.
+Không. Vẫn xóa và sắp xếp được. `list.clear()`, `list.remove(0)`, `Collections.reverse(list)` đều chạy được, vì chúng không đưa phần tử lạ nào vào. Muốn cấm sửa thật thì dùng `List.copyOf`.
 
 </details>
 
@@ -1104,21 +1104,21 @@ Không. Vẫn xóa và sắp xếp được.
 <details>
 <summary><b>Câu 12:</b> <code>List&lt;? super Integer&gt;</code> nhận được những danh sách nào?</summary>
 
-`List<Integer>`, `List<Number>`, `List<Object>`.
+`List<Integer>`, `List<Number>`, `List<Object>`. Tức là `Integer` và mọi kiểu cha của nó, kể cả các interface như `List<Comparable<Integer>>`. `List<Double>` thì không.
 
 </details>
 
 <details>
 <summary><b>Câu 13:</b> Bỏ <code>Integer</code> vào <code>List&lt;? super Integer&gt;</code> có an toàn không?</summary>
 
-Có, danh sách nào trong số đó cũng chứa được `Integer`.
+Có, danh sách nào trong số đó cũng chứa được `Integer`. Thùng "đựng số nguyên", thùng "đựng số", thùng "đựng gì cũng được" đều nhận được số 5.
 
 </details>
 
 <details>
 <summary><b>Câu 14:</b> Lấy ra từ <code>List&lt;? super Integer&gt;</code> thì được kiểu gì?</summary>
 
-`Object`.
+`Object`. Danh sách thật có thể là `List<Object>` và đang chứa một chuỗi, nên Java chỉ dám hứa điều chắc chắn nhất.
 
 </details>
 
@@ -1127,28 +1127,28 @@ Có, danh sách nào trong số đó cũng chứa được `Integer`.
 <details>
 <summary><b>Câu 15:</b> PECS viết tắt của gì?</summary>
 
-Producer Extends, Consumer Super.
+Producer Extends, Consumer Super. Nơi **cho ra** dữ liệu thì `extends`, nơi **nhận vào** dữ liệu thì `super`. Nhìn từ phía cái danh sách, không nhìn từ phía phương thức của bạn.
 
 </details>
 
 <details>
 <summary><b>Câu 16:</b> Tham số mà ta chỉ đọc từ đó thì viết thế nào?</summary>
 
-`? extends T`.
+`? extends T`. Danh sách đó là bên cho ra (producer). Ví dụ `double sum(List<? extends Number> list)`.
 
 </details>
 
 <details>
 <summary><b>Câu 17:</b> Tham số mà ta chỉ ghi vào đó thì viết thế nào?</summary>
 
-`? super T`.
+`? super T`. Danh sách đó là bên nhận vào (consumer). Ví dụ `void fill(List<? super Integer> list)`.
 
 </details>
 
 <details>
 <summary><b>Câu 18:</b> Vừa đọc vừa ghi thì sao?</summary>
 
-Dùng `T`, không dùng dấu hỏi.
+Dùng `T`, không dùng dấu hỏi. Vừa đọc vừa ghi thì cần biết chính xác một kiểu, ví dụ `<T> void swap(List<T> list, int i, int j)`.
 
 </details>
 
@@ -1169,7 +1169,7 @@ Trọng tài nhận `T` vào để so, và trọng tài viết cho lớp cha cũ
 <details>
 <summary><b>Câu 21:</b> <code>Function</code> theo PECS viết thế nào?</summary>
 
-`Function<? super T, ? extends R>`.
+`Function<? super T, ? extends R>`. Hàm **nhận** `T` nên `super`, và **cho ra** `R` nên `extends`. Đây đúng là chữ ký tham số của `Stream.map`.
 
 </details>
 
@@ -1208,7 +1208,7 @@ Kiểu cần nhắc lại ở nhiều chỗ thì dùng `T`. Chỉ xuất hiện 
 <details>
 <summary><b>Câu 26:</b> Có nên trả về <code>List&lt;? extends Animal&gt;</code> không?</summary>
 
-Không nên. Trả về `List<Animal>` hoặc `List<T>`.
+Không nên. Trả về `List<Animal>` hoặc `List<T>`. Người gọi nhận về một danh sách không bỏ thêm gì vào được, và phải viết dấu `?` lan khắp code của họ.
 
 </details>
 
@@ -1222,21 +1222,21 @@ Java gán một tên tạm cho dấu `?`, thường nhờ chuyển qua một ph�
 <details>
 <summary><b>Câu 28:</b> <code>List&lt;List&lt;String&gt;&gt;</code> có truyền vào <code>List&lt;List&lt;?&gt;&gt;</code> được không?</summary>
 
-Không. Phải là `List<? extends List<?>>`.
+Không. Phải là `List<? extends List<?>>`. Tính bất biến áp dụng ở mọi tầng: `List<String>` và `List<?>` là hai kiểu khác nhau, nên danh sách của chúng cũng khác nhau.
 
 </details>
 
 <details>
 <summary><b>Câu 29:</b> <code>List&lt;? extends Animal&gt;</code> có phải là cha của <code>List&lt;Dog&gt;</code> không?</summary>
 
-Có.
+Có. Nhờ vậy một phương thức nhận `List<? extends Animal>` dùng được với `List<Dog>`, `List<Cat>` lẫn `List<Animal>`.
 
 </details>
 
 <details>
 <summary><b>Câu 30:</b> Ép kiểu <code>(List&lt;Animal&gt;) (List&lt;?&gt;) dogs</code> có an toàn không?</summary>
 
-Không. Nó chỉ bịt miệng trình biên dịch.
+Không. Nó chỉ bịt miệng trình biên dịch. Bỏ một con mèo vào qua biến mới thì danh sách `dogs` bị bẩn, và lỗi nổ ở chỗ lấy con chó ra. Nếu chỉ cần đọc thì đổi tham số thành `List<? extends Animal>`.
 
 </details>
 

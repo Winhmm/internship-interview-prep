@@ -1221,7 +1221,7 @@ Hàm hiện tại không bắt thì bị cắt ngang, exception chuyển lên h�
 <details>
 <summary><b>Câu 9:</b> Các dòng nằm sau chỗ ném trong khối <code>try</code> có chạy không?</summary>
 
-Không. Chương trình nhảy thẳng tới `catch` phù hợp.
+Không. Chương trình nhảy thẳng tới `catch` phù hợp. Vì vậy đừng đặt việc bắt buộc phải làm, như đóng file, ở cuối khối `try`. Chỗ của nó là `finally`.
 
 </details>
 
@@ -1251,21 +1251,21 @@ Không. Spring đã bắt ở ngoài cùng, yêu cầu đó nhận mã 500, các
 <details>
 <summary><b>Câu 13:</b> Dòng đầu tiên của stack trace cho biết gì?</summary>
 
-Luồng, tên lớp exception và lời nhắn.
+Luồng, tên lớp exception và lời nhắn. Ví dụ `Exception in thread "main" java.lang.ArithmeticException: / by zero`. Đọc dòng này trước, thường đã đoán được một nửa.
 
 </details>
 
 <details>
 <summary><b>Câu 14:</b> Trong các dòng <code>at</code>, dòng nào là nơi xảy ra lỗi?</summary>
 
-Dòng trên cùng. Các dòng dưới là những hàm đã gọi nó.
+Dòng trên cùng. Các dòng dưới là những hàm đã gọi nó. Mỗi dòng có tên file và số dòng, ví dụ `Main.java:12`. Trong IntelliJ bấm vào là nhảy tới đúng chỗ.
 
 </details>
 
 <details>
 <summary><b>Câu 15:</b> Mấy dòng đầu là <code>java.base/...</code> thì phải làm gì?</summary>
 
-Lướt qua, tìm dòng đầu tiên có tên file của mình.
+Lướt qua, tìm dòng đầu tiên có tên file của mình. Thư viện của Java hiếm khi sai. Thường là code của bạn đã đưa cho nó một giá trị không hợp lệ.
 
 </details>
 
@@ -1279,7 +1279,7 @@ Exception phía trên được gây ra bởi exception này. Có nhiều `Caused
 <details>
 <summary><b>Câu 17:</b> <code>... 5 more</code> nghĩa là gì?</summary>
 
-Còn 5 dòng nữa trùng với phần đã in ở trên, được lược bớt.
+Còn 5 dòng nữa trùng với phần đã in ở trên, được lược bớt. Muốn xem đủ thì tìm lên phần in phía trên, các dòng đó nằm ở cuối.
 
 </details>
 

@@ -1356,7 +1356,7 @@ Ghi trạng thái cũ vào điều kiện: `UPDATE orders SET status = 'CANCELLE
 <details>
 <summary><b>Câu 12:</b> <code>stock = stock - 1</code> mà không có <code>AND stock &gt; 0</code> còn lỗi gì?</summary>
 
-Hết mất cập nhật nhưng vẫn bán lố, kho có thể xuống âm.
+Hết mất cập nhật nhưng vẫn bán lố, kho có thể xuống âm. Thêm điều kiện đó rồi thì nhìn số dòng bị ảnh hưởng: 1 là mua được, 0 là đã hết hàng.
 
 </details>
 

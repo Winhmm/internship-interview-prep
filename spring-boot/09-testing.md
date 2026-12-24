@@ -1078,7 +1078,7 @@ Unit test kiểm tra một class tách biệt. Integration test kiểm tra nhi�
 <details>
 <summary><b>Câu 3:</b> Kim tự tháp kiểm thử khuyên điều gì?</summary>
 
-Nhiều unit test nhanh ở đáy, ít test cả ứng dụng ở đỉnh.
+Nhiều unit test nhanh ở đáy, ít test cả ứng dụng ở đỉnh. Làm ngược lại thì mỗi lần chạy mất nhiều phút, và khi đỏ thì khó biết hỏng ở đâu.
 
 </details>
 
@@ -1099,7 +1099,7 @@ JUnit chạy test, AssertJ viết câu khẳng định, Mockito tạo đối tư
 <details>
 <summary><b>Câu 6:</b> Given, when, then là gì?</summary>
 
-Ba phần của một test: chuẩn bị, thực hiện, kiểm tra.
+Ba phần của một test: chuẩn bị, thực hiện, kiểm tra. Chừa một dòng trống giữa ba phần là đủ dễ đọc. Còn gọi là arrange, act, assert.
 
 </details>
 
@@ -1108,21 +1108,21 @@ Ba phần của một test: chuẩn bị, thực hiện, kiểm tra.
 <details>
 <summary><b>Câu 7:</b> Mock là gì?</summary>
 
-Đối tượng giả, trả lời theo những gì ta dặn trước.
+Đối tượng giả, trả lời theo những gì ta dặn trước. Ví dụ mock của `BookRepository` trả về đúng một cuốn sách mà không cần database nào.
 
 </details>
 
 <details>
 <summary><b>Câu 8:</b> <code>when(x.f()).thenReturn(y)</code> nghĩa là gì?</summary>
 
-Khi gọi `x.f()` thì mock trả về `y`.
+Khi gọi `x.f()` thì mock trả về `y`. Chưa dặn gì thì mock trả về giá trị rỗng: `null`, 0, `false`, danh sách rỗng, `Optional` rỗng.
 
 </details>
 
 <details>
 <summary><b>Câu 9:</b> <code>verify(notifier).send(...)</code> kiểm tra điều gì?</summary>
 
-Phương thức `send` đã được gọi với đúng tham số đó.
+Phương thức `send` đã được gọi với đúng tham số đó. Không được gọi, hoặc gọi hai lần, thì test đều đỏ. Muốn cho phép nhiều lần thì thêm `times(2)`.
 
 </details>
 
@@ -1136,7 +1136,7 @@ Phương thức `send` đã được gọi với đúng tham số đó.
 <details>
 <summary><b>Câu 11:</b> Nên giả những thứ nào?</summary>
 
-Những thứ chậm hoặc ở bên ngoài: database, email, API khác.
+Những thứ chậm hoặc ở bên ngoài: database, email, API khác. Còn những class tính toán của chính mình thì dùng bản thật.
 
 </details>
 
@@ -1150,7 +1150,7 @@ Dùng bản thật vừa dễ vừa kiểm tra được nhiều hơn, giả đi 
 <details>
 <summary><b>Câu 13:</b> <code>@InjectMocks</code> làm gì?</summary>
 
-Tạo đối tượng thật cần kiểm thử và đưa các mock vào.
+Tạo đối tượng thật cần kiểm thử và đưa các mock vào. Nó gọi constructor của class với các `@Mock` đang có. Viết tay `new OrderService(repo, notifier)` cũng tốt và rõ ràng hơn.
 
 </details>
 
@@ -1180,7 +1180,7 @@ Gửi yêu cầu HTTP giả vào controller mà không cần bật server.
 <details>
 <summary><b>Câu 17:</b> <code>@DataJpaTest</code> dùng để làm gì?</summary>
 
-Kiểm thử repository, chỉ bật phần JPA và database.
+Kiểm thử repository, chỉ bật phần JPA và database. Hợp để kiểm tra các câu `@Query` tự viết và tên phương thức dài. Những phương thức có sẵn như `save` thì không cần thử.
 
 </details>
 
@@ -1201,14 +1201,14 @@ Cho vài kịch bản quan trọng cần kiểm tra mọi phần nối với nha
 <details>
 <summary><b>Câu 20:</b> <code>jsonPath("$[0].title")</code> trỏ tới đâu?</summary>
 
-Trường `title` của phần tử đầu tiên trong mảng JSON.
+Trường `title` của phần tử đầu tiên trong mảng JSON. Dấu `$` là gốc của JSON. `$.length()` cho biết mảng có bao nhiêu phần tử.
 
 </details>
 
 <details>
 <summary><b>Câu 21:</b> Testcontainers giải quyết việc gì?</summary>
 
-Bật database thật bằng Docker cho test, giống hệt máy chủ.
+Bật database thật bằng Docker cho test, giống hệt máy chủ. Test chạy xong thì container tự bị xóa. Đổi lại, máy chạy test phải có Docker.
 
 </details>
 
@@ -1224,28 +1224,28 @@ Không giống hệt MySQL, có thể xanh trên H2 mà lỗi trên MySQL.
 <details>
 <summary><b>Câu 23:</b> Vì sao phải thử ở ranh giới?</summary>
 
-Lỗi hay nằm ở đó, ví dụ nhầm `>` với `>=`.
+Lỗi hay nằm ở đó, ví dụ nhầm `>` với `>=`. Luật "mua từ 5 cuốn được giảm giá" thì hãy thử với 4, 5 và 6.
 
 </details>
 
 <details>
 <summary><b>Câu 24:</b> Test không có câu khẳng định nào thì có ích không?</summary>
 
-Gần như không, nó chỉ chứng minh code không ném lỗi.
+Gần như không, nó chỉ chứng minh code không ném lỗi. Nó luôn xanh dù kết quả sai, nên còn nguy hiểm hơn là không có test vì tạo cảm giác yên tâm.
 
 </details>
 
 <details>
 <summary><b>Câu 25:</b> Tên test nên đặt thế nào?</summary>
 
-Mô tả hành vi mong đợi, như `cannotSellMoreThanStock`.
+Mô tả hành vi mong đợi, như `cannotSellMoreThanStock`. Đọc danh sách tên test phải hiểu được class làm những gì, mà không cần mở code.
 
 </details>
 
 <details>
 <summary><b>Câu 26:</b> <code>@ParameterizedTest</code> dùng khi nào?</summary>
 
-Khi muốn chạy cùng một test với nhiều bộ dữ liệu.
+Khi muốn chạy cùng một test với nhiều bộ dữ liệu. Ghép với `@CsvSource({"4, 0", "5, 10"})`: mỗi dòng là một lần chạy riêng, đỏ dòng nào thấy ngay dòng đó.
 
 </details>
 
@@ -1266,7 +1266,7 @@ Thứ tự chạy không cố định, một test hỏng sẽ kéo theo những 
 <details>
 <summary><b>Câu 29:</b> Phát hiện lỗi thì nên làm gì trước?</summary>
 
-Viết một test tái hiện lỗi, thấy nó đỏ, rồi mới sửa.
+Viết một test tái hiện lỗi, thấy nó đỏ, rồi mới sửa. Nếu test không đỏ thì bạn chưa hiểu đúng lỗi. Sửa xong, nó ở lại canh cho lỗi không quay về.
 
 </details>
 

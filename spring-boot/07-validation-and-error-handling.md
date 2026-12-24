@@ -818,7 +818,7 @@ $ curl -s -X POST localhost:8080/api/promotions -H "Content-Type: application/js
 <details>
 <summary><b>Câu 1:</b> Cần thêm starter nào để dùng <code>@NotBlank</code>, <code>@Valid</code>?</summary>
 
-`spring-boot-starter-validation`.
+`spring-boot-starter-validation`. Quên nó thì các nhãn có thể vẫn gõ được nhưng không ai kiểm tra, hoặc không tìm thấy gói `jakarta.validation`.
 
 </details>
 
@@ -839,14 +839,14 @@ Lần lượt: không `null`; không `null` và không rỗng; có ít nhất m�
 <details>
 <summary><b>Câu 4:</b> Vì sao <code>@NotNull int price</code> vô nghĩa?</summary>
 
-`int` không bao giờ là `null`. Phải dùng `Integer`.
+`int` không bao giờ là `null`. Phải dùng `Integer`. Client không gửi `price` thì `Integer` là `null` và bị bắt lỗi, còn `int` thì không thể biết là thiếu hay là 0.
 
 </details>
 
 <details>
 <summary><b>Câu 5:</b> <code>@Email</code> với giá trị <code>null</code> thì kết quả là gì?</summary>
 
-Hợp lệ. Muốn bắt buộc phải thêm `@NotBlank`.
+Hợp lệ. Muốn bắt buộc phải thêm `@NotBlank`. Hầu hết các nhãn đều bỏ qua `null` như vậy: `@Size`, `@Min`, `@Pattern`. Mỗi nhãn lo đúng một việc.
 
 </details>
 
@@ -890,14 +890,14 @@ Khai báo một class xử lý chung cho mọi controller, thường là xử l�
 <details>
 <summary><b>Câu 11:</b> Kiểm tra <code>@RequestBody</code> thất bại thì Spring ném exception nào?</summary>
 
-`MethodArgumentNotValidException`.
+`MethodArgumentNotValidException`. Bên trong có danh sách từng trường sai: `e.getBindingResult().getFieldErrors()`.
 
 </details>
 
 <details>
 <summary><b>Câu 12:</b> JSON gửi lên bị hỏng thì ném exception nào?</summary>
 
-`HttpMessageNotReadableException`.
+`HttpMessageNotReadableException`. Ví dụ thiếu một dấu ngoặc, hoặc gửi chữ vào trường số. Không trả nguyên văn lời nhắn của nó ra ngoài, vì có tên class bên trong.
 
 </details>
 
@@ -948,7 +948,7 @@ Ghi log đầy đủ kèm stack trace, và trả cho client một thông báo ch
 <details>
 <summary><b>Câu 19:</b> Frontend đã kiểm tra thì backend còn cần không?</summary>
 
-Có. Ai cũng có thể gọi thẳng API, bỏ qua frontend.
+Có. Ai cũng có thể gọi thẳng API, bỏ qua frontend. Kiểm tra ở frontend là để người dùng thấy lỗi nhanh. Kiểm tra ở backend là để bảo vệ dữ liệu.
 
 </details>
 
@@ -964,7 +964,7 @@ Frontend dựa vào đó để xử lý và dịch ngôn ngữ, câu chữ có t
 <details>
 <summary><b>Câu 21:</b> Luật "giá phải dương" đặt ở đâu?</summary>
 
-Ở DTO, vì chỉ cần nhìn dữ liệu gửi lên là biết.
+Ở DTO, vì chỉ cần nhìn dữ liệu gửi lên là biết. Luật cần tra cứu database thì mới đưa vào service.
 
 </details>
 
@@ -985,14 +985,14 @@ Hai yêu cầu tới cùng lúc có thể cùng thấy "chưa có". Chỉ databa
 <details>
 <summary><b>Câu 24:</b> Vi phạm ràng buộc ở database thì Spring ném gì?</summary>
 
-`DataIntegrityViolationException`.
+`DataIntegrityViolationException`. Bắt nó trong `@RestControllerAdvice` và trả 409, đừng để thành 500.
 
 </details>
 
 <details>
 <summary><b>Câu 25:</b> Nên đặt nhãn kiểm tra ở DTO hay entity?</summary>
 
-Ở DTO, nơi dữ liệu từ bên ngoài đi vào.
+Ở DTO, nơi dữ liệu từ bên ngoài đi vào. Entity cũng có thể có nhãn, nhưng khi đó lỗi chỉ lộ ra lúc lưu, muộn hơn và khó đọc hơn.
 
 </details>
 
@@ -1008,7 +1008,7 @@ Annotation có `@Constraint`, và class cài đặt `ConstraintValidator`.
 <details>
 <summary><b>Câu 27:</b> Ba thành phần bắt buộc trong annotation đó?</summary>
 
-`message`, `groups`, `payload`.
+`message`, `groups`, `payload`. Thiếu một cái là ứng dụng báo lỗi khi kiểm tra. `groups` và `payload` hầu như chỉ khai báo cho đủ, để mảng rỗng.
 
 </details>
 
@@ -1022,7 +1022,7 @@ Annotation có `@Constraint`, và class cài đặt `ConstraintValidator`.
 <details>
 <summary><b>Câu 29:</b> Kiểm tra điều kiện giữa hai trường thì dán nhãn ở đâu?</summary>
 
-Lên class, để validator nhận được cả object.
+Lên class, để validator nhận được cả object. Ví dụ `@ValidDateRange` trên class có `startDate` và `endDate`. Dán lên một trường thì validator không nhìn thấy trường kia.
 
 </details>
 

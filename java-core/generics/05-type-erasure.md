@@ -1143,42 +1143,42 @@ Sau khi kiểm tra kiểu, trình biên dịch xóa thông tin generics, file `.
 <details>
 <summary><b>Câu 2:</b> <code>T</code> không giới hạn bị thay bằng gì?</summary>
 
-`Object`.
+`Object`. Vì vậy `T get()` trong file `.class` là `Object get()`.
 
 </details>
 
 <details>
 <summary><b>Câu 3:</b> <code>N extends Number</code> bị thay bằng gì?</summary>
 
-`Number`.
+`Number`. Nhờ biết trước là `Number` nên gọi được `doubleValue()` mà không phải ép kiểu.
 
 </details>
 
 <details>
 <summary><b>Câu 4:</b> <code>T extends Animal &amp; Runnable</code> bị thay bằng gì?</summary>
 
-`Animal`, giới hạn đầu tiên.
+`Animal`, giới hạn đầu tiên. Khi cần gọi phương thức của `Runnable`, trình biên dịch tự chèn thêm một phép ép kiểu.
 
 </details>
 
 <details>
 <summary><b>Câu 5:</b> Trình biên dịch chèn thêm gì vào chỗ lấy giá trị ra?</summary>
 
-Phép ép kiểu (`checkcast`).
+Phép ép kiểu (`checkcast`). Bạn viết `String s = box.get();`, còn trong file `.class` là `String s = (String) box.get();`. Vì vậy `ClassCastException` có thể nổ ở một dòng không hề có dấu ép kiểu.
 
 </details>
 
 <details>
 <summary><b>Câu 6:</b> Vì sao Java chọn xóa kiểu?</summary>
 
-Để tương thích với code và thư viện viết trước Java 5.
+Để tương thích với code và thư viện viết trước Java 5. Nhờ vậy một thư viện biên dịch bằng Java 1.4 vẫn chạy chung được với code mới, không ai phải viết lại.
 
 </details>
 
 <details>
 <summary><b>Câu 7:</b> Xem chuyện này bằng công cụ gì?</summary>
 
-`javap`, đi kèm JDK.
+`javap`, đi kèm JDK. Gõ `javap -c Box` để xem bytecode, hoặc `javap -s Box` để xem kiểu của các phương thức sau khi xóa.
 
 </details>
 
@@ -1187,28 +1187,28 @@ Phép ép kiểu (`checkcast`).
 <details>
 <summary><b>Câu 8:</b> Vì sao không viết được <code>new T()</code>?</summary>
 
-Lúc chạy không biết `T` là lớp nào.
+Lúc chạy không biết `T` là lớp nào. `T` đã thành `Object`, nên nếu cho phép thì nó sẽ tạo ra một `Object` trống rỗng, không phải thứ bạn muốn.
 
 </details>
 
 <details>
 <summary><b>Câu 9:</b> Vì sao <code>o instanceof List&lt;String&gt;</code> bị cấm khi <code>o</code> là <code>Object</code>?</summary>
 
-Vì lúc chạy danh sách không còn nhớ nó chứa kiểu gì.
+Vì lúc chạy danh sách không còn nhớ nó chứa kiểu gì. Nếu biến đã có kiểu `Collection<String>` thì hỏi `instanceof List<String>` lại được, vì trình biên dịch tự suy ra chắc chắn.
 
 </details>
 
 <details>
 <summary><b>Câu 10:</b> Vậy hỏi được gì?</summary>
 
-`o instanceof List<?>`, rồi kiểm tra từng phần tử.
+`o instanceof List<?>`, rồi kiểm tra từng phần tử. Ví dụ `o instanceof List<?> list && list.stream().allMatch(x -> x instanceof String)`.
 
 </details>
 
 <details>
 <summary><b>Câu 11:</b> Vì sao không nạp chồng được <code>f(List&lt;String&gt;)</code> và <code>f(List&lt;Integer&gt;)</code>?</summary>
 
-Sau khi xóa kiểu cả hai đều là `f(List)`.
+Sau khi xóa kiểu cả hai đều là `f(List)`. Trong một lớp không được có hai phương thức cùng tên, cùng tham số. Lỗi báo là `name clash: ... have the same erasure`. Cách chữa là đặt hai tên khác nhau.
 
 </details>
 
@@ -1222,7 +1222,7 @@ Khối `catch` phải chọn theo kiểu lúc chạy, mà thông tin đó đã b
 <details>
 <summary><b>Câu 13:</b> <code>new ArrayList&lt;String&gt;().getClass() == new ArrayList&lt;Integer&gt;().getClass()</code> ra gì?</summary>
 
-`true`.
+`true`. Cả hai đều in ra `class java.util.ArrayList`. Chỉ có một lớp, không có lớp riêng cho từng kiểu.
 
 </details>
 
@@ -1245,28 +1245,28 @@ Mang thông tin kiểu xuống lúc chạy: `isInstance` để hỏi, `cast` đ�
 <details>
 <summary><b>Câu 16:</b> Muốn tạo đối tượng kiểu <code>T</code> thì nhận tham số gì?</summary>
 
-`Supplier<T>`, ví dụ truyền `StringBuilder::new`.
+`Supplier<T>`, ví dụ truyền `StringBuilder::new`. Bên trong gọi `supplier.get()` là có đối tượng mới, không cần biết tên lớp.
 
 </details>
 
 <details>
 <summary><b>Câu 17:</b> <code>String[]::new</code> là gì?</summary>
 
-Một hàm nhận số lượng và tạo mảng `String`.
+Một hàm nhận số lượng và tạo mảng `String`. Đưa cho `list.toArray(String[]::new)` thì nhận về đúng `String[]`, thay vì `Object[]`.
 
 </details>
 
 <details>
 <summary><b>Câu 18:</b> Trong lớp generic nên dùng mảng hay <code>List&lt;T&gt;</code>?</summary>
 
-`List<T>`, trừ khi thật sự cần tốc độ.
+`List<T>`, trừ khi thật sự cần tốc độ. `List<T>` được kiểm tra kiểu đầy đủ, còn mảng phải ép kiểu `(T[]) new Object[n]` và đi kèm cảnh báo.
 
 </details>
 
 <details>
 <summary><b>Câu 19:</b> <code>ArrayList</code> bên trong dùng mảng kiểu gì?</summary>
 
-`Object[]`, rồi ép kiểu khi lấy ra.
+`Object[]`, rồi ép kiểu khi lấy ra. An toàn được là nhờ mọi lối vào như `add(E e)` đều đã kiểm tra kiểu từ lúc biên dịch.
 
 </details>
 
@@ -1275,7 +1275,7 @@ Một hàm nhận số lượng và tạo mảng `String`.
 <details>
 <summary><b>Câu 20:</b> <code>(T) value</code> có kiểm tra kiểu lúc chạy không?</summary>
 
-Không. Sau khi xóa nó không làm gì cả.
+Không. Sau khi xóa nó không làm gì cả. Nếu `T` có giới hạn, ví dụ `T extends Number`, thì nó kiểm tra đúng giới hạn đó, vẫn không biết `T` thật là gì. Muốn kiểm tra thật thì dùng `type.cast(value)`.
 
 </details>
 
@@ -1303,7 +1303,7 @@ Mảng thật có thể là `Object[]`, chỗ gọi ép sang kiểu khác là h�
 <details>
 <summary><b>Câu 24:</b> Biên dịch không có cảnh báo <code>unchecked</code> nào thì được bảo đảm điều gì?</summary>
 
-Không có `ClassCastException` do generics gây ra.
+Không có `ClassCastException` do generics gây ra. Đó là lời hứa của Java, nên đừng tắt cảnh báo cho xong. Mỗi cảnh báo là một chỗ lời hứa không còn hiệu lực.
 
 </details>
 

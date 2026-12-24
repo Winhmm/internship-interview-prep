@@ -733,14 +733,14 @@ Lớp ghi bên trong container, volume, và bind mount (thư mục trên máy b�
 <details>
 <summary><b>Câu 2:</b> Chỗ nào mất dữ liệu khi xóa container?</summary>
 
-Lớp ghi. Volume có tên và bind mount thì còn.
+Lớp ghi. Volume có tên và bind mount thì còn. Vì vậy trước khi `docker rm`, hãy hỏi: dữ liệu mình cần đang nằm ở đâu?
 
 </details>
 
 <details>
 <summary><b>Câu 3:</b> Volume là gì?</summary>
 
-Là chỗ chứa dữ liệu do Docker quản lý, nằm ngoài container.
+Là chỗ chứa dữ liệu do Docker quản lý, nằm ngoài container. Xem danh sách bằng `docker volume ls`. Nó sống cho tới khi bạn xóa bằng `docker volume rm`.
 
 </details>
 
@@ -761,7 +761,7 @@ Bên trái là tên `abc` thì là volume. Bên trái là đường dẫn `./abc
 <details>
 <summary><b>Câu 6:</b> Database nên dùng loại nào? Code đang viết nên dùng loại nào?</summary>
 
-Database dùng volume. Code đang viết dùng bind mount.
+Database dùng volume. Code đang viết dùng bind mount. Volume nhanh và không vướng quyền truy cập file của Windows. Bind mount thì để sửa trong IDE là container thấy ngay.
 
 </details>
 
@@ -770,14 +770,14 @@ Database dùng volume. Code đang viết dùng bind mount.
 <details>
 <summary><b>Câu 7:</b> Có bắt buộc phải <code>docker volume create</code> trước khi dùng không?</summary>
 
-Không. Gắn một volume chưa có thì Docker tự tạo.
+Không. Gắn một volume chưa có thì Docker tự tạo. Tiện, nhưng gõ sai tên thì cũng sinh ra một volume mới trống không, trông như bị mất dữ liệu.
 
 </details>
 
 <details>
 <summary><b>Câu 8:</b> Vì sao trên Windows không thấy thư mục của volume bằng File Explorer?</summary>
 
-Nó nằm trong Linux nhỏ mà Docker Desktop đang chạy.
+Nó nằm trong Linux nhỏ mà Docker Desktop đang chạy. Muốn xem bên trong thì dùng một container: `docker run --rm -v db-data:/x ubuntu:24.04 ls /x`, hoặc mở mục Volumes trong Docker Desktop.
 
 </details>
 
@@ -828,7 +828,7 @@ Không, thấy ngay. Nhưng chương trình chỉ đọc file lúc khởi độn
 <details>
 <summary><b>Câu 15:</b> <code>:ro</code> ở cuối tùy chọn <code>-v</code> nghĩa là gì?</summary>
 
-Chỉ đọc: container không sửa, không xóa được file đó.
+Chỉ đọc: container không sửa, không xóa được file đó. Hợp với file cấu hình và mật khẩu: chương trình chỉ cần đọc, có bị chiếm quyền cũng không sửa được.
 
 </details>
 
@@ -849,7 +849,7 @@ File có sẵn bị che đi, container thấy thư mục trống. File gốc tro
 <details>
 <summary><b>Câu 18:</b> Gắn một volume trống vào chỗ image có sẵn file thì sao?</summary>
 
-Docker chép nội dung có sẵn vào volume, nên vẫn thấy file.
+Docker chép nội dung có sẵn vào volume, nên vẫn thấy file. Chỉ xảy ra với volume **trống**, và không áp dụng cho bind mount. Đây là chỗ hai loại khác nhau rõ nhất.
 
 </details>
 
@@ -870,7 +870,7 @@ Viết rõ từng phần, và báo lỗi khi thư mục nguồn không tồn t�
 <details>
 <summary><b>Câu 21:</b> Trên Linux, file do container tạo ra thuộc về <code>root</code> thì xử lý thế nào?</summary>
 
-Chạy container với `--user "$(id -u):$(id -g)"`.
+Chạy container với `--user "$(id -u):$(id -g)"`. Hai lệnh `id` lấy đúng mã người dùng và mã nhóm của bạn. File lỡ tạo rồi thì đổi chủ bằng `sudo chown -R $USER thư-mục`.
 
 </details>
 
@@ -907,7 +907,7 @@ Không phải dừng database, đọc được, và thường nạp được và
 <details>
 <summary><b>Câu 26:</b> Làm sao biết bản sao lưu dùng được?</summary>
 
-Thử khôi phục nó vào một container mới và kiểm tra dữ liệu.
+Thử khôi phục nó vào một container mới và kiểm tra dữ liệu. Bản sao lưu chưa từng thử khôi phục thì coi như chưa có. Nên tập làm việc này trước khi có sự cố.
 
 </details>
 
@@ -916,7 +916,7 @@ Thử khôi phục nó vào một container mới và kiểm tra dữ liệu.
 <details>
 <summary><b>Câu 27:</b> File trong <code>/docker-entrypoint-initdb.d</code> của image <code>mysql</code> được chạy khi nào?</summary>
 
-Chỉ ở lần khởi tạo đầu tiên, khi thư mục dữ liệu còn trống.
+Chỉ ở lần khởi tạo đầu tiên, khi thư mục dữ liệu còn trống. Các file `.sql` và `.sh` chạy theo thứ tự tên, nên hay đặt `01-schema.sql`, `02-data.sql`.
 
 </details>
 

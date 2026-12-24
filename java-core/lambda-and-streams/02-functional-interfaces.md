@@ -1051,14 +1051,14 @@ Hàm `memoize` chạy xong rồi mà cuốn sổ `notebook` vẫn sống, vì la
 <details>
 <summary><b>Câu 1:</b> <code>Predicate&lt;T&gt;</code> nhận gì, trả gì, gọi bằng phương thức nào?</summary>
 
-Nhận `T`, trả về `boolean`, gọi bằng `test`.
+Nhận `T`, trả về `boolean`, gọi bằng `test`. Nó là câu hỏi có hay không. Hay gặp trong `filter`, `removeIf`, `anyMatch`.
 
 </details>
 
 <details>
 <summary><b>Câu 2:</b> <code>Function&lt;T, R&gt;</code> nhận gì, trả gì?</summary>
 
-Nhận `T`, trả về `R`, gọi bằng `apply`.
+Nhận `T`, trả về `R`, gọi bằng `apply`. Nó biến đổi thứ này thành thứ khác. Hay gặp nhất trong `map` và `computeIfAbsent`.
 
 </details>
 
@@ -1079,21 +1079,21 @@ Khi cần lấy hoặc tạo một giá trị mà không có gì để đưa và
 <details>
 <summary><b>Câu 5:</b> Không nhận, không trả thì dùng gì?</summary>
 
-`Runnable`, gọi bằng `run`.
+`Runnable`, gọi bằng `run`. Đây là interface có từ những ngày đầu của Java để dùng với `Thread`, nên nằm ở `java.lang` chứ không ở `java.util.function`.
 
 </details>
 
 <details>
 <summary><b>Câu 6:</b> Trong <code>Function&lt;String, Integer&gt;</code>, đâu là đầu vào?</summary>
 
-`String`. Kiểu đứng trước là đầu vào, đứng sau là đầu ra.
+`String`. Kiểu đứng trước là đầu vào, đứng sau là đầu ra. Đọc như mũi tên: `String` thành `Integer`, ví dụ `String::length`.
 
 </details>
 
 <details>
 <summary><b>Câu 7:</b> <code>removeIf</code>, <code>forEach</code>, <code>computeIfAbsent</code> nhận khuôn nào?</summary>
 
-Lần lượt là `Predicate`, `Consumer`, `Function`.
+Lần lượt là `Predicate`, `Consumer`, `Function`. Mẹo suy ra: `removeIf` cần câu trả lời có hay không, `forEach` chỉ cần làm việc, `computeIfAbsent` cần tạo giá trị từ khóa.
 
 </details>
 
@@ -1102,14 +1102,14 @@ Lần lượt là `Predicate`, `Consumer`, `Function`.
 <details>
 <summary><b>Câu 8:</b> Chữ <code>Bi</code> trong tên nghĩa là gì?</summary>
 
-Nhận hai tham số.
+Nhận hai tham số. Ví dụ `BiFunction<T, U, R>` nhận `T` và `U`, trả về `R`. Không có loại nhận ba tham số, cần thì tự viết.
 
 </details>
 
 <details>
 <summary><b>Câu 9:</b> <code>UnaryOperator&lt;T&gt;</code> quan hệ thế nào với <code>Function</code>?</summary>
 
-Nó là con của `Function<T, T>`: vào và ra cùng kiểu.
+Nó là con của `Function<T, T>`: vào và ra cùng kiểu. Ví dụ `String::trim`, vào chuỗi ra chuỗi. `List.replaceAll` nhận đúng loại này.
 
 </details>
 
@@ -1123,7 +1123,7 @@ Nó là con của `Function<T, T>`: vào và ra cùng kiểu.
 <details>
 <summary><b>Câu 11:</b> Vì sao không có <code>BiSupplier</code>?</summary>
 
-Vì một hàm chỉ trả về được một giá trị.
+Vì một hàm chỉ trả về được một giá trị. Muốn trả về hai thứ thì gói vào một `record` rồi dùng `Supplier` bình thường.
 
 </details>
 
@@ -1146,14 +1146,14 @@ Cái đầu nhận `T` trả ra `int`. Cái sau nhận `int` trả ra `R`.
 <details>
 <summary><b>Câu 14:</b> <code>p.and(q)</code> có luôn gọi <code>q</code> không?</summary>
 
-Không. `p` sai thì dừng, giống `&&`.
+Không. `p` sai thì dừng, giống `&&`. Vì vậy đặt điều kiện `x != null` ở `p` thì `q` gọi phương thức trên `x` là an toàn.
 
 </details>
 
 <details>
 <summary><b>Câu 15:</b> Phủ định một <code>Predicate</code> bằng cách nào?</summary>
 
-Gọi `negate()`, hoặc `Predicate.not(...)`.
+Gọi `negate()`, hoặc `Predicate.not(...)`. `Predicate.not` (Java 11) tiện khi dùng method reference: `filter(Predicate.not(String::isBlank))`.
 
 </details>
 
@@ -1167,14 +1167,14 @@ Gọi `negate()`, hoặc `Predicate.not(...)`.
 <details>
 <summary><b>Câu 17:</b> Điều kiện để ghép <code>a.andThen(b)</code> là gì?</summary>
 
-Kiểu đầu ra của `a` phải dùng được làm đầu vào của `b`.
+Kiểu đầu ra của `a` phải dùng được làm đầu vào của `b`. Ví dụ `Function<String, Integer>` nối được với `Function<Integer, Boolean>`, vì ở giữa cùng là `Integer`.
 
 </details>
 
 <details>
 <summary><b>Câu 18:</b> <code>Function.identity()</code> là gì?</summary>
 
-Hàm trả lại chính thứ đưa vào, tương đương `x -> x`.
+Hàm trả lại chính thứ đưa vào, tương đương `x -> x`. Hay dùng khi một phương thức đòi hàm biến đổi mà bạn không muốn đổi gì, ví dụ `toMap(Function.identity(), String::length)`.
 
 </details>
 
@@ -1190,7 +1190,7 @@ Hàm trả lại chính thứ đưa vào, tương đương `x -> x`.
 <details>
 <summary><b>Câu 20:</b> Hàm bậc cao là gì?</summary>
 
-Hàm nhận hàm khác làm tham số, hoặc trả về một hàm.
+Hàm nhận hàm khác làm tham số, hoặc trả về một hàm. `list.sort(...)`, `stream.map(...)` là loại nhận hàm. `Comparator.comparing(...)` vừa nhận hàm vừa trả về hàm.
 
 </details>
 
@@ -1248,14 +1248,14 @@ Có. Lời gọi phương thức đứng riêng thành câu lệnh được, k�
 <details>
 <summary><b>Câu 28:</b> Hai lambda viết giống hệt nhau có <code>equals</code> nhau không?</summary>
 
-Không. Java không so nội dung hàm.
+Không. Java không so nội dung hàm. Chúng là hai đối tượng khác nhau, `equals` chỉ so địa chỉ. Muốn gỡ một listener đã đăng ký thì phải giữ lại đúng biến ban đầu.
 
 </details>
 
 <details>
 <summary><b>Câu 29:</b> <code>Supplier</code> có nhớ kết quả lần gọi trước không?</summary>
 
-Không. Mỗi lần `get()` là chạy lại thân lambda.
+Không. Mỗi lần `get()` là chạy lại thân lambda. Muốn nhớ thì phải tự cất kết quả vào một biến ở lần gọi đầu, rồi các lần sau trả lại nó.
 
 </details>
 

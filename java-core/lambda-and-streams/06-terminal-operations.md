@@ -931,21 +931,21 @@ Câu (b) làm được, nhưng hãy thật lòng: một vòng `for` với hai bi
 <details>
 <summary><b>Câu 1:</b> Thao tác kết thúc làm hai việc gì?</summary>
 
-Khởi động dây chuyền và trả về kết quả không phải stream.
+Khởi động dây chuyền và trả về kết quả không phải stream. Mỗi stream có đúng một thao tác kết thúc. Sau nó stream coi như đã dùng xong.
 
 </details>
 
 <details>
 <summary><b>Câu 2:</b> <code>count()</code> trả về kiểu gì?</summary>
 
-`long`.
+`long`. Gán vào `int` thì phải ép kiểu: `(int) stream.count()`, hoặc `Math.toIntExact(...)` để được báo khi số quá lớn.
 
 </details>
 
 <details>
 <summary><b>Câu 3:</b> Lấy kết quả ra mảng <code>String[]</code> thế nào?</summary>
 
-`toArray(String[]::new)`.
+`toArray(String[]::new)`. Viết `toArray()` trần thì nhận về `Object[]`.
 
 </details>
 
@@ -975,35 +975,35 @@ Khởi động dây chuyền và trả về kết quả không phải stream.
 <details>
 <summary><b>Câu 7:</b> <code>allMatch</code> với danh sách rỗng cho kết quả gì?</summary>
 
-`true`, vì không có phần tử nào vi phạm.
+`true`, vì không có phần tử nào vi phạm. Hỏi "mọi học sinh trong lớp đều đậu?" với lớp không có ai thì không tìm ra ai rớt. Vì vậy khi cần, hãy kiểm tra thêm danh sách có rỗng không.
 
 </details>
 
 <details>
 <summary><b>Câu 8:</b> <code>anyMatch</code> với danh sách rỗng cho kết quả gì?</summary>
 
-`false`.
+`false`. Không có phần tử nào thì cũng không có ai thỏa điều kiện. Còn `noneMatch` với danh sách rỗng thì là `true`.
 
 </details>
 
 <details>
 <summary><b>Câu 9:</b> Vì sao <code>findFirst</code> trả về <code>Optional</code>?</summary>
 
-Vì có thể không có phần tử nào.
+Vì có thể không có phần tử nào. Hộp `Optional` buộc bạn phải nghĩ tới trường hợp đó, ví dụ `.orElse(...)` hoặc `.orElseThrow()`.
 
 </details>
 
 <details>
 <summary><b>Câu 10:</b> <code>max</code> của <code>Stream&lt;T&gt;</code> cần gì? Của <code>IntStream</code> thì sao?</summary>
 
-`Stream<T>` cần một `Comparator`. `IntStream` không cần gì.
+`Stream<T>` cần một `Comparator`. `IntStream` không cần gì. Ví dụ `max(Comparator.comparing(Book::price))`. `IntStream` chỉ có số nên tự biết số nào lớn hơn, và trả về `OptionalInt`.
 
 </details>
 
 <details>
 <summary><b>Câu 11:</b> <code>findFirst</code> và <code>findAny</code> khác nhau khi nào?</summary>
 
-Khi chạy song song. `findAny` có thể trả về phần tử bất kỳ.
+Khi chạy song song. `findAny` có thể trả về phần tử bất kỳ. Khi chạy tuần tự, thực tế `findAny` cũng trả về phần tử đầu tiên, nhưng Java không hứa điều đó.
 
 </details>
 
@@ -1019,14 +1019,14 @@ Gộp dần các phần tử thành một giá trị, mỗi bước kết hợp 
 <details>
 <summary><b>Câu 13:</b> Điểm xuất phát của <code>reduce</code> phải thỏa điều kiện gì?</summary>
 
-Là giá trị trung tính: gộp với nó không làm đổi kết quả.
+Là giá trị trung tính: gộp với nó không làm đổi kết quả. Phép cộng là 0, phép nhân là 1, nối chuỗi là `""`. Chọn sai thì kết quả luôn lệch đi.
 
 </details>
 
 <details>
 <summary><b>Câu 14:</b> Phép nhân thì điểm xuất phát là mấy?</summary>
 
-1.
+1. Bắt đầu từ 0 thì nhân với gì cũng ra 0.
 
 </details>
 
@@ -1040,14 +1040,14 @@ Danh sách toàn số âm sẽ cho ra 0, giá trị không có trong danh sách.
 <details>
 <summary><b>Câu 16:</b> <code>reduce</code> không có điểm xuất phát trả về gì?</summary>
 
-`Optional`, vì danh sách rỗng thì không có kết quả.
+`Optional`, vì danh sách rỗng thì không có kết quả. Ví dụ `reduce(Integer::max)` trên danh sách rỗng cho hộp rỗng, đúng hơn là bịa ra số 0.
 
 </details>
 
 <details>
 <summary><b>Câu 17:</b> Tính tổng một danh sách <code>BigDecimal</code> thế nào?</summary>
 
-`reduce(BigDecimal.ZERO, BigDecimal::add)`.
+`reduce(BigDecimal.ZERO, BigDecimal::add)`. `BigDecimal` không có `sum()` sẵn. Nếu là tiền nằm trong đối tượng thì thêm `map(Order::total)` ở trước.
 
 </details>
 
@@ -1068,7 +1068,7 @@ Mỗi bước tạo chuỗi mới và chép lại toàn bộ phần cũ. Dùng `
 <details>
 <summary><b>Câu 20:</b> Tham số thứ ba của <code>reduce</code> để làm gì?</summary>
 
-Gộp các kết quả tạm khi chạy song song.
+Gộp các kết quả tạm khi chạy song song. Mỗi luồng cộng phần của mình, rồi hàm này cộng các phần lại với nhau. Chạy tuần tự thì nó không được gọi.
 
 </details>
 
@@ -1091,7 +1091,7 @@ Không phải đóng hộp, và có sẵn `average`, `max`, `min`, `summaryStati
 <details>
 <summary><b>Câu 23:</b> Đổi <code>IntStream</code> về <code>Stream&lt;Integer&gt;</code> thế nào?</summary>
 
-`boxed()`.
+`boxed()`. Cần thiết khi muốn gom vào danh sách: `IntStream.range(0, 5).boxed().toList()`.
 
 </details>
 
@@ -1105,14 +1105,14 @@ Không phải đóng hộp, và có sẵn `average`, `max`, `min`, `summaryStati
 <details>
 <summary><b>Câu 25:</b> <code>average()</code> trả về gì?</summary>
 
-`OptionalDouble`, vì danh sách rỗng không có trung bình.
+`OptionalDouble`, vì danh sách rỗng không có trung bình. Lấy giá trị bằng `orElse(0)` hoặc `getAsDouble()`. Khác với `sum()`, vì tổng của không có gì là 0, còn trung bình thì chia cho 0.
 
 </details>
 
 <details>
 <summary><b>Câu 26:</b> <code>sum()</code> của stream số rỗng là bao nhiêu?</summary>
 
-0.
+0. Đây là giá trị trung tính của phép cộng, nên không cần `Optional`.
 
 </details>
 
@@ -1126,7 +1126,7 @@ Không phải đóng hộp, và có sẵn `average`, `max`, `min`, `summaryStati
 <details>
 <summary><b>Câu 28:</b> Lấy tổng, trung bình, lớn nhất, nhỏ nhất, số lượng trong một lần duyệt thế nào?</summary>
 
-`summaryStatistics()`.
+`summaryStatistics()`. Nó trả về `IntSummaryStatistics`, gọi `getSum()`, `getAverage()`, `getMax()`, `getMin()`, `getCount()`. Danh sách rỗng thì `getMax()` là `Integer.MIN_VALUE`, đừng in thẳng ra màn hình.
 
 </details>
 

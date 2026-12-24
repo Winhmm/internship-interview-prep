@@ -981,14 +981,14 @@ public class Main {
 <details>
 <summary><b>Câu 1:</b> Phương thức generic là gì?</summary>
 
-Phương thức tự khai báo tham số kiểu của riêng nó.
+Phương thức tự khai báo tham số kiểu của riêng nó. Kiểu được chọn lại ở từng lần gọi: gọi lần này `T` là `String`, lần sau là `Integer`.
 
 </details>
 
 <details>
 <summary><b>Câu 2:</b> Tham số kiểu của phương thức khai báo ở đâu?</summary>
 
-Ngay trước kiểu trả về, như `<T> T first(...)`.
+Ngay trước kiểu trả về, như `<T> T first(...)`. `<T>` ở đó nghĩa là "tôi sắp dùng một chỗ trống tên `T`". Kiểu trả về đứng ngay sau nó.
 
 </details>
 
@@ -1002,14 +1002,14 @@ Với kiểu `T` nào đó, nhận một danh sách `T` và trả về một `T`
 <details>
 <summary><b>Câu 4:</b> Quên <code>&lt;T&gt;</code> thì lỗi gì?</summary>
 
-`cannot find symbol`, vì Java đi tìm một lớp tên `T`.
+`cannot find symbol`, vì Java đi tìm một lớp tên `T`. Thông báo đầy đủ có dòng `symbol: class T`. Thêm `<T>` vào trước kiểu trả về là hết.
 
 </details>
 
 <details>
 <summary><b>Câu 5:</b> Phương thức generic có cần nằm trong lớp generic không?</summary>
 
-Không.
+Không. Phương thức tiện ích kiểu này thường là `static`, nằm trong một lớp bình thường như `Collections` hay `Arrays`.
 
 </details>
 
@@ -1025,21 +1025,21 @@ Người gọi nhận đúng kiểu, không phải ép kiểu, và trình biên 
 <details>
 <summary><b>Câu 7:</b> Java suy ra <code>T</code> từ đâu?</summary>
 
-Từ đối số truyền vào, và từ chỗ nhận kết quả nếu cần.
+Từ đối số truyền vào, và từ chỗ nhận kết quả nếu cần. `first(List.of("tea"))` có đối số là `List<String>`, vậy `T` là `String`. Còn `List<String> x = List.of();` thì nhìn sang bên trái để biết.
 
 </details>
 
 <details>
 <summary><b>Câu 8:</b> <code>pick("tea", 42)</code> với <code>&lt;T&gt; T pick(T a, T b)</code> có lỗi không?</summary>
 
-Không. Java chọn một kiểu chung của hai đối số.
+Không. Java chọn một kiểu chung của hai đối số. Kiểu chung đó gồm những gì `String` và `Integer` cùng có, như `Object`, `Comparable`, `Serializable`. Vì vậy muốn bắt buộc hai đối số cùng kiểu thì chỉ `T` là chưa đủ.
 
 </details>
 
 <details>
 <summary><b>Câu 9:</b> Muốn ghi rõ kiểu thì viết thế nào?</summary>
 
-`Collections.<String>emptyList()`, đặt `<>` sau dấu chấm.
+`Collections.<String>emptyList()`, đặt `<>` sau dấu chấm. Phải có tên lớp hoặc `this` đứng trước dấu chấm, viết trần `<String>emptyList()` là lỗi cú pháp.
 
 </details>
 
@@ -1053,7 +1053,7 @@ Khi dùng với `var`, hoặc giữa một chuỗi gọi dài mà Java không đ
 <details>
 <summary><b>Câu 11:</b> <code>var x = Collections.emptyList();</code> ra kiểu gì?</summary>
 
-`List<Object>`.
+`List<Object>`. Không có gì cho Java suy ra nên nó lấy `Object`. Viết `List<String> x = Collections.emptyList();` thì ra đúng kiểu.
 
 </details>
 
@@ -1069,7 +1069,7 @@ Khi dùng với `var`, hoặc giữa một chuỗi gọi dài mà Java không đ
 <details>
 <summary><b>Câu 13:</b> Trong lớp <code>Box&lt;T&gt;</code>, phương thức <code>T get()</code> có phải là phương thức generic không?</summary>
 
-Không. Nó chỉ dùng `T` của lớp.
+Không. Nó chỉ dùng `T` của lớp. Dấu hiệu nhận biết là có `<...>` đứng ngay trước kiểu trả về hay không.
 
 </details>
 
@@ -1083,21 +1083,21 @@ Tạo ra một `T` mới che mất `T` của lớp, thường dẫn tới lỗi 
 <details>
 <summary><b>Câu 15:</b> Phương thức <code>static</code> có dùng được <code>T</code> của lớp không?</summary>
 
-Không. Phải tự khai báo tham số kiểu.
+Không. Phải tự khai báo tham số kiểu. Phương thức `static` gọi được khi chưa có đối tượng nào, lúc đó `T` của lớp chưa được điền. Vì vậy hay thấy `static <T> Box<T> of(T value)`.
 
 </details>
 
 <details>
 <summary><b>Câu 16:</b> Kể ba phương thức <code>static</code> generic trong JDK.</summary>
 
-`List.of`, `Optional.of`, `Collections.emptyList`.
+`List.of`, `Optional.of`, `Collections.emptyList`. Bạn đã dùng chúng từ lâu mà không phải ghi kiểu, nhờ Java tự suy ra.
 
 </details>
 
 <details>
 <summary><b>Câu 17:</b> Vì sao <code>map</code> của <code>Optional&lt;T&gt;</code> cần thêm <code>&lt;U&gt;</code>?</summary>
 
-Vì kết quả của hàm biến đổi có thể thuộc kiểu khác với `T`.
+Vì kết quả của hàm biến đổi có thể thuộc kiểu khác với `T`. Ví dụ đi từ `Optional<User>` sang `Optional<String>`: `T` là `User`, `U` là `String`.
 
 </details>
 
@@ -1113,7 +1113,7 @@ Nhận danh sách `T` và cách biến `T` thành `R`, trả về danh sách `R`
 <details>
 <summary><b>Câu 19:</b> <code>filter</code> cần mấy tham số kiểu?</summary>
 
-Một, vì vào ra cùng kiểu.
+Một, vì vào ra cùng kiểu. Nhận `List<T>`, trả `List<T>`, chỉ bớt phần tử chứ không đổi loại. `map` đổi loại nên cần hai.
 
 </details>
 
@@ -1127,7 +1127,7 @@ Một, vì vào ra cùng kiểu.
 <details>
 <summary><b>Câu 21:</b> Viết lambda cho interface có phương thức generic được không?</summary>
 
-Không, vì lambda không khai báo được tham số kiểu.
+Không, vì lambda không khai báo được tham số kiểu. Khi đó phải viết lớp ẩn danh, hoặc truyền method reference.
 
 </details>
 
@@ -1136,28 +1136,28 @@ Không, vì lambda không khai báo được tham số kiểu.
 <details>
 <summary><b>Câu 22:</b> Tham số kiểu chỉ xuất hiện một lần thì nên làm gì?</summary>
 
-Bỏ đi, dùng `?` thay thế.
+Bỏ đi, dùng `?` thay thế. Ví dụ `<T> void printAll(List<T> list)` viết thành `void printAll(List<?> list)` ngắn hơn mà nghĩa không đổi. Xem [bài 4](./04-wildcards.md).
 
 </details>
 
 <details>
 <summary><b>Câu 23:</b> <code>Arrays.asList(new int[]{1, 2, 3}).size()</code> ra mấy?</summary>
 
-1, vì `T` là `int[]`.
+1, vì `T` là `int[]`. Cả mảng bị coi là **một** phần tử, vì `T` không thể là `int`. Mảng `Integer[]` thì ra 3.
 
 </details>
 
 <details>
 <summary><b>Câu 24:</b> Đổi <code>int[]</code> thành <code>List&lt;Integer&gt;</code> thế nào?</summary>
 
-`Arrays.stream(array).boxed().toList()`.
+`Arrays.stream(array).boxed().toList()`. `boxed()` gói từng `int` thành `Integer`. Danh sách nhận được từ `toList()` không sửa được.
 
 </details>
 
 <details>
 <summary><b>Câu 25:</b> <code>T...</code> thật ra là gì?</summary>
 
-Một mảng `T[]`.
+Một mảng `T[]`. Nên gọi `max(1, 2, 3)` thật ra là tạo một mảng ba phần tử rồi truyền vào. Truyền thẳng một mảng có sẵn cũng được.
 
 </details>
 
@@ -1171,14 +1171,14 @@ Người viết cam đoan phương thức không làm gì nguy hiểm với mả
 <details>
 <summary><b>Câu 27:</b> <code>@SafeVarargs</code> đặt được ở đâu?</summary>
 
-Phương thức `static`, `final`, `private` và constructor.
+Phương thức `static`, `final`, `private` và constructor. Điểm chung là không ai ghi đè được chúng, nên lời cam đoan không bị lớp con phá vỡ. (`private` có từ Java 9.)
 
 </details>
 
 <details>
 <summary><b>Câu 28:</b> Có bản generic và bản nhận <code>String</code>, gọi <code>show("tea")</code> thì chạy bản nào?</summary>
 
-Bản nhận `String`, vì cụ thể hơn.
+Bản nhận `String`, vì cụ thể hơn. Bản generic chỉ được gọi khi không có bản nào vừa hơn, ví dụ `show(42)`.
 
 </details>
 
@@ -1187,7 +1187,7 @@ Bản nhận `String`, vì cụ thể hơn.
 <details>
 <summary><b>Câu 29:</b> Khi nào nên đổi một phương thức cụ thể thành generic?</summary>
 
-Khi có kiểu thứ hai thật sự cần dùng cùng logic.
+Khi có kiểu thứ hai thật sự cần dùng cùng logic. Mới có một kiểu mà đã viết generic thì chỉ thêm khó đọc. Có kiểu thứ hai rồi đổi cũng chưa muộn.
 
 </details>
 

@@ -861,49 +861,49 @@ Một chữ số, một chữ cái tiếng Anh hoặc số hoặc `_`, và một
 <details>
 <summary><b>Câu 3:</b> Dấu <code>.</code> khớp với gì?</summary>
 
-Bất kỳ ký tự nào, trừ xuống dòng.
+Bất kỳ ký tự nào, trừ xuống dòng. Muốn nó khớp cả dấu xuống dòng thì biên dịch mẫu với `Pattern.DOTALL`.
 
 </details>
 
 <details>
 <summary><b>Câu 4:</b> Muốn khớp dấu chấm thật thì viết thế nào?</summary>
 
-`\.`, trong code Java là `"\\."`.
+`\.`, trong code Java là `"\\."`. Quên dấu gạch chéo thì mẫu `file.txt` khớp luôn cả `fileXtxt`.
 
 </details>
 
 <details>
 <summary><b>Câu 5:</b> <code>[abc]</code> khớp với mấy ký tự?</summary>
 
-Đúng một ký tự, là `a`, `b` hoặc `c`.
+Đúng một ký tự, là `a`, `b` hoặc `c`. Vì vậy `"abc".matches("[abc]")` ra `false`: chuỗi có ba ký tự, mẫu chỉ mô tả một. Muốn nhiều ký tự thì thêm `+` ở sau.
 
 </details>
 
 <details>
 <summary><b>Câu 6:</b> <code>[^0-9]</code> nghĩa là gì?</summary>
 
-Một ký tự không phải chữ số.
+Một ký tự không phải chữ số. Dấu `^` đứng ngay sau `[` nghĩa là "trừ những thứ này". Đứng ở đầu mẫu thì nó lại nghĩa là "đầu chuỗi".
 
 </details>
 
 <details>
 <summary><b>Câu 7:</b> <code>?</code>, <code>*</code>, <code>+</code> khác nhau thế nào?</summary>
 
-0 hoặc 1 lần, 0 lần trở lên, 1 lần trở lên.
+0 hoặc 1 lần, 0 lần trở lên, 1 lần trở lên. Ví dụ `\+?` là dấu cộng có cũng được, không có cũng được. Còn `{9}` là đúng 9 lần, `{8,10}` là từ 8 tới 10 lần.
 
 </details>
 
 <details>
 <summary><b>Câu 8:</b> <code>ab+</code> và <code>(ab)+</code> khác nhau thế nào?</summary>
 
-Cái đầu lặp chữ `b`, cái sau lặp cả cụm `ab`.
+Cái đầu lặp chữ `b`, cái sau lặp cả cụm `ab`. `ab+` khớp `abbb`, không khớp `abab`. `(ab)+` khớp `ababab`, không khớp `abbb`.
 
 </details>
 
 <details>
 <summary><b>Câu 9:</b> Khớp chữ tiếng Việt có dấu thì dùng gì?</summary>
 
-`\p{L}`.
+`\p{L}`. `\w` và `[a-z]` chỉ biết chữ tiếng Anh, nên tên `Nguyễn` bị coi là sai. `\p{L}` là "chữ cái của mọi ngôn ngữ".
 
 </details>
 
@@ -912,7 +912,7 @@ Cái đầu lặp chữ `b`, cái sau lặp cả cụm `ab`.
 <details>
 <summary><b>Câu 10:</b> Vì sao phải viết <code>"\\d"</code>?</summary>
 
-Trong chuỗi Java, `\\` mới là một dấu gạch chéo thật.
+Trong chuỗi Java, `\\` mới là một dấu gạch chéo thật. Viết `"\d"` thì trình biên dịch báo `illegal escape character`, vì Java không có ký tự đặc biệt nào tên là `\d`.
 
 </details>
 
@@ -926,21 +926,21 @@ Trong chuỗi Java, `\\` mới là một dấu gạch chéo thật.
 <details>
 <summary><b>Câu 12:</b> <code>"abc".matches("b")</code> ra gì?</summary>
 
-`false`.
+`false`. `matches` đòi mẫu khớp **trọn** cả chuỗi. Muốn hỏi "có chứa không" thì dùng `find()`, hoặc `"abc".contains("b")`.
 
 </details>
 
 <details>
 <summary><b>Câu 13:</b> Vì sao nên tạo sẵn <code>Pattern</code>?</summary>
 
-Để không phải đọc hiểu mẫu lại mỗi lần gọi.
+Để không phải đọc hiểu mẫu lại mỗi lần gọi. `s.matches(...)` và `s.replaceAll(...)` biên dịch lại mẫu ở mỗi lần gọi. Trong vòng lặp nhiều triệu dòng, để sẵn một hằng `private static final Pattern` nhanh hơn hẳn.
 
 </details>
 
 <details>
 <summary><b>Câu 14:</b> <code>Pattern</code> và <code>Matcher</code>, cái nào dùng chung cho nhiều luồng được?</summary>
 
-`Pattern`. `Matcher` có trạng thái nên không.
+`Pattern`. `Matcher` có trạng thái nên không. `Matcher` nhớ mình đang đứng ở đâu trong chuỗi, hai luồng cùng dùng là rối. Mỗi luồng tự gọi `pattern.matcher(s)` để có cái riêng.
 
 </details>
 
@@ -961,7 +961,7 @@ Cả hai thay mọi chỗ. `replaceAll` nhận regex, `replace` nhận chuỗi t
 <details>
 <summary><b>Câu 17:</b> Bỏ mọi ký tự không phải số trong chuỗi thế nào?</summary>
 
-`s.replaceAll("\\D", "")`.
+`s.replaceAll("\\D", "")`. `\D` là "không phải chữ số". `0912.345-678` thành `0912345678`, rất tiện để làm sạch số điện thoại.
 
 </details>
 
@@ -970,35 +970,35 @@ Cả hai thay mọi chỗ. `replaceAll` nhận regex, `replace` nhận chuỗi t
 <details>
 <summary><b>Câu 18:</b> <code>group(0)</code> là gì?</summary>
 
-Toàn bộ đoạn khớp.
+Toàn bộ đoạn khớp. Các nhóm trong ngoặc tròn thì đánh số từ 1, đếm theo thứ tự dấu mở ngoặc từ trái sang phải.
 
 </details>
 
 <details>
 <summary><b>Câu 19:</b> Đặt tên cho nhóm thế nào?</summary>
 
-`(?<name>...)`, lấy bằng `group("name")`.
+`(?<name>...)`, lấy bằng `group("name")`. Mẫu `(?<year>\d{4})` rồi `m.group("year")` dễ đọc hơn `m.group(1)`, và thêm nhóm mới vào giữa cũng không làm lệch số.
 
 </details>
 
 <details>
 <summary><b>Câu 20:</b> Nhóm tùy chọn không khớp thì <code>group</code> trả về gì?</summary>
 
-`null`.
+`null`. Vì vậy phải kiểm tra `null` trước khi dùng, nhất là khi định gọi `Integer.parseInt(m.group(3))`.
 
 </details>
 
 <details>
 <summary><b>Câu 21:</b> <code>$1</code> trong <code>replaceAll</code> nghĩa là gì?</summary>
 
-Nội dung của nhóm thứ nhất.
+Nội dung của nhóm thứ nhất. Ví dụ `"2026-12-25".replaceAll("(\\d+)-(\\d+)-(\\d+)", "$3/$2/$1")` ra `25/12/2026`. Muốn chèn dấu `$` thật thì viết `\\$`.
 
 </details>
 
 <details>
 <summary><b>Câu 22:</b> Gọi <code>group()</code> trước <code>find()</code> thì sao?</summary>
 
-Ném `IllegalStateException`.
+Ném `IllegalStateException`. Chưa tìm thì chưa có kết quả nào để lấy. `find()` trả về `false` rồi mà vẫn gọi `group()` cũng bị lỗi này.
 
 </details>
 
@@ -1007,21 +1007,21 @@ Ném `IllegalStateException`.
 <details>
 <summary><b>Câu 23:</b> Tham lam nghĩa là gì?</summary>
 
-`*` và `+` lấy nhiều ký tự nhất có thể mà mẫu vẫn khớp.
+`*` và `+` lấy nhiều ký tự nhất có thể mà mẫu vẫn khớp. Với `<b>x</b><b>y</b>`, mẫu `<b>.*</b>` nuốt trọn cả chuỗi thay vì dừng ở thẻ đóng đầu tiên.
 
 </details>
 
 <details>
 <summary><b>Câu 24:</b> Đổi sang lười thế nào?</summary>
 
-Thêm `?` phía sau: `*?`, `+?`.
+Thêm `?` phía sau: `*?`, `+?`. Khi đó nó lấy ít nhất có thể rồi mới lấy thêm. Mẫu `<b>.*?</b>` tìm ra hai đoạn riêng.
 
 </details>
 
 <details>
 <summary><b>Câu 25:</b> Cách nào thường tốt hơn <code>.*?</code>?</summary>
 
-Nói rõ ký tự không được vượt qua, ví dụ `[^<]*`.
+Nói rõ ký tự không được vượt qua, ví dụ `[^<]*`. Mẫu này vừa đúng ý vừa nhanh, vì nó không bao giờ đi quá dấu `<` rồi phải quay lại.
 
 </details>
 
@@ -1051,14 +1051,14 @@ Dùng tập ký tự rõ ràng, tránh lặp lồng nhau, giới hạn độ dà
 <details>
 <summary><b>Câu 29:</b> Có nên dùng regex để đọc HTML hay JSON không?</summary>
 
-Không. Dùng thư viện chuyên dụng.
+Không. Dùng thư viện chuyên dụng. Hai loại này lồng nhau nhiều tầng tùy ý, regex không đếm được tầng. JSON thì dùng Jackson, HTML thì dùng jsoup.
 
 </details>
 
 <details>
 <summary><b>Câu 30:</b> Đưa từ khóa của người dùng vào mẫu thế nào cho an toàn?</summary>
 
-Bọc bằng `Pattern.quote(keyword)`.
+Bọc bằng `Pattern.quote(keyword)`. Nếu không, người dùng gõ `*` là chương trình ném `PatternSyntaxException`, còn gõ `.` thì khớp mọi thứ.
 
 </details>
 

@@ -1851,6 +1851,132 @@ Phòng HR có 4 người nhưng chỉ 3 người có lương: Nina đang là `NU
 
 </details>
 
+### 10.4. Luyện thêm: năm câu đoán kết quả
+
+Che đáp án lại, viết kết quả ra giấy rồi mới mở. Mỗi câu gài đúng một chỗ hay nhầm.
+
+**Câu 1.**
+
+```sql
+SELECT customer_name, customer_type
+FROM customers
+ORDER BY customer_type, customer_name
+LIMIT 3;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++----------------+---------------+
+| customer_name  | customer_type |
++----------------+---------------+
+| K2 Outdoor     | NULL          |
+| Bon app        | New           |
+| Hanson Trading | New           |
++----------------+---------------+
+3 rows in set
+```
+
+`NULL` được coi là nhỏ nhất, nên khi xếp tăng dần K2 Outdoor đứng **đầu tiên**. Tiếp theo là loại `New`, trong đó Bon app đứng trước Hanson Trading theo tên.
+
+</details>
+
+**Câu 2.**
+
+```sql
+SELECT COUNT(*) AS a, COUNT(salary) AS b, COUNT(DISTINCT position) AS c
+FROM employees
+WHERE department = 'HR';
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++---+---+---+
+| a | b | c |
++---+---+---+
+| 4 | 3 | 2 |
++---+---+---+
+1 row in set
+```
+
+Phòng HR có 4 người nhưng Nina chưa có lương. `COUNT(*)` đếm dòng nên ra 4, `COUNT(salary)` bỏ qua `NULL` nên ra 3, còn chức vụ chỉ có hai loại khác nhau.
+
+</details>
+
+**Câu 3.**
+
+```sql
+SELECT department, COUNT(*) AS people
+FROM employees
+WHERE salary > 6900
+GROUP BY department
+HAVING COUNT(*) >= 2;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++------------+--------+
+| department | people |
++------------+--------+
+| IT         |      3 |
++------------+--------+
+1 row in set
+```
+
+`WHERE` lọc từng người trước: chỉ còn những ai lương trên 6.900. Sau đó mới đếm. Phòng IT còn ba người (Charlie, Grace, Jack), các phòng khác mỗi phòng chỉ còn một nên bị `HAVING` loại.
+
+</details>
+
+**Câu 4.**
+
+```sql
+SELECT name, price
+FROM products
+ORDER BY price DESC
+LIMIT 2 OFFSET 2;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++---------------+-------+
+| name          | price |
++---------------+-------+
+| Máy tính bảng |   600 |
+| Màn hình      |   300 |
++---------------+-------+
+2 rows in set
+```
+
+Xếp giảm dần rồi bỏ 2 dòng đầu (Laptop, Điện thoại), lấy 2 dòng tiếp theo. `OFFSET` là số dòng **bỏ qua**, không phải số thứ tự của dòng đầu tiên muốn lấy.
+
+</details>
+
+**Câu 5.**
+
+```sql
+SELECT department, position, MAX(salary) AS top
+FROM employees
+GROUP BY department;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
+ERROR 1055 (42000): Expression #2 of SELECT list is not in GROUP BY clause and contains nonaggregated column 'company.employees.position' which is not functionally dependent on columns in GROUP BY clause; this is incompatible with sql_mode=only_full_group_by
+```
+
+Lỗi 1055. Mỗi phòng có nhiều chức vụ, MySQL không biết nên in chức vụ nào. Cột nào đứng ngoài hàm gộp thì phải có trong `GROUP BY`. Muốn biết chức vụ của người lương cao nhất thì phải dùng [truy vấn con](./06-subqueries.md) hoặc nối bảng.
+
+</details>
+
 ---
 
 ## 11. Câu hỏi ôn tập

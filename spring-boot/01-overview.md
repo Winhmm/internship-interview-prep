@@ -600,7 +600,7 @@ Trình duyệt hiện gì?
 | 5 | `release version 21 not supported` | JDK đang dùng cũ hơn `java.version`. Vào **File**, **Project Structure**, chọn lại JDK |
 | 6 | Chạy xong tự tắt ngay, không có dòng Tomcat | Quên thêm Spring Web, nên nó không phải ứng dụng web |
 | 7 | Dùng `@Controller` thay vì `@RestController` và gặp lỗi khi trả chuỗi | `@Controller` hiểu chuỗi trả về là **tên trang HTML**. Trả dữ liệu thì dùng `@RestController` |
-| 8 | Tiếng Việt trong `application.properties` bị lỗi chữ | File `.properties` theo truyền thống không đọc bằng UTF-8. Viết không dấu, hoặc dùng `application.yml` |
+| 8 | Tiếng Việt trong `application.properties` bị lỗi chữ | File `.properties` được đọc bằng bảng mã cũ ISO-8859-1, không phải UTF-8. Viết không dấu, hoặc dùng `application.yaml` |
 | 9 | `Ambiguous mapping` | Hai phương thức cùng khai báo một địa chỉ |
 
 **Mẹo đọc lỗi:** khi khởi động thất bại, Spring Boot thường in một khung có tiêu đề `APPLICATION FAILED TO START`, gồm **Description** (chuyện gì) và **Action** (nên làm gì). Hãy tìm khung đó trước, đừng hoảng vì hàng trăm dòng đỏ.
@@ -803,14 +803,14 @@ Dựa vào các thư viện có trong project. Ví dụ thấy thư viện web t
 <details>
 <summary><b>Câu 6:</b> Bạn tự cấu hình khác với mặc định thì Spring Boot theo ai?</summary>
 
-Theo cấu hình của bạn.
+Theo cấu hình của bạn. Ví dụ mặc định là cổng 8080, bạn ghi `server.port=9090` thì nó dùng 9090. Phần nào bạn không nói tới thì vẫn giữ mặc định.
 
 </details>
 
 <details>
 <summary><b>Câu 7:</b> Vì sao không cần cài Tomcat riêng?</summary>
 
-Tomcat được nhúng sẵn bên trong ứng dụng.
+Tomcat được nhúng sẵn bên trong ứng dụng. Vì vậy chỉ cần chạy hàm `main` là có một máy chủ web. Ngày trước phải cài Tomcat lên máy rồi chép file `.war` vào.
 
 </details>
 
@@ -819,21 +819,21 @@ Tomcat được nhúng sẵn bên trong ứng dụng.
 <details>
 <summary><b>Câu 8:</b> Trang chính thức để sinh project Spring Boot là gì?</summary>
 
-`start.spring.io`, còn gọi là Spring Initializr.
+`start.spring.io`, còn gọi là Spring Initializr. Chọn vài ô, bấm Generate là tải về một project chạy được ngay. IntelliJ bản trả phí có sẵn màn hình tương tự.
 
 </details>
 
 <details>
 <summary><b>Câu 9:</b> Vì sao không nên chọn bản có chữ <code>SNAPSHOT</code> hay <code>RC</code>?</summary>
 
-Đó là bản thử nghiệm, chưa phát hành chính thức.
+Đó là bản thử nghiệm, chưa phát hành chính thức. Chúng có thể còn lỗi và thay đổi bất ngờ. Hãy chọn bản chỉ có số, không có chữ nào đi kèm.
 
 </details>
 
 <details>
 <summary><b>Câu 10:</b> Muốn làm web thì thêm dependency nào trên start.spring.io?</summary>
 
-Spring Web.
+Spring Web. Nó kéo theo Tomcat, Spring MVC và Jackson, đủ để viết API trả về JSON.
 
 </details>
 
@@ -861,7 +861,7 @@ Maven Wrapper: Maven kèm theo project, tự tải đúng phiên bản nên khô
 <details>
 <summary><b>Câu 14:</b> File cấu hình của ứng dụng nằm ở đâu?</summary>
 
-`src/main/resources/application.properties`.
+`src/main/resources/application.properties`. Đổi file này xong phải khởi động lại ứng dụng thì mới có tác dụng.
 
 </details>
 
@@ -870,7 +870,7 @@ Maven Wrapper: Maven kèm theo project, tự tải đúng phiên bản nên khô
 <details>
 <summary><b>Câu 15:</b> Dòng log nào cho biết ứng dụng đã khởi động xong?</summary>
 
-Dòng có chữ `Started DemoApplication in ... seconds`.
+Dòng có chữ `Started DemoApplication in ... seconds`. Chưa thấy dòng này thì đừng vội mở trình duyệt. Thấy `APPLICATION FAILED TO START` thì đọc phần `Description` ngay bên dưới.
 
 </details>
 
@@ -891,7 +891,7 @@ Không. Ứng dụng đã chạy, chỉ là chưa có trang nào ở địa ch�
 <details>
 <summary><b>Câu 18:</b> <code>@GetMapping("/hello")</code> nghĩa là gì?</summary>
 
-Khi có yêu cầu GET tới `/hello` thì chạy phương thức này.
+Khi có yêu cầu GET tới `/hello` thì chạy phương thức này. Gõ địa chỉ trên trình duyệt chính là gửi một yêu cầu GET. Còn gửi POST tới đó thì nhận mã 405.
 
 </details>
 
@@ -905,7 +905,7 @@ Dùng `@RequestParam String name` trong tham số của phương thức.
 <details>
 <summary><b>Câu 20:</b> Phương thức trả về một object thì trình duyệt nhận được gì?</summary>
 
-Dữ liệu JSON, do Spring Boot tự chuyển đổi.
+Dữ liệu JSON, do Spring Boot tự chuyển đổi. Tên thuộc tính của object thành tên khóa trong JSON. Danh sách thì thành mảng `[...]`.
 
 </details>
 
@@ -919,7 +919,7 @@ Dữ liệu JSON, do Spring Boot tự chuyển đổi.
 <details>
 <summary><b>Câu 22:</b> <code>@RequestMapping</code> đặt trên class để làm gì?</summary>
 
-Khai báo phần đầu chung cho mọi địa chỉ trong class.
+Khai báo phần đầu chung cho mọi địa chỉ trong class. Nhờ vậy không phải gõ lại `/api/books` ở từng phương thức, và muốn đổi thì chỉ sửa một chỗ.
 
 </details>
 
@@ -942,14 +942,14 @@ Trong package chứa class có `@SpringBootApplication` và các package con.
 <details>
 <summary><b>Câu 25:</b> Controller đặt ngoài phạm vi quét thì có báo lỗi không?</summary>
 
-Không báo lỗi, chỉ là địa chỉ của nó luôn ra 404.
+Không báo lỗi, chỉ là địa chỉ của nó luôn ra 404. Đây là lý do nó khó tìm. Hãy kiểm tra dòng `package` ở đầu file: nó phải bắt đầu giống package của class có `main`.
 
 </details>
 
 <details>
 <summary><b>Câu 26:</b> Đổi cổng của ứng dụng bằng cách nào?</summary>
 
-Thêm `server.port=9090` vào `application.properties`.
+Thêm `server.port=9090` vào `application.properties`. Hoặc đặt lúc chạy: `java -jar app.jar --server.port=9090`, không cần sửa file.
 
 </details>
 

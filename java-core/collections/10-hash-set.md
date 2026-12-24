@@ -1118,7 +1118,7 @@ Một `HashMap`. Phần tử là khóa, giá trị là một đối tượng gi�
 <details>
 <summary><b>Câu 3:</b> Dựa vào đó, vì sao <code>HashSet</code> không có phần tử trùng?</summary>
 
-Vì khóa của `HashMap` không được trùng.
+Vì khóa của `HashMap` không được trùng. Mỗi phần tử của `HashSet` chính là một khóa. Giá trị đi kèm chỉ là một đối tượng giả dùng chung.
 
 </details>
 
@@ -1132,7 +1132,7 @@ Vì khóa của `HashMap` không được trùng.
 <details>
 <summary><b>Câu 5:</b> Phần tử của <code>HashSet</code> cần có những phương thức nào viết đúng?</summary>
 
-`equals` và `hashCode`.
+`equals` và `hashCode`. Quên thì hai đối tượng giống hệt nhau vẫn được coi là khác, và `contains` luôn trả lời không có.
 
 </details>
 
@@ -1148,14 +1148,14 @@ Lấy `hashCode()`, trộn bit bằng `h ^ (h >>> 16)`, rồi tính `h & (n - 1)
 <details>
 <summary><b>Câu 7:</b> Bảng 16 ngăn. Số 35 nằm ở ngăn nào?</summary>
 
-Ngăn 3, vì 35 chia 16 dư 3.
+Ngăn 3, vì 35 chia 16 dư 3. Với số không âm và bảng có số ngăn là lũy thừa của 2, `h & 15` cho đúng kết quả của phép chia lấy dư cho 16.
 
 </details>
 
 <details>
 <summary><b>Câu 8:</b> Số nào cùng ngăn với số 5 trong bảng 16 ngăn: 20, 21 hay 26?</summary>
 
-21, vì 21 chia 16 dư 5.
+21, vì 21 chia 16 dư 5. Còn 20 chia 16 dư 4, 26 dư 10. Khi bảng tăng lên 32 ngăn thì 5 ở ngăn 5, 21 ở ngăn 21, không còn chung nữa.
 
 </details>
 
@@ -1192,14 +1192,14 @@ Vì số ngăn chỉ lấy vài bit cuối. Trộn để nửa trên của mã b
 <details>
 <summary><b>Câu 13:</b> Load factor là gì, mặc định bao nhiêu?</summary>
 
-Mức đầy cho phép trước khi tăng bảng. Mặc định 0,75.
+Mức đầy cho phép trước khi tăng bảng. Mặc định 0,75. Bảng đầy 75% là đã tăng gấp đôi, không đợi đầy hẳn. Đây là mức cân bằng giữa tốn bộ nhớ và hay va chạm, hiếm khi cần chỉnh.
 
 </details>
 
 <details>
 <summary><b>Câu 14:</b> Bảng 16 ngăn tăng lên 32 khi nào?</summary>
 
-Khi thêm phần tử thứ 13, vì ngưỡng là 16 x 0,75 = 12.
+Khi thêm phần tử thứ 13, vì ngưỡng là 16 x 0,75 = 12. Phần tử thứ 12 vẫn vừa ngưỡng nên chưa tăng.
 
 </details>
 
@@ -1243,7 +1243,7 @@ Vì `hashCode` của `Integer` là chính nó, nên số nhỏ nằm đúng ngă
 <details>
 <summary><b>Câu 20:</b> Thứ tự của <code>HashSet</code> có thể thay đổi khi nào?</summary>
 
-Khi bảng tăng số ngăn, các phần tử được xếp lại chỗ.
+Khi bảng tăng số ngăn, các phần tử được xếp lại chỗ. Đổi phiên bản Java hoặc đổi dữ liệu cũng có thể làm thứ tự khác đi. Đừng viết code dựa vào nó.
 
 </details>
 
@@ -1296,7 +1296,7 @@ Các ký tự đang nằm trong cửa sổ. Gặp ký tự đã có thì bỏ d�
 <details>
 <summary><b>Câu 27:</b> Vì sao bài trên là <code>O(n)</code> dù có vòng <code>while</code> bên trong?</summary>
 
-Vì mỗi ký tự được thêm một lần và bị bỏ nhiều nhất một lần.
+Vì mỗi ký tự được thêm một lần và bị bỏ nhiều nhất một lần. Cộng cả bài thì mép trái đi nhiều nhất `n` bước, mép phải cũng `n` bước, tức là không quá `2n`.
 
 </details>
 
@@ -1317,7 +1317,7 @@ Vì số biến thể chỉ vài trăm, mỗi lần hỏi là `O(1)`, còn so v�
 <details>
 <summary><b>Câu 30:</b> Nhiều luồng cùng thêm vào một tập hợp thì dùng gì?</summary>
 
-`ConcurrentHashMap.newKeySet()`.
+`ConcurrentHashMap.newKeySet()`. Nó trả về một `Set` bình thường, dùng đủ `add`, `contains`, `remove`. `HashSet` thường thì có thể mất phần tử.
 
 </details>
 

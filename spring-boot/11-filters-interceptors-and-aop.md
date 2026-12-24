@@ -958,35 +958,35 @@ Có cấp độ, thời gian, tên class, bật tắt được theo package và 
 <details>
 <summary><b>Câu 2:</b> Kể năm cấp độ log từ nặng tới nhẹ.</summary>
 
-`ERROR`, `WARN`, `INFO`, `DEBUG`, `TRACE`.
+`ERROR`, `WARN`, `INFO`, `DEBUG`, `TRACE`. `ERROR` là hỏng thật, phải có người xem. `WARN` là lạ nhưng vẫn chạy. `INFO` là mốc bình thường. `DEBUG` và `TRACE` là chi tiết để dò lỗi.
 
 </details>
 
 <details>
 <summary><b>Câu 3:</b> Mặc định Spring Boot in từ cấp nào?</summary>
 
-`INFO`.
+`INFO`. Vì vậy `log.debug` không hiện gì. Muốn thấy thì đặt `logging.level.com.example.demo=debug`.
 
 </details>
 
 <details>
 <summary><b>Câu 4:</b> Vì sao viết <code>log.debug("x = {}", x)</code> thay vì cộng chuỗi?</summary>
 
-Chuỗi chỉ được ghép khi dòng đó thật sự được in.
+Chuỗi chỉ được ghép khi dòng đó thật sự được in. Cộng chuỗi thì Java ghép xong rồi mới hỏi có in không, tốn công vô ích ở mỗi lần gọi.
 
 </details>
 
 <details>
 <summary><b>Câu 5:</b> Ghi exception vào log thế nào cho đúng?</summary>
 
-Truyền cả exception làm tham số cuối để có stack trace.
+Truyền cả exception làm tham số cuối để có stack trace. Ví dụ `log.error("cannot pay order {}", id, e)`. Không cần thêm `{}` cho `e`, thư viện tự hiểu.
 
 </details>
 
 <details>
 <summary><b>Câu 6:</b> Những gì không được ghi vào log?</summary>
 
-Mật khẩu, token, số thẻ và dữ liệu cá nhân nhạy cảm.
+Mật khẩu, token, số thẻ và dữ liệu cá nhân nhạy cảm. File log thường được nhiều người đọc và giữ rất lâu. Cần nhận diện thì ghi mã số khách, đừng ghi số điện thoại.
 
 </details>
 
@@ -1009,35 +1009,35 @@ Luồng được dùng lại cho yêu cầu khác, không dọn sẽ gắn nhầ
 <details>
 <summary><b>Câu 9:</b> Filter chạy ở đâu?</summary>
 
-Trước `DispatcherServlet`, với mọi yêu cầu HTTP.
+Trước `DispatcherServlet`, với mọi yêu cầu HTTP. Vì vậy nó thấy cả những yêu cầu tới địa chỉ không tồn tại.
 
 </details>
 
 <details>
 <summary><b>Câu 10:</b> Không gọi <code>chain.doFilter</code> thì sao?</summary>
 
-Yêu cầu dừng lại, controller không chạy.
+Yêu cầu dừng lại, controller không chạy. Bạn phải tự ghi câu trả lời, nếu không client nhận mã 200 với nội dung rỗng, rất khó hiểu.
 
 </details>
 
 <details>
 <summary><b>Câu 11:</b> Vì sao nên kế thừa <code>OncePerRequestFilter</code>?</summary>
 
-Bảo đảm filter chỉ chạy một lần cho mỗi yêu cầu.
+Bảo đảm filter chỉ chạy một lần cho mỗi yêu cầu. Một yêu cầu có thể đi qua dãy filter lần nữa khi bị chuyển tiếp nội bộ, ví dụ sang trang lỗi.
 
 </details>
 
 <details>
 <summary><b>Câu 12:</b> Interceptor biết thêm điều gì so với filter?</summary>
 
-Phương thức controller nào sẽ xử lý yêu cầu.
+Phương thức controller nào sẽ xử lý yêu cầu. Vì vậy nó đọc được nhãn dán trên phương thức đó, ví dụ `@AdminOnly`. Filter thì chỉ thấy địa chỉ và header.
 
 </details>
 
 <details>
 <summary><b>Câu 13:</b> <code>preHandle</code> trả về <code>false</code> nghĩa là gì?</summary>
 
-Dừng lại, không vào controller.
+Dừng lại, không vào controller. Bạn phải tự đặt mã trạng thái trước khi trả về `false`, ví dụ `response.setStatus(403)`.
 
 </details>
 
@@ -1051,7 +1051,7 @@ Trong `addInterceptors` của một class cài `WebMvcConfigurer`.
 <details>
 <summary><b>Câu 15:</b> Lỗi ném trong filter có được <code>@RestControllerAdvice</code> xử lý không?</summary>
 
-Không, vì filter nằm ngoài Spring MVC.
+Không, vì filter nằm ngoài Spring MVC. Vì vậy trong filter phải tự bắt lỗi và tự ghi câu trả lời. Đây là lý do lỗi 401 của Spring Security có hình dạng khác các lỗi còn lại.
 
 </details>
 
@@ -1088,14 +1088,14 @@ Aspect là class chứa việc thêm vào, pointcut chọn phương thức nào,
 <details>
 <summary><b>Câu 20:</b> <code>call.proceed()</code> làm gì?</summary>
 
-Chạy phương thức thật.
+Chạy phương thức thật. Không gọi nó thì phương thức thật không chạy. Quên trả về kết quả của nó thì bên gọi nhận `null`.
 
 </details>
 
 <details>
 <summary><b>Câu 21:</b> Vì sao nên chọn bằng nhãn tự viết thay vì theo tên class?</summary>
 
-Người đọc code nhìn thấy ngay phương thức có việc thêm vào.
+Người đọc code nhìn thấy ngay phương thức có việc thêm vào. Đổi tên class cũng không làm mất tác dụng, khác với kiểu chọn theo tên.
 
 </details>
 
@@ -1109,21 +1109,21 @@ Người đọc code nhìn thấy ngay phương thức có việc thêm vào.
 <details>
 <summary><b>Câu 23:</b> Vì sao gọi <code>this.pay()</code> thì aspect không chạy?</summary>
 
-Lời gọi nội bộ không đi qua proxy.
+Lời gọi nội bộ không đi qua proxy. `this` là object thật, còn aspect nằm ở lớp vỏ bên ngoài. Chuyển phương thức đó sang một bean khác là xong.
 
 </details>
 
 <details>
 <summary><b>Câu 24:</b> Vì sao class <code>final</code> không dùng được với CGLIB?</summary>
 
-CGLIB tạo class con, mà class `final` không kế thừa được.
+CGLIB tạo class con, mà class `final` không kế thừa được. Phương thức `final` hoặc `private` cũng vậy: class con không ghi đè được nên không chen thêm việc vào được.
 
 </details>
 
 <details>
 <summary><b>Câu 25:</b> JDK proxy khác CGLIB thế nào?</summary>
 
-JDK proxy dựa trên interface, CGLIB sinh class con.
+JDK proxy dựa trên interface, CGLIB sinh class con. Spring Boot mặc định dùng CGLIB, nên class không có interface nào vẫn dùng được `@Transactional`.
 
 </details>
 
@@ -1146,21 +1146,21 @@ Filter, vì chỉ cần thông tin HTTP và nên chặn càng sớm càng tốt.
 <details>
 <summary><b>Câu 28:</b> Đo thời gian của mọi phương thức service nên dùng gì?</summary>
 
-AOP.
+AOP. Hoặc dùng luôn nhãn `@Timed` của Micrometer để số đo hiện trong Actuator (cần bật `management.observations.annotations.enabled=true`), xem [bài 14](./14-monitoring-and-deployment.md).
 
 </details>
 
 <details>
 <summary><b>Câu 29:</b> Tự động thử lại nguy hiểm khi nào?</summary>
 
-Khi việc đó làm hai lần gây hậu quả, như trừ tiền.
+Khi việc đó làm hai lần gây hậu quả, như trừ tiền. Yêu cầu đầu có thể đã thành công, chỉ là câu trả lời bị mất trên đường. Chỉ thử lại những việc làm nhiều lần cũng như một lần.
 
 </details>
 
 <details>
 <summary><b>Câu 30:</b> Vì sao không nên thêm <code>@EnableWebMvc</code> vào project Spring Boot?</summary>
 
-Nó tắt phần tự cấu hình Spring MVC của Spring Boot.
+Nó tắt phần tự cấu hình Spring MVC của Spring Boot. Khi đó mất cách đổi JSON mặc định, file tĩnh và nhiều thứ khác. Chỉ cần cài `WebMvcConfigurer` là đủ để chỉnh thêm.
 
 </details>
 

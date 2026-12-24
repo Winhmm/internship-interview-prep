@@ -229,7 +229,7 @@ public class Main {
 
     public static void main(String[] args) throws InterruptedException {
         Runnable job = () -> {
-            for (int i = 0; i < 500_000; i++) {
+            for (int i = 0; i < 5_000_000; i++) {
                 count++;                             // vẫn là đọc, cộng, ghi
             }
         };
@@ -239,7 +239,7 @@ public class Main {
         b.start();
         a.join();
         b.join();
-        System.out.println("expected 1000000, lost some: " + (count < 1_000_000));
+        System.out.println("expected 10000000, lost some: " + (count < 10_000_000));
     }
 }
 ```
@@ -247,8 +247,10 @@ public class Main {
 **Kết quả:**
 
 ```text
-expected 1000000, lost some: true
+expected 10000000, lost some: true
 ```
+
+(Ra `false` thì chạy lại: hai luồng tình cờ không chạy cùng lúc.)
 
 Cả hai luồng luôn thấy giá trị **mới nhất**, nhưng vẫn có thể cùng thấy 50 rồi cùng ghi 51. `volatile` sửa chuyện **nhìn**, không sửa chuyện **chen vào giữa**.
 
@@ -342,7 +344,7 @@ public class Main {
     public static void main(String[] args) throws InterruptedException {
         System.out.println(value.compareAndSet(99, 100) + " " + value.get());    // không phải 99 nên không đổi
         Runnable job = () -> {
-            for (int i = 0; i < 500_000; i++) {
+            for (int i = 0; i < 5_000_000; i++) {
                 increase();
             }
         };
@@ -361,7 +363,7 @@ public class Main {
 
 ```text
 false 0
-1000000, someone was faster at least once: true
+10000000, someone was faster at least once: true
 ```
 
 ![Hai luồng cùng nhìn thấy 5, một luồng đổi được, luồng kia thất bại và thử lại](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/multithreading/03-cas.png)
@@ -698,8 +700,8 @@ public class Main {
                 }
             }
         });
+        mover.start();                               // mover chạy trước, nếu không watcher thấy nó chưa sống và thoát ngay
         watcher.start();
-        mover.start();
         mover.join();
         watcher.join();
         System.out.println("final total " + (left.get() + right.get()));
@@ -1140,7 +1142,7 @@ Mọi lần đọc thấy giá trị ghi gần nhất, và không đảo thứ t
 <details>
 <summary><b>Câu 7:</b> <code>volatile int count</code> rồi <code>count++</code> có an toàn không?</summary>
 
-Không. Vẫn là ba bước đọc, cộng, ghi.
+Không. Vẫn là ba bước đọc, cộng, ghi. `volatile` giúp hai luồng cùng đọc thấy số 5 mới nhất, nhưng cả hai vẫn cùng ghi 6. Dùng `AtomicInteger`.
 
 </details>
 
@@ -1191,7 +1193,7 @@ Compare-and-swap: nếu ô nhớ vẫn là giá trị mong đợi thì đổi sa
 <details>
 <summary><b>Câu 14:</b> CAS thất bại thì làm gì?</summary>
 
-Đọc lại giá trị mới nhất, tính lại, rồi thử lại.
+Đọc lại giá trị mới nhất, tính lại, rồi thử lại. Vòng lặp này nằm sẵn trong `incrementAndGet()` và `updateAndGet(...)`, bạn không phải tự viết.
 
 </details>
 
@@ -1212,7 +1214,7 @@ Giữa hai lời gọi có khe hở. Dùng `getAndUpdate(x -> x > 0 ? x - 1 : 0)
 <details>
 <summary><b>Câu 17:</b> Vì sao hàm đưa vào <code>updateAndGet</code> không được có tác dụng phụ?</summary>
 
-Nó có thể bị gọi nhiều lần khi CAS thất bại.
+Nó có thể bị gọi nhiều lần khi CAS thất bại. Ví dụ in ra màn hình hay gửi email trong đó thì có thể bị làm hai, ba lần. Hàm chỉ nên tính từ giá trị cũ ra giá trị mới.
 
 </details>
 
@@ -1249,14 +1251,14 @@ Không. Khi chỉ một luồng dùng thì khóa cũng rất rẻ. Atomic có l�
 <details>
 <summary><b>Câu 22:</b> Vì sao singleton viết <code>if (instance == null) instance = new X();</code> không an toàn?</summary>
 
-Nhiều luồng cùng thấy `null` và cùng tạo đối tượng.
+Nhiều luồng cùng thấy `null` và cùng tạo đối tượng. Khi đó có hai kho dữ liệu, hai hồ kết nối, dữ liệu ghi vào cái này mà đọc ở cái kia.
 
 </details>
 
 <details>
 <summary><b>Câu 23:</b> Cách viết singleton nào nên dùng?</summary>
 
-Lớp `Holder` tĩnh lồng bên trong, hoặc `enum`.
+Lớp `Holder` tĩnh lồng bên trong, hoặc `enum`. `enum` ngắn nhất và còn chống được cả reflection lẫn serialization. Trong Spring thì khỏi viết, mỗi bean mặc định đã là một đối tượng duy nhất.
 
 </details>
 

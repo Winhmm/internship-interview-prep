@@ -384,6 +384,12 @@ public class OrderService {
 }
 ```
 
+Để ý ba điều:
+
+- Interface `MessageSender` **không** dán nhãn. Spring chỉ tạo được object từ class thật.
+- Không có chữ `new` nào trong `OrderService`. Nó chỉ nói "tôi cần một `MessageSender`" qua constructor.
+- Không có dòng nào nói "đưa `EmailSender` cho `OrderService`". Spring tự ghép: nhìn kiểu của tham số, tìm bean nào cài đặt kiểu đó.
+
 ### 4.2. Mở kho ra lấy
 
 ```java
@@ -1050,7 +1056,7 @@ Cách làm này là một mẫu thiết kế nổi tiếng tên **Strategy**, v�
 <details>
 <summary><b>Câu 1:</b> Dependency (phụ thuộc) của một class là gì?</summary>
 
-Là object khác mà class đó cần để làm việc của mình.
+Là object khác mà class đó cần để làm việc của mình. Ví dụ `OrderService` cần `EmailSender` để báo cho khách. Nhìn vào các tham số của constructor là thấy hết.
 
 </details>
 
@@ -1108,14 +1114,14 @@ IoC là ý tưởng, DI là cách phổ biến để thực hiện ý tưởng �
 <details>
 <summary><b>Câu 9:</b> Container của Spring tên là gì?</summary>
 
-`ApplicationContext`.
+`ApplicationContext`. Nó giống một nhà kho kiêm người lắp ráp: tạo mọi bean lúc khởi động, rồi đưa cho ai cần.
 
 </details>
 
 <details>
 <summary><b>Câu 10:</b> Bean là gì?</summary>
 
-Là object do Spring tạo ra và quản lý.
+Là object do Spring tạo ra và quản lý. Object bạn tự `new` thì không phải bean, dù class của nó có dán nhãn đi nữa.
 
 </details>
 
@@ -1152,7 +1158,7 @@ Về cơ bản giống nhau. `@Service` nói rõ đây là lớp xử lý nghi�
 <details>
 <summary><b>Câu 15:</b> Kể ba cách inject. Nên ưu tiên cách nào?</summary>
 
-Constructor, setter và field. Ưu tiên constructor.
+Constructor, setter và field. Ưu tiên constructor. Với constructor thì thuộc tính để được `final`, thiếu phụ thuộc là biết ngay lúc khởi động, và viết test chỉ cần `new`.
 
 </details>
 
@@ -1166,7 +1172,7 @@ Không dùng được `final`, tạo được object thiếu phụ thuộc, và 
 <details>
 <summary><b>Câu 17:</b> Class chỉ có một constructor thì có cần <code>@Autowired</code> không?</summary>
 
-Không cần.
+Không cần. Có từ hai constructor trở lên thì phải dán nhãn lên cái muốn Spring dùng.
 
 </details>
 
@@ -1180,7 +1186,7 @@ Khi class thuộc thư viện nên không dán nhãn được, hoặc khi việc
 <details>
 <summary><b>Câu 19:</b> Tên mặc định của bean từ class <code>SmsSender</code> là gì?</summary>
 
-`smsSender`.
+`smsSender`. Tức là tên class với chữ cái đầu viết thường. Đặt tên khác thì ghi `@Component("sms")`, tên này dùng được với `@Qualifier`.
 
 </details>
 
@@ -1233,7 +1239,7 @@ Không. Object đó không do Spring quản lý nên các thuộc tính sẽ là
 <details>
 <summary><b>Câu 26:</b> Phạm vi mặc định của bean là gì?</summary>
 
-Singleton: một object dùng chung cho cả ứng dụng.
+Singleton: một object dùng chung cho cả ứng dụng. Xin ở mười chỗ thì cả mười chỗ cầm chung một object. Vì vậy không được để dữ liệu riêng của từng khách trong đó.
 
 </details>
 
@@ -1247,21 +1253,21 @@ Mọi khách dùng chung một object, người sau ghi đè lên dữ liệu c�
 <details>
 <summary><b>Câu 28:</b> Phạm vi <code>prototype</code> nghĩa là gì?</summary>
 
-Mỗi lần xin là nhận một object mới.
+Mỗi lần xin là nhận một object mới. Hiếm khi cần. Lưu ý: đưa bean `prototype` vào một bean singleton thì nó chỉ được tạo một lần, lúc singleton ra đời.
 
 </details>
 
 <details>
 <summary><b>Câu 29:</b> Trong Spring Boot, ai mở container và quét package?</summary>
 
-`SpringApplication.run`, dựa vào `@SpringBootApplication`.
+`SpringApplication.run`, dựa vào `@SpringBootApplication`. Dòng này nằm trong hàm `main`. Nó trả về chính cái `ApplicationContext`, nên có thể in ra danh sách bean để xem.
 
 </details>
 
 <details>
 <summary><b>Câu 30:</b> <code>CommandLineRunner</code> dùng để làm gì?</summary>
 
-Chạy một đoạn code ngay sau khi ứng dụng khởi động xong.
+Chạy một đoạn code ngay sau khi ứng dụng khởi động xong. Hay dùng để thêm dữ liệu mẫu hoặc in thử kết quả. Ném lỗi trong đó thì ứng dụng dừng luôn.
 
 </details>
 

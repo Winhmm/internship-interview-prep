@@ -364,7 +364,7 @@ public class Main {
 
     static void twoThreads(Board board) throws InterruptedException {
         Runnable job = () -> {
-            for (int i = 0; i < 500_000; i++) {
+            for (int i = 0; i < 2_000_000; i++) {
                 board.write('x');
             }
         };
@@ -383,8 +383,8 @@ public class Main {
         StringBuffer buffer = new StringBuffer();
         twoThreads(builder::append);
         twoThreads(buffer::append);
-        System.out.println("StringBuilder has 1000000 characters: " + (builder.length() == 1_000_000));
-        System.out.println("StringBuffer  has 1000000 characters: " + (buffer.length() == 1_000_000));
+        System.out.println("StringBuilder has 4000000 characters: " + (builder.length() == 4_000_000));
+        System.out.println("StringBuffer  has 4000000 characters: " + (buffer.length() == 4_000_000));
     }
 }
 ```
@@ -392,8 +392,8 @@ public class Main {
 **Kết quả:**
 
 ```text
-StringBuilder has 1000000 characters: false
-StringBuffer  has 1000000 characters: true
+StringBuilder has 4000000 characters: false
+StringBuffer  has 4000000 characters: true
 ```
 
 | | `String` | `StringBuilder` | `StringBuffer` |
@@ -841,7 +841,7 @@ Chuỗi bất biến nên mỗi lần ghép phải chép lại toàn bộ nội 
 <details>
 <summary><b>Câu 2:</b> Độ phức tạp của cách đó là bao nhiêu?</summary>
 
-O(n²) với n là tổng số ký tự.
+O(n²) với n là tổng số ký tự. Lần ghép thứ 1 chép 1 ký tự, lần thứ 2 chép 2, lần thứ n chép n. Cộng lại là khoảng n²/2.
 
 </details>
 
@@ -855,14 +855,14 @@ Nó viết thêm vào mảng có sẵn chỗ trống, không chép lại phần 
 <details>
 <summary><b>Câu 4:</b> <code>"Hi " + name + "!"</code> có cần đổi sang <code>StringBuilder</code> không?</summary>
 
-Không. Trong một biểu thức, trình biên dịch đã tối ưu.
+Không. Trong một biểu thức, trình biên dịch đã tối ưu. Viết bằng `+` còn dễ đọc hơn. Chỉ khi ghép lặp đi lặp lại qua nhiều vòng thì mới cần builder.
 
 </details>
 
 <details>
 <summary><b>Câu 5:</b> Dấu hiệu nào cho biết cần đổi sang <code>StringBuilder</code>?</summary>
 
-Có `s +=` bên trong một vòng lặp.
+Có `s +=` bên trong một vòng lặp. `s = s + x` trong vòng lặp cũng là nó, chỉ khác cách viết.
 
 </details>
 
@@ -871,21 +871,21 @@ Có `s +=` bên trong một vòng lặp.
 <details>
 <summary><b>Câu 6:</b> Đổi <code>StringBuilder</code> thành <code>String</code> bằng gì?</summary>
 
-`toString()`.
+`toString()`. Quên bước này thì hay gặp lỗi biên dịch `StringBuilder cannot be converted to String`.
 
 </details>
 
 <details>
 <summary><b>Câu 7:</b> Vì sao gọi được <code>sb.append(a).append(b)</code>?</summary>
 
-`append` trả về chính cái builder đó.
+`append` trả về chính cái builder đó. Kiểu viết này gọi là nối chuỗi lời gọi (method chaining). Kết quả của lời gọi trước là đối tượng để gọi tiếp lời sau.
 
 </details>
 
 <details>
 <summary><b>Câu 8:</b> Gọi <code>sb.reverse()</code> có cần gán lại không?</summary>
 
-Không, vì nó sửa trực tiếp trên builder.
+Không, vì nó sửa trực tiếp trên builder. Đây là điểm ngược với `String`: chuỗi thì phải `s = s.trim()`, builder thì gọi là đổi ngay.
 
 </details>
 
@@ -899,28 +899,28 @@ Không, vì nó sửa trực tiếp trên builder.
 <details>
 <summary><b>Câu 10:</b> Lau sạch builder để dùng lại thế nào?</summary>
 
-`sb.setLength(0)`.
+`sb.setLength(0)`. Mảng bên trong được giữ lại nên lần ghép sau không phải xin chỗ mới. `sb.delete(0, sb.length())` cũng được nhưng dài hơn.
 
 </details>
 
 <details>
 <summary><b>Câu 11:</b> Đảo ngược một <code>String</code> nhanh nhất bằng cách nào?</summary>
 
-`new StringBuilder(s).reverse().toString()`.
+`new StringBuilder(s).reverse().toString()`. Bản thân `String` không có phương thức `reverse()`, nên phải mượn builder.
 
 </details>
 
 <details>
 <summary><b>Câu 12:</b> <code>sb.insert(0, x)</code> trong vòng lặp dài có vấn đề gì?</summary>
 
-Mỗi lần phải đẩy toàn bộ nội dung sang phải, thành O(n²).
+Mỗi lần phải đẩy toàn bộ nội dung sang phải, thành O(n²). Cách chữa: `append` vào cuối cho nhanh, xong hết mới `reverse()` một lần.
 
 </details>
 
 <details>
 <summary><b>Câu 13:</b> <code>sb.append('a' + 1)</code> thêm gì vào?</summary>
 
-Thêm `98`, vì `char + int` là `int`.
+Thêm `98`, vì `char + int` là `int`. Java tính `'a' + 1` trước khi gọi `append`. Muốn thêm chữ `b` thì viết `sb.append((char) ('a' + 1))`.
 
 </details>
 
@@ -929,21 +929,21 @@ Thêm `98`, vì `char + int` là `int`.
 <details>
 <summary><b>Câu 14:</b> Capacity là gì?</summary>
 
-Số ký tự chứa được trước khi phải xin mảng mới.
+Số ký tự chứa được trước khi phải xin mảng mới. Giống một cuốn vở 100 trang mới viết 10 trang: capacity là 100, `length()` là 10.
 
 </details>
 
 <details>
 <summary><b>Câu 15:</b> Capacity mặc định là bao nhiêu?</summary>
 
-16.
+16. Còn `new StringBuilder("abc")` có sẵn 3 ký tự và chừa thêm 16 chỗ, nên capacity là 19.
 
 </details>
 
 <details>
 <summary><b>Câu 16:</b> Khi đầy thì tăng thế nào?</summary>
 
-Thành gấp đôi cộng 2, rồi chép nội dung cũ sang.
+Thành gấp đôi cộng 2, rồi chép nội dung cũ sang. Từ 16 thành 34, rồi 70, rồi 142. Nhờ tăng gấp đôi nên số lần phải chép rất ít, ghép một triệu ký tự chỉ chép khoảng 16 lần.
 
 </details>
 
@@ -957,14 +957,14 @@ Thành gấp đôi cộng 2, rồi chép nội dung cũ sang.
 <details>
 <summary><b>Câu 18:</b> <code>new StringBuilder(5)</code> có nội dung gì?</summary>
 
-Rỗng, với sức chứa 5.
+Rỗng, với sức chứa 5. Số 5 là sức chứa, không phải nội dung, nên `length()` là 0. Muốn builder chứa chữ `5` thì viết `new StringBuilder("5")`.
 
 </details>
 
 <details>
 <summary><b>Câu 19:</b> Khi nào nên cho trước capacity?</summary>
 
-Khi biết trước chuỗi sẽ rất dài.
+Khi biết trước chuỗi sẽ rất dài. Khi đó nó xin một mảng đủ lớn ngay từ đầu, khỏi phải chép qua lại. Chuỗi ngắn thì không đáng bận tâm.
 
 </details>
 
@@ -980,7 +980,7 @@ Khi biết trước chuỗi sẽ rất dài.
 <details>
 <summary><b>Câu 21:</b> Cái nào nhanh nhất khi ghép nhiều trong một luồng?</summary>
 
-`StringBuilder`.
+`StringBuilder`. Nó sửa tại chỗ như `StringBuffer` mà không tốn công khóa và mở khóa ở mỗi lần gọi.
 
 </details>
 
@@ -994,21 +994,21 @@ Ghép chuỗi thường chỉ xảy ra trong một luồng, nên khóa là thừ
 <details>
 <summary><b>Câu 23:</b> Hai luồng cùng <code>append</code> vào một <code>StringBuilder</code> thì sao?</summary>
 
-Có thể mất ký tự hoặc ném lỗi.
+Có thể mất ký tự hoặc ném lỗi. Cả hai cùng đọc một `length`, cùng ghi vào một ô rồi cùng tăng `length`, nên một ký tự đè lên ký tự kia. Tệ hơn là ném `ArrayIndexOutOfBoundsException` khi mảng đang được thay.
 
 </details>
 
 <details>
 <summary><b>Câu 24:</b> Hai <code>StringBuilder</code> cùng nội dung có <code>equals</code> nhau không?</summary>
 
-Không. Phải so `toString()`, hoặc dùng `compareTo` bằng 0.
+Không. Phải so `toString()`, hoặc dùng `compareTo` bằng 0. `StringBuilder` không ghi đè `equals`, nên nó dùng bản của `Object`, chỉ đúng khi là cùng một đối tượng.
 
 </details>
 
 <details>
 <summary><b>Câu 25:</b> Có nên dùng <code>StringBuilder</code> làm khóa của <code>HashMap</code> không?</summary>
 
-Không, vì nó sửa được và không so theo nội dung.
+Không, vì nó sửa được và không so theo nội dung. Dùng `sb.toString()` làm khóa thì an toàn.
 
 </details>
 
@@ -1017,35 +1017,35 @@ Không, vì nó sửa được và không so theo nội dung.
 <details>
 <summary><b>Câu 26:</b> Nối một danh sách có dấu phẩy ở giữa thì dùng gì?</summary>
 
-`String.join(", ", list)`.
+`String.join(", ", list)`. Nó tự lo phần khó chịu nhất là không để dư dấu phẩy ở cuối. Danh sách rỗng thì ra chuỗi rỗng.
 
 </details>
 
 <details>
 <summary><b>Câu 27:</b> Nối kết quả của stream thì dùng gì?</summary>
 
-`Collectors.joining`.
+`Collectors.joining`. Ví dụ `names.stream().collect(Collectors.joining(", ", "[", "]"))` ra `[An, Binh]`. Bên trong nó cũng dùng cơ chế builder nên không bị chậm.
 
 </details>
 
 <details>
 <summary><b>Câu 28:</b> Phương thức nhận <code>String</code> và viết <code>s += "!"</code> thì chuỗi bên ngoài có đổi không?</summary>
 
-Không. Nó chỉ cho biến cục bộ chỉ sang chuỗi mới.
+Không. Nó chỉ cho biến cục bộ chỉ sang chuỗi mới. Muốn bên ngoài nhận được thì phải `return s` rồi gán lại ở nơi gọi.
 
 </details>
 
 <details>
 <summary><b>Câu 29:</b> Phương thức nhận <code>StringBuilder</code> và gọi <code>append</code> thì bên ngoài có thấy không?</summary>
 
-Có, vì cả hai cùng cầm một đối tượng.
+Có, vì cả hai cùng cầm một đối tượng. Nơi gọi và phương thức có hai biến khác nhau nhưng cùng chỉ tới một builder, sửa bên này thì bên kia nhìn thấy.
 
 </details>
 
 <details>
 <summary><b>Câu 30:</b> Vì sao nên viết <code>log.debug("order {}", order)</code>?</summary>
 
-Chuỗi chỉ được ghép khi mức log đó đang bật.
+Chuỗi chỉ được ghép khi mức log đó đang bật. Viết `log.debug("order " + order)` thì Java ghép chuỗi trước rồi mới gọi `debug`, tốn công cả khi log debug đang tắt.
 
 </details>
 

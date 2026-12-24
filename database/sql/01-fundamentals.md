@@ -2077,6 +2077,129 @@ Câu cuối bị chặn vì không có cuốn sách số 99. Không có khóa ng
 
 </details>
 
+### 15.4. Luyện thêm: năm câu đoán kết quả
+
+Che đáp án lại, viết kết quả ra giấy rồi mới mở. Mỗi câu gài đúng một chỗ hay nhầm.
+
+**Câu 1.**
+
+```sql
+SELECT full_name
+FROM instructor
+WHERE dept_name = 'Khoa Khoa học Dữ liệu' OR dept_name = 'Khoa Khoa học Máy tính'
+  AND salary > 32000000;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++---------------+
+| full_name     |
++---------------+
+| Đỗ Minh Quân  |
+| Lý Thanh Tùng |
++---------------+
+2 rows in set
+```
+
+`AND` được tính **trước** `OR`, giống nhân trước cộng. Câu này nghĩa là: mọi người của Khoa học Dữ liệu, **cộng thêm** người của Khoa học Máy tính có lương trên 32 triệu (không có ai). Vì vậy Đỗ Minh Quân lương đúng 32 triệu vẫn có mặt. Muốn lọc lương cho cả hai khoa thì đặt ngoặc quanh phần `OR`.
+
+</details>
+
+**Câu 2.**
+
+```sql
+SELECT COUNT(*) AS total
+FROM instructor, teaches
+WHERE instructor.id = teaches.instructor_id;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++-------+
+| total |
++-------+
+|    12 |
++-------+
+1 row in set
+```
+
+Mỗi dòng của `teaches` khớp với đúng một giảng viên, nên kết quả bằng số dòng của `teaches` là 12, không phải 13 giảng viên. Bỏ dòng `WHERE` thì ra 13 x 12 = 156 dòng, gồm cả những cặp vô nghĩa.
+
+</details>
+
+**Câu 3.**
+
+```sql
+SELECT DISTINCT dept_name, credit
+FROM course
+WHERE credit = 3
+ORDER BY dept_name;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++--------------------------+--------+
+| dept_name                | credit |
++--------------------------+--------+
+| Khoa Công nghệ Thông tin |      3 |
+| Khoa Điện tử Viễn thông  |      3 |
+| Khoa Khoa học Máy tính   |      3 |
+| Khoa Kỹ thuật Máy tính   |      3 |
++--------------------------+--------+
+4 rows in set
+```
+
+`DISTINCT` bỏ các dòng giống nhau trên **cả hai cột** gộp lại. Hai môn 3 tín chỉ của Khoa Công nghệ Thông tin gộp thành một dòng.
+
+</details>
+
+**Câu 4.**
+
+```sql
+SELECT 7 / 2 AS a, 7 DIV 2 AS b, 7 % 2 AS c, '7' + 2 AS d;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++--------+---+---+---+
+| a      | b | c | d |
++--------+---+---+---+
+| 3.5000 | 3 | 1 | 9 |
++--------+---+---+---+
+1 row in set
+```
+
+Khác với Java, dấu `/` của MySQL luôn cho ra số có phần lẻ. Muốn chia lấy phần nguyên thì dùng `DIV`. Còn `'7' + 2` ra 9 vì MySQL tự đổi chuỗi thành số, dấu `+` không bao giờ nối chuỗi.
+
+</details>
+
+**Câu 5.**
+
+```sql
+SELECT name, credit * 15 AS hours
+FROM course
+WHERE hours > 45;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
+ERROR 1054 (42S22): Unknown column 'hours' in 'where clause'
+```
+
+Lỗi, vì `WHERE` chạy **trước** `SELECT`, lúc đó cái tên `hours` chưa ra đời. Viết lại cả biểu thức: `WHERE credit * 15 > 45`.
+
+</details>
+
 ---
 
 ## 16. Câu hỏi ôn tập

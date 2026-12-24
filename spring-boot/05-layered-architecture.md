@@ -1006,7 +1006,7 @@ Dữ liệu vẫn còn, mà `BookService` không hề biết kho đã đổi. **
 <details>
 <summary><b>Câu 1:</b> Ba lớp trong ứng dụng Spring Boot là gì?</summary>
 
-Controller, service và repository.
+Controller, service và repository. Giống quán ăn: người phục vụ nhận và trả món, đầu bếp nấu theo công thức, thủ kho lấy và cất nguyên liệu.
 
 </details>
 
@@ -1027,14 +1027,14 @@ Chứa luật nghiệp vụ và điều phối các bước để hoàn thành m
 <details>
 <summary><b>Câu 4:</b> Repository chịu trách nhiệm gì?</summary>
 
-Đọc và ghi dữ liệu, che giấu việc dữ liệu cất ở đâu.
+Đọc và ghi dữ liệu, che giấu việc dữ liệu cất ở đâu. Lớp trên chỉ biết gọi `findById`, `save`. Bên dưới là MySQL, file hay `Map` thì không cần biết.
 
 </details>
 
 <details>
 <summary><b>Câu 5:</b> Các lớp gọi nhau theo chiều nào?</summary>
 
-Một chiều: controller gọi service, service gọi repository.
+Một chiều: controller gọi service, service gọi repository. Đi ngược lại, ví dụ repository gọi service, là tạo thành vòng và rất khó gỡ.
 
 </details>
 
@@ -1064,7 +1064,7 @@ Vì đó là chuyện của web, làm service khó dùng lại ở nơi khác v�
 <details>
 <summary><b>Câu 9:</b> Service báo "không tìm thấy" bằng cách nào?</summary>
 
-Ném một exception, ví dụ `BookNotFoundException`.
+Ném một exception, ví dụ `BookNotFoundException`. Tầng web dịch nó thành mã 404. Nhờ vậy service không cần biết HTTP là gì.
 
 </details>
 
@@ -1078,7 +1078,7 @@ Ném một exception, ví dụ `BookNotFoundException`.
 <details>
 <summary><b>Câu 11:</b> Luật "không trùng tên sách" thuộc lớp nào?</summary>
 
-Service đặt ra luật, và hỏi repository xem tên đã có chưa.
+Service đặt ra luật, và hỏi repository xem tên đã có chưa. Vẫn nên có thêm `UNIQUE` ở database, phòng khi hai yêu cầu tới cùng một lúc.
 
 </details>
 
@@ -1092,7 +1092,7 @@ Không. Chỉ cần interface khi có từ hai cách cài đặt trở lên.
 <details>
 <summary><b>Câu 13:</b> Service này gọi service khác được không?</summary>
 
-Được, miễn là không tạo thành vòng tròn.
+Được, miễn là không tạo thành vòng tròn. Ví dụ `OrderService` gọi `BookService`. Hai service cần lẫn nhau thì tách phần chung ra một service thứ ba.
 
 </details>
 
@@ -1136,7 +1136,7 @@ Client có thể tự gửi những trường không được phép, như `id` h
 <details>
 <summary><b>Câu 19:</b> Vì sao <code>BookRequest</code> không có <code>id</code>?</summary>
 
-Vì số do hệ thống cấp, client không được tự chọn.
+Vì số do hệ thống cấp, client không được tự chọn. Cho gửi `id` thì có người thử gửi số của sách khác để ghi đè lên nó.
 
 </details>
 
@@ -1150,7 +1150,7 @@ Viết rất gọn, không sửa được sau khi tạo, và Jackson hỗ trợ 
 <details>
 <summary><b>Câu 21:</b> MapStruct dùng để làm gì?</summary>
 
-Tự sinh code chuyển đổi giữa DTO và object lưu trữ.
+Tự sinh code chuyển đổi giữa DTO và object lưu trữ. Bạn chỉ khai báo một interface với `@Mapper`, code chép từng trường được sinh ra lúc biên dịch. Vài DTO nhỏ thì tự viết tay vẫn ổn.
 
 </details>
 
@@ -1173,14 +1173,14 @@ Khi dữ liệu gửi đúng dạng nhưng xung đột với hiện trạng, nh�
 <details>
 <summary><b>Câu 24:</b> Exception không khai báo gì thì client nhận mã nào?</summary>
 
-500 Internal Server Error.
+500 Internal Server Error. Vì vậy mỗi exception nghiệp vụ cần được gắn với một mã, bằng `@ResponseStatus` hoặc `@ExceptionHandler`.
 
 </details>
 
 <details>
 <summary><b>Câu 25:</b> Vì sao Spring Boot mặc định giấu <code>message</code> của lỗi?</summary>
 
-Để không vô tình lộ thông tin bên trong hệ thống.
+Để không vô tình lộ thông tin bên trong hệ thống. Muốn xem lúc đang phát triển thì đặt `spring.web.error.include-message=always` trong file cấu hình của môi trường dev.
 
 </details>
 

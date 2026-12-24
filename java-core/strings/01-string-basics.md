@@ -536,6 +536,8 @@ public class Main {
 7 5
 ```
 
+`trim()` để sót cả hai khoảng trắng nên vẫn dài 7. Ngoài đời, lỗi này hiện ra thành "email đúng mà đăng nhập không được": người dùng copy từ trang web, dính theo một khoảng trắng lạ mà mắt không thấy.
+
 ### 6.3. Ký tự đặc biệt
 
 | Viết trong code | Ý nghĩa |
@@ -963,28 +965,28 @@ Là lớp. Mỗi chuỗi là một đối tượng, có phương thức và có 
 <details>
 <summary><b>Câu 2:</b> Ký tự đầu tiên của chuỗi mang số mấy?</summary>
 
-Số 0.
+Số 0. Vì vậy chuỗi dài 5 thì các vị trí là 0, 1, 2, 3, 4. Lấy `s.charAt(1)` là lấy ký tự thứ **hai**.
 
 </details>
 
 <details>
 <summary><b>Câu 3:</b> Lấy ký tự cuối của chuỗi <code>s</code> thế nào?</summary>
 
-`s.charAt(s.length() - 1)`, với điều kiện chuỗi không rỗng.
+`s.charAt(s.length() - 1)`, với điều kiện chuỗi không rỗng. Chuỗi rỗng có `length()` bằng 0, `0 - 1` thành `-1` và `charAt(-1)` ném `StringIndexOutOfBoundsException`.
 
 </details>
 
 <details>
 <summary><b>Câu 4:</b> <code>"a"</code> và <code>'a'</code> khác nhau thế nào?</summary>
 
-`"a"` là chuỗi có một ký tự. `'a'` là một `char`.
+`"a"` là chuỗi có một ký tự. `'a'` là một `char`. Nháy kép là đối tượng, có phương thức. Nháy đơn là kiểu nguyên thủy, bên trong là một con số, nên `'a' + 1` ra `98` còn `"a" + 1` ra `a1`.
 
 </details>
 
 <details>
 <summary><b>Câu 5:</b> <code>charAt(5)</code> trên chuỗi dài 5 thì sao?</summary>
 
-Ném `StringIndexOutOfBoundsException`, vì số lớn nhất là 4.
+Ném `StringIndexOutOfBoundsException`, vì số lớn nhất là 4. Lỗi này hay gặp nhất khi viết vòng `for` với điều kiện `i <= s.length()`. Điều kiện đúng là `i < s.length()`.
 
 </details>
 
@@ -1000,21 +1002,21 @@ Ném `StringIndexOutOfBoundsException`, vì số lớn nhất là 4.
 <details>
 <summary><b>Câu 7:</b> Chuỗi bất biến nghĩa là gì?</summary>
 
-Nội dung của đối tượng `String` không bao giờ thay đổi sau khi tạo.
+Nội dung của đối tượng `String` không bao giờ thay đổi sau khi tạo. Các phương thức như `toUpperCase`, `replace`, `trim` đều trả về một chuỗi **mới**, chuỗi cũ giữ nguyên.
 
 </details>
 
 <details>
 <summary><b>Câu 8:</b> <code>s.toUpperCase();</code> đứng một mình có tác dụng gì?</summary>
 
-Không có tác dụng gì, vì chuỗi mới trả về bị bỏ đi.
+Không có tác dụng gì, vì chuỗi mới trả về bị bỏ đi. Muốn giữ kết quả thì phải nhận lấy nó: `s = s.toUpperCase();`.
 
 </details>
 
 <details>
 <summary><b>Câu 9:</b> Đã bất biến thì sao vẫn viết <code>s = s + "x"</code> được?</summary>
 
-Đó là cho biến `s` chỉ sang chuỗi mới. Chuỗi cũ không đổi.
+Đó là cho biến `s` chỉ sang chuỗi mới. Chuỗi cũ không đổi. Giống như bạn dời ngón tay sang chỉ một tờ giấy khác, còn tờ giấy cũ không bị sửa chữ nào.
 
 </details>
 
@@ -1028,14 +1030,14 @@ Dùng chung được trong String Pool, an toàn bảo mật, an toàn với nhi
 <details>
 <summary><b>Câu 11:</b> Vì sao lớp <code>String</code> là <code>final</code>?</summary>
 
-Để không ai kế thừa và tạo ra loại chuỗi có thể thay đổi.
+Để không ai kế thừa và tạo ra loại chuỗi có thể thay đổi. Nếu kế thừa được, ai đó có thể viết một lớp con cho sửa nội dung, rồi đưa vào chỗ đang tin rằng chuỗi không đổi (kiểm tra đường dẫn file, làm khóa của `HashMap`).
 
 </details>
 
 <details>
 <summary><b>Câu 12:</b> Nhược điểm của bất biến là gì?</summary>
 
-Sửa nhiều lần thì tạo ra nhiều đối tượng tạm. Khi đó dùng `StringBuilder`.
+Sửa nhiều lần thì tạo ra nhiều đối tượng tạm. Khi đó dùng `StringBuilder`. Ví dụ ghép 10.000 lần trong vòng lặp là tạo ra khoảng 10.000 chuỗi rồi bỏ đi gần hết.
 
 </details>
 
@@ -1044,28 +1046,28 @@ Sửa nhiều lần thì tạo ra nhiều đối tượng tạm. Khi đó dùng 
 <details>
 <summary><b>Câu 13:</b> <code>indexOf</code> không tìm thấy thì trả về gì?</summary>
 
-Trả về `-1`.
+Trả về `-1`. Không ném lỗi, nên phải tự kiểm tra trước khi dùng. Đưa thẳng `-1` vào `substring` thì mới bị lỗi.
 
 </details>
 
 <details>
 <summary><b>Câu 14:</b> <code>"HELLO".substring(1, 3)</code> ra gì?</summary>
 
-`EL`. Lấy từ vị trí 1, không lấy vị trí 3.
+`EL`. Lấy từ vị trí 1, không lấy vị trí 3. Vị trí: `H`0 `E`1 `L`2 `L`3 `O`4. Quy tắc nhớ: đầu thì lấy, cuối thì không.
 
 </details>
 
 <details>
 <summary><b>Câu 15:</b> <code>substring(from, to)</code> cho chuỗi dài bao nhiêu?</summary>
 
-`to - from` ký tự.
+`to - from` ký tự. Nhờ quy tắc "không lấy vị trí cuối" mà chỉ cần trừ là ra độ dài, và `substring(0, 3)` với `substring(3)` ghép lại vừa khít chuỗi ban đầu.
 
 </details>
 
 <details>
 <summary><b>Câu 16:</b> <code>strip()</code> có bỏ khoảng trắng ở giữa chuỗi không?</summary>
 
-Không, chỉ bỏ ở hai đầu.
+Không, chỉ bỏ ở hai đầu. `"  Le  An  ".strip()` ra `Le  An`, hai dấu cách ở giữa còn nguyên. Muốn gom lại thì thêm `replaceAll("\\s+", " ")`.
 
 </details>
 
@@ -1079,7 +1081,7 @@ Không, chỉ bỏ ở hai đầu.
 <details>
 <summary><b>Câu 18:</b> <code>replace("a", "b")</code> thay một chỗ hay mọi chỗ?</summary>
 
-Mọi chỗ khớp.
+Mọi chỗ khớp. Khác với `replaceFirst`, chỉ thay chỗ đầu tiên. Còn `replaceAll` cũng thay mọi chỗ như `replace`, chỉ khác là nó hiểu tham số đầu là biểu thức chính quy.
 
 </details>
 
@@ -1093,7 +1095,7 @@ Mọi chỗ khớp.
 <details>
 <summary><b>Câu 20:</b> Kiểm tra dữ liệu nhập bị bỏ trống thế nào cho đủ?</summary>
 
-`s == null || s.isBlank()`, kiểm tra `null` trước.
+`s == null || s.isBlank()`, kiểm tra `null` trước. Đảo thứ tự lại là `s.isBlank()` chạy trước và ném `NullPointerException`. Toán tử `||` gặp vế trái đúng thì không chạy vế phải nữa, nên viết `null` trước là an toàn.
 
 </details>
 
@@ -1109,21 +1111,21 @@ Mọi chỗ khớp.
 <details>
 <summary><b>Câu 22:</b> <code>1 + 2 + "a"</code> và <code>"a" + 1 + 2</code> ra gì?</summary>
 
-`3a` và `a12`, vì Java tính từ trái sang phải.
+`3a` và `a12`, vì Java tính từ trái sang phải. `1 + 2` gặp nhau trước nên thành 3, rồi mới ghép với `a`. Còn `"a" + 1` đã là chuỗi `a1`, cộng tiếp 2 thành `a12`.
 
 </details>
 
 <details>
 <summary><b>Câu 23:</b> Nối một chuỗi với <code>null</code> thì sao?</summary>
 
-Ra chữ `null`, không báo lỗi.
+Ra chữ `null`, không báo lỗi. `"Hi " + null` ra `Hi null`. Vì không báo lỗi nên chữ `null` hay lọt ra màn hình của người dùng.
 
 </details>
 
 <details>
 <summary><b>Câu 24:</b> <code>'a' + 'b'</code> ra gì?</summary>
 
-Số 195, vì `char` được cộng như số.
+Số 195, vì `char` được cộng như số. `'a'` là 97, `'b'` là 98. Muốn ra chuỗi `ab` thì viết `"" + 'a' + 'b'`.
 
 </details>
 
@@ -1132,21 +1134,21 @@ Số 195, vì `char` được cộng như số.
 <details>
 <summary><b>Câu 25:</b> Đổi ký tự <code>'7'</code> thành số 7 thế nào?</summary>
 
-`'7' - '0'`.
+`'7' - '0'`. Mã của `'0'` tới `'9'` đứng liền nhau, nên lấy mã trừ đi mã của `'0'` là ra đúng con số. `Character.getNumericValue('7')` cũng ra 7.
 
 </details>
 
 <details>
 <summary><b>Câu 26:</b> <code>c - 'a'</code> dùng để làm gì?</summary>
 
-Đổi chữ cái thường thành thứ tự từ 0 tới 25.
+Đổi chữ cái thường thành thứ tự từ 0 tới 25. `'a'` ra 0, `'b'` ra 1, `'z'` ra 25, vừa khít để làm chỉ số cho mảng `int[26]` khi đếm chữ cái.
 
 </details>
 
 <details>
 <summary><b>Câu 27:</b> <code>(char) ('A' + 1)</code> ra gì?</summary>
 
-`B`.
+`B`. `'A' + 1` là số 66, ép về `char` thì được ký tự mang mã 66 là `B`. Không ép thì in ra `66`.
 
 </details>
 
@@ -1155,21 +1157,21 @@ Số 195, vì `char` được cộng như số.
 <details>
 <summary><b>Câu 28:</b> <code>length</code>, <code>length()</code> và <code>size()</code> dùng cho gì?</summary>
 
-Mảng, chuỗi, và collection.
+Mảng, chuỗi, và collection. Mảng viết `arr.length` (không ngoặc, là một thuộc tính), chuỗi viết `s.length()`, còn `List`, `Set`, `Map` viết `size()`.
 
 </details>
 
 <details>
 <summary><b>Câu 29:</b> <code>switch</code> trên chuỗi so sánh bằng gì?</summary>
 
-Bằng `equals`. Chuỗi `null` thì ném `NullPointerException`.
+Bằng `equals`. Chuỗi `null` thì ném `NullPointerException`. Nó phân biệt chữ hoa chữ thường, nên thường viết `switch (s.toLowerCase())` nếu dữ liệu do người dùng gõ.
 
 </details>
 
 <details>
 <summary><b>Câu 30:</b> Muốn có dấu gạch chéo ngược trong chuỗi thì viết thế nào?</summary>
 
-Viết `\\`.
+Viết `\\`. Trong Java, `\` báo rằng ký tự sau nó có nghĩa đặc biệt (`\n`, `\t`), nên chính nó phải viết hai lần. Ví dụ `"C:\\temp"` in ra `C:\temp`.
 
 </details>
 

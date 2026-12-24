@@ -1308,7 +1308,7 @@ Gọi `hashCode()`, trộn bit `h ^ (h >>> 16)`, rồi lấy `h & (n - 1)`.
 <details>
 <summary><b>Câu 4:</b> Khóa <code>null</code> nằm ở ngăn nào?</summary>
 
-Ngăn 0, vì mã băm của `null` được quy ước là 0.
+Ngăn 0, vì mã băm của `null` được quy ước là 0. Vì vậy `HashMap` cho đúng một khóa `null`. `TreeMap` và `ConcurrentHashMap` thì không cho.
 
 </details>
 
@@ -1331,14 +1331,14 @@ Tính mã băm, tìm ngăn, ngăn trống thì đặt vào, gặp khóa bằng n
 <details>
 <summary><b>Câu 7:</b> <code>put</code> với khóa đã có thì thay gì, giữ gì?</summary>
 
-Thay giá trị, giữ nguyên đối tượng khóa cũ.
+Thay giá trị, giữ nguyên đối tượng khóa cũ. Thường không thấy khác biệt, vì hai khóa bằng nhau. Chỉ lộ ra khi chúng bằng nhau mà trông khác nhau.
 
 </details>
 
 <details>
 <summary><b>Câu 8:</b> Trong ngăn, <code>get</code> so khóa theo thứ tự nào?</summary>
 
-So mã băm trước, khớp rồi mới gọi `equals`.
+So mã băm trước, khớp rồi mới gọi `equals`. So hai số thì gần như không tốn gì, còn `equals` của một chuỗi dài phải đi qua từng ký tự.
 
 </details>
 
@@ -1352,7 +1352,7 @@ Vì hai khóa khác nhau có thể trùng mã băm. `equals` mới quyết đị
 <details>
 <summary><b>Câu 10:</b> <code>put</code> trả về <code>null</code> có chắc là khóa mới không?</summary>
 
-Không chắc. Có thể khóa đã có nhưng giá trị cũ là `null`.
+Không chắc. Có thể khóa đã có nhưng giá trị cũ là `null`. Muốn chắc thì hỏi `containsKey` trước, hoặc đừng cất giá trị `null`.
 
 </details>
 
@@ -1361,21 +1361,21 @@ Không chắc. Có thể khóa đã có nhưng giá trị cũ là `null`.
 <details>
 <summary><b>Câu 11:</b> <code>hashCode</code> luôn trả về 7 thì <code>HashMap</code> có chạy sai không?</summary>
 
-Không sai, nhưng mọi khóa dồn vào một ngăn nên rất chậm.
+Không sai, nhưng mọi khóa dồn vào một ngăn nên rất chậm. `equals` vẫn phân biệt được từng khóa. Đo thử là thấy ngay: tìm từ trung bình `O(1)` tụt xuống như tìm trong một danh sách dài.
 
 </details>
 
 <details>
 <summary><b>Câu 12:</b> Khi nào một ngăn được đổi thành cây?</summary>
 
-Khi ngăn có hơn 8 nút và bảng có ít nhất 64 ngăn.
+Khi ngăn có hơn 8 nút và bảng có ít nhất 64 ngăn. Chuyện này rất hiếm với `hashCode` viết tốt. Nó là lưới đỡ cho trường hợp xấu, không phải cách hoạt động thường ngày.
 
 </details>
 
 <details>
 <summary><b>Câu 13:</b> Ngăn quá 8 nút nhưng bảng chưa đủ 64 ngăn thì sao?</summary>
 
-Bảng tăng gấp đôi số ngăn thay vì hóa cây.
+Bảng tăng gấp đôi số ngăn thay vì hóa cây. Bảng còn nhỏ thì đông có thể chỉ vì thiếu ngăn, chia thêm ngăn là giãn ra.
 
 </details>
 
@@ -1412,7 +1412,7 @@ Khi số cặp vượt 75% số ngăn. Với 16 ngăn là khi thêm cặp thứ 
 <details>
 <summary><b>Câu 18:</b> Khi tăng gấp đôi, một nút có thể chuyển tới đâu?</summary>
 
-Ở lại ngăn cũ, hoặc sang ngăn cũ cộng với số ngăn trước đó.
+Ở lại ngăn cũ, hoặc sang ngăn cũ cộng với số ngăn trước đó. Vì số ngăn gấp đôi nghĩa là nhìn thêm đúng một bit của mã băm: bit đó là 0 thì ở lại, là 1 thì chuyển đi.
 
 </details>
 
@@ -1433,7 +1433,7 @@ Vì phải đi qua cả những ngăn trống, mà bảng không tự thu nhỏ 
 <details>
 <summary><b>Câu 21:</b> Biết trước khoảng 1.000 cặp thì tạo <code>HashMap</code> thế nào?</summary>
 
-`HashMap.newHashMap(1000)` từ Java 19.
+`HashMap.newHashMap(1000)` từ Java 19. `new HashMap<>(1000)` thì không đủ: bảng có 1.024 ngăn, tới cặp thứ 769 là phải tăng. Java cũ hơn thì viết `new HashMap<>(1334)`.
 
 </details>
 
@@ -1442,7 +1442,7 @@ Vì phải đi qua cả những ngăn trống, mà bảng không tự thu nhỏ 
 <details>
 <summary><b>Câu 22:</b> Vì sao <code>String</code> là khóa tốt?</summary>
 
-Bất biến, nhớ sẵn mã băm, `equals` và `hashCode` viết đúng.
+Bất biến, nhớ sẵn mã băm, `equals` và `hashCode` viết đúng. Tương tự là `Integer`, `Long`, `enum`, `LocalDate` và `record` chỉ chứa những kiểu đó.
 
 </details>
 
@@ -1456,7 +1456,7 @@ Mã băm đổi, không tra và không xóa được cặp đó nữa, dù nó v
 <details>
 <summary><b>Câu 24:</b> <code>ConcurrentModificationException</code> có phải chỉ xảy ra khi có nhiều luồng không?</summary>
 
-Không. Một luồng vừa duyệt vừa thêm hoặc xóa khóa cũng bị.
+Không. Một luồng vừa duyệt vừa thêm hoặc xóa khóa cũng bị. Cách sửa khi chỉ có một luồng: `entrySet().removeIf(...)`, hoặc gom các khóa cần xóa ra danh sách rồi xóa sau.
 
 </details>
 

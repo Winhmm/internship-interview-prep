@@ -551,6 +551,33 @@ public class MeController {
 }
 ```
 
+**Đọc lại `AuthService` cho chậm**, vì đây là đoạn dễ viết sai nhất bài:
+
+| Dòng | Vì sao viết vậy |
+| :--- | :--- |
+| `new UserAccount(username, ..., "USER")` | Vai trò do server gán. Không bao giờ lấy từ dữ liệu client gửi |
+| `putIfAbsent(...) != null` | Kiểm tra và ghi trong **một** bước, hai người đăng ký cùng tên cùng lúc thì chỉ một người được |
+| `account == null \|\| !encoder.matches(...)` | Hai trường hợp sai gộp chung một lời báo |
+| `.subject(...)` | Ghi tên người dùng vào token, sau này đọc bằng `jwt.getSubject()` |
+| `.expiresAt(now.plus(lifetime))` | Hạn dùng. Thiếu dòng này thì token sống mãi |
+| `.claim("roles", ...)` | Ghi vai trò để lần sau không phải tra database |
+| `.getTokenValue()` | Lấy ra chuỗi `xxx.yyy.zzz` để gửi cho client |
+
+**Vì sao mật khẩu tối đa 72?** BCrypt chỉ nhận 72 **byte**. Spring Security bản cũ âm thầm cắt bỏ phần thừa, còn từ bản vá tháng 3/2025 thì `encode` ném `IllegalArgumentException: password cannot be more than 72 bytes`, tức là khách nhận mã 500.
+
+`@Size(max = 72)` đếm **ký tự**, nên vẫn hở một khe nhỏ: chữ có dấu tốn 2 tới 3 byte, 30 chữ `ế` đã là 90 byte. Muốn kín hẳn thì thêm một phép kiểm tra ngay trong record, để trả 400 kèm lời giải thích:
+
+```java
+record Credentials(@NotBlank @Size(max = 50) String username,
+                   @NotBlank @Size(min = 8, max = 72) String password) {
+
+    @AssertTrue(message = "password is too long")
+    public boolean isPasswordShortEnough() {
+        return password == null || password.getBytes(StandardCharsets.UTF_8).length <= 72;
+    }
+}
+```
+
 ### 6.3. Đi hết một vòng
 
 ```console
@@ -964,28 +991,28 @@ Xác thực trả lời "bạn là ai". Phân quyền trả lời "bạn đượ
 <details>
 <summary><b>Câu 3:</b> Vừa thêm Spring Security, chưa cấu hình gì thì API ra sao?</summary>
 
-Mọi địa chỉ bị khóa, gọi vào nhận 401.
+Mọi địa chỉ bị khóa, gọi vào nhận 401. Nếu chỉ thêm `spring-boot-starter-security`, mở bằng trình duyệt sẽ thấy trang đăng nhập có sẵn, tên là `user`, còn mật khẩu tạm thời được in ra trong log lúc khởi động.
 
 </details>
 
 <details>
 <summary><b>Câu 4:</b> Spring Security đứng ở đâu trong đường đi của yêu cầu?</summary>
 
-Là dãy bộ lọc trước `DispatcherServlet` và controller.
+Là dãy bộ lọc trước `DispatcherServlet` và controller. Vì vậy yêu cầu bị chặn thì controller không hề biết, và `@RestControllerAdvice` cũng không bắt được lỗi đó.
 
 </details>
 
 <details>
 <summary><b>Câu 5:</b> Luật trong <code>authorizeHttpRequests</code> được xét thế nào?</summary>
 
-Từ trên xuống, gặp dòng khớp đầu tiên thì dừng.
+Từ trên xuống, gặp dòng khớp đầu tiên thì dừng. Vì vậy luật cụ thể đặt trước, luật chung đặt sau.
 
 </details>
 
 <details>
 <summary><b>Câu 6:</b> Vì sao dòng cuối nên là <code>anyRequest().authenticated()</code>?</summary>
 
-Để địa chỉ nào quên khai báo thì bị khóa, không bị hở.
+Để địa chỉ nào quên khai báo thì bị khóa, không bị hở. Quên mà bị khóa thì có người báo ngay. Quên mà bị hở thì có khi tới lúc mất dữ liệu mới biết.
 
 </details>
 
@@ -1015,14 +1042,14 @@ Mỗi lần thêm một phần ngẫu nhiên gọi là muối, và cất luôn t
 <details>
 <summary><b>Câu 10:</b> So mật khẩu người dùng nhập với chuỗi đã lưu bằng cách nào?</summary>
 
-`passwordEncoder.matches(raw, encoded)`.
+`passwordEncoder.matches(raw, encoded)`. Không băm lại rồi so bằng `equals`, vì mỗi lần băm ra một chuỗi khác nhau.
 
 </details>
 
 <details>
 <summary><b>Câu 11:</b> Sai tên hoặc sai mật khẩu nên trả lời thế nào?</summary>
 
-Cùng một câu chung, để không lộ tên nào có tồn tại.
+Cùng một câu chung, để không lộ tên nào có tồn tại. Ví dụ "sai tên đăng nhập hoặc mật khẩu". Nói rõ "tên này không tồn tại" là giúp kẻ xấu dò danh sách tài khoản.
 
 </details>
 
@@ -1031,35 +1058,35 @@ Cùng một câu chung, để không lộ tên nào có tồn tại.
 <details>
 <summary><b>Câu 12:</b> JWT gồm ba phần nào?</summary>
 
-Header, payload và chữ ký, nối bằng dấu chấm.
+Header, payload và chữ ký, nối bằng dấu chấm. Header ghi thuật toán, payload ghi thông tin như tên và hạn dùng, chữ ký chứng minh hai phần trước chưa bị sửa.
 
 </details>
 
 <details>
 <summary><b>Câu 13:</b> Người không có khóa có đọc được payload không?</summary>
 
-Có. Nó chỉ được viết lại bằng Base64, không mã hóa.
+Có. Nó chỉ được viết lại bằng Base64, không mã hóa. Dán token vào `jwt.io` là thấy ngay. Vì vậy chỉ để tên, vai trò, hạn dùng.
 
 </details>
 
 <details>
 <summary><b>Câu 14:</b> Sửa payload của JWT thì sao?</summary>
 
-Chữ ký không còn khớp, server từ chối với 401.
+Chữ ký không còn khớp, server từ chối với 401. Người sửa không có khóa bí mật nên không tạo được chữ ký mới.
 
 </details>
 
 <details>
 <summary><b>Câu 15:</b> Những gì không được để trong JWT?</summary>
 
-Mật khẩu và thông tin nhạy cảm.
+Mật khẩu và thông tin nhạy cảm. Số điện thoại, địa chỉ, số căn cước cũng không nên. Cần thì server tự tra trong database theo tên người dùng.
 
 </details>
 
 <details>
 <summary><b>Câu 16:</b> Gửi JWT trong header nào?</summary>
 
-`Authorization: Bearer <token>`.
+`Authorization: Bearer <token>`. Giữa `Bearer` và token có đúng một dấu cách. Thiếu chữ `Bearer` là nhận 401.
 
 </details>
 
@@ -1080,14 +1107,14 @@ Xin access token mới mà không phải đăng nhập lại. Nó được lưu 
 <details>
 <summary><b>Câu 19:</b> Lộ khóa ký JWT thì hậu quả gì?</summary>
 
-Kẻ xấu tự tạo token với bất kỳ tên và vai trò nào.
+Kẻ xấu tự tạo token với bất kỳ tên và vai trò nào. Phải đổi khóa ngay, và khi đó mọi token đã phát đều hết hiệu lực, ai cũng phải đăng nhập lại.
 
 </details>
 
 <details>
 <summary><b>Câu 20:</b> Khóa cho HS256 phải dài bao nhiêu?</summary>
 
-Ít nhất 256 bit, tức 32 byte.
+Ít nhất 256 bit, tức 32 byte. Tạo bằng `openssl rand -base64 32`. Dùng một câu ngắn như `mysecret` thì ứng dụng báo lỗi, và cũng rất dễ bị đoán.
 
 </details>
 
@@ -1096,14 +1123,14 @@ Kẻ xấu tự tạo token với bất kỳ tên và vai trò nào.
 <details>
 <summary><b>Câu 21:</b> <code>hasRole("ADMIN")</code> tìm quyền tên gì?</summary>
 
-`ROLE_ADMIN`.
+`ROLE_ADMIN`. Vì vậy trong token hoặc database phải là `ROLE_ADMIN`. Muốn so đúng nguyên văn thì dùng `hasAuthority("ADMIN")`.
 
 </details>
 
 <details>
 <summary><b>Câu 22:</b> <code>@PreAuthorize</code> cần bật bằng nhãn nào?</summary>
 
-`@EnableMethodSecurity`.
+`@EnableMethodSecurity`. Đặt trên class cấu hình. Quên nó thì nhãn `@PreAuthorize` nằm đó mà không chặn ai, cũng không báo lỗi.
 
 </details>
 
@@ -1124,14 +1151,14 @@ Kiểm tra dữ liệu có thuộc về người gọi không, lấy danh tính 
 <details>
 <summary><b>Câu 25:</b> Vì sao xem đơn của người khác lại trả 404 thay vì 403?</summary>
 
-Để không tiết lộ đơn đó có tồn tại.
+Để không tiết lộ đơn đó có tồn tại. Trả 403 là xác nhận "có đơn số 57 đấy, chỉ là không phải của bạn".
 
 </details>
 
 <details>
 <summary><b>Câu 26:</b> Đổi vai trò trong database thì token cũ có đổi theo không?</summary>
 
-Không, vai trò nằm trong token cho tới khi phát token mới.
+Không, vai trò nằm trong token cho tới khi phát token mới. Vì vậy token nên sống ngắn, ví dụ 15 phút. Cần chặn ngay thì phải tra database hoặc giữ một danh sách token bị hủy.
 
 </details>
 
@@ -1161,7 +1188,7 @@ Không có HTTPS thì token và mật khẩu bị đọc trộm trên đường 
 <details>
 <summary><b>Câu 30:</b> Vì sao DTO đăng ký không có trường <code>role</code>?</summary>
 
-Để người dùng không tự phong mình làm admin.
+Để người dùng không tự phong mình làm admin. Nếu có, chỉ cần gửi thêm `"role": "ADMIN"` là xong. Vai trò phải do server gán.
 
 </details>
 

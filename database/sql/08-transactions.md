@@ -1847,6 +1847,148 @@ Còn lại: `remaining = -1`. Hai người cùng được miễn phí vận chuy
 
 </details>
 
+### 19.4. Luyện thêm: năm câu đoán kết quả
+
+Che đáp án lại, viết kết quả ra giấy rồi mới mở. Mỗi câu gài đúng một chỗ hay nhầm.
+
+**Câu 1.**
+
+```sql
+CALL reset_data();
+UPDATE wallets SET balance = balance - 200000 WHERE user_id = 1;
+ROLLBACK;
+SELECT balance FROM wallets WHERE user_id = 1;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++---------+
+| balance |
++---------+
+|  800000 |
++---------+
+1 row in set
+```
+
+Tiền vẫn bị trừ. Không có `START TRANSACTION` thì mỗi câu lệnh tự thành một transaction và được `COMMIT` ngay khi chạy xong (autocommit), nên `ROLLBACK` không còn gì để hoàn lại.
+
+</details>
+
+**Câu 2.**
+
+```sql
+CALL reset_data();
+START TRANSACTION;
+UPDATE wallets SET balance = balance - 200000 WHERE user_id = 1;
+CREATE TABLE IF NOT EXISTS notes (id INT);
+ROLLBACK;
+SELECT balance FROM wallets WHERE user_id = 1;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++---------+
+| balance |
++---------+
+|  800000 |
++---------+
+1 row in set
+```
+
+Tiền cũng bị trừ. `CREATE TABLE` là lệnh thay đổi cấu trúc, MySQL tự `COMMIT` mọi thứ đang dở **trước** khi chạy nó. Vì vậy đừng trộn `CREATE`, `ALTER`, `DROP`, `TRUNCATE` vào giữa một transaction.
+
+</details>
+
+**Câu 3.**
+
+```sql
+CALL reset_data();
+START TRANSACTION;
+UPDATE wallets SET balance = balance - 100000 WHERE user_id = 1;
+SAVEPOINT s1;
+UPDATE wallets SET balance = balance - 300000 WHERE user_id = 1;
+ROLLBACK TO SAVEPOINT s1;
+COMMIT;
+SELECT balance FROM wallets WHERE user_id = 1;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++---------+
+| balance |
++---------+
+|  900000 |
++---------+
+1 row in set
+```
+
+Chỉ phần sau `s1` bị bỏ, phần trước vẫn còn và được `COMMIT`. `ROLLBACK TO SAVEPOINT` không kết thúc transaction, nên vẫn phải có `COMMIT` ở cuối.
+
+</details>
+
+**Câu 4.**
+
+```sql
+CALL reset_data();
+START TRANSACTION;
+INSERT INTO orders (id, user_id) VALUES (201, 1);
+UPDATE inventory SET stock = stock - 1 WHERE product_id = 5;
+COMMIT;
+SELECT COUNT(*) AS new_orders FROM orders WHERE id = 201;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
+ERROR 3819 (HY000): Check constraint 'chk_stock' is violated.
++------------+
+| new_orders |
++------------+
+|          1 |
++------------+
+1 row in set
+```
+
+Laptop đã hết hàng nên câu `UPDATE` bị lỗi, nhưng chỉ **riêng câu đó** được hoàn lại. Transaction vẫn đang mở, và `COMMIT` lưu luôn đơn hàng không có hàng. Trong code thật phải bắt lỗi rồi gọi `ROLLBACK`, `@Transactional` của Spring làm giúp việc này. (Chạy bằng cửa sổ dòng lệnh thì gõ từng câu, vì chạy cả khối sẽ dừng ở câu lỗi.)
+
+</details>
+
+**Câu 5.**
+
+```sql
+CALL reset_data();
+START TRANSACTION;
+INSERT INTO bookings (room_id, start_at, end_at, booked_by)
+VALUES (1, '2026-10-10 09:00:00', '2026-10-10 10:00:00', 'An');
+ROLLBACK;
+INSERT INTO bookings (room_id, start_at, end_at, booked_by)
+VALUES (1, '2026-10-10 09:00:00', '2026-10-10 10:00:00', 'Binh');
+SELECT id, booked_by FROM bookings;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++----+-----------+
+| id | booked_by |
++----+-----------+
+|  2 | Binh      |
++----+-----------+
+1 row in set
+```
+
+Số của Bình là 2, không phải 1. Bộ đếm `AUTO_INCREMENT` không quay lại khi `ROLLBACK`, vì nếu trả số về thì các transaction khác phải đứng chờ nhau. Vì vậy đừng dùng `id` làm số hóa đơn cần liền mạch.
+
+</details>
+
 ---
 
 ## 20. Câu hỏi ôn tập

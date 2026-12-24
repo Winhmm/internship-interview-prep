@@ -231,7 +231,7 @@ good      Exited (0) 10 seconds ago
 - Viết `CMD` dạng ngoặc vuông: `CMD ["java", "-jar", "app.jar"]`.
 - Bắt buộc phải có file `start.sh` thì dòng cuối viết `exec java -jar app.jar`. Chữ `exec` làm Java **thay chỗ** của vỏ `bash`, trở thành số 1.
 - Việc dở dang cần lâu hơn 10 giây thì tăng thời gian chờ: `stop_grace_period: 30s` trong Compose.
-- Spring Boot: thêm `server.shutdown=graceful` để nó phục vụ nốt các yêu cầu đang xử lý.
+- Spring Boot: từ bản 3.4 đã tự phục vụ nốt các yêu cầu đang xử lý rồi mới tắt. Bản cũ hơn thì thêm `server.shutdown=graceful`.
 
 ---
 
@@ -886,7 +886,7 @@ Khoảng một phần tư RAM nó nhìn thấy, tức là theo giới hạn củ
 <details>
 <summary><b>Câu 11:</b> Chỉnh phần trăm RAM dành cho heap bằng tùy chọn nào?</summary>
 
-`-XX:MaxRAMPercentage`, ví dụ 70.
+`-XX:MaxRAMPercentage`, ví dụ 70. Trong container thường đặt qua biến môi trường `JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=70`, không phải sửa Dockerfile. Phần còn lại dành cho stack của các luồng, metaspace và chính máy ảo.
 
 </details>
 
@@ -921,7 +921,7 @@ Không. Với `json-file` phải tự đặt `max-size` và `max-file`.
 <details>
 <summary><b>Câu 16:</b> Sửa <code>daemon.json</code> rồi khởi động lại Docker, container cũ có theo cài đặt log mới không?</summary>
 
-Không. Phải tạo lại container.
+Không. Phải tạo lại container. Cấu hình log được ghi vào container ngay lúc tạo. Với Compose thì `docker compose up -d --force-recreate`.
 
 </details>
 
@@ -944,14 +944,14 @@ Ai có nó thì điều khiển được Docker daemon, tạo được container
 <details>
 <summary><b>Câu 19:</b> Bật <code>--read-only</code> mà ứng dụng cần ghi file tạm thì làm sao?</summary>
 
-Thêm `--tmpfs /tmp` để có chỗ ghi tạm trong RAM.
+Thêm `--tmpfs /tmp` để có chỗ ghi tạm trong RAM. Trong Compose viết `tmpfs: ["/tmp"]`. Tomcat của Spring Boot cũng cần chỗ này để chạy.
 
 </details>
 
 <details>
 <summary><b>Câu 20:</b> <code>--read-only</code> có chặn ghi vào volume không?</summary>
 
-Không. Nó chỉ khóa lớp ghi của container.
+Không. Nó chỉ khóa lớp ghi của container. Vì vậy database vẫn ghi được vào volume của nó, còn kẻ xâm nhập thì không thả được file lạ vào chỗ khác.
 
 </details>
 
@@ -988,7 +988,7 @@ Tạo container mới từ cùng image nhưng thay lệnh khởi động bằng 
 <details>
 <summary><b>Câu 25:</b> Image dùng <code>ENTRYPOINT</code> thì mở <code>bash</code> thế nào?</summary>
 
-`docker run -it --rm --entrypoint bash TÊN_IMAGE`.
+`docker run -it --rm --entrypoint bash TÊN_IMAGE`. Tùy chọn `--entrypoint` phải đứng trước tên image. Image nhỏ không có `bash` thì thử `sh`.
 
 </details>
 
@@ -1002,14 +1002,14 @@ Tạo container mới từ cùng image nhưng thay lệnh khởi động bằng 
 <details>
 <summary><b>Câu 27:</b> Lệnh nào cho xem các sự kiện vừa xảy ra với container?</summary>
 
-`docker events --since 10m`.
+`docker events --since 10m`. Tìm các dòng `die`, `oom`, `kill`, `restart`. Rất hữu ích khi container tự biến mất mà log không nói gì.
 
 </details>
 
 <details>
 <summary><b>Câu 28:</b> Vì sao không nên vội xóa container bị lỗi?</summary>
 
-Xóa là mất log và manh mối. Hãy lưu log lại trước.
+Xóa là mất log và manh mối. Hãy lưu log lại trước. Ghi ra file bằng `docker logs web > web.log 2>&1`, rồi xem `docker inspect` để biết mã thoát và `OOMKilled`.
 
 </details>
 
@@ -1023,7 +1023,7 @@ Xóa là mất log và manh mối. Hãy lưu log lại trước.
 <details>
 <summary><b>Câu 30:</b> Lệnh nào cho biết cấu hình Compose thật sự sau khi ghép file và biến môi trường?</summary>
 
-`docker compose config`.
+`docker compose config`. Dùng khi không hiểu vì sao một giá trị trong `.env` không có tác dụng. Cẩn thận khi gửi cho người khác, vì nó in ra cả mật khẩu.
 
 </details>
 

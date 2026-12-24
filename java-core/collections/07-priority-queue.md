@@ -1200,14 +1200,14 @@ Sắp xếp một lần từ đầu là chưa đủ, vì đoạn vừa nối xon
 <details>
 <summary><b>Câu 2:</b> Mặc định, <code>PriorityQueue&lt;Integer&gt;</code> lấy ra số nào trước?</summary>
 
-Số nhỏ nhất.
+Số nhỏ nhất. Nó theo thứ tự tự nhiên của phần tử, số nhỏ được coi là ưu tiên cao. Với `String` thì chữ đứng trước trong bảng mã ra trước.
 
 </details>
 
 <details>
 <summary><b>Câu 3:</b> Làm sao để số lớn nhất ra trước?</summary>
 
-`new PriorityQueue<>(Comparator.reverseOrder())`.
+`new PriorityQueue<>(Comparator.reverseOrder())`. Với đối tượng thì `new PriorityQueue<>(Comparator.comparingInt(Task::priority).reversed())`. Đừng viết `(a, b) -> b - a`, vì có thể tràn số.
 
 </details>
 
@@ -1221,7 +1221,7 @@ Lớp phải cài đặt `Comparable`, hoặc phải đưa `Comparator` vào con
 <details>
 <summary><b>Câu 5:</b> <code>PriorityQueue</code> có cho phần tử trùng và <code>null</code> không?</summary>
 
-Cho phần tử trùng, không cho `null`.
+Cho phần tử trùng, không cho `null`. `null` không so sánh được với ai, và `poll()` cũng cần `null` để báo là hàng rỗng.
 
 </details>
 
@@ -1288,7 +1288,7 @@ Vì cây luôn lấp đầy từ trái sang phải, nên vị trí của cha và
 <details>
 <summary><b>Câu 14:</b> Nút ở ô 4 có cha và con ở những ô nào?</summary>
 
-Cha ở ô `(4 - 1) / 2 = 1`. Con ở ô 9 và ô 10.
+Cha ở ô `(4 - 1) / 2 = 1`. Con ở ô 9 và ô 10. Công thức chung cho ô `i`: cha là `(i - 1) / 2`, hai con là `2i + 1` và `2i + 2`.
 
 </details>
 
@@ -1353,7 +1353,7 @@ Khi có đủ dữ liệu từ đầu và cần toàn bộ theo thứ tự. `Pri
 <details>
 <summary><b>Câu 23:</b> Dùng hàng đợi ưu tiên với nhiều luồng thì chọn lớp nào?</summary>
 
-`PriorityBlockingQueue`.
+`PriorityBlockingQueue`. Nó còn biết chờ: `take()` trên hàng rỗng thì đứng đợi tới khi có phần tử. Xem [bài producer và consumer](../multithreading/05-producer-consumer.md).
 
 </details>
 

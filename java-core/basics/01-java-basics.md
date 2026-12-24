@@ -198,6 +198,9 @@ Thấy hai dòng này hiện ra là bạn đã viết được phần mềm đ�
 
 Java **phân biệt hoa thường**: `Main` khác `main`, `System` khác `system`.
 
+> [!NOTE]
+> **Thấy trên mạng có code chỉ viết `void main()`?** Từ Java 25, chương trình nhỏ được viết gọn: `void main() { IO.println("Hello"); }`, không cần lớp, không cần `public static`. Ý nghĩa vẫn y như trên, chỉ bớt chữ. Tài liệu này dùng kiểu đầy đủ, vì JDK 21 cần nó và mọi dự án thật đều viết như vậy.
+
 ### 1.5. Chú thích
 
 Phần sau `//` là lời nhắn cho người đọc, Java bỏ qua:
@@ -1945,14 +1948,14 @@ Hai bước: biên dịch bằng `javac` ra `Main.class`, rồi JVM chạy file 
 <details>
 <summary><b>Câu 3:</b> Chương trình Java bắt đầu chạy từ đâu?</summary>
 
-Từ hàm `main`.
+Từ hàm `main`. Dòng đầy đủ là `public static void main(String[] args)`. Gõ sai một chữ, ví dụ `Main` viết hoa, là Java báo không tìm thấy hàm `main`.
 
 </details>
 
 <details>
 <summary><b>Câu 4:</b> <code>System.out.println</code> và <code>System.out.print</code> khác nhau thế nào?</summary>
 
-`println` in xong thì xuống dòng, `print` thì không.
+`println` in xong thì xuống dòng, `print` thì không. Muốn in nhiều thứ trên cùng một dòng thì dùng `print`, xong thì gọi `System.out.println()` để xuống dòng.
 
 </details>
 
@@ -1961,7 +1964,7 @@ Từ hàm `main`.
 <details>
 <summary><b>Câu 5:</b> Câu <code>int age = 20;</code> nghĩa là gì?</summary>
 
-Tạo một biến tên `age` kiểu số nguyên và bỏ giá trị 20 vào.
+Tạo một biến tên `age` kiểu số nguyên và bỏ giá trị 20 vào. Đọc dấu `=` là "gán cho", không phải "bằng". Vế phải tính xong rồi mới bỏ vào vế trái.
 
 </details>
 
@@ -1975,21 +1978,21 @@ Không. `=` nghĩa là gán: lấy giá trị của `x`, cộng 1, bỏ lại v�
 <details>
 <summary><b>Câu 7:</b> Lưu điểm 8.5 thì dùng kiểu nào? Lưu tên người thì dùng kiểu nào?</summary>
 
-`double` cho điểm, `String` cho tên.
+`double` cho điểm, `String` cho tên. Tên người phải nằm trong dấu nháy kép: `String name = "An";`.
 
 </details>
 
 <details>
 <summary><b>Câu 8:</b> <code>17 / 5</code> và <code>17 % 5</code> ra gì?</summary>
 
-3 và 2. Chia hai số nguyên thì bỏ phần lẻ, `%` lấy phần dư.
+3 và 2. Chia hai số nguyên thì bỏ phần lẻ, `%` lấy phần dư. Muốn ra 3.4 thì ít nhất một bên phải là số thực: `17 / 5.0`.
 
 </details>
 
 <details>
 <summary><b>Câu 9:</b> Làm sao biết <code>n</code> là số chẵn?</summary>
 
-`n % 2 == 0`.
+`n % 2 == 0`. Số lẻ thì `n % 2 != 0`. Đừng viết `n % 2 == 1`, vì với số âm phép này ra `-1`.
 
 </details>
 
@@ -2003,7 +2006,7 @@ Không. `=` nghĩa là gán: lấy giá trị của `x`, cộng 1, bỏ lại v�
 <details>
 <summary><b>Câu 11:</b> <code>(int) 9.99</code> ra bao nhiêu?</summary>
 
-9. Ép kiểu cắt bỏ phần lẻ, không làm tròn.
+9. Ép kiểu cắt bỏ phần lẻ, không làm tròn. Muốn làm tròn thì dùng `Math.round(9.99)`, ra 10.
 
 </details>
 
@@ -2012,14 +2015,14 @@ Không. `=` nghĩa là gán: lấy giá trị của `x`, cộng 1, bỏ lại v�
 <details>
 <summary><b>Câu 12:</b> <code>=</code> và <code>==</code> khác nhau thế nào?</summary>
 
-`=` gán giá trị, `==` so sánh có bằng nhau không.
+`=` gán giá trị, `==` so sánh có bằng nhau không. Viết nhầm `if (a = 5)` với số nguyên thì Java báo lỗi biên dịch, nên bạn sẽ biết ngay. Riêng chuỗi thì so bằng `equals`, không dùng `==`.
 
 </details>
 
 <details>
 <summary><b>Câu 13:</b> Viết điều kiện "tuổi từ 18 tới 60".</summary>
 
-`age >= 18 && age <= 60`.
+`age >= 18 && age <= 60`. Không viết được `18 <= age <= 60` như trong toán, vì Java tính vế trái ra `true` hoặc `false` rồi không so tiếp với 60 được.
 
 </details>
 
@@ -2040,7 +2043,7 @@ Không. Chỉ nhánh đúng đầu tiên chạy, phần còn lại bị bỏ qua
 <details>
 <summary><b>Câu 16:</b> Vì sao vòng <code>while</code> có thể chạy mãi?</summary>
 
-Vì trong thân không có gì làm cho điều kiện trở thành sai.
+Vì trong thân không có gì làm cho điều kiện trở thành sai. Ví dụ quên `i++`. Khi lỡ chạy mãi thì nhấn nút dừng màu đỏ trong IntelliJ, hoặc `Ctrl + C` trong cửa sổ dòng lệnh.
 
 </details>
 
@@ -2054,7 +2057,7 @@ Vì trong thân không có gì làm cho điều kiện trở thành sai.
 <details>
 <summary><b>Câu 18:</b> <code>for (int i = 0; i &lt; 10; i += 3)</code> chạy mấy lần?</summary>
 
-4 lần, với `i` là 0, 3, 6, 9.
+4 lần, với `i` là 0, 3, 6, 9. Sau lần cuối `i` thành 12, điều kiện `12 < 10` sai nên dừng.
 
 </details>
 
@@ -2063,7 +2066,7 @@ Vì trong thân không có gì làm cho điều kiện trở thành sai.
 <details>
 <summary><b>Câu 19:</b> Mảng <code>a</code> có 5 phần tử. Phần tử đầu và cuối viết thế nào?</summary>
 
-`a[0]` và `a[4]`, hay `a[a.length - 1]`.
+`a[0]` và `a[4]`, hay `a[a.length - 1]`. Số thứ tự bắt đầu từ 0, nên `a[5]` là ra ngoài mảng và bị `ArrayIndexOutOfBoundsException`.
 
 </details>
 
@@ -2077,7 +2080,7 @@ Truy cập một vị trí không tồn tại trong mảng, thường do vòng l
 <details>
 <summary><b>Câu 21:</b> Làm sao in cả mảng cho dễ đọc?</summary>
 
-`Arrays.toString(a)`.
+`Arrays.toString(a)`. Cần `import java.util.Arrays;`. In thẳng `a` thì ra thứ khó hiểu như `[I@1b6d3586`, đó là kiểu và mã của mảng chứ không phải nội dung.
 
 </details>
 
@@ -2098,7 +2101,7 @@ Không. Chuỗi không thay đổi được, phải viết `name = name.toUpperC
 <details>
 <summary><b>Câu 24:</b> <code>"Hello".substring(1, 3)</code> ra gì?</summary>
 
-`el`. Lấy từ vị trí 1 tới trước vị trí 3.
+`el`. Lấy từ vị trí 1 tới trước vị trí 3. Vị trí đếm từ 0: `H` là 0, `e` là 1, `l` là 2. Độ dài kết quả luôn là số sau trừ số trước.
 
 </details>
 
@@ -2107,7 +2110,7 @@ Không. Chuỗi không thay đổi được, phải viết `name = name.toUpperC
 <details>
 <summary><b>Câu 25:</b> <code>void</code> nghĩa là gì?</summary>
 
-Hàm chỉ làm việc, không trả về giá trị nào.
+Hàm chỉ làm việc, không trả về giá trị nào. Hàm có ghi kiểu khác, ví dụ `int`, thì bắt buộc phải có `return` một giá trị đúng kiểu đó.
 
 </details>
 

@@ -1009,7 +1009,7 @@ Kế thừa `HashSet`, bên trong dùng `LinkedHashMap` thay cho `HashMap`.
 <details>
 <summary><b>Câu 5:</b> Phần tử cần có <code>equals</code> và <code>hashCode</code> không?</summary>
 
-Có, y như `HashSet`, vì nó vẫn tìm bằng bảng băm.
+Có, y như `HashSet`, vì nó vẫn tìm bằng bảng băm. Sợi dây chỉ để nhớ thứ tự, không giúp gì cho việc nhận ra phần tử trùng.
 
 </details>
 
@@ -1018,7 +1018,7 @@ Có, y như `HashSet`, vì nó vẫn tìm bằng bảng băm.
 <details>
 <summary><b>Câu 6:</b> Tập hợp đang là A, B, C. Gọi <code>add("A")</code> thì thứ tự thành gì?</summary>
 
-Vẫn là A, B, C. Phần tử đã có thì đứng yên.
+Vẫn là A, B, C. Phần tử đã có thì đứng yên. `add` trả về `false` và không làm gì cả. Muốn dời xuống cuối thì xem câu tiếp theo.
 
 </details>
 
@@ -1039,7 +1039,7 @@ Vẫn là A, B, C. Phần tử đã có thì đứng yên.
 <details>
 <summary><b>Câu 9:</b> Lấy phần tử đầu tiên trong Java 21 và trong Java cũ?</summary>
 
-Java 21: `getFirst()`. Java cũ: `set.iterator().next()`.
+Java 21: `getFirst()`. Java cũ: `set.iterator().next()`. Tập hợp rỗng thì cả hai đều ném `NoSuchElementException`.
 
 </details>
 
@@ -1053,7 +1053,7 @@ Vì interface `Set` không có phương thức đó. Khai báo `LinkedHashSet` h
 <details>
 <summary><b>Câu 11:</b> <code>reversed()</code> trả về bản sao hay khung nhìn?</summary>
 
-Khung nhìn. Sửa qua nó là sửa tập hợp gốc.
+Khung nhìn. Sửa qua nó là sửa tập hợp gốc. Nó chỉ là cách nhìn ngược, không chép phần tử nào, nên gọi rất rẻ. Muốn bản riêng thì `new LinkedHashSet<>(set.reversed())`.
 
 </details>
 
@@ -1122,7 +1122,7 @@ Tốn thêm bộ nhớ cho hai tham chiếu mỗi phần tử, khoảng 50 byte 
 <details>
 <summary><b>Câu 20:</b> Bỏ phần tử trùng của <code>List</code> mà giữ thứ tự bằng một dòng?</summary>
 
-`new ArrayList<>(new LinkedHashSet<>(list))`.
+`new ArrayList<>(new LinkedHashSet<>(list))`. Mỗi phần tử giữ ở vị trí gặp lần đầu. Dùng stream thì là `list.stream().distinct().toList()`.
 
 </details>
 
@@ -1150,7 +1150,7 @@ Bỏ trùng mà giữ thứ tự, danh sách hiển thị cho người dùng, v�
 <details>
 <summary><b>Câu 24:</b> Lấy phần chung của <code>a</code> và <code>b</code> theo thứ tự của <code>a</code>?</summary>
 
-Chép `a` ra `LinkedHashSet` rồi gọi `retainAll(b)`.
+Chép `a` ra `LinkedHashSet` rồi gọi `retainAll(b)`. Thứ tự theo tập được chép ra, nên muốn theo `b` thì chép `b`.
 
 </details>
 
@@ -1166,7 +1166,7 @@ Vì chạy lại vẫn ra cùng một thứ tự, dễ so sánh giữa các lầ
 <details>
 <summary><b>Câu 26:</b> Hai <code>LinkedHashSet</code> cùng phần tử nhưng khác thứ tự thì <code>equals</code> ra gì?</summary>
 
-`true`, vì theo luật của `Set` thì thứ tự không tính.
+`true`, vì theo luật của `Set` thì thứ tự không tính. Cần so cả thứ tự thì đổi sang danh sách trước: `new ArrayList<>(a).equals(new ArrayList<>(b))`.
 
 </details>
 

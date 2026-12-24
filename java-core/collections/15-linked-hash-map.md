@@ -1242,21 +1242,21 @@ Có. Mọi thao tác của `HashMap` đều dùng được với tốc độ tư
 <details>
 <summary><b>Câu 3:</b> Có mấy loại thứ tự, mặc định là loại nào?</summary>
 
-Hai: thứ tự thêm vào (mặc định) và thứ tự truy cập.
+Hai: thứ tự thêm vào (mặc định) và thứ tự truy cập. Chọn bằng tham số thứ ba của constructor: `false` là thứ tự thêm, `true` là thứ tự truy cập.
 
 </details>
 
 <details>
 <summary><b>Câu 4:</b> <code>put</code> vào khóa đã có thì vị trí đổi không, theo mặc định?</summary>
 
-Không. Chỉ giá trị thay đổi.
+Không. Chỉ giá trị thay đổi. Muốn nó xuống cuối thì `remove` rồi `put` lại, hoặc dùng `putLast` của Java 21.
 
 </details>
 
 <details>
 <summary><b>Câu 5:</b> Tốc độ <code>get</code> và <code>put</code> của <code>LinkedHashMap</code>?</summary>
 
-`O(1)` trung bình, như `HashMap`.
+`O(1)` trung bình, như `HashMap`. Thêm hay xóa chỉ tốn thêm vài phép nối lại dây, không phụ thuộc số phần tử.
 
 </details>
 
@@ -1265,28 +1265,28 @@ Không. Chỉ giá trị thay đổi.
 <details>
 <summary><b>Câu 6:</b> Bật thứ tự truy cập bằng cách nào?</summary>
 
-`new LinkedHashMap<>(16, 0.75f, true)`.
+`new LinkedHashMap<>(16, 0.75f, true)`. Hai số đầu là sức chứa và load factor mặc định, phải ghi ra vì không có constructor nào chỉ nhận mỗi `true`.
 
 </details>
 
 <details>
 <summary><b>Câu 7:</b> Khi đó <code>get(k)</code> làm gì ngoài trả về giá trị?</summary>
 
-Dời cặp đó xuống cuối dây.
+Dời cặp đó xuống cuối dây. `put` vào khóa đã có và `getOrDefault` khi tìm thấy khóa cũng dời như vậy.
 
 </details>
 
 <details>
 <summary><b>Câu 8:</b> <code>containsKey</code> có làm đổi thứ tự không?</summary>
 
-Không.
+Không. Nó chỉ hỏi có hay không, không được tính là đã dùng. Duyệt qua `keySet()` hay `entrySet()` cũng vậy.
 
 </details>
 
 <details>
 <summary><b>Câu 9:</b> Cặp đứng đầu dây có ý nghĩa gì theo thứ tự truy cập?</summary>
 
-Là cặp lâu chưa được dùng nhất.
+Là cặp lâu chưa được dùng nhất. Vì vậy khi hết chỗ thì bỏ đúng cặp này.
 
 </details>
 
@@ -1309,14 +1309,14 @@ Tránh lặp lại việc chậm, như hỏi database, bằng cách cất kết 
 <details>
 <summary><b>Câu 12:</b> Vì sao không dùng <code>HashMap</code> thường làm bộ nhớ đệm?</summary>
 
-Vì nó chỉ phình ra, không tự bỏ bớt, cuối cùng hết bộ nhớ.
+Vì nó chỉ phình ra, không tự bỏ bớt, cuối cùng hết bộ nhớ. Chương trình chạy êm vài ngày rồi chết với `OutOfMemoryError`. Bộ nhớ đệm phải có giới hạn số cặp hoặc hạn dùng.
 
 </details>
 
 <details>
 <summary><b>Câu 13:</b> LRU là gì?</summary>
 
-Least Recently Used: khi đầy thì bỏ thứ lâu chưa dùng nhất.
+Least Recently Used: khi đầy thì bỏ thứ lâu chưa dùng nhất. Ý tưởng: thứ vừa dùng thì khả năng cao sẽ được dùng lại sớm, thứ lâu không ai hỏi tới thì có thể bỏ.
 
 </details>
 
@@ -1337,7 +1337,7 @@ Vì được hỏi sau khi đã thêm. Dùng `>=` thì chỉ chứa được `ca
 <details>
 <summary><b>Câu 16:</b> Quên tham số <code>true</code> thì bộ nhớ đệm thành loại gì?</summary>
 
-FIFO: bỏ cặp vào trước nhất, dù nó vừa được dùng.
+FIFO: bỏ cặp vào trước nhất, dù nó vừa được dùng. Chương trình vẫn chạy và vẫn giới hạn đúng số cặp, nên lỗi này rất khó thấy. Chỉ có tỉ lệ trúng là thấp đi.
 
 </details>
 
@@ -1390,14 +1390,14 @@ Dây không bao giờ rỗng thật sự, nên không phải viết riêng trư�
 <details>
 <summary><b>Câu 23:</b> Lấy và xóa cặp đầu tiên trong Java 21 thế nào?</summary>
 
-`pollFirstEntry()`.
+`pollFirstEntry()`. Nó trả về cặp vừa lấy ra, hoặc `null` khi rỗng. Chỉ xem mà không xóa thì dùng `firstEntry()`.
 
 </details>
 
 <details>
 <summary><b>Câu 24:</b> <code>putLast</code> với khóa đã có làm gì?</summary>
 
-Ghi đè giá trị và dời khóa xuống cuối.
+Ghi đè giá trị và dời khóa xuống cuối. Còn `putFirst` thì dời lên đầu. Chúng dời chỗ ngay cả khi đang dùng thứ tự thêm vào, khác với `put`.
 
 </details>
 
@@ -1411,7 +1411,7 @@ Vì đi thẳng theo dây, không phải ngó qua ngăn trống, và các nút t
 <details>
 <summary><b>Câu 26:</b> <code>LinkedHashMap</code> tốn thêm bộ nhớ vì sao?</summary>
 
-Mỗi nút có thêm hai tham chiếu `before` và `after`.
+Mỗi nút có thêm hai tham chiếu `before` và `after`. Mỗi cặp thêm khoảng 8 byte trên cấu hình thường gặp. Với vài nghìn cặp thì không đáng kể.
 
 </details>
 
@@ -1427,7 +1427,7 @@ Tầng sau ghi đè giá trị mà không làm xáo trộn thứ tự khai báo 
 <details>
 <summary><b>Câu 28:</b> Hai luồng chỉ đọc một LRU dựa trên <code>LinkedHashMap</code> có an toàn không?</summary>
 
-Không, vì mỗi lần đọc đều sửa sợi dây.
+Không, vì mỗi lần đọc đều sửa sợi dây. Ở chế độ thứ tự truy cập, `get` là một thao tác ghi. Phải khóa cả khi đọc, hoặc dùng thư viện như Caffeine.
 
 </details>
 
@@ -1441,7 +1441,7 @@ Dữ liệu cũ. Một cặp được dùng liên tục sẽ không bao giờ b�
 <details>
 <summary><b>Câu 30:</b> Ứng dụng web nhiều luồng nên dùng gì làm bộ nhớ đệm?</summary>
 
-Thư viện Caffeine, hoặc Redis khi nhiều máy chủ dùng chung.
+Thư viện Caffeine, hoặc Redis khi nhiều máy chủ dùng chung. Caffeine lo sẵn nhiều luồng, hạn dùng, giới hạn số cặp và đo tỉ lệ trúng. Tự viết LRU là để hiểu và để trả lời phỏng vấn.
 
 </details>
 

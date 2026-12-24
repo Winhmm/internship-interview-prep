@@ -957,21 +957,21 @@ Khi một phần tử sinh ra nhiều phần tử, ví dụ đơn hàng có nhi�
 <details>
 <summary><b>Câu 3:</b> Hàm đưa cho <code>flatMap</code> phải trả về gì?</summary>
 
-Một stream. Có `List` thì gọi thêm `.stream()`.
+Một stream. Có `List` thì gọi thêm `.stream()`. Mảng thì dùng `Arrays.stream(...)`, ví dụ `flatMap(line -> Arrays.stream(line.split(" ")))`.
 
 </details>
 
 <details>
 <summary><b>Câu 4:</b> <code>flatMap</code> xử lý danh sách con rỗng thế nào?</summary>
 
-Nó không đóng góp phần tử nào, tức là biến mất.
+Nó không đóng góp phần tử nào, tức là biến mất. Nhờ vậy khách chưa có đơn hàng nào tự biến mất khỏi kết quả, không cần `filter` riêng.
 
 </details>
 
 <details>
 <summary><b>Câu 5:</b> Dùng <code>map</code> với hàm trả về <code>List&lt;String&gt;</code> thì kết quả có kiểu gì?</summary>
 
-`Stream<List<String>>`, các danh sách vẫn nằm riêng.
+`Stream<List<String>>`, các danh sách vẫn nằm riêng. Gọi tiếp `.toList()` thì ra danh sách của danh sách. Đổi `map` thành `flatMap` và thêm `.stream()` là phẳng.
 
 </details>
 
@@ -994,14 +994,14 @@ Bỏ các `Optional` rỗng và lấy giá trị ra khỏi những cái còn l�
 <details>
 <summary><b>Câu 8:</b> <code>distinct</code> dựa vào đâu để biết trùng?</summary>
 
-Dựa vào `equals` và `hashCode`.
+Dựa vào `equals` và `hashCode`. Vì vậy lớp tự viết mà quên ghi đè hai phương thức này thì `distinct` không bỏ được cái nào. `record` thì có sẵn.
 
 </details>
 
 <details>
 <summary><b>Câu 9:</b> <code>distinct</code> có giữ thứ tự không?</summary>
 
-Có, giữ lần xuất hiện đầu tiên.
+Có, giữ lần xuất hiện đầu tiên. Ví dụ `B, A, B, C, A` thành `B, A, C`.
 
 </details>
 
@@ -1022,7 +1022,7 @@ Cái đầu cho kết quả mới, danh sách gốc giữ nguyên. Cái sau đ�
 <details>
 <summary><b>Câu 12:</b> Bỏ trùng không phân biệt hoa thường thì đặt các trạm thế nào?</summary>
 
-Đổi về cùng kiểu chữ bằng `map` trước, rồi mới `distinct`.
+Đổi về cùng kiểu chữ bằng `map` trước, rồi mới `distinct`. `Stream.of("An", "AN").map(String::toLowerCase).distinct()` ra đúng một phần tử. Đặt ngược lại thì vẫn còn hai.
 
 </details>
 
@@ -1031,14 +1031,14 @@ Cái đầu cho kết quả mới, danh sách gốc giữ nguyên. Cái sau đ�
 <details>
 <summary><b>Câu 13:</b> Lấy trang thứ <code>p</code> (đếm từ 0), mỗi trang <code>n</code> phần tử thì viết thế nào?</summary>
 
-`skip(p * n).limit(n)`.
+`skip(p * n).limit(n)`. Trang 0 bỏ 0 phần tử, trang 1 bỏ `n` phần tử. Dữ liệu nằm trong database thì hãy phân trang bằng SQL (`LIMIT`, `OFFSET`), đừng kéo cả bảng về.
 
 </details>
 
 <details>
 <summary><b>Câu 14:</b> <code>limit(10)</code> khi chỉ có 3 phần tử thì sao?</summary>
 
-Trả về 3 phần tử, không báo lỗi.
+Trả về 3 phần tử, không báo lỗi. `skip` cũng vậy: bỏ nhiều hơn số đang có thì ra stream rỗng. Nhờ thế lấy trang cuối không cần kiểm tra trước.
 
 </details>
 
@@ -1059,7 +1059,7 @@ Bỏ các phần tử đầu khi điều kiện còn đúng, từ phần tử sa
 <details>
 <summary><b>Câu 17:</b> <code>takeWhile</code> hợp nhất với loại dữ liệu nào?</summary>
 
-Dữ liệu đã có thứ tự theo chính điều kiện đang xét.
+Dữ liệu đã có thứ tự theo chính điều kiện đang xét. Ví dụ log xếp theo giờ, lấy tới 9 giờ sáng thì dừng, khỏi đọc phần còn lại. Dữ liệu lộn xộn thì nó dừng quá sớm và bỏ sót.
 
 </details>
 
@@ -1075,7 +1075,7 @@ Cái đầu lọc trong ba phần tử đầu tiên. Cái sau lấy ba phần t�
 <details>
 <summary><b>Câu 19:</b> <code>sorted().limit(3)</code> cho gì?</summary>
 
-Ba phần tử nhỏ nhất.
+Ba phần tử nhỏ nhất. Đảo thành `limit(3).sorted()` thì ra ba phần tử **đầu tiên** của danh sách, xếp lại cho gọn. Hai kết quả hoàn toàn khác nhau.
 
 </details>
 
@@ -1098,7 +1098,7 @@ Lọc trước, bỏ trùng, sắp xếp, cắt bớt, rồi đổi sang dạng 
 <details>
 <summary><b>Câu 22:</b> <code>peek</code> dùng để làm gì?</summary>
 
-Nhìn các phần tử đi qua một điểm, chủ yếu để dò lỗi.
+Nhìn các phần tử đi qua một điểm, chủ yếu để dò lỗi. Ví dụ `.peek(x -> System.out.println("after filter: " + x))`. Tìm ra lỗi rồi thì xóa đi.
 
 </details>
 
@@ -1112,7 +1112,7 @@ Java biết sẵn số phần tử của danh sách nên trả lời luôn, khô
 <details>
 <summary><b>Câu 24:</b> Có nên lưu database trong <code>peek</code> không?</summary>
 
-Không. Nó có thể không được gọi.
+Không. Nó có thể không được gọi. Việc có tác dụng thật thì đặt ở thao tác kết thúc như `forEach`, hoặc dùng vòng `for`.
 
 </details>
 
@@ -1142,7 +1142,7 @@ Phải nhớ những gì đã qua: `distinct`, `sorted`, `limit`, `skip`.
 <details>
 <summary><b>Câu 28:</b> Vì sao <code>sorted</code> không dùng được với stream vô hạn?</summary>
 
-Nó phải thấy hết phần tử mới biết cái nào đứng đầu.
+Nó phải thấy hết phần tử mới biết cái nào đứng đầu. Phải cắt bớt trước: `Stream.iterate(1, x -> x * 3).limit(5).sorted()`.
 
 </details>
 

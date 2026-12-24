@@ -167,6 +167,8 @@ true
 true
 ```
 
+Dòng cuối cho thấy nó hiểu cả chữ tiếng Việt có dấu. Nhưng nó **không** bỏ qua dấu: `"TRẦN"` và `"tran"` vẫn là hai chuỗi khác nhau. Muốn tìm kiếm không dấu thì xem [bài 6](./06-unicode-and-encoding.md).
+
 ### 1.3. Tránh null
 
 ```java
@@ -435,6 +437,8 @@ public class Main {
 [apple, Avocado, banana, Cherry]
 [apple, Cherry, banana, Avocado]
 ```
+
+Dòng 1: mọi chữ hoa đứng trước mọi chữ thường, nên `Cherry` đứng trước `apple`, trông rất lạ với người dùng. Dòng 2: đúng thứ tự như trong từ điển. Dòng 3: `apple` 5 chữ đứng đầu, `Cherry` và `banana` cùng 6 chữ nên phải xét tiếp thứ tự tự nhiên, và chữ hoa `C` thắng chữ thường `b`.
 
 ### 4.3. Sắp xếp tên tiếng Việt
 
@@ -875,14 +879,14 @@ public class Main {
 <details>
 <summary><b>Câu 1:</b> <code>==</code> với hai chuỗi hỏi điều gì?</summary>
 
-Hai biến có chỉ tới cùng một đối tượng không.
+Hai biến có chỉ tới cùng một đối tượng không. Nói cách khác, nó so hai địa chỉ, không hề đọc chữ bên trong.
 
 </details>
 
 <details>
 <summary><b>Câu 2:</b> <code>equals</code> với hai chuỗi hỏi điều gì?</summary>
 
-Nội dung hai chuỗi có giống nhau từng ký tự không.
+Nội dung hai chuỗi có giống nhau từng ký tự không. Đây là câu bạn thật sự muốn hỏi trong gần như mọi trường hợp. Hoa và thường được coi là khác nhau.
 
 </details>
 
@@ -896,28 +900,28 @@ Vì hai literal giống nhau dùng chung một đối tượng trong kho nên `=
 <details>
 <summary><b>Câu 4:</b> Chuỗi người dùng nhập vào so bằng <code>==</code> với literal thì ra gì?</summary>
 
-`false`, vì nó là đối tượng mới tạo lúc chạy.
+`false`, vì nó là đối tượng mới tạo lúc chạy. Đây là lý do lỗi chỉ lộ ra khi có người dùng thật: lúc thử bằng literal trong code thì vẫn đúng.
 
 </details>
 
 <details>
 <summary><b>Câu 5:</b> So sánh không phân biệt hoa thường thế nào?</summary>
 
-`a.equalsIgnoreCase(b)`.
+`a.equalsIgnoreCase(b)`. Nó còn an toàn khi tham số là `null` (trả về `false`), nhưng `a` thì không được `null`.
 
 </details>
 
 <details>
 <summary><b>Câu 6:</b> Viết <code>"admin".equals(role)</code> có lợi gì hơn <code>role.equals("admin")</code>?</summary>
 
-Không bị `NullPointerException` khi `role` là `null`.
+Không bị `NullPointerException` khi `role` là `null`. Chuỗi `"admin"` viết thẳng trong code thì chắc chắn khác `null`, nên đứng ra gọi phương thức luôn an toàn. `role` là `null` thì kết quả là `false`.
 
 </details>
 
 <details>
 <summary><b>Câu 7:</b> Cả hai chuỗi đều có thể <code>null</code> thì so thế nào?</summary>
 
-`Objects.equals(a, b)`.
+`Objects.equals(a, b)`. Hai cái cùng `null` ra `true`, một cái `null` ra `false`, còn lại thì gọi `equals`.
 
 </details>
 
@@ -940,21 +944,21 @@ Kho chuỗi dùng chung của Java, mỗi nội dung literal chỉ giữ một b
 <details>
 <summary><b>Câu 10:</b> Vì sao dùng chung được mà không sợ?</summary>
 
-Vì chuỗi bất biến, không ai sửa được.
+Vì chuỗi bất biến, không ai sửa được. Nếu sửa được, chỉ cần một chỗ đổi `"Hanoi"` thành `"Hue"` là mọi chỗ khác dùng chung bản đó cũng đổi theo.
 
 </details>
 
 <details>
 <summary><b>Câu 11:</b> <code>"a" == "a"</code> ra gì?</summary>
 
-`true`, vì cùng là một bản trong kho.
+`true`, vì cùng là một bản trong kho. Nhưng đừng dựa vào điều này trong code thật. Chuỗi tới từ bàn phím, file hay database thì không nằm trong kho.
 
 </details>
 
 <details>
 <summary><b>Câu 12:</b> <code>new String("a") == "a"</code> ra gì?</summary>
 
-`false`, vì `new` luôn tạo đối tượng riêng.
+`false`, vì `new` luôn tạo đối tượng riêng. Dùng `equals` thì vẫn ra `true`, vì nội dung giống nhau.
 
 </details>
 
@@ -968,21 +972,21 @@ Một hoặc hai: một ngoài kho, và một trong kho nếu trước đó chư
 <details>
 <summary><b>Câu 14:</b> <code>"hel" + "lo" == "hello"</code> ra gì?</summary>
 
-`true`, trình biên dịch ghép sẵn hai literal.
+`true`, trình biên dịch ghép sẵn hai literal. Ghép literal với literal thì trong file `.class` chỉ còn đúng một chuỗi `hello`.
 
 </details>
 
 <details>
 <summary><b>Câu 15:</b> Ghép literal với một biến thường thì kết quả có nằm trong kho không?</summary>
 
-Không. Nó được tạo lúc chạy.
+Không. Nó được tạo lúc chạy. Muốn đưa nó vào kho thì gọi `intern()`. Muốn so nội dung thì dùng `equals`, không cần kho.
 
 </details>
 
 <details>
 <summary><b>Câu 16:</b> Biến <code>final</code> được gán literal thì ghép ra sao?</summary>
 
-Trình biên dịch coi nó là hằng số nên vẫn ghép sẵn.
+Trình biên dịch coi nó là hằng số nên vẫn ghép sẵn. Vì vậy `final String a = "hel"; (a + "lo") == "hello"` ra `true`, bỏ chữ `final` đi thì ra `false`.
 
 </details>
 
@@ -996,14 +1000,14 @@ Trả về chuỗi trong kho có cùng nội dung, chưa có thì đưa vào kho
 <details>
 <summary><b>Câu 18:</b> String Pool nằm ở đâu?</summary>
 
-Trên heap, từ Java 7.
+Trên heap, từ Java 7. Trước đó nó nằm trong vùng PermGen có kích thước cố định, gọi `intern()` nhiều dễ bị đầy.
 
 </details>
 
 <details>
 <summary><b>Câu 19:</b> Chuỗi trong kho có được dọn rác không?</summary>
 
-Có, khi không còn ai dùng tới.
+Có, khi không còn ai dùng tới. Riêng literal viết trong code thì còn được lớp chứa nó giữ, nên thường sống tới khi chương trình tắt.
 
 </details>
 
@@ -1026,14 +1030,14 @@ Mảng `byte[]`, mỗi ký tự 1 byte nếu toàn chữ Latin cơ bản, không
 <details>
 <summary><b>Câu 22:</b> Vì sao <code>String</code> tính <code>hashCode</code> nhanh khi gọi nhiều lần?</summary>
 
-Kết quả được nhớ lại sau lần đầu, vì nội dung không đổi.
+Kết quả được nhớ lại sau lần đầu, vì nội dung không đổi. Nhờ vậy `String` làm khóa của `HashMap` rất nhanh: tra 1.000 lần vẫn chỉ tính mã băm một lần.
 
 </details>
 
 <details>
 <summary><b>Câu 23:</b> Hai chuỗi trùng <code>hashCode</code> có chắc bằng nhau không?</summary>
 
-Không. Ví dụ `"Aa"` và `"BB"`.
+Không. Ví dụ `"Aa"` và `"BB"`. Cả hai đều có mã băm `2112`. Vì vậy `HashMap` tìm ngăn bằng `hashCode` xong vẫn phải hỏi `equals`.
 
 </details>
 
@@ -1056,35 +1060,35 @@ Số âm nếu đứng trước, số dương nếu đứng sau, 0 nếu bằng 
 <details>
 <summary><b>Câu 26:</b> Vì sao <code>"Zoo"</code> đứng trước <code>"apple"</code>?</summary>
 
-Mã của chữ hoa nhỏ hơn mã của chữ thường.
+Mã của chữ hoa nhỏ hơn mã của chữ thường. `'Z'` có mã 90, `'a'` có mã 97. `compareTo` chỉ nhìn mã, không biết thứ tự trong từ điển.
 
 </details>
 
 <details>
 <summary><b>Câu 27:</b> Vì sao <code>"10"</code> đứng trước <code>"9"</code>?</summary>
 
-So từng ký tự: `'1'` nhỏ hơn `'9'`.
+So từng ký tự: `'1'` nhỏ hơn `'9'`. Muốn xếp theo giá trị số thì đổi sang số trước: `list.sort(Comparator.comparingInt(Integer::parseInt))`.
 
 </details>
 
 <details>
 <summary><b>Câu 28:</b> Sắp xếp không phân biệt hoa thường thế nào?</summary>
 
-`list.sort(String.CASE_INSENSITIVE_ORDER)`.
+`list.sort(String.CASE_INSENSITIVE_ORDER)`. Đây là một `Comparator` có sẵn, dùng được cả cho `TreeMap` và `TreeSet`.
 
 </details>
 
 <details>
 <summary><b>Câu 29:</b> Sắp tên tiếng Việt cho đúng bằng gì?</summary>
 
-`Collator.getInstance(Locale.forLanguageTag("vi"))`.
+`Collator.getInstance(Locale.forLanguageTag("vi"))`. `compareTo` xếp theo mã Unicode nên `"Ánh"` bị đẩy xuống sau `"Yến"`. `Collator` biết thứ tự chữ cái của tiếng Việt.
 
 </details>
 
 <details>
 <summary><b>Câu 30:</b> So <code>String</code> với <code>StringBuilder</code> thế nào?</summary>
 
-`text.contentEquals(builder)`.
+`text.contentEquals(builder)`. Gọi `text.equals(builder)` luôn ra `false`, vì `equals` của `String` chỉ chấp nhận một `String` khác. Cách khác là `text.equals(builder.toString())`.
 
 </details>
 

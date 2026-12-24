@@ -528,6 +528,8 @@ COPY --from=build /src/dist /usr/share/nginx/html
 location / { try_files $uri /index.html; }
 ```
 
+Vì sao cần dòng `try_files`? Khách mở `/menu` rồi nhấn F5 thì trình duyệt hỏi nginx một file tên là `menu`, mà không có file nào như vậy: đường dẫn đó do React tự vẽ ra. Dòng này dặn nginx: không tìm thấy file thì cứ đưa `index.html`, React sẽ nhìn địa chỉ rồi tự hiện đúng trang.
+
 ### 6.3. Lúc đang viết code
 
 Không ai muốn build lại image mỗi lần sửa một dòng. Cách nhiều người dùng: **chỉ chạy database bằng Docker**, còn code thì chạy từ IntelliJ hay VS Code như bình thường.
@@ -791,7 +793,7 @@ Kiểu container chạy kèm để làm việc phụ thế này gọi là **side
 <details>
 <summary><b>Câu 1:</b> Hệ thống ba tầng trong bài gồm những gì?</summary>
 
-`web` (nginx, trang HTML), `api` (Java) và `db` (MySQL).
+`web` (nginx, trang HTML), `api` (Java) và `db` (MySQL). Mỗi tầng một container, một việc. Đây cũng là hình dạng của hầu hết đồ án web: giao diện, API, database.
 
 </details>
 
@@ -865,7 +867,7 @@ nginx còn sống nhưng không gọi được `api`: nó đã tắt, sai tên h
 <details>
 <summary><b>Câu 11:</b> Lệnh nào chạy ba bản của service <code>api</code>?</summary>
 
-`docker compose up -d --scale api=3`.
+`docker compose up -d --scale api=3`. Compose tạo ra `api-1`, `api-2`, `api-3`. Gõ lại với `--scale api=1` là thu về một bản.
 
 </details>
 
@@ -879,14 +881,14 @@ Là service không cất dữ liệu riêng trong mình, nên bản nào trả l
 <details>
 <summary><b>Câu 13:</b> Vì sao service có <code>ports: "8081:8080"</code> không nhân bản được?</summary>
 
-Các bản cùng tranh một cổng của máy.
+Các bản cùng tranh một cổng của máy. Bản thứ hai bật lên sẽ báo `port is already allocated`. Cách chữa: bỏ `ports`, để nginx đứng ở cửa và chia việc.
 
 </details>
 
 <details>
 <summary><b>Câu 14:</b> Vì sao service có <code>container_name</code> không nhân bản được?</summary>
 
-Mỗi tên container chỉ dùng được một lần.
+Mỗi tên container chỉ dùng được một lần. Bỏ dòng đó đi thì Compose tự đặt tên có đánh số.
 
 </details>
 
@@ -914,7 +916,7 @@ Mỗi bản có ảnh riêng, lúc thấy lúc không, và mất khi tạo lại
 <details>
 <summary><b>Câu 18:</b> Chạy ba bản trên một máy có chống được chuyện hỏng máy không?</summary>
 
-Không. Máy hỏng thì cả ba cùng chết. Phải có nhiều máy.
+Không. Máy hỏng thì cả ba cùng chết. Phải có nhiều máy. Nhân bản trên một máy chỉ giúp chịu tải tốt hơn và không bị gián đoạn khi một bản chết.
 
 </details>
 
@@ -930,7 +932,7 @@ Từ trong ra ngoài: database, API, từ web sang API, rồi từ ngoài vào.
 <details>
 <summary><b>Câu 20:</b> Healthcheck của <code>api</code> gọi <code>http://localhost:8080/health</code>, vì sao dùng <code>localhost</code> ở đây lại đúng?</summary>
 
-Lệnh kiểm tra chạy bên trong chính container `api`.
+Lệnh kiểm tra chạy bên trong chính container `api`. `localhost` lúc này đúng là máy cần hỏi. Cũng vì vậy mà image phải có sẵn công cụ để gọi, như `curl` hay `wget`.
 
 </details>
 

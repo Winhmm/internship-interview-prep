@@ -360,6 +360,12 @@ false true
 100 Version[major=1, minor=0]
 ```
 
+Đọc từng dòng kết quả:
+
+- Dòng 1: 1.2, 1.10, 2.0 đúng là tăng dần, vì so số phụ bằng **số** (10 lớn hơn 2). Nếu so bằng chuỗi thì `"10"` lại đứng trước `"2"`.
+- Dòng 2: `b` đứng trước `a` nên sai. Danh sách rỗng thì không có cặp nào sai thứ tự, nên được coi là đã sắp xếp.
+- Dòng 3: 150 bị ép xuống 100, bản 0.9 bị kéo lên 1.0. Cùng một phương thức `clamp` dùng được cho cả `Integer` lẫn `Version`, vì nó chỉ đòi đúng một thứ là biết so sánh.
+
 ### 3.2. Comparator: khi T không tự so được
 
 Không phải lớp nào cũng là `Comparable`, và nhiều khi cần so theo tiêu chí khác. Khi đó đừng giới hạn `T`, mà nhận thêm một **trọng tài**:
@@ -665,6 +671,8 @@ Hai cách làm được y như nhau. `T` chỉ xuất hiện một lần, không
 static <T extends Animal> T older(T a, T b) { ... }        // đưa hai Dog, nhận về Dog
 static Animal older(Animal a, Animal b) { ... }            // đưa hai Dog, nhận về Animal, phải ép kiểu
 ```
+
+Mẹo kiểm tra nhanh: đếm xem `T` xuất hiện mấy lần sau phần khai báo `<T ...>`. Chỉ một lần thì gần như chắc chắn là thừa.
 
 ### 6.2. T extends Number có cộng được bằng dấu + không?
 
@@ -1108,21 +1116,21 @@ public class Main {
 <details>
 <summary><b>Câu 2:</b> <code>T extends Number</code> đọc là gì?</summary>
 
-`T`, miễn là `Number` hoặc lớp con của `Number`.
+`T`, miễn là `Number` hoặc lớp con của `Number`. `Integer`, `Double`, `Long`, `BigDecimal` đều được, `String` thì không. Đổi lại, bên trong gọi được `doubleValue()`, `intValue()`.
 
 </details>
 
 <details>
 <summary><b>Câu 3:</b> Giới hạn bằng interface thì dùng <code>extends</code> hay <code>implements</code>?</summary>
 
-Luôn dùng `extends`.
+Luôn dùng `extends`. Trong ngoặc nhọn, `extends` mang nghĩa "thuộc loại", dùng chung cho cả lớp lẫn interface. Viết `implements` ở đó là lỗi cú pháp.
 
 </details>
 
 <details>
 <summary><b>Câu 4:</b> <code>T extends Number</code> có nhận chính <code>Number</code> không?</summary>
 
-Có.
+Có. Chữ `extends` ở đây bao gồm cả chính nó, khác với `class A extends B` ngoài đời thường.
 
 </details>
 
@@ -1136,7 +1144,7 @@ Người gọi bị hạn chế kiểu hơn, người viết gọi được phư
 <details>
 <summary><b>Câu 6:</b> Truyền kiểu không thỏa giới hạn thì sao?</summary>
 
-Lỗi biên dịch.
+Lỗi biên dịch. Lời báo có dạng `inference variable T has incompatible bounds`, dòng `upper bounds` là giới hạn cần có, dòng `lower bounds` là kiểu bạn đã truyền.
 
 </details>
 
@@ -1145,28 +1153,28 @@ Lỗi biên dịch.
 <details>
 <summary><b>Câu 7:</b> Viết "T vừa là Named vừa là Priced" thế nào?</summary>
 
-`<T extends Named & Priced>`.
+`<T extends Named & Priced>`. Dấu `&` nghĩa là phải thỏa cả hai cùng lúc. Bên trong gọi được phương thức của cả hai interface.
 
 </details>
 
 <details>
 <summary><b>Câu 8:</b> Trong nhiều giới hạn, lớp đứng ở đâu?</summary>
 
-Đầu tiên, và chỉ được có một lớp.
+Đầu tiên, và chỉ được có một lớp. Vì một lớp Java chỉ kế thừa được một lớp cha. Viết interface trước rồi mới tới lớp thì lỗi `interface expected here`.
 
 </details>
 
 <details>
 <summary><b>Câu 9:</b> Có viết được <code>&lt;T super Dog&gt;</code> không?</summary>
 
-Không. `super` chỉ dùng với `?`.
+Không. `super` chỉ dùng với `?`. Biết `T` là cha của `Dog` thì bên trong cũng không gọi thêm được phương thức nào, nên Java không cho viết.
 
 </details>
 
 <details>
 <summary><b>Câu 10:</b> Giới hạn bằng một tham số kiểu khác có được không?</summary>
 
-Được, như `<T, S extends T>`.
+Được, như `<T, S extends T>`. Nghĩa là `S` phải là `T` hoặc con của `T`. Hay gặp khi chép từ danh sách kiểu con sang danh sách kiểu cha.
 
 </details>
 
@@ -1175,7 +1183,7 @@ Không. `super` chỉ dùng với `?`.
 <details>
 <summary><b>Câu 11:</b> Đọc <code>&lt;T extends Comparable&lt;T&gt;&gt;</code> thành lời.</summary>
 
-`T`, miễn là một `T` biết so sánh với một `T` khác.
+`T`, miễn là một `T` biết so sánh với một `T` khác. Nhờ câu này mà gọi được `a.compareTo(b)`, và Java chặn việc so `String` với `Integer`.
 
 </details>
 
@@ -1189,7 +1197,7 @@ Toán tử `>` chỉ dùng cho kiểu số nguyên thủy. Phải gọi `a.compa
 <details>
 <summary><b>Câu 13:</b> Kiểu không phải <code>Comparable</code> thì tìm max bằng cách nào?</summary>
 
-Nhận thêm một `Comparator<T>`.
+Nhận thêm một `Comparator<T>`. Ví dụ `max(products, Comparator.comparing(Product::price))`. Cách này còn cho phép so theo nhiều tiêu chí mà không phải sửa lớp.
 
 </details>
 
@@ -1203,14 +1211,14 @@ Nhận thêm một `Comparator<T>`.
 <details>
 <summary><b>Câu 15:</b> Vì sao JDK viết <code>Comparable&lt;? super T&gt;</code>?</summary>
 
-Để nhận cả những lớp mà việc so sánh được viết ở lớp cha.
+Để nhận cả những lớp mà việc so sánh được viết ở lớp cha. Ví dụ `Dog` thừa hưởng cách so sánh từ `Animal`. Đòi đúng `Comparable<Dog>` thì `Dog` bị loại oan.
 
 </details>
 
 <details>
 <summary><b>Câu 16:</b> <code>Dog extends Animal</code>, <code>Animal implements Comparable&lt;Animal&gt;</code>: <code>Dog</code> có phải <code>Comparable&lt;Dog&gt;</code> không?</summary>
 
-Không, nó là `Comparable<Animal>`.
+Không, nó là `Comparable<Animal>`. Vì vậy gọi `max(dogs)` với `<T extends Comparable<T>>` thì không ra được `Dog`. Đổi thành `Comparable<? super T>` là xong.
 
 </details>
 
@@ -1233,14 +1241,14 @@ Bên trong gọi được phương thức của `Entity`, và không ai tạo đ
 <details>
 <summary><b>Câu 19:</b> <code>Store&lt;String&gt;</code> có hợp lệ không khi <code>String</code> không phải <code>Entity</code>?</summary>
 
-Không, lỗi biên dịch.
+Không, lỗi biên dịch. Lỗi hiện ngay ở chỗ khai báo biến, chưa cần gọi phương thức nào.
 
 </details>
 
 <details>
 <summary><b>Câu 20:</b> Ví dụ lớp nào cần hai giới hạn <code>Number &amp; Comparable&lt;N&gt;</code>?</summary>
 
-Lớp thống kê vừa cần tính toán vừa cần sắp xếp.
+Lớp thống kê vừa cần tính toán vừa cần sắp xếp. Tính trung bình cần `doubleValue()` của `Number`, tìm trung vị cần xếp thứ tự bằng `compareTo`. Riêng `Number` không có `compareTo`.
 
 </details>
 
@@ -1256,14 +1264,14 @@ Lớp thống kê vừa cần tính toán vừa cần sắp xếp.
 <details>
 <summary><b>Câu 22:</b> Viết hàm nhận mọi enum và chỉ enum thế nào?</summary>
 
-`<E extends Enum<E>>`.
+`<E extends Enum<E>>`. Khi đó bên trong gọi được `name()`, `ordinal()`, và nhận `Class<E>` để lấy mọi giá trị bằng `getEnumConstants()`.
 
 </details>
 
 <details>
 <summary><b>Câu 23:</b> Kiểu tự tham chiếu giúp gì cho builder kế thừa?</summary>
 
-Phương thức nối dây ở lớp cha trả về đúng kiểu lớp con.
+Phương thức nối dây ở lớp cha trả về đúng kiểu lớp con. Nếu lớp cha trả về kiểu cha, gọi `name("x")` xong là không gọi tiếp được phương thức riêng của lớp con nữa.
 
 </details>
 
@@ -1272,7 +1280,7 @@ Phương thức nối dây ở lớp cha trả về đúng kiểu lớp con.
 <details>
 <summary><b>Câu 24:</b> <code>&lt;T extends Animal&gt; void feed(T a)</code> có cần generic không?</summary>
 
-Không. `void feed(Animal a)` là đủ.
+Không. `void feed(Animal a)` là đủ. Mọi `Dog`, `Cat` đều truyền vào được nhờ đa hình. Generic chỉ có ích khi kiểu cụ thể phải xuất hiện lại ở kết quả hoặc ở tham số khác.
 
 </details>
 
@@ -1300,21 +1308,21 @@ Vì không cộng trực tiếp trên `N` được, phải đổi sang một ki�
 <details>
 <summary><b>Câu 28:</b> Viết <code>&lt;T extends Comparable&gt;</code> có vấn đề gì?</summary>
 
-Đó là raw type, mất kiểm tra kiểu và có cảnh báo.
+Đó là raw type, mất kiểm tra kiểu và có cảnh báo. Viết đủ thành `<T extends Comparable<T>>`, hoặc `<T extends Comparable<? super T>>` cho rộng rãi hơn.
 
 </details>
 
 <details>
 <summary><b>Câu 29:</b> <code>T extends Number</code> bị xóa kiểu thành gì lúc chạy?</summary>
 
-Thành `Number`, tức là giới hạn đầu tiên.
+Thành `Number`, tức là giới hạn đầu tiên. Vì vậy trong file `.class`, phương thức nhận `T` thành nhận `Number`. Không có giới hạn thì thành `Object`.
 
 </details>
 
 <details>
 <summary><b>Câu 30:</b> Nên giới hạn chặt tới mức nào?</summary>
 
-Chỉ đòi đúng những gì bên trong thật sự dùng tới.
+Chỉ đòi đúng những gì bên trong thật sự dùng tới. Chỉ gọi `name()` thì đòi `Named` là đủ, đừng đòi `Product`. Giới hạn càng rộng thì càng nhiều nơi dùng lại được.
 
 </details>
 

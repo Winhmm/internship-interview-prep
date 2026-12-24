@@ -2276,7 +2276,7 @@ Dùng để gọi một constructor khác của cùng lớp nhằm tránh lặp 
 <details>
 <summary><b>Câu 24:</b> Giá trị mặc định của thuộc tính kiểu <code>int</code>, <code>double</code>, <code>boolean</code> và kiểu tham chiếu là gì?</summary>
 
-Lần lượt là `0`, `0.0`, `false` và `null`.
+Lần lượt là `0`, `0.0`, `false` và `null`. Chỉ thuộc tính mới có giá trị mặc định. Biến cục bộ trong phương thức mà chưa gán thì không biên dịch được.
 
 </details>
 

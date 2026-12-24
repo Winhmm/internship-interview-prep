@@ -1045,7 +1045,7 @@ Mọi câu trả lời có cùng hình dạng, chỉ phần dữ liệu `T` là 
 <details>
 <summary><b>Câu 2:</b> Vì sao <code>static &lt;T&gt; ApiResponse&lt;T&gt; ok(T data)</code> phải khai báo <code>&lt;T&gt;</code>?</summary>
 
-Phương thức `static` không dùng được `T` của lớp.
+Phương thức `static` không dùng được `T` của lớp. Chữ `<T>` này là một chỗ trống mới, chỉ tình cờ trùng tên. Nhờ vậy gọi được `ApiResponse.ok(user)` mà không ghi kiểu.
 
 </details>
 
@@ -1073,7 +1073,7 @@ Từ chỗ nhận kết quả, ví dụ kiểu trả về của phương thức 
 <details>
 <summary><b>Câu 6:</b> Trong <code>Repository&lt;T, ID&gt;</code>, hai tham số kiểu là gì?</summary>
 
-Kiểu của đối tượng được cất, và kiểu của mã số.
+Kiểu của đối tượng được cất, và kiểu của mã số. Ví dụ `Repository<User, Long>`: cất `User`, tìm bằng mã số kiểu `Long`.
 
 </details>
 
@@ -1087,7 +1087,7 @@ Kiểu của đối tượng được cất, và kiểu của mã số.
 <details>
 <summary><b>Câu 8:</b> <code>InMemoryRepository</code> lấy mã số của <code>T</code> bằng cách nào khi không biết <code>T</code> là gì?</summary>
 
-Nhận một `Function<T, ID>` lúc tạo.
+Nhận một `Function<T, ID>` lúc tạo. Ví dụ `new InMemoryRepository<>(User::id)`. Cách này không bắt entity phải cài đặt interface nào.
 
 </details>
 
@@ -1124,28 +1124,28 @@ Trình biên dịch biết chỉ có hai khả năng nên `switch` bắt xử l�
 <details>
 <summary><b>Câu 13:</b> Trong <code>Comparator.comparing(User::name)</code>, <code>T</code> và <code>U</code> là gì?</summary>
 
-`T` là `User`, `U` là `String`.
+`T` là `User`, `U` là `String`. `comparing` trả về `Comparator<User>`, còn việc so sánh thật sự diễn ra giữa hai chuỗi.
 
 </details>
 
 <details>
 <summary><b>Câu 14:</b> Vì sao <code>U</code> trong <code>comparing</code> có giới hạn <code>Comparable</code>?</summary>
 
-Vì phải so sánh các giá trị `U` lấy ra được.
+Vì phải so sánh các giá trị `U` lấy ra được. Lấy ra một kiểu không biết so sánh thì phải dùng bản hai tham số: `comparing(User::address, someComparator)`.
 
 </details>
 
 <details>
 <summary><b>Câu 15:</b> Dấu <code>?</code> ở giữa <code>Collector&lt;T, ?, R&gt;</code> là gì?</summary>
 
-Kiểu nội bộ trong lúc gom, người dùng không cần biết.
+Kiểu nội bộ trong lúc gom, người dùng không cần biết. Ví dụ `Collectors.averagingInt` cần giữ cả tổng lẫn số lượng, nhưng cách nó giữ là chuyện riêng của nó.
 
 </details>
 
 <details>
 <summary><b>Câu 16:</b> <code>groupingBy(User::city, counting())</code> cho ra kiểu gì?</summary>
 
-`Map<String, Long>`.
+`Map<String, Long>`. Khóa là kết quả của `User::city`, giá trị là kết quả của `counting()`, luôn là `Long`.
 
 </details>
 
@@ -1175,7 +1175,7 @@ Tham số nên rộng (dùng wildcard khi hợp), kết quả nên rõ ràng, kh
 <details>
 <summary><b>Câu 20:</b> Vì sao không nên trả về <code>ApiResponse&lt;Object&gt;</code>?</summary>
 
-Người gọi và tài liệu API không biết bên trong có gì.
+Người gọi và tài liệu API không biết bên trong có gì. Swagger chỉ hiện ra một ô trống, còn người gọi trong Java phải ép kiểu và đoán. Hãy ghi rõ `ApiResponse<UserResponse>`.
 
 </details>
 
@@ -1198,56 +1198,56 @@ Mất kiểm tra kiểu, gõ nhầm tên khóa hay ép sai kiểu tới lúc ch�
 <details>
 <summary><b>Câu 23:</b> Generics bắt lỗi lúc nào?</summary>
 
-Lúc biên dịch.
+Lúc biên dịch. Lúc chạy thì thông tin kiểu đã bị xóa. Vì vậy cảnh báo `unchecked` lúc biên dịch là lời cuối cùng bạn nhận được.
 
 </details>
 
 <details>
 <summary><b>Câu 24:</b> <code>List&lt;Dog&gt;</code> truyền vào <code>List&lt;Animal&gt;</code> được không? Sửa tham số thế nào?</summary>
 
-Không. Sửa thành `List<? extends Animal>` nếu chỉ đọc.
+Không. Sửa thành `List<? extends Animal>` nếu chỉ đọc. Nếu cần cả thêm vào, thì phải đi theo từng kiểu cụ thể: `<T extends Animal> void f(List<T> list, T item)`.
 
 </details>
 
 <details>
 <summary><b>Câu 25:</b> Muốn bỏ <code>Dog</code> vào một danh sách nhận từ bên ngoài thì tham số nên viết gì?</summary>
 
-`List<? super Dog>`.
+`List<? super Dog>`. Nhờ vậy nhận được `List<Dog>`, `List<Animal>` và cả `List<Object>`.
 
 </details>
 
 <details>
 <summary><b>Câu 26:</b> Lúc chạy có phân biệt được <code>List&lt;String&gt;</code> và <code>List&lt;Integer&gt;</code> không?</summary>
 
-Không, vì thông tin kiểu đã bị xóa.
+Không, vì thông tin kiểu đã bị xóa. `list instanceof ArrayList<?>` thì hỏi được, còn bên trong là chuỗi hay số thì phải nhìn từng phần tử.
 
 </details>
 
 <details>
 <summary><b>Câu 27:</b> Ép kiểu có kiểm tra với kiểu <code>T</code> làm thế nào?</summary>
 
-Nhận `Class<T> type` rồi gọi `type.cast(value)`.
+Nhận `Class<T> type` rồi gọi `type.cast(value)`. Sai kiểu thì `ClassCastException` ném ra ngay tại dòng đó, thay vì ở một chỗ xa lạ như `(T) value`.
 
 </details>
 
 <details>
 <summary><b>Câu 28:</b> Đọc JSON thành <code>List&lt;User&gt;</code> bằng Jackson thế nào cho đúng?</summary>
 
-Truyền `new TypeReference<List<User>>() { }`.
+Truyền `new TypeReference<List<User>>() { }`. Đưa `List.class` vào thì Jackson không biết phần tử là gì và trả về các `LinkedHashMap`.
 
 </details>
 
 <details>
 <summary><b>Câu 29:</b> <code>Optional&lt;String&gt;.map</code> với hàm trả về <code>Optional&lt;Integer&gt;</code> ra gì? Dùng gì để tránh?</summary>
 
-`Optional<Optional<Integer>>`. Dùng `flatMap`.
+`Optional<Optional<Integer>>`. Dùng `flatMap`. `map` luôn bọc kết quả thêm một lớp hộp, còn `flatMap` giữ nguyên cái hộp mà hàm đã trả về.
 
 </details>
 
 <details>
 <summary><b>Câu 30:</b> Vì sao <code>ApiResponse&lt;Dog&gt;</code> không gán được cho <code>ApiResponse&lt;Animal&gt;</code>?</summary>
 
-Generics là bất biến: hai kiểu đó không có quan hệ cha con.
+Generics là bất biến: hai kiểu đó không có quan hệ cha con. Cách chữa là tạo lại: `ApiResponse.<Animal>ok(dog)`, hoặc cho nơi nhận khai báo `ApiResponse<? extends Animal>`.
 
 </details>
 

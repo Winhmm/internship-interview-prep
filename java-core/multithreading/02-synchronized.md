@@ -273,10 +273,10 @@ public class Main {
 ```text
   fan got a ticket
   fan got a ticket
-tickets left: 0
+tickets left: -1
 ```
 
-Một vé, hai người mua, còn lại **âm một** vé. Cả hai đều đã kiểm tra đàng hoàng. Lỗi nằm ở **khe hở** giữa kiểm tra và hành động. Ở đây ta cố tình làm khe rộng ra bằng `sleep`. Trong thực tế nó chỉ rộng vài phần triệu giây, nên một triệu lượt mua mới trúng vài lần, đủ để không ai tái hiện được.
+Một vé, hai người mua, còn lại **âm một** vé. (Thỉnh thoảng bạn sẽ thấy số 0: khi đó hai phép trừ lại còn đè lên nhau như ở mục 1.1.) Cả hai đều đã kiểm tra đàng hoàng. Lỗi nằm ở **khe hở** giữa kiểm tra và hành động. Ở đây ta cố tình làm khe rộng ra bằng `sleep`. Trong thực tế nó chỉ rộng vài phần triệu giây, nên một triệu lượt mua mới trúng vài lần, đủ để không ai tái hiện được.
 
 ### 1.4. Ba điều kiện để có lỗi
 
@@ -468,7 +468,7 @@ public class Main {
         for (int round = 0; round < 20 && !everWrong; round++) {
             Broken b = new Broken();
             Runnable job = () -> {
-                for (int i = 0; i < 100_000; i++) {
+                for (int i = 0; i < 5_000_000; i++) {
                     b.increase();
                 }
             };
@@ -478,7 +478,7 @@ public class Main {
             y.start();
             x.join();
             y.join();
-            everWrong = b.count != 200_000;
+            everWrong = b.count != 10_000_000;
         }
         System.out.println("still loses updates: " + everWrong);
     }
@@ -490,6 +490,8 @@ public class Main {
 ```text
 still loses updates: true
 ```
+
+(Máy đang rất bận hoặc chỉ có một lõi thì thỉnh thoảng ra `false`, cứ chạy lại vài lần.)
 
 Có chữ `synchronized` mà vẫn sai. Mỗi người tự cầm một chìa riêng thì cánh cửa coi như không khóa. **Mọi luồng đụng tới cùng một dữ liệu phải dùng cùng một đối tượng khóa.**
 
@@ -1222,7 +1224,7 @@ Nó chỉ xảy ra khi thời điểm trùng nhau, không báo lỗi, và thư�
 <details>
 <summary><b>Câu 7:</b> Chạy thử nhiều lần thấy đúng có chứng minh code an toàn không?</summary>
 
-Không. Phải lý luận được rằng mọi truy cập đều được bảo vệ.
+Không. Phải lý luận được rằng mọi truy cập đều được bảo vệ. Chạy đúng một nghìn lần chỉ nói rằng một nghìn lần đó may mắn. Đổi máy, đổi số lõi, tăng tải là lỗi có thể hiện ra.
 
 </details>
 
@@ -1238,28 +1240,28 @@ Chỉ cho một luồng tại một thời điểm vào đoạn code cùng khóa
 <details>
 <summary><b>Câu 9:</b> <code>synchronized</code> trên phương thức thường khóa đối tượng nào?</summary>
 
-`this`.
+`this`. Vì vậy hai phương thức `synchronized` khác nhau của cùng một đối tượng cũng chờ nhau.
 
 </details>
 
 <details>
 <summary><b>Câu 10:</b> <code>static synchronized</code> khóa đối tượng nào?</summary>
 
-Đối tượng `Class` của lớp đó.
+Đối tượng `Class` của lớp đó. Đây là khóa khác với `this`, nên một phương thức `static synchronized` và một phương thức `synchronized` thường không chặn nhau.
 
 </details>
 
 <details>
 <summary><b>Câu 11:</b> Hai luồng gọi phương thức <code>synchronized</code> trên hai đối tượng khác nhau có chờ nhau không?</summary>
 
-Không, vì là hai khóa khác nhau.
+Không, vì là hai khóa khác nhau. Nếu hai đối tượng đó cùng sửa một biến `static` thì vẫn bị race condition, vì mỗi bên cầm một chìa riêng.
 
 </details>
 
 <details>
 <summary><b>Câu 12:</b> Khối <code>synchronized</code> hơn phương thức <code>synchronized</code> ở đâu?</summary>
 
-Khóa được đoạn ngắn hơn và chọn được đối tượng khóa.
+Khóa được đoạn ngắn hơn và chọn được đối tượng khóa. Phần chuẩn bị không đụng tới dữ liệu chung thì để ngoài, các luồng khác đỡ phải chờ.
 
 </details>
 
@@ -1273,14 +1275,14 @@ Luồng đang giữ khóa có thể vào lại đoạn code cùng khóa mà khô
 <details>
 <summary><b>Câu 14:</b> Có exception trong khối <code>synchronized</code> thì khóa có được trả không?</summary>
 
-Có, khóa luôn được trả khi ra khỏi khối.
+Có, khóa luôn được trả khi ra khỏi khối. Java tự làm việc này, khác với `ReentrantLock` phải tự gọi `unlock()` trong `finally`. Nhưng dữ liệu có thể đang dở dang, nên hãy tính xong rồi mới gán.
 
 </details>
 
 <details>
 <summary><b>Câu 15:</b> <code>Thread.sleep</code> trong khối <code>synchronized</code> có trả khóa không?</summary>
 
-Không. Luồng ngủ mà vẫn giữ khóa.
+Không. Luồng ngủ mà vẫn giữ khóa. Mọi luồng khác cần khóa đó phải chờ hết giấc ngủ. Muốn chờ mà nhả khóa ra thì dùng `wait()`, xem [bài 5](./05-producer-consumer.md).
 
 </details>
 
@@ -1310,14 +1312,14 @@ Chuỗi giống nhau được dùng chung trong cả máy ảo, nên có thể t
 <details>
 <summary><b>Câu 19:</b> Đối tượng khóa nên khai báo thế nào?</summary>
 
-`private final Object lock = new Object();`.
+`private final Object lock = new Object();`. `private` để bên ngoài không khóa ké, `final` để không ai đổi sang một ổ khóa khác giữa chừng.
 
 </details>
 
 <details>
 <summary><b>Câu 20:</b> Phương thức không <code>synchronized</code> có bị chặn khi luồng khác đang giữ khóa không?</summary>
 
-Không. Khóa chỉ chặn những ai cũng xin khóa đó.
+Không. Khóa chỉ chặn những ai cũng xin khóa đó. Vì vậy chỉ cần một chỗ quên khóa là cả công trình bảo vệ mất tác dụng.
 
 </details>
 
@@ -1331,7 +1333,7 @@ Không. Nó khóa từng lời gọi, giữa `contains` và `add` vẫn có khe 
 <details>
 <summary><b>Câu 22:</b> Vì sao nên trả bản sao thay vì trả thẳng <code>Map</code> nội bộ?</summary>
 
-Nếu trả thẳng, bên ngoài đọc và sửa mà không qua khóa.
+Nếu trả thẳng, bên ngoài đọc và sửa mà không qua khóa. Ví dụ trả về `new HashMap<>(map)` hoặc `Map.copyOf(map)`, và việc chép cũng phải làm khi đang giữ khóa.
 
 </details>
 
@@ -1354,7 +1356,7 @@ Gọi mạng, đọc ghi file, truy vấn database, và gọi vào code lạ.
 <details>
 <summary><b>Câu 25:</b> Dùng nhiều khóa nhỏ thay cho một khóa lớn được lợi gì?</summary>
 
-Những việc không liên quan không phải chờ nhau.
+Những việc không liên quan không phải chờ nhau. Ví dụ đặt vé suất 7 giờ không cần chờ người đặt vé suất 9 giờ. Đổi lại, cần nhiều khóa cùng lúc thì phải cẩn thận deadlock.
 
 </details>
 
@@ -1370,7 +1372,7 @@ Không, vì nằm trên stack riêng của mỗi luồng. Nhưng đối tượng
 <details>
 <summary><b>Câu 27:</b> Vì sao đối tượng bất biến an toàn với nhiều luồng?</summary>
 
-Không ai sửa được nó, nên không có race condition.
+Không ai sửa được nó, nên không có race condition. `String`, `Integer`, `LocalDate`, `record` chỉ chứa các kiểu đó đều thuộc loại này.
 
 </details>
 

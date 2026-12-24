@@ -998,7 +998,7 @@ Không. Nó chỉ giảm những chỗ quên kiểm tra. Bản thân biến `Opt
 <details>
 <summary><b>Câu 4:</b> <code>Optional</code> nên dùng ở đâu?</summary>
 
-Làm kiểu trả về của phương thức có thể không có kết quả.
+Làm kiểu trả về của phương thức có thể không có kết quả. Ví dụ `Optional<User> findByEmail(String email)`. Người gọi nhìn kiểu là biết có thể không tìm thấy.
 
 </details>
 
@@ -1014,7 +1014,7 @@ Làm kiểu trả về của phương thức có thể không có kết quả.
 <details>
 <summary><b>Câu 6:</b> Hàm trả về <code>Optional</code> mà không có kết quả thì trả về gì?</summary>
 
-`Optional.empty()`, không bao giờ trả về `null`.
+`Optional.empty()`, không bao giờ trả về `null`. Trả về `null` thì người gọi viết `.map(...)` là nổ `NullPointerException`, tệ hơn cả khi không dùng `Optional`.
 
 </details>
 
@@ -1037,7 +1037,7 @@ Tham số của `orElse` luôn được tính, kể cả khi không cần. `orEl
 <details>
 <summary><b>Câu 9:</b> Khi nào dùng <code>orElse</code> là hợp lý?</summary>
 
-Khi giá trị thay thế đã có sẵn, như hằng số hay chuỗi rỗng.
+Khi giá trị thay thế đã có sẵn, như hằng số hay chuỗi rỗng. Ví dụ `name.orElse("guest")`. Cần gọi hàm, đọc database hay tạo đối tượng nặng thì chuyển sang `orElseGet`.
 
 </details>
 
@@ -1058,7 +1058,7 @@ Rỗng thì ném `NoSuchElementException`, và tên phương thức không cản
 <details>
 <summary><b>Câu 12:</b> <code>orElseThrow()</code> không tham số khác <code>get()</code> thế nào?</summary>
 
-Chạy giống nhau, nhưng tên nói rõ là có thể ném.
+Chạy giống nhau, nhưng tên nói rõ là có thể ném. `orElseThrow()` có từ Java 10 và là cách được khuyên dùng thay cho `get()`.
 
 </details>
 
@@ -1081,14 +1081,14 @@ Nó chỉ là kiểm tra `null` viết dài hơn. Dùng `map`, `ifPresent` hoặ
 <details>
 <summary><b>Câu 15:</b> <code>map</code> trên hộp rỗng cho kết quả gì?</summary>
 
-Hộp rỗng, và hàm không được gọi.
+Hộp rỗng, và hàm không được gọi. Nhờ vậy nối nhiều `map` liên tiếp mà không phải kiểm tra gì ở giữa.
 
 </details>
 
 <details>
 <summary><b>Câu 16:</b> Hàm đưa cho <code>map</code> trả về <code>null</code> thì sao?</summary>
 
-Kết quả là hộp rỗng.
+Kết quả là hộp rỗng. Không ném lỗi, cũng không tạo ra hộp chứa `null`. Vì vậy `map(User::phone)` an toàn dù khách chưa có số điện thoại.
 
 </details>
 
@@ -1102,7 +1102,7 @@ Khi hàm đưa vào đã trả về `Optional`, để tránh `Optional<Optional<
 <details>
 <summary><b>Câu 18:</b> <code>filter</code> trên <code>Optional</code> làm gì?</summary>
 
-Có giá trị mà không thỏa điều kiện thì thành rỗng.
+Có giá trị mà không thỏa điều kiện thì thành rỗng. Ví dụ `findUser(id).filter(User::active)`: tìm thấy mà tài khoản đã khóa thì coi như không có.
 
 </details>
 
@@ -1125,7 +1125,7 @@ Có giá trị mà không thỏa điều kiện thì thành rỗng.
 <details>
 <summary><b>Câu 21:</b> Bỏ các <code>Optional</code> rỗng trong một stream thế nào?</summary>
 
-`flatMap(Optional::stream)`.
+`flatMap(Optional::stream)`. Có từ Java 9. Hộp rỗng thành stream không có phần tử nào nên tự biến mất.
 
 </details>
 
@@ -1162,21 +1162,21 @@ Người gọi phải bọc giá trị, và vẫn có thể truyền `null`. Nê
 <details>
 <summary><b>Câu 26:</b> Hàm trả về danh sách có thể không có phần tử thì nên trả về gì?</summary>
 
-Danh sách rỗng, không phải `Optional<List<T>>` hay `null`.
+Danh sách rỗng, không phải `Optional<List<T>>` hay `null`. Danh sách rỗng đã nói đủ ý "không có gì", và người gọi viết vòng `for` luôn được, khỏi mở hộp.
 
 </details>
 
 <details>
 <summary><b>Câu 27:</b> <code>orElse(null)</code> có nên dùng không?</summary>
 
-Không, trừ khi phải đưa cho thư viện cũ đòi `null`.
+Không, trừ khi phải đưa cho thư viện cũ đòi `null`. Nó đưa `null` quay lại, đúng thứ mà `Optional` muốn tránh.
 
 </details>
 
 <details>
 <summary><b>Câu 28:</b> So sánh hai <code>Optional</code> thế nào?</summary>
 
-Bằng `equals`, sẽ so giá trị bên trong. Không dùng `==`.
+Bằng `equals`, sẽ so giá trị bên trong. Không dùng `==`. `Optional.of("a").equals(Optional.of("a"))` là `true`, còn `==` so địa chỉ nên ra `false`.
 
 </details>
 

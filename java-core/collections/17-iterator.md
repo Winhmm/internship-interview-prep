@@ -1668,7 +1668,7 @@ Một con trỏ đi qua từng phần tử của collection, nhớ mình đang �
 <details>
 <summary><b>Câu 3:</b> <code>hasNext()</code> có làm con trỏ di chuyển không?</summary>
 
-Không. Nó chỉ hỏi, gọi nhiều lần vẫn đứng yên.
+Không. Nó chỉ hỏi, gọi nhiều lần vẫn đứng yên. Chỉ `next()` mới bước đi. Gọi `next()` hai lần trong một vòng là lỗi hay gặp, vì bỏ sót một nửa phần tử.
 
 </details>
 
@@ -1689,7 +1689,7 @@ Vì mỗi vòng gọi `iterator()` và nhận một con trỏ riêng, có vị t
 <details>
 <summary><b>Câu 6:</b> Con trỏ đi hết rồi có dùng lại được không?</summary>
 
-Không. Phải gọi `iterator()` để lấy con trỏ mới.
+Không. Phải gọi `iterator()` để lấy con trỏ mới. Nó giống tấm vé một lượt. for-each mỗi lần chạy đều tự xin con trỏ mới nên bạn không để ý.
 
 </details>
 
@@ -1698,14 +1698,14 @@ Không. Phải gọi `iterator()` để lấy con trỏ mới.
 <details>
 <summary><b>Câu 7:</b> for-each trên <code>List</code> được dịch thành gì?</summary>
 
-Gọi `iterator()` một lần, rồi lặp `hasNext()` và `next()`.
+Gọi `iterator()` một lần, rồi lặp `hasNext()` và `next()`. Vì vậy xóa phần tử bằng `list.remove(...)` trong for-each là sửa sau lưng con trỏ, và bị `ConcurrentModificationException`.
 
 </details>
 
 <details>
 <summary><b>Câu 8:</b> for-each trên mảng được dịch thành gì?</summary>
 
-Vòng lặp có chỉ số, vì mảng không phải `Iterable`.
+Vòng lặp có chỉ số, vì mảng không phải `Iterable`. Hai cách viết trông giống hệt nhau nhưng bên trong khác hẳn. Mảng cũng không bao giờ có `ConcurrentModificationException`.
 
 </details>
 
@@ -1726,7 +1726,7 @@ Khi cần xóa trong lúc duyệt, đi song song hai collection, hoặc dừng r
 <details>
 <summary><b>Câu 11:</b> Lớp của bạn cần làm gì để dùng được trong for-each?</summary>
 
-Cài đặt `Iterable<T>` và viết phương thức `iterator()`.
+Cài đặt `Iterable<T>` và viết phương thức `iterator()`. Phương thức đó trả về một `Iterator<T>` mới mỗi lần được gọi, để hai vòng lặp lồng nhau không giẫm chân nhau.
 
 </details>
 
@@ -1749,14 +1749,14 @@ Vì con trỏ không biết danh sách đã đổi, dẫn tới `ConcurrentModif
 <details>
 <summary><b>Câu 14:</b> <code>it.remove()</code> xóa phần tử nào?</summary>
 
-Phần tử vừa được `next()` trả về.
+Phần tử vừa được `next()` trả về. Vì vậy phải gọi `next()` trước đã. Đây là cách xóa an toàn trong lúc duyệt bằng tay.
 
 </details>
 
 <details>
 <summary><b>Câu 15:</b> Khi nào <code>it.remove()</code> ném <code>IllegalStateException</code>?</summary>
 
-Khi chưa gọi `next()`, hoặc đã xóa rồi mà gọi thêm lần nữa.
+Khi chưa gọi `next()`, hoặc đã xóa rồi mà gọi thêm lần nữa. Quy tắc: mỗi lần `next()` chỉ được `remove()` nhiều nhất một lần.
 
 </details>
 
@@ -1786,7 +1786,7 @@ So `modCount` của collection với con số đã chép lại lúc con trỏ đ
 <details>
 <summary><b>Câu 19:</b> <code>ConcurrentModificationException</code> có cần nhiều luồng mới xảy ra không?</summary>
 
-Không. Một luồng vừa duyệt vừa sửa là đủ.
+Không. Một luồng vừa duyệt vừa sửa là đủ. Chữ "concurrent" ở đây nghĩa là "đang duyệt mà lại sửa". Phần lớn lần gặp lỗi này đều chỉ có một luồng.
 
 </details>
 

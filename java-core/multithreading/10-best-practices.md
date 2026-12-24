@@ -1259,7 +1259,7 @@ Có dữ liệu dùng chung, dữ liệu đó bị sửa, và không có gì đi
 <details>
 <summary><b>Câu 2:</b> Bốn bậc an toàn theo thứ tự ưu tiên là gì?</summary>
 
-Không dùng chung, bất biến, công cụ có sẵn, khóa.
+Không dùng chung, bất biến, công cụ có sẵn, khóa. Đi từ trái sang phải, bậc nào dùng được thì dừng ở đó. Tự viết khóa là lựa chọn cuối cùng, vì dễ sai nhất.
 
 </details>
 
@@ -1289,7 +1289,7 @@ Mỗi luồng cộng vào biến riêng rồi trả kết quả, một luồng g
 <details>
 <summary><b>Câu 6:</b> Vì sao đối tượng bất biến luôn an toàn?</summary>
 
-Không ai sửa được nên không có gì để tranh.
+Không ai sửa được nên không có gì để tranh. Muốn "đổi" thì tạo đối tượng mới, người đang cầm bản cũ vẫn thấy bản cũ nguyên vẹn.
 
 </details>
 
@@ -1303,14 +1303,14 @@ Trường `private final`, không setter, không cho kế thừa, sao chép coll
 <details>
 <summary><b>Câu 8:</b> <code>record</code> có luôn bất biến không?</summary>
 
-Không, nếu bên trong có đối tượng sửa được như `ArrayList`.
+Không, nếu bên trong có đối tượng sửa được như `ArrayList`. Ví dụ `record Cart(List<String> items)`. Chép lại trong constructor bằng `items = List.copyOf(items)` là ổn.
 
 </details>
 
 <details>
 <summary><b>Câu 9:</b> Trường <code>final List</code> có an toàn với nhiều luồng không?</summary>
 
-Không. `final` chỉ khóa tham chiếu, nội dung vẫn sửa được.
+Không. `final` chỉ khóa tham chiếu, nội dung vẫn sửa được. Hai luồng cùng `add` vào vẫn mất phần tử như thường. Phải thay bằng danh sách an toàn, hoặc `List.copyOf` nếu không cần sửa.
 
 </details>
 
@@ -1333,7 +1333,7 @@ Không. Luồng khác có thể thấy một trường mới, một trường c�
 <details>
 <summary><b>Câu 12:</b> <code>ThreadLocal</code> là gì?</summary>
 
-Biến mà mỗi luồng có một giá trị riêng.
+Biến mà mỗi luồng có một giá trị riêng. Giống mỗi nhân viên có một ngăn tủ riêng: cùng tên gọi "ngăn tủ của tôi" nhưng mở ra thấy đồ khác nhau.
 
 </details>
 
@@ -1354,7 +1354,7 @@ Luồng trong đội được dùng lại, yêu cầu sau sẽ thấy dữ liệ
 <details>
 <summary><b>Câu 15:</b> <code>ThreadLocal</code> có đi theo sang luồng khác trong <code>@Async</code> không?</summary>
 
-Không. Phải lấy giá trị ra trước rồi truyền vào.
+Không. Phải lấy giá trị ra trước rồi truyền vào. Trong Spring có thể gắn một `TaskDecorator` để tự chép giá trị sang luồng mới.
 
 </details>
 
@@ -1384,7 +1384,7 @@ Dữ liệu riêng của từng yêu cầu: người dùng, giỏ hàng, kết q
 <details>
 <summary><b>Câu 19:</b> <code>synchronized</code> có chống bán trùng khi chạy hai máy chủ không?</summary>
 
-Không. Phải khóa ở database hoặc một hệ thống dùng chung.
+Không. Phải khóa ở database hoặc một hệ thống dùng chung. Mỗi máy chủ là một máy ảo Java riêng, có ổ khóa riêng. Xem [bài về race condition trong database](../../system-design/01-race-condition.md).
 
 </details>
 
@@ -1430,7 +1430,7 @@ Máy chậm thì sai oan, máy nhanh thì phí thời gian. Chờ bằng `join`,
 <details>
 <summary><b>Câu 25:</b> Lấy thread dump bằng gì?</summary>
 
-`jstack <pid>` hoặc `jcmd <pid> Thread.print`.
+`jstack <pid>` hoặc `jcmd <pid> Thread.print`. Lấy `<pid>` bằng lệnh `jps`. Trong container thì `docker exec TÊN jstack 1`, với điều kiện image có JDK.
 
 </details>
 
@@ -1444,14 +1444,14 @@ Máy chậm thì sai oan, máy nhanh thì phí thời gian. Chờ bằng `join`,
 <details>
 <summary><b>Câu 27:</b> Chương trình đứng, CPU gần 0 thì nghi gì?</summary>
 
-Deadlock, hoặc các luồng đang chờ khóa, mạng, kết nối.
+Deadlock, hoặc các luồng đang chờ khóa, mạng, kết nối. Tìm trong thread dump dòng `Found one Java-level deadlock`, rồi tới các luồng `BLOCKED` và `WAITING`.
 
 </details>
 
 <details>
 <summary><b>Câu 28:</b> Chương trình đứng, CPU 100% thì nghi gì?</summary>
 
-Vòng lặp vô tận hoặc busy waiting.
+Vòng lặp vô tận hoặc busy waiting. Chụp vài lần, luồng nào luôn `RUNNABLE` ở cùng một chỗ chính là thủ phạm. Cũng có thể là bộ dọn rác chạy liên tục vì gần hết bộ nhớ.
 
 </details>
 

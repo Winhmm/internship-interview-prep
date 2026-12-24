@@ -256,6 +256,8 @@ chmod 600 .env                # chỉ mình bạn đọc được file mật kh�
 docker compose up -d --wait
 ```
 
+Chữ `--wait` ở cuối khiến lệnh chỉ báo xong khi mọi service đã khỏe. Thấy báo lỗi thì xem ngay `docker compose ps` để biết service nào hỏng, rồi `docker compose logs TÊN` để biết vì sao. Từ lần sau, cập nhật bản mới chỉ cần chép lại `compose.yaml` nếu nó thay đổi, không phải làm lại từ đầu.
+
 ### 4.2. Bẫy tường lửa
 
 > [!CAUTION]
@@ -834,14 +836,14 @@ Image build cho loại chip khác. Build lại với `--platform linux/amd64`.
 <details>
 <summary><b>Câu 8:</b> Trên máy chủ cần những file nào để chạy dự án trong bài?</summary>
 
-`compose.yaml`, `.env` và `db/init.sql`.
+`compose.yaml`, `.env` và `db/init.sql`. Không cần mã nguồn, JDK hay Maven. Riêng `.env` thì tạo tay trên máy chủ, không tải lên Git.
 
 </details>
 
 <details>
 <summary><b>Câu 9:</b> Vì sao <code>ufw</code> không chặn được cổng mở bằng <code>ports</code> của Docker?</summary>
 
-Docker chuyển gói tin đi trước khi luật của `ufw` được xét.
+Docker chuyển gói tin đi trước khi luật của `ufw` được xét. Vì vậy `ufw status` nhìn rất an toàn mà database vẫn mở ra Internet. Cách chắc chắn là không khai báo `ports` cho nó.
 
 </details>
 
@@ -862,7 +864,7 @@ Gắn cổng với `127.0.0.1` trên máy chủ, rồi nối qua đường hầm
 <details>
 <summary><b>Câu 12:</b> Caddy giúp gì khi đặt ở cửa hệ thống?</summary>
 
-Làm reverse proxy, tự xin và gia hạn chứng chỉ HTTPS.
+Làm reverse proxy, tự xin và gia hạn chứng chỉ HTTPS. File cấu hình chỉ vài dòng: tên miền và `reverse_proxy api:8080`. Điều kiện là tên miền đã trỏ về máy chủ, và cổng 80, 443 đang mở.
 
 </details>
 
@@ -885,14 +887,14 @@ Lệnh chỉ kết thúc khi các service đã khỏe, và trả về lỗi nế
 <details>
 <summary><b>Câu 15:</b> Bản mới bị lỗi trên máy chủ, việc đầu tiên cần làm là gì?</summary>
 
-Quay lui về bản cũ cho khách dùng được, rồi mới tìm lỗi.
+Quay lui về bản cũ cho khách dùng được, rồi mới tìm lỗi. Đổi `TAG` về số cũ rồi `docker compose up -d` chỉ mất vài giây. Ngồi sửa trên máy chủ trong lúc khách đang bị lỗi là cách làm tệ nhất.
 
 </details>
 
 <details>
 <summary><b>Câu 16:</b> Vì sao kịch bản triển khai cần healthcheck?</summary>
 
-Để biết tự động rằng bản mới có thật sự phục vụ được không.
+Để biết tự động rằng bản mới có thật sự phục vụ được không. Không có nó, `up -d` báo thành công ngay khi container vừa bật, dù ứng dụng chết sau đó ba giây.
 
 </details>
 
@@ -913,7 +915,7 @@ Chỉ thêm cột mới trước, chưa xóa cột cũ, vài phiên bản sau m�
 <details>
 <summary><b>Câu 19:</b> Cập nhật bằng Compose có gián đoạn không?</summary>
 
-Có vài giây, vì container cũ bị thay bằng container mới.
+Có vài giây, vì container cũ bị thay bằng container mới. Muốn không gián đoạn thì cần ít nhất hai bản chạy cùng lúc và thay từng bản một, hoặc dùng Kubernetes.
 
 </details>
 
@@ -929,14 +931,14 @@ Lần cập nhật sau là mất phần sửa, và không ai biết đã thay đ
 <details>
 <summary><b>Câu 21:</b> Vì sao nên sao lưu ngay trước khi cập nhật?</summary>
 
-Để còn đường quay lại nếu bản mới làm hỏng dữ liệu.
+Để còn đường quay lại nếu bản mới làm hỏng dữ liệu. Quay lui code thì dễ, còn cột đã xóa hay dữ liệu đã đổi thì chỉ có bản sao lưu cứu được.
 
 </details>
 
 <details>
 <summary><b>Câu 22:</b> Vì sao không để bản sao lưu cùng máy với database?</summary>
 
-Máy hỏng là mất cả dữ liệu lẫn bản sao lưu.
+Máy hỏng là mất cả dữ liệu lẫn bản sao lưu. Nên giữ ít nhất một bản ở nơi khác: máy khác, hoặc dịch vụ lưu trữ như S3, Google Drive.
 
 </details>
 
@@ -952,14 +954,14 @@ Không có nó, `mysqldump` thất bại mà `gzip` vẫn báo thành công vớ
 <details>
 <summary><b>Câu 24:</b> CI là gì?</summary>
 
-Mỗi lần đẩy code, máy tự build và kiểm tra.
+Mỗi lần đẩy code, máy tự build và kiểm tra. Viết tắt của Continuous Integration. Nhờ vậy lỗi lộ ra sau vài phút, không phải tới hôm nộp bài.
 
 </details>
 
 <details>
 <summary><b>Câu 25:</b> CD là gì?</summary>
 
-Tự đưa bản đã qua kiểm tra lên máy chủ.
+Tự đưa bản đã qua kiểm tra lên máy chủ. Viết tắt của Continuous Delivery hoặc Deployment. Delivery thì còn một người bấm nút, Deployment thì tự động hoàn toàn.
 
 </details>
 
@@ -973,7 +975,7 @@ Trong phần Secrets của kho code, và dùng token thay cho mật khẩu thậ
 <details>
 <summary><b>Câu 27:</b> Job <code>deploy</code> có <code>needs: build</code> nghĩa là gì?</summary>
 
-Chỉ chạy sau khi job `build` thành công.
+Chỉ chạy sau khi job `build` thành công. Không có dòng này thì hai job chạy song song, và máy chủ có thể tải về bản cũ vì bản mới chưa build xong.
 
 </details>
 

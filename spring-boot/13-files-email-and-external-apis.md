@@ -903,7 +903,7 @@ already processed
 <details>
 <summary><b>Câu 1:</b> Kiểu nào trong Spring đại diện cho file tải lên?</summary>
 
-`MultipartFile`.
+`MultipartFile`. Nó cho biết tên gốc, dung lượng, và đọc nội dung bằng `getInputStream()`. Dữ liệu gửi lên phải là `multipart/form-data`, không phải JSON.
 
 </details>
 
@@ -938,21 +938,21 @@ Xem vài byte đầu (chữ ký file), không tin phần đuôi hay `Content-Typ
 <details>
 <summary><b>Câu 6:</b> Nên lưu file ở đâu khi có nhiều server?</summary>
 
-Kho file dùng chung như Amazon S3 hoặc MinIO.
+Kho file dùng chung như Amazon S3 hoặc MinIO. Lưu trên đĩa của một server thì server khác không thấy, và tạo lại container là mất sạch.
 
 </details>
 
 <details>
 <summary><b>Câu 7:</b> Database nên lưu gì về file?</summary>
 
-Tên hoặc đường dẫn, không lưu nội dung file.
+Tên hoặc đường dẫn, không lưu nội dung file. Nhét file vào database làm bản sao lưu phình to và mọi câu truy vấn đụng tới cột đó đều chậm.
 
 </details>
 
 <details>
 <summary><b>Câu 8:</b> Vì sao trả về <code>Resource</code> khi cho tải file lớn?</summary>
 
-Spring gửi dần từng phần, không nạp cả file vào bộ nhớ.
+Spring gửi dần từng phần, không nạp cả file vào bộ nhớ. Trả về `byte[]` thì mười khách cùng tải file 100 MB là mất 1 GB bộ nhớ.
 
 </details>
 
@@ -968,7 +968,7 @@ Spring gửi dần từng phần, không nạp cả file vào bộ nhớ.
 <details>
 <summary><b>Câu 10:</b> Gửi email trong Spring bằng bean nào?</summary>
 
-`JavaMailSender`.
+`JavaMailSender`. Thêm `spring-boot-starter-mail` và khai báo `spring.mail.host` là Spring Boot tự tạo bean này.
 
 </details>
 
@@ -989,7 +989,7 @@ Hộp thư giả khi phát triển, nhận mọi email mà không gửi ra ngoà
 <details>
 <summary><b>Câu 13:</b> Gửi email qua Gmail dùng mật khẩu nào?</summary>
 
-Mật khẩu ứng dụng (App Password).
+Mật khẩu ứng dụng (App Password). Tạo trong phần bảo mật của tài khoản Google, sau khi bật xác minh hai bước. Mật khẩu đăng nhập thường sẽ bị từ chối.
 
 </details>
 
@@ -1005,7 +1005,7 @@ Lỗi gửi email sẽ làm hoàn lại đơn hàng, và kết nối database b�
 <details>
 <summary><b>Câu 15:</b> Viết mới thì nên dùng công cụ nào để gọi API?</summary>
 
-`RestClient`.
+`RestClient`. `RestTemplate` còn gặp nhiều trong dự án cũ. `WebClient` hợp với ứng dụng viết theo kiểu reactive.
 
 </details>
 
@@ -1033,28 +1033,28 @@ Bên kia chậm làm các luồng bị giữ chờ, cạn luồng và cả ứng
 <details>
 <summary><b>Câu 19:</b> Hai loại timeout cần đặt là gì?</summary>
 
-Thời gian chờ kết nối và thời gian chờ đọc dữ liệu.
+Thời gian chờ kết nối và thời gian chờ đọc dữ liệu. Ví dụ 2 giây để nối và 5 giây để đọc. Con số phải ngắn hơn thời gian khách chịu ngồi chờ.
 
 </details>
 
 <details>
 <summary><b>Câu 20:</b> <code>HttpClientErrorException</code> ứng với mã nào?</summary>
 
-4xx, lỗi do phía mình gửi sai.
+4xx, lỗi do phía mình gửi sai. Còn 5xx là `HttpServerErrorException`: lỗi bên kia, thường có thể thử lại sau.
 
 </details>
 
 <details>
 <summary><b>Câu 21:</b> <code>ResourceAccessException</code> xảy ra khi nào?</summary>
 
-Không kết nối được hoặc quá thời gian chờ.
+Không kết nối được hoặc quá thời gian chờ. Lỗi này nguy hiểm vì không biết bên kia đã làm xong hay chưa, nhất là với thanh toán.
 
 </details>
 
 <details>
 <summary><b>Câu 22:</b> Có nên thử lại khi nhận mã 400?</summary>
 
-Không, gửi lại y như cũ thì vẫn sai.
+Không, gửi lại y như cũ thì vẫn sai. Nên thử lại với lỗi mạng, 503 và 429. Riêng 429 thì phải chờ đúng thời gian ghi trong header `Retry-After` nếu có.
 
 </details>
 
@@ -1075,7 +1075,7 @@ Hỏng nhiều lần thì ngắt, trả lỗi ngay một thời gian rồi mới
 <details>
 <summary><b>Câu 25:</b> Vì sao chờ lâu dần giữa các lần thử lại?</summary>
 
-Để bên kia có thời gian hồi phục, không bị dồn thêm.
+Để bên kia có thời gian hồi phục, không bị dồn thêm. Ví dụ 1 giây, 2 giây, 4 giây, cộng thêm một chút ngẫu nhiên để các client không cùng gọi lại một lúc.
 
 </details>
 

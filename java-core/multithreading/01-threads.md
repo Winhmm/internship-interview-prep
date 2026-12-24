@@ -1051,7 +1051,7 @@ Tiến trình có bộ nhớ riêng. Các luồng trong cùng tiến trình dùn
 <details>
 <summary><b>Câu 3:</b> Code trong hàm <code>main</code> chạy ở luồng nào?</summary>
 
-Luồng tên là `main`, do máy ảo Java tạo sẵn.
+Luồng tên là `main`, do máy ảo Java tạo sẵn. Bạn đã viết chương trình có luồng ngay từ bài Hello World. Bộ dọn rác cũng chạy trên những luồng riêng của nó.
 
 </details>
 
@@ -1088,21 +1088,21 @@ Chung các đối tượng trên heap và biến `static`. Riêng stack, tức l
 <details>
 <summary><b>Câu 8:</b> Gọi <code>start()</code> hai lần trên cùng một <code>Thread</code> thì sao?</summary>
 
-Ném `IllegalThreadStateException`.
+Ném `IllegalThreadStateException`. Luồng đã chạy xong cũng không khởi động lại được. Muốn làm lại việc đó thì tạo một `Thread` mới.
 
 </details>
 
 <details>
 <summary><b>Câu 9:</b> Vì sao nên đặt tên cho luồng?</summary>
 
-Để đọc log và thread dump biết luồng đó làm việc gì.
+Để đọc log và thread dump biết luồng đó làm việc gì. `Thread-7` không nói lên điều gì, còn `invoice-sender` thì biết ngay phải tìm ở đâu.
 
 </details>
 
 <details>
 <summary><b>Câu 10:</b> Lấy tên luồng đang chạy bằng cách nào?</summary>
 
-`Thread.currentThread().getName()`.
+`Thread.currentThread().getName()`. Rất tiện để in thử xem đoạn code nào chạy trên luồng nào.
 
 </details>
 
@@ -1153,7 +1153,7 @@ Luồng chạy nền. Khi chỉ còn luồng daemon thì chương trình kết t
 <details>
 <summary><b>Câu 17:</b> <code>setDaemon(true)</code> phải gọi lúc nào?</summary>
 
-Trước `start()`.
+Trước `start()`. Gọi sau khi luồng đã chạy thì ném `IllegalThreadStateException`.
 
 </details>
 
@@ -1176,14 +1176,14 @@ Trước `start()`.
 <details>
 <summary><b>Câu 20:</b> Đang ngủ bằng <code>sleep(300)</code> thì ở trạng thái nào?</summary>
 
-`TIMED_WAITING`.
+`TIMED_WAITING`. Chữ `TIMED` nghĩa là có hạn giờ, tới giờ thì tự dậy. `join()` không có hạn thì là `WAITING`.
 
 </details>
 
 <details>
 <summary><b>Câu 21:</b> Có trạng thái <code>RUNNING</code> không?</summary>
 
-Không. Đang chạy hay chờ tới lượt CPU đều là `RUNNABLE`.
+Không. Đang chạy hay chờ tới lượt CPU đều là `RUNNABLE`. Java không phân biệt hai chuyện này, vì việc chia CPU là của hệ điều hành và đổi hàng nghìn lần mỗi giây.
 
 </details>
 
@@ -1222,7 +1222,7 @@ Dựng lại cờ bằng `Thread.currentThread().interrupt()` rồi dọn dẹp 
 <details>
 <summary><b>Câu 26:</b> <code>try/catch</code> ở <code>main</code> có bắt được exception của luồng khác không?</summary>
 
-Không. Mỗi luồng có call stack riêng.
+Không. Mỗi luồng có call stack riêng. Phải bắt ngay bên trong `run()`, hoặc đặt `setUncaughtExceptionHandler` cho luồng đó.
 
 </details>
 
@@ -1243,7 +1243,7 @@ Tạo luồng tốn thời gian và bộ nhớ, có khi hơn cả việc cần l
 <details>
 <summary><b>Câu 29:</b> Việc tính toán thì bao nhiêu luồng là hợp lý?</summary>
 
-Khoảng bằng số lõi CPU. Nhiều hơn không nhanh hơn.
+Khoảng bằng số lõi CPU. Nhiều hơn không nhanh hơn. Máy 8 lõi thì cùng lúc chỉ có 8 phép tính thật sự chạy. Thêm nữa chỉ tốn công đổi qua đổi lại. Lấy số lõi bằng `Runtime.getRuntime().availableProcessors()`.
 
 </details>
 

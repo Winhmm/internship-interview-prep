@@ -936,7 +936,7 @@ Cách viết gọn của lambda khi thân chỉ gọi đúng một phương th�
 <details>
 <summary><b>Câu 2:</b> <code>String::length</code> và <code>String::length()</code> khác nhau thế nào?</summary>
 
-Có ngoặc là cú pháp sai. Sau `::` chỉ có tên phương thức.
+Có ngoặc là cú pháp sai. Sau `::` chỉ có tên phương thức. Tên không có ngoặc nghĩa là "chỉ vào phương thức đó", còn có ngoặc nghĩa là "chạy nó ngay".
 
 </details>
 
@@ -966,14 +966,14 @@ Hàm static, phương thức của một đối tượng cụ thể, phương th
 <details>
 <summary><b>Câu 6:</b> <code>Integer::parseInt</code> thuộc loại nào?</summary>
 
-Hàm static, tương đương `s -> Integer.parseInt(s)`.
+Hàm static, tương đương `s -> Integer.parseInt(s)`. Bên trái `::` là tên lớp, và `parseInt` là phương thức `static` của lớp đó.
 
 </details>
 
 <details>
 <summary><b>Câu 7:</b> <code>System.out::println</code> thuộc loại nào?</summary>
 
-Phương thức của một đối tượng cụ thể là `System.out`.
+Phương thức của một đối tượng cụ thể là `System.out`. Tương đương `x -> System.out.println(x)`. Đối tượng đứng trước dấu `::` được chốt từ lúc tạo.
 
 </details>
 
@@ -987,21 +987,21 @@ Phương thức của chính phần tử, tương đương `s -> s.toUpperCase()
 <details>
 <summary><b>Câu 9:</b> Với <code>BiPredicate&lt;String, String&gt; p = String::startsWith</code>, tham số nào đứng trước dấu chấm?</summary>
 
-Tham số đầu tiên: `(a, b) -> a.startsWith(b)`.
+Tham số đầu tiên: `(a, b) -> a.startsWith(b)`. Vì vậy `p.test("hello", "he")` hỏi `"hello".startsWith("he")`, ra `true`. Đảo hai tham số thì ra `false`.
 
 </details>
 
 <details>
 <summary><b>Câu 10:</b> <code>ArrayList::new</code> dùng làm <code>Supplier</code> nghĩa là gì?</summary>
 
-`() -> new ArrayList<>()`.
+`() -> new ArrayList<>()`. Dùng cho `Function<Integer, List<String>>` thì cũng viết y như vậy, nhưng lần này nó là `n -> new ArrayList<>(n)`. Nơi nhận quyết định constructor nào được gọi.
 
 </details>
 
 <details>
 <summary><b>Câu 11:</b> <code>String[]::new</code> nghĩa là gì?</summary>
 
-`n -> new String[n]`, hay dùng với `toArray`.
+`n -> new String[n]`, hay dùng với `toArray`. `list.toArray(String[]::new)` trả về `String[]`, còn `list.toArray()` trần trả về `Object[]`.
 
 </details>
 
@@ -1017,14 +1017,14 @@ Gọi phương thức `check` của đối tượng hiện tại, tương đươ
 <details>
 <summary><b>Câu 13:</b> <code>s -&gt; s.substring(1)</code> có đổi sang <code>::</code> được không?</summary>
 
-Không, vì có thêm tham số 1.
+Không, vì có thêm tham số 1. Method reference chỉ chuyển nguyên tham số nhận được, không có chỗ nào để viết thêm số 1.
 
 </details>
 
 <details>
 <summary><b>Câu 14:</b> Phủ định <code>String::isEmpty</code> bằng cách nào?</summary>
 
-`Predicate.not(String::isEmpty)`.
+`Predicate.not(String::isEmpty)`. Viết `!String::isEmpty` là lỗi cú pháp, vì `!` chỉ dùng được với giá trị `boolean`.
 
 </details>
 
@@ -1054,28 +1054,28 @@ Tạo bộ so sánh lấy `name` của hai phần tử ra so theo thứ tự t�
 <details>
 <summary><b>Câu 18:</b> Sắp giảm dần theo điểm viết thế nào?</summary>
 
-`Comparator.comparingInt(Student::score).reversed()`.
+`Comparator.comparingInt(Student::score).reversed()`. Hoặc `comparing(Student::score, Comparator.reverseOrder())`, tiện khi còn nối thêm tiêu chí phụ.
 
 </details>
 
 <details>
 <summary><b>Câu 19:</b> <code>thenComparing</code> được dùng khi nào?</summary>
 
-Khi tiêu chí trước cho kết quả bằng nhau.
+Khi tiêu chí trước cho kết quả bằng nhau. Ví dụ xếp theo điểm, bằng điểm mới xét tới tên: `comparingInt(Student::score).thenComparing(Student::name)`.
 
 </details>
 
 <details>
 <summary><b>Câu 20:</b> <code>comparing(A).thenComparing(B).reversed()</code> đảo những gì?</summary>
 
-Đảo cả A lẫn B.
+Đảo cả A lẫn B. Vì `reversed()` lật cả bộ so sánh đã ghép trước nó. Muốn đảo riêng một tiêu chí thì đặt `reverseOrder()` vào đúng tiêu chí đó.
 
 </details>
 
 <details>
 <summary><b>Câu 21:</b> Chỉ đảo tiêu chí phụ thì viết thế nào?</summary>
 
-`.thenComparing(khóa, Comparator.reverseOrder())`.
+`.thenComparing(khóa, Comparator.reverseOrder())`. Ví dụ `comparing(Student::city).thenComparing(Student::name, Comparator.reverseOrder())`: thành phố xếp xuôi, tên xếp ngược.
 
 </details>
 
@@ -1089,7 +1089,7 @@ Khi tiêu chí trước cho kết quả bằng nhau.
 <details>
 <summary><b>Câu 23:</b> Vì sao dùng <code>comparingInt</code> thay cho <code>comparing</code> với số <code>int</code>?</summary>
 
-Để không phải đóng hộp thành `Integer` ở mỗi lần so.
+Để không phải đóng hộp thành `Integer` ở mỗi lần so. Xếp một triệu phần tử cần khoảng hai mươi triệu lần so, mỗi lần gói hai số thì tốn đáng kể.
 
 </details>
 
@@ -1119,21 +1119,21 @@ Những phần tử bằng nhau giữ nguyên thứ tự trước đó. `List.so
 <details>
 <summary><b>Câu 27:</b> <code>obj::method</code> với <code>obj</code> đang <code>null</code> thì nổ lúc nào?</summary>
 
-Ngay lúc tạo, vì vế trái được tính ngay.
+Ngay lúc tạo, vì vế trái được tính ngay. Vì vậy `Runnable r = obj::run;` ném `NullPointerException` ngay ở dòng này, dù chưa ai gọi `r.run()`.
 
 </details>
 
 <details>
 <summary><b>Câu 28:</b> <code>() -&gt; obj.method()</code> với <code>obj</code> đang <code>null</code> thì sao?</summary>
 
-Lúc tạo không sao. Chỉ nổ khi được gọi.
+Lúc tạo không sao. Chỉ nổ khi được gọi. Vì `obj` chỉ được nhìn tới khi thân lambda chạy. Đây là một trong số ít chỗ lambda và method reference khác nhau thật sự.
 
 </details>
 
 <details>
 <summary><b>Câu 29:</b> Method reference có nhanh hơn lambda không?</summary>
 
-Không đáng kể. Chọn theo độ dễ đọc.
+Không đáng kể. Chọn theo độ dễ đọc. Cả hai đều được dịch bằng `invokedynamic`.
 
 </details>
 

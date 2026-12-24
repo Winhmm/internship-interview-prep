@@ -306,6 +306,8 @@ name = tea, quantity = 2
 [one][two][][four]
 ```
 
+Mọi phần nhận được đều là **chuỗi**, kể cả `"2"` và `"35000"`. Muốn tính tiền thì phải đổi sang số bằng `Integer.parseInt`. Ở dòng cuối, dòng trống giữa `two` và `four` vẫn được giữ lại thành một chuỗi rỗng `[]`.
+
 ### 3.2. Bẫy 1: ô trống ở cuối bị vứt đi
 
 ```java
@@ -918,14 +920,14 @@ Kiểu viết "đi từng ký tự và nhớ mình đang ở trạng thái nào"
 <details>
 <summary><b>Câu 1:</b> Text block dùng để làm gì?</summary>
 
-Viết chuỗi nhiều dòng mà không cần `\n` và `\"`.
+Viết chuỗi nhiều dòng mà không cần `\n` và `\"`. Rất hợp để viết JSON, câu SQL, HTML ngay trong code: nhìn sao thì ra vậy.
 
 </details>
 
 <details>
 <summary><b>Câu 2:</b> Sau dấu <code>"""</code> mở đầu phải làm gì?</summary>
 
-Xuống dòng ngay.
+Xuống dòng ngay. Viết chữ ngay sau `"""` thì lỗi biên dịch. Dòng đầu tiên của nội dung là dòng kế tiếp.
 
 </details>
 
@@ -939,7 +941,7 @@ Phần thụt chung của mọi dòng bị bỏ, phần thụt thêm được gi
 <details>
 <summary><b>Câu 4:</b> Text block có từ Java mấy?</summary>
 
-Java 15.
+Java 15. Dự án còn chạy Java 8 hay Java 11 thì chưa dùng được, phải ghép bằng `+` và `\n`.
 
 </details>
 
@@ -955,49 +957,49 @@ Bất cứ giá trị nào dưới dạng chữ, số nguyên, và số thực v
 <details>
 <summary><b>Câu 6:</b> <code>%-10s</code> và <code>%10s</code> khác nhau thế nào?</summary>
 
-Cùng rộng 10 ô, cái đầu canh trái, cái sau canh phải.
+Cùng rộng 10 ô, cái đầu canh trái, cái sau canh phải. Dấu trừ nghĩa là canh trái. Tên người thường canh trái, còn số tiền thường canh phải để các hàng đơn vị thẳng cột.
 
 </details>
 
 <details>
 <summary><b>Câu 7:</b> <code>%05d</code> với số 42 ra gì?</summary>
 
-`00042`.
+`00042`. Số 5 là độ rộng, số 0 đứng trước nghĩa là lấp chỗ trống bằng số 0. Hay dùng cho mã đơn hàng, giờ phút (`%02d:%02d`).
 
 </details>
 
 <details>
 <summary><b>Câu 8:</b> In dấu phần trăm trong chuỗi định dạng thế nào?</summary>
 
-Viết `%%`.
+Viết `%%`. Một dấu `%` đứng một mình bị hiểu là bắt đầu một chỗ trống. `"%d%%".formatted(80)` ra `80%`.
 
 </details>
 
 <details>
 <summary><b>Câu 9:</b> <code>%,d</code> làm gì?</summary>
 
-Thêm dấu phân cách hàng nghìn.
+Thêm dấu phân cách hàng nghìn. `1500000` in ra `1,500,000` hoặc `1.500.000` tùy `Locale`. Muốn chắc chắn thì ghi rõ `Locale`.
 
 </details>
 
 <details>
 <summary><b>Câu 10:</b> Dùng <code>%d</code> cho chuỗi <code>"3"</code> thì sao?</summary>
 
-Ném `IllegalFormatConversionException` lúc chạy.
+Ném `IllegalFormatConversionException` lúc chạy. Trình biên dịch không kiểm tra giúp, vì với nó đây chỉ là một chuỗi bình thường. Đổi sang số trước bằng `Integer.parseInt`, hoặc dùng `%s`.
 
 </details>
 
 <details>
 <summary><b>Câu 11:</b> Thừa giá trị so với số chỗ trống thì sao?</summary>
 
-Phần thừa bị bỏ qua, không báo lỗi.
+Phần thừa bị bỏ qua, không báo lỗi. Ngược lại, **thiếu** giá trị thì ném `MissingFormatArgumentException`.
 
 </details>
 
 <details>
 <summary><b>Câu 12:</b> <code>printf</code> có tự xuống dòng không?</summary>
 
-Không. Thêm `%n`.
+Không. Thêm `%n`. `%n` là dấu xuống dòng đúng theo hệ điều hành đang chạy, còn `\n` luôn là một ký tự cố định.
 
 </details>
 
@@ -1006,21 +1008,21 @@ Không. Thêm `%n`.
 <details>
 <summary><b>Câu 13:</b> <code>"a,b,,".split(",")</code> ra mấy phần?</summary>
 
-Hai, vì các ô trống ở cuối bị bỏ.
+Hai, vì các ô trống ở cuối bị bỏ. Đây là quy tắc mặc định của `split`, và là nguyên nhân đọc file CSV bị thiếu cột cuối.
 
 </details>
 
 <details>
 <summary><b>Câu 14:</b> Làm sao giữ lại ô trống ở cuối?</summary>
 
-`split(",", -1)`.
+`split(",", -1)`. Số âm nghĩa là không giới hạn số phần và không vứt ô trống. `"a,b,,".split(",", -1)` ra 4 phần.
 
 </details>
 
 <details>
 <summary><b>Câu 15:</b> Ô trống ở giữa và ở đầu có bị bỏ không?</summary>
 
-Không.
+Không. `",a,,b".split(",")` ra 4 phần: rỗng, `a`, rỗng, `b`. Chỉ các ô trống nằm liền nhau ở **cuối** mới bị bỏ.
 
 </details>
 
@@ -1034,28 +1036,28 @@ Không.
 <details>
 <summary><b>Câu 17:</b> Tách theo dấu chấm thật thì viết thế nào?</summary>
 
-`split("\\.")`.
+`split("\\.")`. Trong regex, `\.` là dấu chấm thật. Trong chuỗi Java, dấu `\` phải viết hai lần. Cách khác là `split(Pattern.quote("."))`.
 
 </details>
 
 <details>
 <summary><b>Câu 18:</b> Tách theo một hoặc nhiều khoảng trắng thế nào?</summary>
 
-`s.strip().split("\\s+")`.
+`s.strip().split("\\s+")`. `strip()` trước để khoảng trắng ở đầu không tạo ra một ô rỗng đứng đầu mảng.
 
 </details>
 
 <details>
 <summary><b>Câu 19:</b> <code>split("=", 2)</code> nghĩa là gì?</summary>
 
-Cắt tối đa thành 2 phần, tức là chỉ cắt ở dấu `=` đầu tiên.
+Cắt tối đa thành 2 phần, tức là chỉ cắt ở dấu `=` đầu tiên. Nhờ vậy `"url=a?b=c".split("=", 2)` ra `url` và `a?b=c`, phần sau còn nguyên dù có thêm dấu `=`.
 
 </details>
 
 <details>
 <summary><b>Câu 20:</b> Tách một chuỗi thành các dòng bằng gì?</summary>
 
-`text.lines()`.
+`text.lines()`. Nó trả về một `Stream<String>` và hiểu cả `\n` lẫn `\r\n`, nên an toàn hơn `split("\n")` với file soạn trên Windows.
 
 </details>
 
@@ -1064,7 +1066,7 @@ Cắt tối đa thành 2 phần, tức là chỉ cắt ở dấu `=` đầu tiê
 <details>
 <summary><b>Câu 21:</b> Đổi <code>"42"</code> thành số thế nào?</summary>
 
-`Integer.parseInt("42")`.
+`Integer.parseInt("42")`. Kết quả là `int`. Còn `Integer.valueOf("42")` ra `Integer`. Số thực thì dùng `Double.parseDouble`.
 
 </details>
 
@@ -1078,14 +1080,14 @@ Ném `NumberFormatException` vì có dấu cách. Phải `strip()` trước.
 <details>
 <summary><b>Câu 23:</b> Đổi số thành chuỗi thế nào?</summary>
 
-`String.valueOf(n)`.
+`String.valueOf(n)`. Cách `"" + n` cũng ra kết quả đó, nhưng `String.valueOf(n)` nói rõ ý định hơn.
 
 </details>
 
 <details>
 <summary><b>Câu 24:</b> <code>Boolean.parseBoolean("yes")</code> ra gì?</summary>
 
-`false`, không báo lỗi.
+`false`, không báo lỗi. Chỉ chuỗi `true` (không kể hoa thường) mới ra `true`, mọi thứ khác đều là `false`, kể cả `null`. Vì vậy phải tự kiểm tra dữ liệu nhập.
 
 </details>
 
@@ -1108,7 +1110,7 @@ Nó dùng `Locale` mặc định của máy: nơi dùng dấu chấm, nơi dùng
 <details>
 <summary><b>Câu 27:</b> Ghi số ra file cho máy khác đọc thì dùng <code>Locale</code> nào?</summary>
 
-`Locale.ROOT` hoặc `Locale.US`.
+`Locale.ROOT` hoặc `Locale.US`. Hai cái này luôn dùng dấu chấm cho phần thập phân, chạy ở máy nào cũng ra giống nhau.
 
 </details>
 

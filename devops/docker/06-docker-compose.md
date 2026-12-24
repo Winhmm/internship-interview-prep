@@ -688,6 +688,8 @@ Trên máy chủ, chỉ định rõ file để bỏ qua file ghi đè:
 docker compose -f compose.yaml up -d
 ```
 
+Hai file được **ghép**, không phải file sau thay hẳn file trước: `db` vẫn giữ nguyên image, volume, biến môi trường khai báo ở `compose.yaml`, chỉ thêm phần `ports`. Để ý trong kết quả, chỉ `db` bị tạo lại (`Recreated`) vì chỉ nó thay đổi, còn `api` vẫn chạy tiếp (`Running`). Muốn xem bản đã ghép xong thì gõ `docker compose config`.
+
 ### 8.2. Bật thêm khi cần: profiles
 
 Có những service chỉ thỉnh thoảng mới dùng, ví dụ công cụ sao lưu. Gắn `profiles` thì bình thường nó nằm yên:
@@ -1062,14 +1064,14 @@ Là một vai trong hệ thống, ví dụ `api` hay `db`. Mỗi service chạy 
 <details>
 <summary><b>Câu 3:</b> Tên file mặc định của Compose bản mới là gì?</summary>
 
-`compose.yaml`. Tên cũ `docker-compose.yml` vẫn chạy được.
+`compose.yaml`. Tên cũ `docker-compose.yml` vẫn chạy được. Đứng ở thư mục có file đó thì các lệnh `docker compose` tự tìm thấy. File tên khác thì thêm `-f TÊN-FILE`.
 
 </details>
 
 <details>
 <summary><b>Câu 4:</b> Có cần dòng <code>version: "3.8"</code> ở đầu file không?</summary>
 
-Không. Đó là kiểu cũ, bản mới không dùng nữa.
+Không. Đó là kiểu cũ, bản mới không dùng nữa. Để lại cũng không sao, chỉ hiện một dòng cảnh báo rằng nó đã lỗi thời và bị bỏ qua. Bài cũ trên mạng hầu hết đều còn dòng này.
 
 </details>
 
@@ -1083,7 +1085,7 @@ Bằng dấu cách, thường là 2 dấu mỗi cấp. Không dùng phím Tab.
 <details>
 <summary><b>Câu 6:</b> Lệnh nào kiểm tra file compose có đúng không?</summary>
 
-`docker compose config`.
+`docker compose config`. Nó in ra file sau khi đã thay biến và ghép mọi phần, sai thụt lề thì báo đúng dòng. Nên chạy trước khi `up`.
 
 </details>
 
@@ -1092,7 +1094,7 @@ Bằng dấu cách, thường là 2 dấu mỗi cấp. Không dùng phím Tab.
 <details>
 <summary><b>Câu 7:</b> <code>-p 8080:80</code> trong <code>docker run</code> viết thế nào trong Compose?</summary>
 
-Trong service, thêm `ports:` với phần tử `- "8080:80"`.
+Trong service, thêm `ports:` với phần tử `- "8080:80"`. Nên đặt trong dấu nháy, vì YAML có thể hiểu nhầm một số cặp số có dấu hai chấm.
 
 </details>
 
@@ -1173,14 +1175,14 @@ Khi phải chờ một việc chạy xong rồi mới bật service khác, ví d
 <details>
 <summary><b>Câu 18:</b> File <code>.env</code> cạnh <code>compose.yaml</code> dùng để làm gì?</summary>
 
-Chứa giá trị để Compose thay vào chỗ `${TÊN}` trong file.
+Chứa giá trị để Compose thay vào chỗ `${TÊN}` trong file. Compose tự đọc, không cần khai báo gì. Nhớ thêm `.env` vào `.gitignore` vì nó chứa mật khẩu.
 
 </details>
 
 <details>
 <summary><b>Câu 19:</b> <code>${API_PORT:-8080}</code> nghĩa là gì?</summary>
 
-Dùng giá trị của `API_PORT`, nếu không có thì dùng 8080.
+Dùng giá trị của `API_PORT`, nếu không có thì dùng 8080. Nhờ vậy ai tải về cũng chạy được ngay, còn người nào bị trùng cổng thì chỉ việc đặt `API_PORT` trong `.env`.
 
 </details>
 
@@ -1217,14 +1219,14 @@ Compose tự ghép nó với `compose.yaml`. Hợp để thêm cấu hình riên
 <details>
 <summary><b>Câu 24:</b> Sửa code xong phải chạy lệnh nào?</summary>
 
-`docker compose up -d --build`.
+`docker compose up -d --build`. Chỉ gõ `up -d` thì Compose dùng lại image cũ và bạn không thấy thay đổi. Đây là lỗi ai cũng gặp ít nhất một lần.
 
 </details>
 
 <details>
 <summary><b>Câu 25:</b> Đổi <code>compose.yaml</code> rồi <code>up -d</code> thì những container nào bị tạo lại?</summary>
 
-Chỉ những service có thay đổi.
+Chỉ những service có thay đổi. Compose so cấu hình mới với cấu hình đang chạy. Volume không bị đụng tới, nên dữ liệu vẫn còn.
 
 </details>
 
@@ -1245,14 +1247,14 @@ Chỉ những service có thay đổi.
 <details>
 <summary><b>Câu 28:</b> Xem log liên tục của riêng service <code>api</code> bằng lệnh nào?</summary>
 
-`docker compose logs -f api`.
+`docker compose logs -f api`. Bỏ `-f` thì in một lần rồi thôi. Thêm `--tail 50` để chỉ xem 50 dòng cuối.
 
 </details>
 
 <details>
 <summary><b>Câu 29:</b> Vào dòng lệnh bên trong service <code>db</code> bằng lệnh nào?</summary>
 
-`docker compose exec db bash`.
+`docker compose exec db bash`. Dùng tên service, không phải tên container dài mà Compose tự đặt. Vào thẳng MySQL thì `docker compose exec db mysql -u root -p`.
 
 </details>
 

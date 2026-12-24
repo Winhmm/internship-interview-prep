@@ -1199,7 +1199,7 @@ public class Main {
 <details>
 <summary><b>Câu 1:</b> <code>TreeMap</code> sắp xếp theo khóa hay theo giá trị?</summary>
 
-Theo khóa. Không thể xếp theo giá trị.
+Theo khóa. Không thể xếp theo giá trị. Cần xếp theo giá trị thì đổ `entrySet()` ra một `List` rồi sắp bằng `Map.Entry.comparingByValue()`.
 
 </details>
 
@@ -1213,7 +1213,7 @@ Cài đặt `Comparable`, hoặc `TreeMap` được tạo với một `Comparato
 <details>
 <summary><b>Câu 3:</b> Tốc độ của <code>get</code> và <code>put</code>?</summary>
 
-`O(log n)`.
+`O(log n)`. Một triệu cặp thì khoảng 20 tới 40 lần so sánh. `HashMap` nhanh hơn, đổi lại không có thứ tự.
 
 </details>
 
@@ -1227,7 +1227,7 @@ Khóa `null` không được với thứ tự tự nhiên. Giá trị `null` th�
 <details>
 <summary><b>Câu 5:</b> <code>TreeSet</code> và <code>TreeMap</code> có quan hệ gì?</summary>
 
-`TreeSet` bọc một `TreeMap` bên trong, phần tử là khóa.
+`TreeSet` bọc một `TreeMap` bên trong, phần tử là khóa. Vì vậy hai lớp có cùng tốc độ, cùng yêu cầu về so sánh, và cùng cách nhận ra phần tử trùng.
 
 </details>
 
@@ -1273,14 +1273,14 @@ Vì các khóa nằm theo mã băm, không có thứ tự, nên phải duyệt h
 <details>
 <summary><b>Câu 11:</b> <code>headMap(k)</code> có gồm <code>k</code> không? <code>tailMap(k)</code> thì sao?</summary>
 
-`headMap(k)` không gồm `k`, `tailMap(k)` có gồm `k`.
+`headMap(k)` không gồm `k`, `tailMap(k)` có gồm `k`. Vẫn là quy tắc lấy đầu bỏ cuối, nên `headMap(k)` và `tailMap(k)` ghép lại vừa đủ cả bảng, không sót và không trùng.
 
 </details>
 
 <details>
 <summary><b>Câu 12:</b> Lấy khoảng gồm cả hai đầu thế nào?</summary>
 
-`subMap(a, true, b, true)`.
+`subMap(a, true, b, true)`. Bản hai tham số `subMap(a, b)` thì không gồm `b`. Hay quên điều này khi lấy đơn hàng "từ ngày 1 tới hết ngày 31".
 
 </details>
 
@@ -1294,7 +1294,7 @@ Xóa khỏi bảng gốc mọi cặp có khóa nhỏ hơn `k`, vì đó là khun
 <details>
 <summary><b>Câu 14:</b> Thêm khóa nằm ngoài khoảng vào khung nhìn thì sao?</summary>
 
-`IllegalArgumentException`.
+`IllegalArgumentException`. Lời nhắn là `key out of range`. Khung nhìn chỉ quản lý đúng khoảng của nó.
 
 </details>
 
@@ -1303,7 +1303,7 @@ Xóa khỏi bảng gốc mọi cặp có khóa nhỏ hơn `k`, vì đó là khun
 <details>
 <summary><b>Câu 15:</b> <code>TreeMap</code> coi hai khóa là một khi nào?</summary>
 
-Khi `compareTo` hoặc `Comparator` trả về 0.
+Khi `compareTo` hoặc `Comparator` trả về 0. Nó không hỏi `equals`. Vì vậy bộ so sánh phải so đủ những gì làm nên sự khác nhau giữa hai khóa.
 
 </details>
 
@@ -1317,7 +1317,7 @@ Một cặp duy nhất `An=55`. Giá trị bị thay, khóa cũ được giữ.
 <details>
 <summary><b>Câu 17:</b> Làm bảng tra không phân biệt hoa thường thế nào?</summary>
 
-`new TreeMap<>(String.CASE_INSENSITIVE_ORDER)`.
+`new TreeMap<>(String.CASE_INSENSITIVE_ORDER)`. Tra `"JAVA"`, `"java"` đều ra cùng một cặp. Khóa được giữ là cách viết của lần `put` đầu tiên.
 
 </details>
 
@@ -1326,7 +1326,7 @@ Một cặp duy nhất `An=55`. Giá trị bị thay, khóa cũ được giữ.
 <details>
 <summary><b>Câu 18:</b> Bên trong <code>TreeMap</code> là cấu trúc gì?</summary>
 
-Cây đỏ đen, một loại cây tìm kiếm nhị phân tự cân bằng.
+Cây đỏ đen, một loại cây tìm kiếm nhị phân tự cân bằng. Mỗi nút giữ khóa, giá trị, nhánh trái, nhánh phải, nút cha và màu.
 
 </details>
 
@@ -1347,7 +1347,7 @@ Ba: không con thì bỏ, một con thì đưa con lên thay, hai con thì thay 
 <details>
 <summary><b>Câu 21:</b> Người kế vị là nút nào?</summary>
 
-Nút có khóa nhỏ nhất trong nhánh phải.
+Nút có khóa nhỏ nhất trong nhánh phải. Đi sang phải một bước rồi cứ đi trái mãi là tới. Nó là khóa đứng ngay sau nút cần xóa trong thứ tự tăng dần.
 
 </details>
 
@@ -1370,7 +1370,7 @@ Khi hỏi theo khoảng hoặc tìm khóa gần nhất, vì `HashMap` phải duy
 <details>
 <summary><b>Câu 24:</b> Chỉ cần in ra theo thứ tự khóa một lần ở cuối thì nên làm gì?</summary>
 
-Dùng `HashMap`, tới lúc in thì `new TreeMap<>(map)`.
+Dùng `HashMap`, tới lúc in thì `new TreeMap<>(map)`. Đếm hay gom nhóm bằng `HashMap` thì nhanh hơn, chỉ trả công sắp xếp đúng một lần lúc cuối.
 
 </details>
 
@@ -1384,7 +1384,7 @@ Dùng `HashMap`, tới lúc in thì `new TreeMap<>(map)`.
 <details>
 <summary><b>Câu 26:</b> Cần <code>Map</code> sắp xếp cho nhiều luồng thì dùng gì?</summary>
 
-`ConcurrentSkipListMap`.
+`ConcurrentSkipListMap`. Nó cũng có `floorEntry`, `headMap`, và nhiều luồng đọc ghi cùng lúc được mà không phải khóa cả bảng.
 
 </details>
 

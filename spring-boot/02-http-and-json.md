@@ -809,14 +809,14 @@ Khối cụ thể phải đứng trước khối tổng quát, đúng như đã 
 <details>
 <summary><b>Câu 1:</b> HTTP request gồm những phần nào?</summary>
 
-Phương thức, địa chỉ, header, và body (nếu có).
+Phương thức, địa chỉ, header, và body (nếu có). GET và DELETE thường không có body. POST, PUT, PATCH thường mang body là JSON.
 
 </details>
 
 <details>
 <summary><b>Câu 2:</b> HTTP response gồm những phần nào?</summary>
 
-Mã trạng thái, header, và body (nếu có).
+Mã trạng thái, header, và body (nếu có). Ví dụ `200 OK`, header `Content-Type: application/json`, body là danh sách sách. Mã 204 thì không có body.
 
 </details>
 
@@ -830,7 +830,7 @@ Không. Trong HTTP thông thường, server chỉ trả lời khi có yêu cầu
 <details>
 <summary><b>Câu 4:</b> Trong <code>http://localhost:8080/api/books?maxPrice=50000</code>, đâu là đường dẫn, đâu là tham số?</summary>
 
-`/api/books` là đường dẫn, `maxPrice=50000` là tham số.
+`/api/books` là đường dẫn, `maxPrice=50000` là tham số. Còn `localhost` là máy cần tới, `8080` là cổng. Có nhiều tham số thì nối bằng dấu `&`.
 
 </details>
 
@@ -853,7 +853,7 @@ GET đọc, POST tạo mới, PUT thay toàn bộ, PATCH sửa một phần, DEL
 <details>
 <summary><b>Câu 7:</b> Gõ địa chỉ trên trình duyệt là gửi phương thức nào?</summary>
 
-GET.
+GET. Vì vậy không thử được POST hay DELETE bằng thanh địa chỉ, phải dùng Postman, `curl` hoặc file `.http` trong IntelliJ.
 
 </details>
 
@@ -890,21 +890,21 @@ POST. Gọi hai lần thường tạo ra hai bản ghi. PATCH thì tùy cách vi
 <details>
 <summary><b>Câu 12:</b> Mã nhóm 4xx và 5xx khác nhau thế nào?</summary>
 
-4xx là người gửi gửi sai. 5xx là server gặp lỗi.
+4xx là người gửi gửi sai. 5xx là server gặp lỗi. Mẹo nhớ để biết ai phải sửa: 4xx thì xem lại yêu cầu mình gửi, 5xx thì người viết server mở log ra xem.
 
 </details>
 
 <details>
 <summary><b>Câu 13:</b> Tạo mới thành công nên trả mã nào?</summary>
 
-201 Created.
+201 Created. Thường kèm header `Location` chỉ tới địa chỉ của thứ vừa tạo, ví dụ `/api/books/7`.
 
 </details>
 
 <details>
 <summary><b>Câu 14:</b> Xóa thành công mà không có gì để trả về thì dùng mã nào?</summary>
 
-204 No Content.
+204 No Content. Trả 200 kèm một lời nhắn cũng được. Điều quan trọng là cả dự án làm thống nhất một kiểu.
 
 </details>
 
@@ -939,14 +939,14 @@ Vào Body, chọn raw và đổi kiểu thành JSON để có header `Content-Ty
 <details>
 <summary><b>Câu 19:</b> Gặp mã 500 thì xem ở đâu trước tiên?</summary>
 
-Xem log của server để tìm ngoại lệ.
+Xem log của server để tìm ngoại lệ. Client chỉ thấy một câu chung chung, còn nguyên nhân thật nằm trong stack trace. Tìm dòng đầu tiên có tên file của mình.
 
 </details>
 
 <details>
 <summary><b>Câu 20:</b> Email đăng ký bị trùng thì nên trả mã nào?</summary>
 
-409 Conflict.
+409 Conflict. Dữ liệu đúng dạng, chỉ là đụng với thứ đã có. Nhiều nơi cũng dùng 400, miễn là có lời nhắn rõ ràng.
 
 </details>
 
@@ -962,14 +962,14 @@ Là cách viết dữ liệu bằng chữ theo cặp tên và giá trị, ngôn 
 <details>
 <summary><b>Câu 22:</b> Kể các kiểu giá trị trong JSON.</summary>
 
-Chuỗi, số, đúng sai, null, mảng và object.
+Chuỗi, số, đúng sai, null, mảng và object. Không có kiểu ngày giờ, nên ngày được viết thành chuỗi, ví dụ `"2026-12-25"`.
 
 </details>
 
 <details>
 <summary><b>Câu 23:</b> Tìm lỗi trong <code>{'name': "An", "age": 20,}</code>.</summary>
 
-Dùng nháy đơn cho `name`, và thừa dấu phẩy ở cuối.
+Dùng nháy đơn cho `name`, và thừa dấu phẩy ở cuối. Viết đúng là `{"name": "An", "age": 20}`. JSON cũng không cho viết chú thích.
 
 </details>
 
@@ -983,7 +983,7 @@ Serialize là đổi object thành JSON. Deserialize là đổi JSON thành obje
 <details>
 <summary><b>Câu 25:</b> Thư viện nào làm việc chuyển đổi JSON trong Spring Boot?</summary>
 
-Jackson.
+Jackson. Nó có sẵn trong starter làm web, bạn không phải gọi trực tiếp: chỉ cần trả về object là xong.
 
 </details>
 
@@ -999,7 +999,7 @@ Jackson.
 <details>
 <summary><b>Câu 27:</b> Viết lại <code>GET /deleteBook/5</code> cho đúng.</summary>
 
-`DELETE /api/books/5`.
+`DELETE /api/books/5`. Hành động "xóa" đã nằm ở chữ `DELETE`, nên địa chỉ chỉ còn nói đang làm với thứ gì.
 
 </details>
 
@@ -1013,7 +1013,7 @@ Jackson.
 <details>
 <summary><b>Câu 29:</b> Lấy các đánh giá của sách số 5 thì đặt địa chỉ thế nào?</summary>
 
-`GET /api/books/5/reviews`.
+`GET /api/books/5/reviews`. Đọc từ trái sang: trong các sách, lấy cuốn số 5, rồi lấy các đánh giá của nó. Lồng quá hai tầng thì nên tách ra cho dễ dùng.
 
 </details>
 

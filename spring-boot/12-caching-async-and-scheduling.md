@@ -799,14 +799,14 @@ Có kết quả trong cache thì trả luôn, chưa có thì chạy phương th�
 <details>
 <summary><b>Câu 2:</b> Khóa mặc định của cache là gì?</summary>
 
-Các tham số của phương thức.
+Các tham số của phương thức. Không có tham số nào thì dùng một khóa cố định chung. Muốn chỉ định thì viết `key = "#id"`.
 
 </details>
 
 <details>
 <summary><b>Câu 3:</b> <code>@CacheEvict</code> dùng khi nào?</summary>
 
-Khi dữ liệu thay đổi, để xóa bản cũ trong cache.
+Khi dữ liệu thay đổi, để xóa bản cũ trong cache. Đặt trên các phương thức sửa và xóa. Quên một chỗ là khách thấy giá cũ cho tới khi cache hết hạn.
 
 </details>
 
@@ -820,7 +820,7 @@ Khi dữ liệu thay đổi, để xóa bản cũ trong cache.
 <details>
 <summary><b>Câu 5:</b> Loại dữ liệu nào hợp để cache?</summary>
 
-Đọc nhiều, sửa ít, và chấp nhận cũ một chút.
+Đọc nhiều, sửa ít, và chấp nhận cũ một chút. Ví dụ danh mục, bảng xếp hạng sách bán chạy. Số lượng tồn kho và số dư tài khoản thì đừng.
 
 </details>
 
@@ -841,7 +841,7 @@ Khóa phải chứa người dùng, nếu không người này thấy dữ liệ
 <details>
 <summary><b>Câu 8:</b> Khi nào dùng Redis thay cho Caffeine?</summary>
 
-Khi có nhiều server cần dùng chung một cache.
+Khi có nhiều server cần dùng chung một cache. Caffeine nằm trong bộ nhớ của từng ứng dụng: rất nhanh, nhưng ba server là ba cache khác nhau, xóa ở server này không xóa ở server kia.
 
 </details>
 
@@ -857,7 +857,7 @@ Entity có quan hệ tải chậm gắn với transaction đã đóng, dễ lỗ
 <details>
 <summary><b>Câu 10:</b> <code>@Async</code> làm gì?</summary>
 
-Giao phương thức cho luồng khác chạy, bên gọi đi tiếp ngay.
+Giao phương thức cho luồng khác chạy, bên gọi đi tiếp ngay. Khách không phải ngồi chờ gửi email xong mới thấy "đặt hàng thành công".
 
 </details>
 
@@ -871,21 +871,21 @@ Việc phụ mà người dùng không cần chờ kết quả, như gửi email
 <details>
 <summary><b>Câu 12:</b> Phương thức <code>@Async void</code> ném lỗi thì bên gọi có biết không?</summary>
 
-Không, lỗi chỉ được ghi vào log.
+Không, lỗi chỉ được ghi vào log. Vì vậy bên trong phải tự bắt lỗi và ghi đủ thông tin để gửi lại sau.
 
 </details>
 
 <details>
 <summary><b>Câu 13:</b> Ứng dụng tắt đột ngột thì việc đang chờ của <code>@Async</code> ra sao?</summary>
 
-Bị mất, vì chỉ nằm trong bộ nhớ.
+Bị mất, vì chỉ nằm trong bộ nhớ. Việc không được phép mất thì ghi vào database trước, hoặc dùng hàng đợi như RabbitMQ, Kafka.
 
 </details>
 
 <details>
 <summary><b>Câu 14:</b> Phương thức <code>@Async</code> được trả về những kiểu nào?</summary>
 
-`void` hoặc `CompletableFuture`.
+`void` hoặc `CompletableFuture`. Trả về kiểu khác, ví dụ `String`, thì bên gọi không nhận được giá trị vì phương thức còn chưa chạy xong.
 
 </details>
 
@@ -899,14 +899,14 @@ Mặc định không giới hạn, việc dồn lại có thể làm hết bộ 
 <details>
 <summary><b>Câu 16:</b> Ba lời gọi độc lập, mỗi lời 300 ms, chạy song song mất bao lâu?</summary>
 
-Khoảng 300 ms thay vì 900 ms.
+Khoảng 300 ms thay vì 900 ms. Thời gian bằng lời gọi chậm nhất, không phải tổng cả ba.
 
 </details>
 
 <details>
 <summary><b>Câu 17:</b> Virtual threads giúp ích khi nào?</summary>
 
-Khi ứng dụng chủ yếu chờ vào ra như gọi database, gọi API.
+Khi ứng dụng chủ yếu chờ vào ra như gọi database, gọi API. Bật bằng `spring.threads.virtual.enabled=true`. Việc tính toán nặng thì không nhanh hơn, xem [bài về luồng ảo](../java-core/multithreading/09-virtual-threads.md).
 
 </details>
 
@@ -915,7 +915,7 @@ Khi ứng dụng chủ yếu chờ vào ra như gọi database, gọi API.
 <details>
 <summary><b>Câu 18:</b> Phát sự kiện trong Spring bằng gì?</summary>
 
-`ApplicationEventPublisher.publishEvent(...)`.
+`ApplicationEventPublisher.publishEvent(...)`. Sự kiện chỉ là một `record` bình thường, ví dụ `OrderPlaced(long orderId)`. Ai có `@EventListener` nhận đúng kiểu đó thì được gọi.
 
 </details>
 
@@ -929,7 +929,7 @@ Thêm việc mới bằng một listener mới, không phải sửa nơi phát t
 <details>
 <summary><b>Câu 20:</b> Mặc định <code>@EventListener</code> chạy ở luồng nào?</summary>
 
-Cùng luồng và cùng transaction với nơi phát tin.
+Cùng luồng và cùng transaction với nơi phát tin. Vì vậy listener chạy chậm thì khách phải chờ, listener ném lỗi thì đơn hàng cũng bị hoàn lại. Thêm `@Async` để tách ra.
 
 </details>
 
@@ -952,35 +952,35 @@ Chỉ chạy sau khi transaction đã lưu xong, tránh gửi thông báo cho d�
 <details>
 <summary><b>Câu 23:</b> Cron của Spring có mấy phần?</summary>
 
-Sáu: giây, phút, giờ, ngày, tháng, thứ.
+Sáu: giây, phút, giờ, ngày, tháng, thứ. Cron của Linux chỉ có năm phần, bắt đầu từ phút. Chép từ đó sang là thiếu phần giây và ứng dụng báo lỗi.
 
 </details>
 
 <details>
 <summary><b>Câu 24:</b> <code>0 0 8 * * MON-FRI</code> nghĩa là gì?</summary>
 
-8 giờ sáng các ngày từ thứ hai tới thứ sáu.
+8 giờ sáng các ngày từ thứ hai tới thứ sáu. Đọc từ trái sang: giây 0, phút 0, giờ 8, ngày nào cũng được, tháng nào cũng được, từ thứ hai tới thứ sáu.
 
 </details>
 
 <details>
 <summary><b>Câu 25:</b> Vì sao việc hẹn giờ hay chạy lệch 7 tiếng?</summary>
 
-Máy chủ dùng giờ UTC. Cần ghi `zone = "Asia/Ho_Chi_Minh"`.
+Máy chủ dùng giờ UTC. Cần ghi `zone = "Asia/Ho_Chi_Minh"`. 8 giờ sáng UTC là 3 giờ chiều ở Việt Nam. Trên máy mình chạy đúng nên lỗi này chỉ lộ ra khi đưa lên máy chủ.
 
 </details>
 
 <details>
 <summary><b>Câu 26:</b> Mặc định các việc hẹn giờ dùng mấy luồng?</summary>
 
-Một luồng, nên việc chạy lâu sẽ làm việc khác phải chờ.
+Một luồng, nên việc chạy lâu sẽ làm việc khác phải chờ. Tăng bằng `spring.task.scheduling.pool.size=4`.
 
 </details>
 
 <details>
 <summary><b>Câu 27:</b> Ba server cùng chạy thì việc hẹn giờ chạy mấy lần?</summary>
 
-Ba lần. Dùng ShedLock để chỉ một server chạy.
+Ba lần. Dùng ShedLock để chỉ một server chạy. Khách nhận ba email giống nhau. ShedLock ghi một dòng khóa vào database, ai ghi được trước thì được chạy.
 
 </details>
 
@@ -989,14 +989,14 @@ Ba lần. Dùng ShedLock để chỉ một server chạy.
 <details>
 <summary><b>Câu 28:</b> Ba nhãn cần để bật cache, chạy nền, hẹn giờ?</summary>
 
-`@EnableCaching`, `@EnableAsync`, `@EnableScheduling`.
+`@EnableCaching`, `@EnableAsync`, `@EnableScheduling`. Quên thì không có lỗi nào, các nhãn chỉ đơn giản là không có tác dụng.
 
 </details>
 
 <details>
 <summary><b>Câu 29:</b> Vì sao gọi nội bộ thì <code>@Cacheable</code> và <code>@Async</code> không có tác dụng?</summary>
 
-Chúng dựa trên proxy, gọi nội bộ không đi qua proxy.
+Chúng dựa trên proxy, gọi nội bộ không đi qua proxy. Cách chữa quen thuộc: chuyển phương thức đó sang một bean khác rồi gọi qua bean đó.
 
 </details>
 

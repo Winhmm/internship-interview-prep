@@ -1227,14 +1227,14 @@ Dòng cuối có `cause: null`, vì `IllegalArgumentException` được ném ngu
 <details>
 <summary><b>Câu 3:</b> Viết câu lệnh ngay sau <code>throw</code> thì sao?</summary>
 
-Không biên dịch được, báo `unreachable statement`.
+Không biên dịch được, báo `unreachable statement`. Trình biên dịch biết chắc không bao giờ chạy tới dòng đó. Tương tự khi viết code ngay sau `return`.
 
 </details>
 
 <details>
 <summary><b>Câu 4:</b> Một hàm có thể khai báo nhiều loại trong <code>throws</code> không?</summary>
 
-Có, cách nhau bằng dấu phẩy.
+Có, cách nhau bằng dấu phẩy. Ví dụ `void load() throws IOException, SQLException`. Danh sách quá ba loại thì thường là dấu hiệu nên dịch sang một loại chung của mình.
 
 </details>
 
@@ -1271,14 +1271,14 @@ Không. Mọi exception xảy ra lúc chạy. Chỉ việc kiểm tra xem bạn 
 <details>
 <summary><b>Câu 9:</b> Chính lớp <code>Exception</code> là checked hay unchecked?</summary>
 
-Checked. `Throwable` cũng vậy.
+Checked. `Throwable` cũng vậy. Quy tắc là chỉ nhánh `RuntimeException` và nhánh `Error` được miễn, mọi thứ còn lại đều bị kiểm tra.
 
 </details>
 
 <details>
 <summary><b>Câu 10:</b> <code>Error</code> là checked hay unchecked?</summary>
 
-Unchecked. Trình biên dịch không bắt xử lý.
+Unchecked. Trình biên dịch không bắt xử lý. Hết bộ nhớ hay tràn stack có thể xảy ra ở bất kỳ dòng nào, bắt khai báo thì hàm nào cũng phải ghi.
 
 </details>
 
@@ -1329,7 +1329,7 @@ Người gọi không biết chuyện gì có thể xảy ra, và buộc phải 
 <details>
 <summary><b>Câu 17:</b> Tự tạo exception trong ứng dụng Spring thì nên chọn loại nào?</summary>
 
-Unchecked, tức là kế thừa `RuntimeException`.
+Unchecked, tức là kế thừa `RuntimeException`. `@Transactional` mặc định chỉ hoàn tác với loại này, và các tầng ở giữa không phải ghi `throws`.
 
 </details>
 
@@ -1419,7 +1419,7 @@ Khi gặp `RuntimeException` hoặc `Error`. Checked thì vẫn lưu, trừ khi 
 <details>
 <summary><b>Câu 29:</b> Máy ảo Java có phân biệt checked và unchecked lúc chạy không?</summary>
 
-Không. Đó hoàn toàn là luật của trình biên dịch `javac`.
+Không. Đó hoàn toàn là luật của trình biên dịch `javac`. Vì vậy các ngôn ngữ khác chạy trên máy ảo Java như Kotlin không hề có checked exception.
 
 </details>
 

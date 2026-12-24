@@ -1214,7 +1214,7 @@ Mở mà không đóng, lặp lại nhiều lần tới khi cạn và ứng dụ
 <details>
 <summary><b>Câu 4:</b> Vì sao gọi <code>close()</code> ở cuối hàm là chưa đủ?</summary>
 
-Vì exception hoặc `return` ở giữa sẽ nhảy qua dòng đó.
+Vì exception hoặc `return` ở giữa sẽ nhảy qua dòng đó. Tài nguyên bị bỏ lại ở trạng thái mở. Chạy vài nghìn lần là gặp `Too many open files`.
 
 </details>
 
@@ -1244,14 +1244,14 @@ Cài đặt interface `AutoCloseable`, hoặc con của nó là `Closeable`.
 <details>
 <summary><b>Câu 8:</b> Có bắt buộc phải có <code>catch</code> hay <code>finally</code> không?</summary>
 
-Không. `try (...) { }` đứng một mình là hợp lệ.
+Không. `try (...) { }` đứng một mình là hợp lệ. Exception nếu có sẽ đi lên hàm gọi, sau khi `close()` đã chạy.
 
 </details>
 
 <details>
 <summary><b>Câu 9:</b> <code>close()</code> chạy trước hay sau <code>catch</code>?</summary>
 
-Trước. Vào tới `catch` thì tài nguyên đã đóng.
+Trước. Vào tới `catch` thì tài nguyên đã đóng. Vì vậy trong `catch` không dùng lại được tài nguyên, và tên biến của nó cũng không còn trong phạm vi.
 
 </details>
 
@@ -1265,7 +1265,7 @@ Ngược với thứ tự mở, vì cái mở sau thường dựa vào cái mở
 <details>
 <summary><b>Câu 11:</b> Có hai tài nguyên, cái thứ hai mở hỏng thì cái thứ nhất có được đóng không?</summary>
 
-Có. Cái đã mở xong luôn được đóng.
+Có. Cái đã mở xong luôn được đóng. Đây là chỗ code viết tay hay làm sai nhất, vì phải lồng hai khối `try` mới đúng.
 
 </details>
 
@@ -1279,7 +1279,7 @@ Có, từ Java 9, miễn là biến không bị gán lại: `try (reader) { ... 
 <details>
 <summary><b>Câu 13:</b> Tài nguyên là <code>null</code> thì sao?</summary>
 
-Java bỏ qua, không gọi `close()` và không ném lỗi.
+Java bỏ qua, không gọi `close()` và không ném lỗi. Nhưng bên trong thân mà gọi phương thức trên nó thì vẫn bị `NullPointerException`.
 
 </details>
 
@@ -1288,7 +1288,7 @@ Java bỏ qua, không gọi `close()` và không ném lỗi.
 <details>
 <summary><b>Câu 14:</b> Thân <code>try</code> ném A, <code>close()</code> ném B. Bên ngoài nhận gì?</summary>
 
-Nhận A, còn B được đính kèm trong `getSuppressed()`.
+Nhận A, còn B được đính kèm trong `getSuppressed()`. Khi in stack trace, bạn thấy B ở dòng `Suppressed:`. Nhờ vậy không lỗi nào bị giấu đi.
 
 </details>
 
@@ -1309,14 +1309,14 @@ Với `finally` viết tay, B đè mất A, và ta không biết nguyên nhân t
 <details>
 <summary><b>Câu 17:</b> Chỉ <code>close()</code> ném lỗi, thân <code>try</code> êm thì sao?</summary>
 
-Lỗi của `close()` được ném ra bình thường.
+Lỗi của `close()` được ném ra bình thường. Vì vậy một khối trông như đã làm xong vẫn có thể ném lỗi ở dấu `}`. Với file đang ghi thì đây là tin quan trọng: dữ liệu có thể chưa xuống đĩa.
 
 </details>
 
 <details>
 <summary><b>Câu 18:</b> Tự đính kèm một exception vào exception khác bằng gì?</summary>
 
-Gọi `addSuppressed(...)`.
+Gọi `addSuppressed(...)`. Ví dụ `first.addSuppressed(second); throw first;`. Hay dùng khi phải dọn nhiều thứ và muốn giữ lại mọi lỗi.
 
 </details>
 
@@ -1332,7 +1332,7 @@ Gọi `addSuppressed(...)`.
 <details>
 <summary><b>Câu 20:</b> Khi tự viết <code>close()</code>, vì sao nên bỏ <code>throws Exception</code>?</summary>
 
-Để nơi dùng không bị ép bắt `Exception`.
+Để nơi dùng không bị ép bắt `Exception`. Phương thức ghi đè được phép ném ít hơn lớp cha. Viết `public void close()` là đủ.
 
 </details>
 
@@ -1353,7 +1353,7 @@ Bất cứ việc gì phải làm khi ra khỏi khối: dừng đồng hồ đo,
 <details>
 <summary><b>Câu 23:</b> <code>connection.close()</code> với hồ kết nối có đóng thật không?</summary>
 
-Không. Nó trả kết nối về hồ để người khác dùng.
+Không. Nó trả kết nối về hồ để người khác dùng. Hồ (ví dụ HikariCP) đưa cho bạn một lớp vỏ bọc kết nối thật. Quên `close()` thì kết nối không về hồ, và sau chừng 10 lần là ứng dụng đứng.
 
 </details>
 
@@ -1362,14 +1362,14 @@ Không. Nó trả kết nối về hồ để người khác dùng.
 <details>
 <summary><b>Câu 24:</b> <code>Files.lines(path)</code> có cần đóng không?</summary>
 
-Có, vì `Stream` này giữ file đang mở.
+Có, vì `Stream` này giữ file đang mở. Tương tự với `Files.walk`, `Files.list`, `Files.find`.
 
 </details>
 
 <details>
 <summary><b>Câu 25:</b> <code>list.stream()</code> có cần đóng không?</summary>
 
-Không, nó không giữ tài nguyên nào bên ngoài.
+Không, nó không giữ tài nguyên nào bên ngoài. `Stream` cũng có phương thức `close()`, nhưng chỉ có ý nghĩa với stream mở từ file hay mạng.
 
 </details>
 
@@ -1383,7 +1383,7 @@ Vì nó đóng luôn `System.in`, sau đó không nơi nào đọc bàn phím đ
 <details>
 <summary><b>Câu 27:</b> <code>Files.readString</code> có cần <code>try-with-resources</code> không?</summary>
 
-Không, nó tự mở và tự đóng.
+Không, nó tự mở và tự đóng. Đổi lại, nó đọc cả file vào bộ nhớ, nên chỉ hợp với file nhỏ.
 
 </details>
 
@@ -1397,7 +1397,7 @@ Nếu constructor bên ngoài hỏng thì đối tượng bên trong đã mở n
 <details>
 <summary><b>Câu 29:</b> Có nên trả về tài nguyên đang khai báo trong <code>try (...)</code> không?</summary>
 
-Không. Nó đã bị đóng trước khi người gọi nhận được.
+Không. Nó đã bị đóng trước khi người gọi nhận được. Muốn người gọi tự quản lý thì mở tài nguyên rồi trả về mà không đặt trong `try (...)`, và ghi rõ trong tài liệu là phải đóng.
 
 </details>
 

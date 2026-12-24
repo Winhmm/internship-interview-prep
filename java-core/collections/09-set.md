@@ -1212,7 +1212,7 @@ Gần như không có. Nó thêm quy định: không trùng, và hai `Set` bằn
 <details>
 <summary><b>Câu 4:</b> Không có lý do đặc biệt thì chọn lớp nào?</summary>
 
-`HashSet`, vì nhanh nhất và ít yêu cầu nhất.
+`HashSet`, vì nhanh nhất và ít yêu cầu nhất. Cần giữ thứ tự thêm vào thì đổi sang `LinkedHashSet`, cần luôn sắp xếp thì đổi sang `TreeSet`. Phần code còn lại không phải sửa.
 
 </details>
 
@@ -1228,7 +1228,7 @@ Gần như không có. Nó thêm quy định: không trùng, và hai `Set` bằn
 <details>
 <summary><b>Câu 6:</b> Thêm phần tử trùng thì <code>Set</code> giữ cái cũ hay cái mới?</summary>
 
-Giữ cái cũ, bỏ cái mới.
+Giữ cái cũ, bỏ cái mới. `add` trả về `false` để báo điều đó. Muốn thay bằng cái mới thì `remove` trước rồi mới `add`.
 
 </details>
 
@@ -1249,7 +1249,7 @@ Không. `Set` chỉ trả lời có hay không. Dùng `Map` với khóa là mã.
 <details>
 <summary><b>Câu 9:</b> <code>set.remove(1)</code> trên <code>Set&lt;Integer&gt;</code> xóa vị trí 1 hay giá trị 1?</summary>
 
-Giá trị 1, vì `Set` không có thao tác theo vị trí.
+Giá trị 1, vì `Set` không có thao tác theo vị trí. Khác với `List<Integer>`, nơi `remove(1)` xóa theo vị trí. Đây là câu hay bị hỏi mẹo.
 
 </details>
 
@@ -1258,7 +1258,7 @@ Giá trị 1, vì `Set` không có thao tác theo vị trí.
 <details>
 <summary><b>Câu 10:</b> Hợp, giao, hiệu của hai tập hợp dùng phương thức nào?</summary>
 
-Hợp: `addAll`. Giao: `retainAll`. Hiệu: `removeAll`.
+Hợp: `addAll`. Giao: `retainAll`. Hiệu: `removeAll`. Cả ba đều **sửa thẳng** tập hợp đang gọi, nên hãy chép ra một `Set` mới trước nếu còn cần bản gốc.
 
 </details>
 
@@ -1272,28 +1272,28 @@ Vì chúng sửa thẳng tập hợp đang gọi, gọi trên bản gốc là m�
 <details>
 <summary><b>Câu 12:</b> Phép toán nào thay đổi kết quả khi đổi chỗ hai bên?</summary>
 
-Phép hiệu: `a` trừ `b` khác `b` trừ `a`.
+Phép hiệu: `a` trừ `b` khác `b` trừ `a`. Ví dụ `{1, 2}` trừ `{2, 3}` còn `{1}`, đổi chỗ thì còn `{3}`. Hợp và giao thì đổi chỗ không ảnh hưởng gì.
 
 </details>
 
 <details>
 <summary><b>Câu 13:</b> Kiểm tra một người có đủ mọi kỹ năng yêu cầu bằng một dòng?</summary>
 
-`skills.containsAll(required)`.
+`skills.containsAll(required)`. Đọc là "các kỹ năng của tôi có chứa hết những thứ được yêu cầu không". Danh sách yêu cầu rỗng thì kết quả là `true`.
 
 </details>
 
 <details>
 <summary><b>Câu 14:</b> Kiểm tra hai tập hợp không có gì chung?</summary>
 
-`Collections.disjoint(a, b)`.
+`Collections.disjoint(a, b)`. Kết quả là `true` khi không có phần tử chung nào. Viết bằng `retainAll` cũng ra, nhưng phải tạo thêm một bản sao.
 
 </details>
 
 <details>
 <summary><b>Câu 15:</b> Tính hiệu đối xứng (có ở đúng một bên) thế nào?</summary>
 
-Lấy hợp trừ đi giao, hoặc hợp của hai phép hiệu.
+Lấy hợp trừ đi giao, hoặc hợp của hai phép hiệu. Ví dụ `{1, 2}` và `{2, 3}` ra `{1, 3}`. Dùng để tìm chỗ khác nhau giữa hai danh sách, như ai mới vào và ai đã rời nhóm.
 
 </details>
 
@@ -1332,14 +1332,14 @@ Có. Hai `Set` bằng nhau khi cùng phần tử, không kể thứ tự hay l�
 <details>
 <summary><b>Câu 20:</b> <code>Set.of("a", "a")</code> cho kết quả gì?</summary>
 
-Ném `IllegalArgumentException` vì có phần tử trùng.
+Ném `IllegalArgumentException` vì có phần tử trùng. Lời nhắn là `duplicate element: a`. Bạn đã tự tay liệt kê từng phần tử, nên viết trùng gần như chắc chắn là gõ nhầm.
 
 </details>
 
 <details>
 <summary><b>Câu 21:</b> <code>Set.copyOf(list)</code> xử lý phần tử trùng thế nào?</summary>
 
-Tự bỏ trùng, không ném lỗi.
+Tự bỏ trùng, không ném lỗi. Khác với `Set.of`, vì ở đây dữ liệu tới từ một danh sách có sẵn. Danh sách có `null` thì vẫn ném `NullPointerException`.
 
 </details>
 

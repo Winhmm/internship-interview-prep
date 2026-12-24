@@ -1171,7 +1171,7 @@ Cài đặt `Comparable`, hoặc `TreeSet` được tạo với một `Comparato
 <details>
 <summary><b>Câu 3:</b> Tạo <code>TreeSet</code> xếp giảm dần thế nào?</summary>
 
-`new TreeSet<>(Comparator.reverseOrder())`.
+`new TreeSet<>(Comparator.reverseOrder())`. Hoặc giữ tập tăng dần như cũ rồi duyệt qua `descendingSet()` khi cần chiều ngược lại.
 
 </details>
 
@@ -1187,7 +1187,7 @@ Không, với thứ tự tự nhiên thì ném `NullPointerException`, vì khôn
 <details>
 <summary><b>Câu 5:</b> Tập 10, 20, 30. <code>floor(20)</code>, <code>lower(20)</code>, <code>ceiling(21)</code>, <code>higher(30)</code> cho kết quả gì?</summary>
 
-20, 10, 30 và `null`.
+20, 10, 30 và `null`. `floor` và `ceiling` nhận cả số bằng, `lower` và `higher` thì không. Không có ai phù hợp thì trả về `null`.
 
 </details>
 
@@ -1252,7 +1252,7 @@ Khi tiêu chí đó chắc chắn không trùng giữa các phần tử, ví d�
 <details>
 <summary><b>Câu 14:</b> <code>new TreeSet&lt;&gt;(String.CASE_INSENSITIVE_ORDER)</code> chứa <code>Java</code>. <code>contains("JAVA")</code> ra gì?</summary>
 
-`true`, vì `contains` hỏi `Comparator`.
+`true`, vì `contains` hỏi `Comparator`. Cũng vì vậy, `add("JAVA")` trả về `false` và tập vẫn chỉ giữ chữ `Java` ban đầu.
 
 </details>
 
@@ -1275,7 +1275,7 @@ Mọi phần tử bên trái nhỏ hơn nút, mọi phần tử bên phải lớ
 <details>
 <summary><b>Câu 17:</b> Duyệt cây theo thứ tự nào để ra dãy tăng dần?</summary>
 
-Trái, chính nó, rồi phải (in-order).
+Trái, chính nó, rồi phải (in-order). Mọi thứ bên trái nhỏ hơn nên in trước, mọi thứ bên phải lớn hơn nên in sau, và quy tắc đó lặp lại ở từng nút.
 
 </details>
 
@@ -1289,7 +1289,7 @@ Cây lệch hẳn sang phải như danh sách liên kết, tìm mất `O(n)`.
 <details>
 <summary><b>Câu 19:</b> <code>TreeSet</code> dùng loại cây nào để tránh chuyện đó?</summary>
 
-Cây đỏ đen, tự cân bằng sau mỗi lần thêm và xóa.
+Cây đỏ đen, tự cân bằng sau mỗi lần thêm và xóa. Vì vậy một triệu phần tử thì tìm mất nhiều nhất khoảng 40 bước, thay vì một triệu bước.
 
 </details>
 
@@ -1326,14 +1326,14 @@ Heap chỉ bảo đảm cha nhỏ hơn con. Cây tìm kiếm còn có thứ tự
 <details>
 <summary><b>Câu 24:</b> Tốc độ của <code>add</code>, <code>contains</code>, <code>floor</code>?</summary>
 
-Đều là `O(log n)`.
+Đều là `O(log n)`. Mỗi bước so sánh bỏ đi khoảng một nửa số phần tử còn lại. Chậm hơn `O(1)` của `HashSet` nhưng vẫn rất nhanh.
 
 </details>
 
 <details>
 <summary><b>Câu 25:</b> <code>subSet(a, b).size()</code> có phải <code>O(1)</code> không?</summary>
 
-Không. Phải đếm từng phần tử trong khoảng.
+Không. Phải đếm từng phần tử trong khoảng. Khoảng rộng thì tốn `O(n)`. Chỉ cần biết có rỗng không thì hỏi `isEmpty()`.
 
 </details>
 
@@ -1347,7 +1347,7 @@ Không. Phải đếm từng phần tử trong khoảng.
 <details>
 <summary><b>Câu 27:</b> Có sẵn toàn bộ dữ liệu, chỉ cần in ra theo thứ tự một lần thì dùng gì?</summary>
 
-Chép vào `ArrayList` rồi `sort`, đơn giản và nhanh hơn.
+Chép vào `ArrayList` rồi `sort`, đơn giản và nhanh hơn. `TreeSet` chỉ đáng dùng khi dữ liệu còn thêm bớt mà lúc nào cũng cần đúng thứ tự.
 
 </details>
 
@@ -1370,7 +1370,7 @@ Vì các lịch đã có không chồng nhau, lịch mới chỉ có thể đụ
 <details>
 <summary><b>Câu 30:</b> Cần tập hợp sắp xếp cho nhiều luồng thì dùng gì?</summary>
 
-`ConcurrentSkipListSet`.
+`ConcurrentSkipListSet`. Đây là bản nhiều luồng của `TreeSet`, có đủ `floor`, `ceiling`. Thao tác cũng là `O(log n)`.
 
 </details>
 

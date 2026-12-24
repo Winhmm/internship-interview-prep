@@ -1564,6 +1564,144 @@ Quy tắc đáng nhớ: câu hỏi có chữ **"chưa từng"**, **"không có .
 
 </details>
 
+### 15.4. Luyện thêm: năm câu đoán kết quả
+
+Che đáp án lại, viết kết quả ra giấy rồi mới mở. Mỗi câu gài đúng một chỗ hay nhầm.
+
+**Câu 1.**
+
+```sql
+SELECT d.department_name, COUNT(*) AS a, COUNT(e.id) AS b
+FROM departments d
+LEFT JOIN employees e ON e.department_id = d.id
+GROUP BY d.id, d.department_name
+ORDER BY d.id;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++---------------------+---+---+
+| department_name     | a | b |
++---------------------+---+---+
+| Nhân sự             | 1 | 1 |
+| Công nghệ thông tin | 2 | 2 |
+| Tài chính           | 1 | 1 |
+| Marketing           | 1 | 0 |
++---------------------+---+---+
+4 rows in set
+```
+
+Marketing không có ai nhưng `LEFT JOIN` vẫn giữ một dòng cho nó, với phần nhân viên toàn `NULL`. `COUNT(*)` đếm dòng đó thành 1, còn `COUNT(e.id)` bỏ qua `NULL` nên ra 0. Đếm sau `LEFT JOIN` thì luôn đếm một cột của bảng bên phải.
+
+</details>
+
+**Câu 2.**
+
+```sql
+SELECT e.name, d.department_name
+FROM employees e
+LEFT JOIN departments d ON e.department_id = d.id
+WHERE d.department_name <> 'Công nghệ thông tin';
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++----------------+-----------------+
+| name           | department_name |
++----------------+-----------------+
+| Nguyễn Văn An  | Nhân sự         |
+| Phạm Hồng Đăng | Tài chính       |
++----------------+-----------------+
+2 rows in set
+```
+
+Hoàng Văn Nam chưa có phòng nên `department_name` là `NULL`. So `NULL <> '...'` không ra đúng cũng không ra sai, nên dòng của anh bị `WHERE` loại. `LEFT JOIN` vừa giữ lại xong thì `WHERE` lại vứt đi. Muốn giữ thì thêm `OR d.id IS NULL`.
+
+</details>
+
+**Câu 3.**
+
+```sql
+SELECT s.name, m.name AS manager
+FROM staff s
+JOIN staff m ON s.manager_id = m.id
+ORDER BY s.id;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++------+---------+
+| name | manager |
++------+---------+
+| Minh | Lan     |
+| Hoa  | Lan     |
+| Tuấn | Minh    |
++------+---------+
+3 rows in set
+```
+
+Chỉ có 3 dòng. Lan không có quản lý nên không khớp với ai, và `JOIN` bỏ những dòng không khớp. Muốn thấy cả Lan thì dùng `LEFT JOIN`.
+
+</details>
+
+**Câu 4.**
+
+```sql
+SELECT COUNT(*) AS total
+FROM salesperson s
+JOIN orders o ON o.sales_id = s.sales_id
+JOIN company c ON c.com_id = o.com_id;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++-------+
+| total |
++-------+
+|     5 |
++-------+
+1 row in set
+```
+
+Đi từ `orders` mà nghĩ: mỗi đơn có đúng một người bán và một công ty, nên có bao nhiêu đơn thì ra bấy nhiêu dòng, là 5. Diana chưa bán đơn nào nên không góp dòng nào.
+
+</details>
+
+**Câu 5.**
+
+```sql
+SELECT s.name
+FROM salesperson s
+LEFT JOIN orders o ON o.sales_id = s.sales_id AND o.region = 'North'
+WHERE o.order_id IS NULL
+ORDER BY s.sales_id;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++---------+
+| name    |
++---------+
+| Charlie |
+| Diana   |
++---------+
+2 rows in set
+```
+
+Điều kiện `region = 'North'` nằm ở `ON` nên chỉ quyết định **có khớp hay không**. Ai không có đơn miền Bắc thì phần đơn hàng là `NULL`. Kết quả là những người **chưa từng bán ở miền Bắc**, gồm cả Charlie dù anh có đơn ở miền Nam.
+
+</details>
+
 ---
 
 ## 16. Câu hỏi ôn tập

@@ -775,7 +775,7 @@ Danh sách gán cho mỗi ký tự trên thế giới một con số duy nhất.
 <details>
 <summary><b>Câu 2:</b> Bảng mã (encoding) là gì?</summary>
 
-Quy tắc đổi các con số đó thành byte để lưu và gửi đi.
+Quy tắc đổi các con số đó thành byte để lưu và gửi đi. Ví dụ quen thuộc nhất là UTF-8. Ghi bằng bảng mã nào thì phải đọc bằng đúng bảng mã đó.
 
 </details>
 
@@ -789,14 +789,14 @@ Unicode là danh sách số. UTF-8 là một cách ghi các số đó thành byt
 <details>
 <summary><b>Câu 4:</b> Trong UTF-8, chữ <code>a</code>, <code>đ</code>, <code>ế</code>, 😀 tốn mấy byte?</summary>
 
-Lần lượt 1, 2, 3 và 4 byte.
+Lần lượt 1, 2, 3 và 4 byte. Vì vậy đếm byte và đếm ký tự ra hai con số khác nhau, và cắt mảng byte ở giữa chừng có thể làm hỏng một chữ.
 
 </details>
 
 <details>
 <summary><b>Câu 5:</b> <code>"Việt".length()</code> và số byte UTF-8 của nó là bao nhiêu?</summary>
 
-4 và 6.
+4 và 6. `V`, `i`, `t` mỗi chữ 1 byte, riêng `ệ` cần 3 byte. Đó là khi chuỗi ở dạng NFC, dạng NFD thì hai con số lớn hơn.
 
 </details>
 
@@ -805,7 +805,7 @@ Lần lượt 1, 2, 3 và 4 byte.
 <details>
 <summary><b>Câu 6:</b> Vì sao "Nguyễn" hiện thành <code>Nguyá»…n</code>?</summary>
 
-Dữ liệu ghi bằng UTF-8 nhưng được đọc bằng bảng mã khác.
+Dữ liệu ghi bằng UTF-8 nhưng được đọc bằng bảng mã khác. Mỗi chữ có dấu gồm 2 hoặc 3 byte bị đọc thành 2 hoặc 3 ký tự lạ. Dữ liệu gốc vẫn còn nguyên, chỉ cần đọc lại cho đúng.
 
 </details>
 
@@ -819,28 +819,28 @@ Dấu `?` là chữ đã mất lúc ghi, không cứu được. Kiểu kia chỉ
 <details>
 <summary><b>Câu 8:</b> Đổi chuỗi thành byte thế nào cho đúng?</summary>
 
-`s.getBytes(StandardCharsets.UTF_8)`.
+`s.getBytes(StandardCharsets.UTF_8)`. Gọi `s.getBytes()` không ghi bảng mã thì trên Java 17 trở về trước nó dùng bảng mã của máy, chạy ở Windows khác chạy ở Linux.
 
 </details>
 
 <details>
 <summary><b>Câu 9:</b> Từ Java mấy thì bảng mã mặc định là UTF-8 trên mọi máy?</summary>
 
-Java 18.
+Java 18. Trước đó thì theo hệ điều hành. Vì vậy cứ ghi rõ `StandardCharsets.UTF_8`, chạy bản nào cũng đúng.
 
 </details>
 
 <details>
 <summary><b>Câu 10:</b> MySQL nên dùng bảng mã nào?</summary>
 
-`utf8mb4`.
+`utf8mb4`. Kèm collation `utf8mb4_0900_ai_ci`, là mặc định của MySQL 8.
 
 </details>
 
 <details>
 <summary><b>Câu 11:</b> Vì sao không dùng <code>utf8</code> của MySQL?</summary>
 
-Nó chỉ chứa ký tự tới 3 byte, không lưu được emoji.
+Nó chỉ chứa ký tự tới 3 byte, không lưu được emoji. Chèn `😀` vào cột `utf8` thì báo lỗi `Incorrect string value`. Tên `utf8` của MySQL là cách gọi tắt của `utf8mb3`.
 
 </details>
 
@@ -856,7 +856,7 @@ NFC gộp chữ và dấu thành một ký tự. NFD tách chữ gốc và các 
 <details>
 <summary><b>Câu 13:</b> Vì sao hai chuỗi nhìn giống nhau mà <code>equals</code> ra <code>false</code>?</summary>
 
-Có thể một bên NFC, một bên NFD, hoặc có ký tự vô hình.
+Có thể một bên NFC, một bên NFD, hoặc có ký tự vô hình. Cách chữa: đưa cả hai về NFC bằng `Normalizer.normalize(s, Normalizer.Form.NFC)` rồi mới so.
 
 </details>
 
@@ -870,7 +870,7 @@ Tên file tạo trên nhiều máy Mac và chữ copy từ một số file PDF.
 <details>
 <summary><b>Câu 15:</b> Nên chuẩn hóa ở đâu?</summary>
 
-Ngay khi nhận dữ liệu vào, trước khi lưu và so sánh.
+Ngay khi nhận dữ liệu vào, trước khi lưu và so sánh. Làm ở cửa vào một lần thì mọi chỗ phía sau không phải lo nữa. Bỏ sót thì trong database có hai "Nguyễn" khác nhau.
 
 </details>
 
@@ -907,14 +907,14 @@ Không. Đó là hai vị trí đặt dấu khác nhau. So sánh dạng bỏ d�
 <details>
 <summary><b>Câu 20:</b> Một <code>char</code> của Java có bao nhiêu bit?</summary>
 
-16 bit.
+16 bit. Nó chứa được 65.536 giá trị, đủ cho mọi chữ tiếng Việt nhưng không đủ cho emoji.
 
 </details>
 
 <details>
 <summary><b>Câu 21:</b> <code>"😀".length()</code> ra mấy?</summary>
 
-2, vì cần hai `char`.
+2, vì cần hai `char`. Vì vậy `"😀".charAt(0)` chỉ lấy được một nửa ký tự, in ra thành dấu `?` hoặc ô vuông.
 
 </details>
 
@@ -928,21 +928,21 @@ Hai `char` ghép lại để biểu diễn một ký tự có mã lớn hơn 65.
 <details>
 <summary><b>Câu 23:</b> Đếm số mã Unicode trong chuỗi thế nào?</summary>
 
-`s.codePointCount(0, s.length())`.
+`s.codePointCount(0, s.length())`. `"a😀b"` có `length()` là 4 nhưng `codePointCount` là 3.
 
 </details>
 
 <details>
 <summary><b>Câu 24:</b> Đi qua từng ký tự đúng cách khi có emoji thế nào?</summary>
 
-Dùng `s.codePoints()`.
+Dùng `s.codePoints()`. Nó cho ra các số `int`, mỗi số là một ký tự trọn vẹn. Muốn đổi lại thành chữ thì dùng `Character.toString(codePoint)`.
 
 </details>
 
 <details>
 <summary><b>Câu 25:</b> <code>\X</code> trong regex khớp với gì?</summary>
 
-Một chữ theo cách mắt người nhìn, dù gồm nhiều mã.
+Một chữ theo cách mắt người nhìn, dù gồm nhiều mã. Emoji gia đình 👨‍👩‍👧 gồm 5 mã Unicode, `length()` là 8, nhưng `\X` chỉ đếm là 1. Dùng nó khi cần đếm chữ để giới hạn độ dài hiển thị.
 
 </details>
 
@@ -951,7 +951,7 @@ Một chữ theo cách mắt người nhìn, dù gồm nhiều mã.
 <details>
 <summary><b>Câu 26:</b> Bên trong, chuỗi Java hoạt động theo bảng mã nào?</summary>
 
-UTF-16.
+UTF-16. Mỗi `char` là một đơn vị UTF-16. Khi toàn chữ Latin đơn giản, Java cất gọn 1 byte mỗi chữ, nhưng `charAt` vẫn hoạt động như cũ.
 
 </details>
 
@@ -965,21 +965,21 @@ UTF-16.
 <details>
 <summary><b>Câu 28:</b> <code>strip()</code> có bỏ được khoảng trắng không ngắt <code>\u00A0</code> không?</summary>
 
-Không. Phải tự thay.
+Không. Phải tự thay. Ví dụ `s.replace('\u00A0', ' ').strip()`. Ký tự này hay lẫn vào khi copy từ trang web hoặc Word.
 
 </details>
 
 <details>
 <summary><b>Câu 29:</b> Hai chuỗi trông giống nhau mà so không bằng, bước tìm lỗi đầu tiên là gì?</summary>
 
-In `length()` và mã của từng ký tự ra xem.
+In `length()` và mã của từng ký tự ra xem. Ví dụ `s.codePoints().forEach(c -> System.out.printf("U+%04X ", c))`. Ký tự vô hình như `U+00A0`, `U+200B`, `U+FEFF` sẽ lộ ra ngay.
 
 </details>
 
 <details>
 <summary><b>Câu 30:</b> Đổi sang chữ hoa có luôn giữ nguyên độ dài không?</summary>
 
-Không. `ß` viết hoa thành `SS`.
+Không. `ß` viết hoa thành `SS`. Vì vậy đừng cấp sẵn mảng theo `s.length()` rồi mới đổi chữ hoa.
 
 </details>
 

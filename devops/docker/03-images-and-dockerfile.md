@@ -935,7 +935,7 @@ Container có thêm một lớp ghi được ở trên cùng. Các lớp của i
 <details>
 <summary><b>Câu 5:</b> Lệnh nào xem các lớp của một image?</summary>
 
-`docker history TÊN_IMAGE`.
+`docker history TÊN_IMAGE`. Mỗi dòng là một bước, kèm dung lượng. Dùng nó để tìm xem bước nào làm image phình to.
 
 </details>
 
@@ -944,7 +944,7 @@ Container có thêm một lớp ghi được ở trên cùng. Các lớp của i
 <details>
 <summary><b>Câu 6:</b> <code>FROM</code> dùng để làm gì?</summary>
 
-Chọn image nền để xây tiếp lên. Nó đứng đầu Dockerfile.
+Chọn image nền để xây tiếp lên. Nó đứng đầu Dockerfile. Ví dụ `FROM eclipse-temurin:21-jre`. Chỉ có `ARG` và dòng chú thích mới được đứng trước nó.
 
 </details>
 
@@ -965,7 +965,7 @@ Chuyển vào thư mục `/app`, chưa có thì tạo. Các lệnh sau đều ch
 <details>
 <summary><b>Câu 9:</b> Dockerfile có hai dòng <code>CMD</code> thì sao?</summary>
 
-Chỉ dòng cuối cùng có tác dụng.
+Chỉ dòng cuối cùng có tác dụng. Các dòng trước bị bỏ qua, không có cảnh báo khi chạy. Muốn chạy hai việc lúc khởi động thì viết một file `start.sh`, hoặc tốt hơn là tách thành hai container.
 
 </details>
 
@@ -1016,7 +1016,7 @@ Bước không đổi thì dùng lại kết quả cũ. Bước nào đổi thì
 <details>
 <summary><b>Câu 16:</b> Nên sắp xếp Dockerfile theo thứ tự nào để tận dụng cache?</summary>
 
-Thứ ít thay đổi đặt trước, thứ hay thay đổi đặt sau.
+Thứ ít thay đổi đặt trước, thứ hay thay đổi đặt sau. Với Java: image nền, rồi `pom.xml` và thư viện, cuối cùng mới tới `src`. Sửa một dòng code thì chỉ phải làm lại phần cuối.
 
 </details>
 
@@ -1051,7 +1051,7 @@ Lúc chạy không cần trình biên dịch. JRE nhỏ hơn và ít phần th�
 <details>
 <summary><b>Câu 21:</b> Lệnh nào build lại từ đầu, không dùng cache?</summary>
 
-`docker build --no-cache -t TÊN .`
+`docker build --no-cache -t TÊN .` Dùng khi nghi cache đang giữ một thứ cũ, ví dụ gói cài bằng `apt-get` đã có bản mới. Build sẽ chậm hơn nhiều.
 
 </details>
 
@@ -1074,7 +1074,7 @@ Chương trình chạy thẳng làm tiến trình chính, nên nhận được y
 <details>
 <summary><b>Câu 24:</b> Tag <code>latest</code> có phải luôn là bản mới nhất không?</summary>
 
-Không. Nó chỉ là tag mặc định khi không ghi gì.
+Không. Nó chỉ là tag mặc định khi không ghi gì. Người phát hành quên gắn lại thì `latest` vẫn trỏ vào bản cũ. Đã tải về máy rồi thì nó cũng không tự cập nhật, phải `docker pull`.
 
 </details>
 
@@ -1088,7 +1088,7 @@ Không. Nó chỉ là tag mặc định khi không ghi gì.
 <details>
 <summary><b>Câu 26:</b> Muốn đẩy image lên Docker Hub, tên phải có dạng gì?</summary>
 
-`TÀI-KHOẢN/TÊN:TAG`, ví dụ `an2005/menu-app:3.0`.
+`TÀI-KHOẢN/TÊN:TAG`, ví dụ `an2005/menu-app:3.0`. Image đang có tên khác thì gắn thêm tên bằng `docker tag menu-app:3.0 an2005/menu-app:3.0`, rồi `docker login` và `docker push`.
 
 </details>
 

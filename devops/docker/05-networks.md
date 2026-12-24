@@ -687,7 +687,7 @@ Nó đi tìm MySQL trong chính mình. Phải dùng tên container của MySQL.
 <details>
 <summary><b>Câu 3:</b> Hai container cần gì để gọi nhau bằng tên?</summary>
 
-Cùng nằm trong một mạng do bạn tự tạo.
+Cùng nằm trong một mạng do bạn tự tạo. Tên ở đây là tên container, hoặc tên service nếu dùng Compose. Mạng mặc định thì không có tính năng này.
 
 </details>
 
@@ -708,7 +708,7 @@ Tạo lại container thì IP có thể đổi, còn tên thì giữ nguyên.
 <details>
 <summary><b>Câu 6:</b> Ứng dụng chạy từ IntelliJ trên máy bạn, MySQL trong container có <code>-p 3307:3306</code>. Gọi địa chỉ nào?</summary>
 
-`localhost:3307`, vì ứng dụng đang đứng trên máy bạn.
+`localhost:3307`, vì ứng dụng đang đứng trên máy bạn. Số 3307 là cổng ngoài. Tên container chỉ có nghĩa với các container khác, máy bạn không hiểu tên đó.
 
 </details>
 
@@ -724,35 +724,35 @@ Tạo lại container thì IP có thể đổi, còn tên thì giữ nguyên.
 <details>
 <summary><b>Câu 8:</b> Lệnh nào tạo một mạng tên <code>pho-net</code>?</summary>
 
-`docker network create pho-net`.
+`docker network create pho-net`. Rồi cho container vào bằng `--network pho-net` lúc `docker run`. Xem các mạng đang có bằng `docker network ls`.
 
 </details>
 
 <details>
 <summary><b>Câu 9:</b> Cho container đang chạy vào thêm một mạng bằng lệnh nào?</summary>
 
-`docker network connect TÊN-MẠNG TÊN-CONTAINER`.
+`docker network connect TÊN-MẠNG TÊN-CONTAINER`. Ví dụ `docker network connect pho-net web`, không cần khởi động lại. Rút ra thì dùng `disconnect`.
 
 </details>
 
 <details>
 <summary><b>Câu 10:</b> Hai container cùng mạng gọi nhau có cần <code>-p</code> không?</summary>
 
-Không. `-p` chỉ để bên ngoài gọi vào.
+Không. `-p` chỉ để bên ngoài gọi vào. Vì vậy database chỉ phục vụ ứng dụng trong mạng thì bỏ hẳn `-p` đi, vừa gọn vừa an toàn.
 
 </details>
 
 <details>
 <summary><b>Câu 11:</b> Container chạy với <code>-p 8080:80</code>. Container cùng mạng gọi cổng nào?</summary>
 
-Cổng 80, là cổng trong. Cổng 8080 chỉ có trên máy bạn.
+Cổng 80, là cổng trong. Cổng 8080 chỉ có trên máy bạn. Nhầm hai số này là lỗi hay gặp nhất khi đưa ứng dụng vào Docker.
 
 </details>
 
 <details>
 <summary><b>Câu 12:</b> Hai container cùng nghe cổng 80 trong một mạng có đụng nhau không?</summary>
 
-Không, vì mỗi container có địa chỉ IP riêng.
+Không, vì mỗi container có địa chỉ IP riêng. Giống hai nhà khác số cùng có một cửa chính. Chỉ khi cùng đưa ra một cổng **của máy bạn** thì mới đụng.
 
 </details>
 
@@ -782,7 +782,7 @@ Mọi máy tới được máy chủ đều thử đăng nhập được vào da
 <details>
 <summary><b>Câu 16:</b> Muốn chỉ máy mình nối được vào database trong container thì viết <code>-p</code> thế nào?</summary>
 
-`-p 127.0.0.1:3307:3306`.
+`-p 127.0.0.1:3307:3306`. Các máy khác trong mạng wifi sẽ không nối được. Bỏ phần `127.0.0.1` thì ai cùng mạng cũng thử được.
 
 </details>
 
@@ -796,7 +796,7 @@ Mọi máy tới được máy chủ đều thử đăng nhập được vào da
 <details>
 <summary><b>Câu 18:</b> <code>--internal</code> khi tạo mạng có tác dụng gì?</summary>
 
-Container trong mạng đó không đi ra bên ngoài được.
+Container trong mạng đó không đi ra bên ngoài được. Hợp cho mạng chứa database: dù bị chiếm quyền, nó cũng không gửi dữ liệu ra ngoài được.
 
 </details>
 
@@ -826,21 +826,21 @@ Không tra ra tên: khác mạng, sai tên, hoặc đang ở mạng mặc địn
 <details>
 <summary><b>Câu 22:</b> Lệnh nào cho biết những container nào đang ở trong một mạng?</summary>
 
-`docker network inspect TÊN-MẠNG`.
+`docker network inspect TÊN-MẠNG`. Tìm phần `Containers` trong kết quả, có cả tên và địa chỉ IP. Thiếu một bên là đã thấy nguyên nhân.
 
 </details>
 
 <details>
 <summary><b>Câu 23:</b> Chương trình trong container chỉ nghe ở <code>127.0.0.1</code> thì có dùng <code>-p</code> được không?</summary>
 
-Không. Phải cho nó nghe ở `0.0.0.0`.
+Không. Phải cho nó nghe ở `0.0.0.0`. Với nó, `127.0.0.1` là chính container, nên khách từ ngoài vào bị từ chối. Nhiều công cụ như Vite, Flask mặc định nghe kiểu này, phải thêm `--host 0.0.0.0`.
 
 </details>
 
 <details>
 <summary><b>Câu 24:</b> Muốn kiểm tra tên <code>db</code> ra địa chỉ nào từ trong container <code>app</code> thì gõ gì?</summary>
 
-`docker exec app getent hosts db`.
+`docker exec app getent hosts db`. Ra một địa chỉ IP là tên đúng và cùng mạng. Không in gì ra là không tìm thấy tên.
 
 </details>
 
@@ -877,14 +877,14 @@ Container dùng thẳng mạng của máy, không ngăn cách, nên `-p` không 
 <details>
 <summary><b>Câu 29:</b> Mạng <code>none</code> dùng khi nào?</summary>
 
-Khi chạy việc không cần mạng và muốn cách ly hoàn toàn.
+Khi chạy việc không cần mạng và muốn cách ly hoàn toàn. Ví dụ xử lý một file không rõ nguồn gốc: `docker run --rm --network none ...` thì nó không gửi được gì đi đâu.
 
 </details>
 
 <details>
 <summary><b>Câu 30:</b> Muốn nối container ở nhiều máy khác nhau thì dùng loại mạng nào?</summary>
 
-`overlay`, đi cùng Docker Swarm.
+`overlay`, đi cùng Docker Swarm. Compose trên một máy thì chưa cần tới. Kubernetes có cách nối mạng riêng của nó.
 
 </details>
 

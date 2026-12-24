@@ -1156,21 +1156,21 @@ Khi không cần tính năng đặc biệt nào. Nó ngắn hơn và không quê
 <details>
 <summary><b>Câu 5:</b> <code>tryLock()</code> và <code>tryLock(1, SECONDS)</code> khác nhau thế nào?</summary>
 
-Cái đầu trả lời ngay. Cái sau chờ tối đa một giây.
+Cái đầu trả lời ngay. Cái sau chờ tối đa một giây. Cả hai trả về `true` hoặc `false`, và phải kiểm tra kết quả đó. Bỏ qua rồi cứ `unlock()` là gặp lỗi ở câu sau.
 
 </details>
 
 <details>
 <summary><b>Câu 6:</b> Gọi <code>unlock()</code> khi không giữ khóa thì sao?</summary>
 
-Ném `IllegalMonitorStateException`.
+Ném `IllegalMonitorStateException`. Hay xảy ra khi `tryLock()` trả về `false` mà `finally` vẫn gọi `unlock()`.
 
 </details>
 
 <details>
 <summary><b>Câu 7:</b> Khóa hai lần thì phải mở mấy lần?</summary>
 
-Hai lần.
+Hai lần. Bên trong có một bộ đếm: mỗi `lock()` cộng một, mỗi `unlock()` trừ một, về 0 thì mới thật sự nhả ra.
 
 </details>
 
@@ -1193,21 +1193,21 @@ Nhiều luồng cùng giữ khóa đọc được. Khóa ghi thì chỉ một lu
 <details>
 <summary><b>Câu 10:</b> Khi nào <code>ReadWriteLock</code> có lợi?</summary>
 
-Khi đọc nhiều, ghi ít, và mỗi lần đọc tương đối lâu.
+Khi đọc nhiều, ghi ít, và mỗi lần đọc tương đối lâu. Ví dụ bảng cấu hình, danh mục sản phẩm. Đọc chỉ mất vài nano giây thì công quản lý khóa còn lớn hơn, dùng `ConcurrentHashMap` tốt hơn.
 
 </details>
 
 <details>
 <summary><b>Câu 11:</b> Đang giữ khóa đọc mà xin khóa ghi thì sao?</summary>
 
-Tự kẹt mãi mãi. Phải trả khóa đọc trước.
+Tự kẹt mãi mãi. Phải trả khóa đọc trước. Khóa ghi chờ mọi người đọc ra hết, mà chính bạn là một người đọc chưa ra. Cách đúng: trả khóa đọc, lấy khóa ghi, rồi **kiểm tra lại** điều kiện.
 
 </details>
 
 <details>
 <summary><b>Câu 12:</b> Đang giữ khóa ghi mà xin khóa đọc thì sao?</summary>
 
-Được. Gọi là hạ cấp khóa.
+Được. Gọi là hạ cấp khóa. Hữu ích khi vừa ghi xong và muốn đọc lại đúng thứ mình vừa ghi trước khi ai khác sửa.
 
 </details>
 
@@ -1230,14 +1230,14 @@ Hai hay nhiều luồng giữ khóa và chờ khóa của nhau thành vòng trò
 <details>
 <summary><b>Câu 15:</b> Cần phá mấy điều kiện để hết deadlock?</summary>
 
-Chỉ cần một.
+Chỉ cần một. Bốn điều kiện phải có đủ cùng lúc, thiếu một là không thành vòng. Trong thực tế, dễ phá nhất là điều kiện "chờ thành vòng".
 
 </details>
 
 <details>
 <summary><b>Câu 16:</b> Cách phổ biến nhất để tránh deadlock là gì?</summary>
 
-Mọi luồng lấy các khóa theo cùng một thứ tự cố định.
+Mọi luồng lấy các khóa theo cùng một thứ tự cố định. Ai cũng lấy khóa A trước rồi mới tới B thì không thể có người cầm B mà chờ A.
 
 </details>
 
@@ -1251,7 +1251,7 @@ Theo mã tài khoản, ví dụ mã nhỏ trước, không phụ thuộc ai chuy
 <details>
 <summary><b>Câu 18:</b> Deadlock có ném exception không?</summary>
 
-Không. Chương trình chỉ đứng im, nên rất khó nhận ra.
+Không. Chương trình chỉ đứng im, nên rất khó nhận ra. Người dùng chỉ thấy trang quay mãi. CPU thì gần như bằng 0, vì mọi luồng liên quan đều đang chờ.
 
 </details>
 
@@ -1265,7 +1265,7 @@ Chụp thread dump bằng `jstack`. Nó tự chỉ ra các luồng và khóa tro
 <details>
 <summary><b>Câu 20:</b> Vì sao không nên khởi động lại ngay khi chương trình treo?</summary>
 
-Mất hiện trường. Phải chụp thread dump trước.
+Mất hiện trường. Phải chụp thread dump trước. Lệnh là `jstack <pid> > dump.txt`, mất vài giây. Khởi động lại trước thì lỗi sẽ quay lại mà bạn vẫn không biết vì sao.
 
 </details>
 
@@ -1279,21 +1279,21 @@ Không lấy được khóa thứ hai trong thời hạn thì trả khóa thứ 
 <details>
 <summary><b>Câu 22:</b> Vì sao khoảng nghỉ trước khi thử lại phải ngẫu nhiên?</summary>
 
-Để hai luồng không cùng thử lại một lúc rồi đụng nhau mãi.
+Để hai luồng không cùng thử lại một lúc rồi đụng nhau mãi. Giống hai người gặp nhau ở hành lang hẹp, cùng né sang trái rồi cùng né sang phải.
 
 </details>
 
 <details>
 <summary><b>Câu 23:</b> Một luồng gọi hai phương thức <code>synchronized</code> lồng nhau của cùng đối tượng có bị deadlock không?</summary>
 
-Không, vì khóa cho phép vào lại.
+Không, vì khóa cho phép vào lại. Đây là tính chất reentrant: luồng đã cầm chìa thì mở được mọi cửa dùng chìa đó.
 
 </details>
 
 <details>
 <summary><b>Câu 24:</b> Hai khối <code>synchronized</code> nối tiếp, không lồng nhau, có gây deadlock không?</summary>
 
-Không, vì không lúc nào giữ hai khóa cùng một lúc.
+Không, vì không lúc nào giữ hai khóa cùng một lúc. Trả khóa thứ nhất xong rồi mới xin khóa thứ hai thì điều kiện "giữ và chờ" không còn.
 
 </details>
 
@@ -1330,14 +1330,14 @@ Có, khi khóa các dòng theo thứ tự ngược nhau. Database tự phát hi�
 <details>
 <summary><b>Câu 29:</b> Đang giữ khóa mà gọi <code>join()</code> thì có nguy cơ gì?</summary>
 
-Nếu luồng kia cần đúng khóa đó để làm xong thì cả hai kẹt.
+Nếu luồng kia cần đúng khóa đó để làm xong thì cả hai kẹt. `future.get()` hay `latch.await()` trong lúc giữ khóa cũng nguy hiểm y như vậy.
 
 </details>
 
 <details>
 <summary><b>Câu 30:</b> Trạng thái của các luồng đang bị deadlock bởi <code>synchronized</code> là gì?</summary>
 
-`BLOCKED`.
+`BLOCKED`. Nếu dùng `ReentrantLock` thì là `WAITING`. `jstack` nhận ra được cả hai kiểu và in dòng `Found one Java-level deadlock`.
 
 </details>
 

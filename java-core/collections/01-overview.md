@@ -1977,7 +1977,7 @@ Cái đầu là khung nhìn, `a` thay đổi thì nó thay đổi theo. Cái sau
 <details>
 <summary><b>Câu 22:</b> Bỏ phần tử trùng trong một <code>List</code> mà giữ nguyên thứ tự bằng một dòng?</summary>
 
-`new ArrayList<>(new LinkedHashSet<>(list))`.
+`new ArrayList<>(new LinkedHashSet<>(list))`. `LinkedHashSet` vừa bỏ trùng vừa nhớ thứ tự gặp đầu tiên. Dùng `HashSet` thì cũng hết trùng nhưng thứ tự bị xáo trộn.
 
 </details>
 
@@ -2021,7 +2021,7 @@ Là cách số bước tăng theo số phần tử. `O(1)` không đổi, `O(log
 <details>
 <summary><b>Câu 28:</b> In các từ khác nhau của một đoạn văn theo thứ tự chữ cái. Chọn gì?</summary>
 
-`TreeSet<String>`: vừa bỏ trùng vừa luôn được sắp xếp.
+`TreeSet<String>`: vừa bỏ trùng vừa luôn được sắp xếp. Nhớ đưa về cùng chữ thường trước, nếu không `Java` và `java` bị coi là hai từ.
 
 </details>
 

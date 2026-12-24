@@ -890,7 +890,7 @@ Nhận yêu cầu web, lấy dữ liệu gửi lên, gọi phần xử lý và t
 <details>
 <summary><b>Câu 3:</b> <code>@RequestMapping("/api/books")</code> đặt trên class để làm gì?</summary>
 
-Làm phần đầu chung cho mọi địa chỉ trong class.
+Làm phần đầu chung cho mọi địa chỉ trong class. `@GetMapping("/{id}")` bên trong sẽ thành `/api/books/{id}`. Đổi phần chung chỉ phải sửa một dòng.
 
 </details>
 
@@ -904,14 +904,14 @@ Làm phần đầu chung cho mọi địa chỉ trong class.
 <details>
 <summary><b>Câu 5:</b> Hai phương thức cùng <code>@GetMapping</code> và cùng địa chỉ thì sao?</summary>
 
-Ứng dụng không khởi động được, báo `Ambiguous mapping`.
+Ứng dụng không khởi động được, báo `Ambiguous mapping`. Lời báo ghi rõ tên hai phương thức bị trùng. Cùng địa chỉ mà khác phương thức HTTP, ví dụ GET và POST, thì không sao.
 
 </details>
 
 <details>
 <summary><b>Câu 6:</b> Có cả <code>/{id}</code> và <code>/latest</code>, gọi <code>/latest</code> thì vào đâu?</summary>
 
-Vào `/latest`, vì địa chỉ cụ thể hơn được ưu tiên.
+Vào `/latest`, vì địa chỉ cụ thể hơn được ưu tiên. Thứ tự viết trong file không quan trọng.
 
 </details>
 
@@ -920,14 +920,14 @@ Vào `/latest`, vì địa chỉ cụ thể hơn được ưu tiên.
 <details>
 <summary><b>Câu 7:</b> <code>@PathVariable</code> lấy dữ liệu ở đâu?</summary>
 
-Trên đường dẫn, ở chỗ trống như `{id}`.
+Trên đường dẫn, ở chỗ trống như `{id}`. Tên tham số phải giống tên trong ngoặc nhọn, khác tên thì ghi rõ `@PathVariable("id") int bookId`.
 
 </details>
 
 <details>
 <summary><b>Câu 8:</b> <code>@RequestParam</code> lấy dữ liệu ở đâu?</summary>
 
-Ở phần sau dấu `?` trên địa chỉ.
+Ở phần sau dấu `?` trên địa chỉ. Spring tự đổi sang đúng kiểu của tham số. Đổi không được, ví dụ `maxPrice=abc`, thì trả 400.
 
 </details>
 
@@ -962,7 +962,7 @@ Không có giá trị thì nhận `null`, mà `int` không chứa được `null
 <details>
 <summary><b>Câu 13:</b> JSON gửi thừa một khóa lạ thì sao?</summary>
 
-Mặc định Spring Boot bỏ qua, không báo lỗi.
+Mặc định Spring Boot bỏ qua, không báo lỗi. Tiện khi client mới hơn server. Mặt trái là gõ sai tên khóa cũng không ai báo, trường đó chỉ lặng lẽ bị trống.
 
 </details>
 
@@ -976,7 +976,7 @@ Spring Boot 4 (Jackson 3) trả 400. Spring Boot 3 trở về trước cho bằn
 <details>
 <summary><b>Câu 15:</b> Ai đổi JSON thành object?</summary>
 
-Jackson, thông qua `HttpMessageConverter`.
+Jackson, thông qua `HttpMessageConverter`. Chiều ngược lại, từ object ra JSON, cũng là nó. Dựa vào header `Content-Type` và `Accept` để biết phải dùng loại nào.
 
 </details>
 
@@ -985,42 +985,42 @@ Jackson, thông qua `HttpMessageConverter`.
 <details>
 <summary><b>Câu 16:</b> <code>ResponseEntity</code> gồm những gì?</summary>
 
-Mã trạng thái, header và nội dung.
+Mã trạng thái, header và nội dung. Ví dụ `ResponseEntity.status(201).header("X-Id", "7").body(book)`. Có sẵn các cách viết ngắn như `ok(...)`, `notFound()`, `noContent()`.
 
 </details>
 
 <details>
 <summary><b>Câu 17:</b> Tạo mới thành công nên trả mã nào, kèm header gì?</summary>
 
-201 Created, kèm header `Location` chỉ tới thứ vừa tạo.
+201 Created, kèm header `Location` chỉ tới thứ vừa tạo. Viết gọn: `ResponseEntity.created(URI.create("/api/books/" + id)).body(book)`.
 
 </details>
 
 <details>
 <summary><b>Câu 18:</b> Xóa thành công thường trả mã nào?</summary>
 
-204 No Content, không có nội dung.
+204 No Content, không có nội dung. Viết là `ResponseEntity.noContent().build()`. Xóa thứ không tồn tại thì tùy quy ước: 404 hoặc cũng 204.
 
 </details>
 
 <details>
 <summary><b>Câu 19:</b> Phương thức trả về <code>null</code> khi không tìm thấy thì client nhận mã gì?</summary>
 
-200 với nội dung rỗng, dễ gây hiểu nhầm. Nên trả 404.
+200 với nội dung rỗng, dễ gây hiểu nhầm. Nên trả 404. Frontend tưởng là thành công rồi đọc dữ liệu rỗng và hỏng ở một chỗ khác.
 
 </details>
 
 <details>
 <summary><b>Câu 20:</b> Khi nào chỉ cần <code>return book;</code> mà không cần <code>ResponseEntity</code>?</summary>
 
-Khi luôn trả 200 và không cần chỉnh header.
+Khi luôn trả 200 và không cần chỉnh header. Code ngắn hơn và nhìn kiểu trả về là biết ngay nội dung.
 
 </details>
 
 <details>
 <summary><b>Câu 21:</b> Khi sửa bằng PUT, nên lấy <code>id</code> từ đường dẫn hay từ body?</summary>
 
-Từ đường dẫn, để sửa đúng thứ mà địa chỉ chỉ tới.
+Từ đường dẫn, để sửa đúng thứ mà địa chỉ chỉ tới. Hai số khác nhau thì nên trả 400, hoặc đơn giản là không cho body chứa `id`.
 
 </details>
 
@@ -1029,21 +1029,21 @@ Từ đường dẫn, để sửa đúng thứ mà địa chỉ chỉ tới.
 <details>
 <summary><b>Câu 22:</b> Gọi <code>/api/books/abc</code> trong khi <code>id</code> là <code>int</code> thì nhận mã gì?</summary>
 
-400 Bad Request, và phương thức không được gọi.
+400 Bad Request, và phương thức không được gọi. Spring đổi `abc` sang số không được nên dừng lại trước. Đây là lỗi của người gửi nên là 4xx, không phải 500.
 
 </details>
 
 <details>
 <summary><b>Câu 23:</b> Mã 415 thường do đâu?</summary>
 
-Quên header `Content-Type: application/json`.
+Quên header `Content-Type: application/json`. Trong Postman: chọn Body, raw, rồi chọn JSON. Để ở Text là gặp ngay lỗi này.
 
 </details>
 
 <details>
 <summary><b>Câu 24:</b> Mã 405 nghĩa là gì?</summary>
 
-Có địa chỉ đó nhưng không hỗ trợ phương thức đó.
+Có địa chỉ đó nhưng không hỗ trợ phương thức đó. Ví dụ gửi POST tới địa chỉ chỉ có `@GetMapping`. Header `Allow` trong câu trả lời ghi những phương thức dùng được.
 
 </details>
 

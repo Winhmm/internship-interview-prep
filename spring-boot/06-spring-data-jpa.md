@@ -170,6 +170,8 @@ docker run -d --name bookstore-db -p 3306:3306 -e MYSQL_ROOT_PASSWORD=secret -e 
 CREATE DATABASE bookstore;
 ```
 
+Đọc nhanh lệnh Docker: `-p 3306:3306` để ứng dụng trên máy bạn gọi vào được, `MYSQL_DATABASE` để có sẵn database `bookstore`, `-v` để xóa container vẫn còn dữ liệu. Báo `port is already allocated` nghĩa là máy đã có một MySQL khác đang giữ cổng 3306: tắt nó đi, hoặc đổi thành `-p 3307:3306` rồi sửa cổng trong `application.properties`.
+
 ### 2.2. Thêm thư viện
 
 Trong `pom.xml`, thêm hai dependency rồi bấm nút tải lại Maven:
@@ -538,6 +540,8 @@ SELECT * FROM books;
 |  2 |        40000 | 62000 |     5 | Số đỏ       |
 +----+--------------+-------+-------+-------------+
 ```
+
+Hai điều đáng để ý. Kho của Số đỏ là 5, tức là lần bán 3 cuốn trước khi tắt cũng đã được lưu. Và cột `import_price` có trong bảng nhưng **không** hiện ra ở JSON, nhờ API trả về DTO chứ không trả thẳng entity.
 
 ### 5.3. Hai mươi khách tranh năm cuốn
 
@@ -1511,7 +1515,7 @@ Kỹ thuật ghép object trong code với dòng trong bảng, để không ph�
 <details>
 <summary><b>Câu 5:</b> Báo <code>Communications link failure</code> thì kiểm tra gì?</summary>
 
-MySQL đã chạy chưa, địa chỉ và cổng có đúng không.
+MySQL đã chạy chưa, địa chỉ và cổng có đúng không. Chạy bằng Docker thì kiểm tra cổng bên trái của `-p`, và nhớ MySQL cần vài giây mới sẵn sàng sau khi container bật.
 
 </details>
 
@@ -1520,7 +1524,7 @@ MySQL đã chạy chưa, địa chỉ và cổng có đúng không.
 <details>
 <summary><b>Câu 6:</b> Một entity tối thiểu cần gì?</summary>
 
-`@Entity`, một thuộc tính `@Id`, và constructor rỗng.
+`@Entity`, một thuộc tính `@Id`, và constructor rỗng. Ngoài ra class và các phương thức không nên là `final`, vì Hibernate cần tạo class con để tải chậm các quan hệ.
 
 </details>
 
@@ -1534,35 +1538,35 @@ JPA cần constructor rỗng và cần thay đổi được giá trị sau khi t
 <details>
 <summary><b>Câu 8:</b> Vì sao <code>id</code> nên là <code>Long</code> thay vì <code>long</code>?</summary>
 
-Để `null` thể hiện là chưa lưu, chưa có số.
+Để `null` thể hiện là chưa lưu, chưa có số. Với `long`, giá trị ban đầu là 0, nhìn giống như đã có một bản ghi mang số 0.
 
 </details>
 
 <details>
 <summary><b>Câu 9:</b> <code>GenerationType.IDENTITY</code> nghĩa là gì?</summary>
 
-Để database tự tăng khóa chính.
+Để database tự tăng khóa chính. Tương ứng với `AUTO_INCREMENT` của MySQL. Số chỉ có sau khi câu `insert` đã chạy.
 
 </details>
 
 <details>
 <summary><b>Câu 10:</b> <code>JpaRepository&lt;Book, Long&gt;</code> có hai kiểu để làm gì?</summary>
 
-Kiểu của entity và kiểu của khóa chính.
+Kiểu của entity và kiểu của khóa chính. Nhờ vậy `findById` đòi đúng kiểu `Long` và trả về đúng `Optional<Book>`.
 
 </details>
 
 <details>
 <summary><b>Câu 11:</b> <code>save</code> làm <code>insert</code> hay <code>update</code>?</summary>
 
-`id` còn rỗng thì `insert`, đã có thì `update`.
+`id` còn rỗng thì `insert`, đã có thì `update`. Khi đã có `id`, Hibernate thường `select` trước để so sánh rồi mới quyết định. Vì vậy đôi khi thấy thêm một câu `select` trong log.
 
 </details>
 
 <details>
 <summary><b>Câu 12:</b> Thuộc tính <code>importPrice</code> ứng với cột tên gì?</summary>
 
-`import_price`, do Spring Boot tự đổi kiểu đặt tên.
+`import_price`, do Spring Boot tự đổi kiểu đặt tên. Muốn tên khác thì ghi `@Column(name = "cost")`.
 
 </details>
 
@@ -1571,14 +1575,14 @@ Kiểu của entity và kiểu của khóa chính.
 <details>
 <summary><b>Câu 13:</b> <code>findByPriceLessThanOrderByPriceAsc</code> sinh ra điều kiện gì?</summary>
 
-`where price < ? order by price asc`.
+`where price < ? order by price asc`. Đọc tên phương thức như một câu tiếng Anh: tìm theo giá nhỏ hơn, xếp theo giá tăng dần.
 
 </details>
 
 <details>
 <summary><b>Câu 14:</b> Viết sai tên thuộc tính trong tên phương thức thì sao?</summary>
 
-Ứng dụng không khởi động được, báo `No property ... found`.
+Ứng dụng không khởi động được, báo `No property ... found`. Ví dụ gõ `findByTitel`. Lỗi lộ ra ngay lúc khởi động tốt hơn nhiều so với lúc có khách gọi.
 
 </details>
 
@@ -1599,7 +1603,7 @@ JPQL viết theo class và thuộc tính, SQL viết theo bảng và cột.
 <details>
 <summary><b>Câu 17:</b> <code>PageRequest.of(0, 10)</code> lấy trang nào?</summary>
 
-Trang đầu tiên, 10 dòng. Trang đếm từ 0.
+Trang đầu tiên, 10 dòng. Trang đếm từ 0. Người dùng thường nghĩ trang đầu là 1, nên nhớ trừ đi 1 ở nơi nhận tham số.
 
 </details>
 
@@ -1650,7 +1654,7 @@ Nhãn hoạt động nhờ proxy bên ngoài class, gọi nội bộ thì không
 <details>
 <summary><b>Câu 24:</b> <code>@Transactional(readOnly = true)</code> để làm gì?</summary>
 
-Báo là chỉ đọc, Hibernate bỏ bớt việc so sánh thay đổi.
+Báo là chỉ đọc, Hibernate bỏ bớt việc so sánh thay đổi. Nó cũng cho phép đẩy các câu đọc sang máy chủ bản sao. Lỡ sửa entity trong đó thì thay đổi không được lưu.
 
 </details>
 
@@ -1680,7 +1684,7 @@ Nhìn log SQL thấy một dãy câu giống nhau. Sửa bằng `join fetch` ho�
 <details>
 <summary><b>Câu 28:</b> <code>LazyInitializationException</code> xảy ra khi nào?</summary>
 
-Khi đọc quan hệ `LAZY` chưa tải mà transaction đã đóng.
+Khi đọc quan hệ `LAZY` chưa tải mà transaction đã đóng. Cách chữa: tải sẵn bằng `join fetch`, và đổi sang DTO ngay bên trong service, đừng đưa entity ra ngoài.
 
 </details>
 

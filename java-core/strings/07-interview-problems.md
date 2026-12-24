@@ -408,6 +408,8 @@ false
 false
 ```
 
+Vì sao đúng? Xoay nghĩa là cắt chuỗi làm hai khúc rồi đổi chỗ: `ab` + `cde` thành `cde` + `ab`. Viết `abcde` hai lần thì ở giữa luôn có sẵn khúc sau nối liền với khúc trước. Dòng kết quả cuối nhắc bạn phải so độ dài: `abcabc` có chứa `ab`, nhưng `ab` không phải là `abc` xoay đi.
+
 ### 5.2. Nhóm các anagram
 
 *Gom `[eat, tea, tan, ate, nat, bat]` thành từng nhóm.* So từng cặp thì chậm. Hãy tìm một **"chữ ký"** mà các anagram đều giống nhau: chính là chữ đã sắp xếp.
@@ -478,6 +480,10 @@ public class Main {
 [fl]
 [] [same]
 ```
+
+Sau khi sắp xếp thì được `flight`, `flow`, `flower`. So `flight` với `flower` được `fl`, và `flow` nằm giữa hai từ đó nên chắc chắn cũng bắt đầu bằng `fl`. Dòng thứ hai thử hai trường hợp biên: không có gì chung thì ra chuỗi rỗng, chỉ có một từ thì ra chính nó.
+
+Cách khác không cần sắp xếp: lấy từ đầu tiên làm chuẩn, rồi cắt ngắn dần cho tới khi mọi từ đều `startsWith` nó. Cách đó còn nhanh hơn một chút, nhưng cách sắp xếp thì dễ nhớ hơn khi phỏng vấn.
 
 ---
 
@@ -953,28 +959,28 @@ Có `null` hay rỗng không, có phân biệt hoa thường không, có tính d
 <details>
 <summary><b>Câu 2:</b> Kể bốn chiêu hay dùng.</summary>
 
-Đếm, hai con trỏ, cửa sổ trượt, đổi cách nhìn.
+Đếm, hai con trỏ, cửa sổ trượt, đổi cách nhìn. Đếm cho bài về số lần xuất hiện, hai con trỏ cho bài so hai đầu, cửa sổ trượt cho bài đoạn liền nhau, đổi cách nhìn cho bài xoay chuỗi hay nhóm anagram.
 
 </details>
 
 <details>
 <summary><b>Câu 3:</b> Đề nói "đoạn liền nhau dài nhất thỏa điều kiện" thì nghĩ tới gì?</summary>
 
-Cửa sổ trượt.
+Cửa sổ trượt. Mép phải mở rộng để thêm ký tự, mép trái thu lại khi điều kiện bị phá. Mỗi ký tự vào và ra khung nhiều nhất một lần.
 
 </details>
 
 <details>
 <summary><b>Câu 4:</b> Chuỗi con và dãy con khác nhau thế nào?</summary>
 
-Chuỗi con phải liền nhau. Dãy con chỉ cần giữ thứ tự.
+Chuỗi con phải liền nhau. Dãy con chỉ cần giữ thứ tự. Với `abcde`: `bcd` là chuỗi con, còn `ace` là dãy con nhưng không phải chuỗi con. Đọc nhầm hai chữ này là giải sai đề.
 
 </details>
 
 <details>
 <summary><b>Câu 5:</b> Có nên nói ra cách ngây thơ trước không?</summary>
 
-Nên. Nó cho thấy bạn hiểu đề, rồi từ đó cải tiến.
+Nên. Nó cho thấy bạn hiểu đề, rồi từ đó cải tiến. Nói kèm độ phức tạp: "cách này O(n²), để em thử tìm cách tốt hơn". Im lặng nghĩ mười phút mới là điều đáng ngại.
 
 </details>
 
@@ -983,14 +989,14 @@ Nên. Nó cho thấy bạn hiểu đề, rồi từ đó cải tiến.
 <details>
 <summary><b>Câu 6:</b> Anagram là gì?</summary>
 
-Hai chuỗi có cùng bộ ký tự với cùng số lần, khác thứ tự.
+Hai chuỗi có cùng bộ ký tự với cùng số lần, khác thứ tự. Ví dụ `listen` và `silent`. Khác độ dài thì chắc chắn không phải, nên kiểm tra độ dài đầu tiên.
 
 </details>
 
 <details>
 <summary><b>Câu 7:</b> Kiểm tra anagram bằng những cách nào?</summary>
 
-Sắp xếp rồi so sánh, O(n log n), hoặc đếm từng ký tự, O(n).
+Sắp xếp rồi so sánh, O(n log n), hoặc đếm từng ký tự, O(n). Cách đếm: cộng 1 cho mỗi ký tự của chuỗi đầu, trừ 1 cho chuỗi sau, cuối cùng mọi ô đều phải bằng 0.
 
 </details>
 
@@ -1011,14 +1017,14 @@ Chắc chắn chỉ có `a` tới `z` thì dùng mảng, còn lại dùng `HashM
 <details>
 <summary><b>Câu 10:</b> Đi qua chuỗi hai lượt thì độ phức tạp là gì?</summary>
 
-Vẫn là O(n).
+Vẫn là O(n). 2n bước vẫn tăng thẳng theo n, mà ký hiệu O bỏ qua hằng số. Chỉ khi lồng hai vòng vào nhau mới thành O(n²).
 
 </details>
 
 <details>
 <summary><b>Câu 11:</b> Vì sao dùng <code>LinkedHashMap</code> ở bài ký tự đầu tiên không lặp?</summary>
 
-Nó giữ thứ tự xuất hiện của các ký tự.
+Nó giữ thứ tự xuất hiện của các ký tự. Khi đếm xong chỉ cần tìm mục đầu tiên có giá trị 1. `HashMap` xếp theo mã băm nên "mục đầu tiên" không có ý nghĩa gì.
 
 </details>
 
@@ -1034,14 +1040,14 @@ Một con ở đầu, một con ở cuối, so từng cặp và tiến vào gi�
 <details>
 <summary><b>Câu 13:</b> Hơn cách đảo chuỗi rồi <code>equals</code> ở điểm nào?</summary>
 
-Không cần tạo chuỗi mới và dừng ngay khi thấy khác.
+Không cần tạo chuỗi mới và dừng ngay khi thấy khác. Bộ nhớ thêm là O(1) thay vì O(n). Với chuỗi `"xa....a"` thì so một cặp là biết ngay kết quả.
 
 </details>
 
 <details>
 <summary><b>Câu 14:</b> Chuỗi rỗng có phải palindrome không?</summary>
 
-Theo quy ước thường gặp là có, nhưng nên hỏi lại.
+Theo quy ước thường gặp là có, nhưng nên hỏi lại. Hỏi lại câu này cũng là cách cho người phỏng vấn thấy bạn để ý tới trường hợp biên.
 
 </details>
 
@@ -1057,14 +1063,14 @@ Theo quy ước thường gặp là có, nhưng nên hỏi lại.
 <details>
 <summary><b>Câu 16:</b> Vì sao cửa sổ trượt là O(n) dù có thể có hai vòng lặp?</summary>
 
-Mỗi mép chỉ đi tới, tổng số bước không quá 2n.
+Mỗi mép chỉ đi tới, tổng số bước không quá 2n. Vòng trong không chạy lại từ đầu mỗi lần. Tính cho cả chương trình, mép trái đi nhiều nhất n bước, mép phải cũng n bước.
 
 </details>
 
 <details>
 <summary><b>Câu 17:</b> Đoạn dài nhất không lặp của <code>"abcabcbb"</code> dài mấy?</summary>
 
-3, là `abc`.
+3, là `abc`. Gặp `a` lần thứ hai thì mép trái nhảy qua chữ `a` cũ, khung trượt tiếp nhưng không bao giờ dài hơn 3.
 
 </details>
 
@@ -1078,7 +1084,7 @@ Mỗi mép chỉ đi tới, tổng số bước không quá 2n.
 <details>
 <summary><b>Câu 19:</b> Chuỗi nào hay được dùng để thử lỗi đó?</summary>
 
-`"abba"`.
+`"abba"`. Tới chữ `a` cuối, vị trí cũ của nó là 0, nằm ngoài khung. Quên điều kiện thì mép trái lùi về 1 và đáp án sai thành 3, đúng ra là 2.
 
 </details>
 
@@ -1087,21 +1093,21 @@ Mỗi mép chỉ đi tới, tổng số bước không quá 2n.
 <details>
 <summary><b>Câu 20:</b> Kiểm tra <code>b</code> có phải là <code>a</code> xoay đi không thế nào?</summary>
 
-Cùng độ dài và `(a + a).contains(b)`.
+Cùng độ dài và `(a + a).contains(b)`. Ví dụ `abcde` và `cdeab`: `abcdeabcde` có chứa `cdeab`. Quên kiểm tra độ dài thì `cde` cũng bị nhận nhầm.
 
 </details>
 
 <details>
 <summary><b>Câu 21:</b> Gom nhóm các anagram bằng cách nào?</summary>
 
-Dùng chữ đã sắp xếp làm khóa của `Map`.
+Dùng chữ đã sắp xếp làm khóa của `Map`. `eat`, `tea`, `ate` xếp chữ lại đều thành `aet`, nên rơi vào cùng một nhóm. Viết gọn bằng `computeIfAbsent(key, k -> new ArrayList<>()).add(word)`.
 
 </details>
 
 <details>
 <summary><b>Câu 22:</b> Tìm phần đầu chung dài nhất của nhiều chuỗi bằng cách sắp xếp thế nào?</summary>
 
-Sắp xếp rồi chỉ so chuỗi đầu với chuỗi cuối.
+Sắp xếp rồi chỉ so chuỗi đầu với chuỗi cuối. Sau khi xếp, hai chuỗi khác nhau nhiều nhất nằm ở hai đầu. Phần đầu mà hai chuỗi đó cùng có thì mọi chuỗi ở giữa cũng có.
 
 </details>
 
@@ -1117,21 +1123,21 @@ Số lần thêm, xóa, đổi ký tự ít nhất để biến chuỗi này th�
 <details>
 <summary><b>Câu 24:</b> Gọi <code>indexOf</code> trong vòng lặp thì độ phức tạp là bao nhiêu?</summary>
 
-O(n²), vì `indexOf` cũng phải đi qua chuỗi.
+O(n²), vì `indexOf` cũng phải đi qua chuỗi. Đây là vòng lặp ẩn: nhìn code chỉ thấy một `for`, nhưng `indexOf`, `contains`, `substring` bên trong đều phải đi từng ký tự.
 
 </details>
 
 <details>
 <summary><b>Câu 25:</b> Ghép kết quả bằng <code>+=</code> trong vòng lặp có sao không?</summary>
 
-Thành O(n²). Dùng `StringBuilder`.
+Thành O(n²). Dùng `StringBuilder`. Người phỏng vấn hay để ý chỗ này, vì nó cho biết bạn có hiểu chuỗi bất biến không.
 
 </details>
 
 <details>
 <summary><b>Câu 26:</b> Đếm từ bằng <code>s.split(" ").length</code> sai với những chuỗi nào?</summary>
 
-Chuỗi rỗng và chuỗi có nhiều dấu cách liền nhau.
+Chuỗi rỗng và chuỗi có nhiều dấu cách liền nhau. `"".split(" ").length` ra 1 dù không có từ nào, `"a  b"` ra 3 vì có một ô trống ở giữa. Nên `strip()`, kiểm tra rỗng, rồi tách bằng `\\s+`.
 
 </details>
 
@@ -1140,14 +1146,14 @@ Chuỗi rỗng và chuỗi có nhiều dấu cách liền nhau.
 <details>
 <summary><b>Câu 27:</b> Vì sao nên dùng <code>enum</code> thay cho chuỗi khi giá trị cố định?</summary>
 
-Gõ sai là trình biên dịch báo ngay, chuỗi thì không.
+Gõ sai là trình biên dịch báo ngay, chuỗi thì không. `status.equals("PIAD")` vẫn biên dịch và âm thầm ra `false`. `Status.PIAD` thì lỗi ngay khi gõ, IDE còn gợi ý sẵn các giá trị đúng.
 
 </details>
 
 <details>
 <summary><b>Câu 28:</b> Vì sao không ghép chuỗi để tạo câu lệnh SQL?</summary>
 
-Dễ bị SQL injection. Dùng tham số `?`.
+Dễ bị SQL injection. Dùng tham số `?`. Người dùng nhập `' OR '1'='1` là đổi được ý nghĩa của câu lệnh. Với tham số, giá trị luôn chỉ là dữ liệu.
 
 </details>
 
@@ -1161,7 +1167,7 @@ Kiểm tra và làm sạch một lần khi tạo, không truyền nhầm sang lo
 <details>
 <summary><b>Câu 30:</b> Nên làm sạch chuỗi đầu vào ở đâu?</summary>
 
-Ngay khi nhận vào, trước khi xử lý và lưu.
+Ngay khi nhận vào, trước khi xử lý và lưu. Bỏ khoảng trắng hai đầu, chuẩn hóa NFC, đổi chữ thường nếu cần (ví dụ email). Làm rải rác nhiều nơi thì chắc chắn sẽ sót một nơi.
 
 </details>
 

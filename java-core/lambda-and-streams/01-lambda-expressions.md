@@ -1270,7 +1270,7 @@ Interface có đúng một phương thức trừu tượng. Lambda chỉ gán đ
 <details>
 <summary><b>Câu 5:</b> Java có lambda từ phiên bản nào?</summary>
 
-Từ Java 8, cùng lúc với Stream.
+Từ Java 8, cùng lúc với Stream. Ra mắt năm 2014, đây là thay đổi lớn nhất về cách viết code Java từ sau generics.
 
 </details>
 
@@ -1279,21 +1279,21 @@ Từ Java 8, cùng lúc với Stream.
 <details>
 <summary><b>Câu 6:</b> Lambda gồm mấy phần?</summary>
 
-Ba phần: danh sách tham số, mũi tên `->`, và thân.
+Ba phần: danh sách tham số, mũi tên `->`, và thân. Ví dụ `(a, b) -> a + b`: `(a, b)` là tham số, `a + b` là thân.
 
 </details>
 
 <details>
 <summary><b>Câu 7:</b> Khi nào được bỏ ngoặc tròn quanh tham số?</summary>
 
-Khi có đúng một tham số và không ghi kiểu.
+Khi có đúng một tham số và không ghi kiểu. `x -> x + 1` được, còn `int x -> x + 1` thì sai. Đã ghi kiểu là phải có ngoặc: `(int x) -> x + 1`.
 
 </details>
 
 <details>
 <summary><b>Câu 8:</b> Không có tham số thì viết thế nào?</summary>
 
-Vẫn phải có ngoặc rỗng: `() -> 42`.
+Vẫn phải có ngoặc rỗng: `() -> 42`. Cặp ngoặc rỗng báo cho Java biết đây là lambda không nhận gì, giống cách khai báo `void run()`.
 
 </details>
 
@@ -1344,7 +1344,7 @@ Bỏ qua được việc tốn kém khi không cần, ví dụ không dựng l�
 <details>
 <summary><b>Câu 15:</b> Một lambda được gọi ba lần thì thân chạy mấy lần?</summary>
 
-Ba lần. Mỗi lần gọi là một lần chạy.
+Ba lần. Mỗi lần gọi là một lần chạy. Lambda không nhớ kết quả cũ. Nếu thân tốn kém thì hãy cất kết quả vào một biến.
 
 </details>
 
@@ -1353,7 +1353,7 @@ Ba lần. Mỗi lần gọi là một lần chạy.
 <details>
 <summary><b>Câu 16:</b> Effectively final là gì?</summary>
 
-Biến không ghi `final` nhưng chỉ được gán một lần duy nhất.
+Biến không ghi `final` nhưng chỉ được gán một lần duy nhất. Mẹo kiểm tra: thử thêm chữ `final` vào trước khai báo, nếu vẫn biên dịch được thì nó là effectively final.
 
 </details>
 
@@ -1397,7 +1397,7 @@ Bằng `stream().filter(...).count()`, hoặc vòng `for` thường.
 <details>
 <summary><b>Câu 22:</b> <code>removeIf</code> nhận lambda dạng nào?</summary>
 
-Nhận một phần tử, trả về `boolean`. Trả về `true` là xóa.
+Nhận một phần tử, trả về `boolean`. Trả về `true` là xóa. Nghĩa là bạn viết điều kiện của những thứ muốn **bỏ đi**, không phải thứ muốn giữ lại. Rất hay viết ngược.
 
 </details>
 
@@ -1425,7 +1425,7 @@ Nếu khóa chưa có thì gọi `f` để tạo giá trị và cất vào, rồ
 <details>
 <summary><b>Câu 26:</b> <code>map.merge(k, 1, (a, b) -&gt; a + b)</code> dùng để làm gì?</summary>
 
-Đếm: chưa có khóa thì đặt là 1, có rồi thì cộng thêm 1.
+Đếm: chưa có khóa thì đặt là 1, có rồi thì cộng thêm 1. `k` là khóa, `1` là giá trị cho lần đầu, `a` là số đang có, `b` là số 1 vừa đưa vào. Viết gọn hơn: `map.merge(k, 1, Integer::sum)`.
 
 </details>
 
@@ -1455,7 +1455,7 @@ Không. Thân lambda thành một phương thức `private` trong lớp hiện t
 <details>
 <summary><b>Câu 30:</b> Lệnh bytecode nào được dùng khi tạo lambda?</summary>
 
-`invokedynamic`.
+`invokedynamic`. Lệnh này để JVM tự dựng đối tượng lambda ở lần chạy đầu tiên, nhờ vậy không cần file `.class` riêng cho mỗi lambda.
 
 </details>
 

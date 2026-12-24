@@ -994,14 +994,14 @@ Các luồng dùng chung mảng và biến đếm bên trong, ghi cùng lúc th�
 <details>
 <summary><b>Câu 3:</b> <code>put(k, get(k) + 1)</code> trên <code>ConcurrentHashMap</code> có đúng không?</summary>
 
-Không, vì là nhiều bước. Dùng `merge(k, 1, Integer::sum)`.
+Không, vì là nhiều bước. Dùng `merge(k, 1, Integer::sum)`. Từng lời gọi thì an toàn, nhưng giữa `get` và `put` luồng khác kịp chen vào. `merge` làm trọn trong một bước.
 
 </details>
 
 <details>
 <summary><b>Câu 4:</b> <code>putIfAbsent</code> trả về gì?</summary>
 
-Giá trị đang có từ trước, hoặc `null` nếu chưa có.
+Giá trị đang có từ trước, hoặc `null` nếu chưa có. Nhận về `null` nghĩa là bạn chính là người vừa đặt vào. Đây là cách biết mình có phải người đầu tiên không.
 
 </details>
 
@@ -1015,14 +1015,14 @@ Chỉ tạo giá trị khi thật sự cần, và trả về giá trị đang d�
 <details>
 <summary><b>Câu 6:</b> Nhiều luồng cùng <code>computeIfAbsent</code> một key thì hàm chạy mấy lần?</summary>
 
-Một lần. Các luồng khác chờ rồi dùng kết quả đó.
+Một lần. Các luồng khác chờ rồi dùng kết quả đó. Điều này chỉ đúng với `ConcurrentHashMap`. Với `HashMap` thì hàm có thể chạy nhiều lần, và map còn có thể hỏng.
 
 </details>
 
 <details>
 <summary><b>Câu 7:</b> Trong hàm của <code>computeIfAbsent</code> không được làm gì?</summary>
 
-Không sửa chính map đó, và không làm việc quá lâu.
+Không sửa chính map đó, và không làm việc quá lâu. Trong lúc hàm chạy, ngăn đó đang bị khóa. Sửa chính map đó thì có thể bị `IllegalStateException: Recursive update` hoặc kẹt.
 
 </details>
 
@@ -1043,7 +1043,7 @@ Ngăn trống thì dùng CAS, ngăn có phần tử thì khóa phần tử đầ
 <details>
 <summary><b>Câu 10:</b> <code>size()</code> của <code>ConcurrentHashMap</code> có đáng tin không?</summary>
 
-Chỉ chính xác khi không có ai đang ghi.
+Chỉ chính xác khi không có ai đang ghi. Dùng để hiển thị hay theo dõi thì được. Đừng viết `if (map.size() < 100) map.put(...)` để giới hạn số phần tử.
 
 </details>
 
@@ -1057,7 +1057,7 @@ Không ném lỗi. Có thể thấy hoặc không thấy những thay đổi m�
 <details>
 <summary><b>Câu 12:</b> Map an toàn chứa <code>ArrayList</code> bên trong thì <code>ArrayList</code> có an toàn không?</summary>
 
-Không. Phải dùng danh sách an toàn, hoặc khóa riêng.
+Không. Phải dùng danh sách an toàn, hoặc khóa riêng. Ví dụ `map.computeIfAbsent(k, x -> new CopyOnWriteArrayList<>()).add(v)`, hoặc sửa danh sách ngay bên trong `compute`.
 
 </details>
 
@@ -1073,21 +1073,21 @@ Mỗi lần sửa thì chép mảng ra bản mới. Người đang đọc vẫn 
 <details>
 <summary><b>Câu 14:</b> Khi nào nên dùng <code>CopyOnWriteArrayList</code>?</summary>
 
-Khi đọc rất nhiều, sửa rất hiếm và danh sách ngắn.
+Khi đọc rất nhiều, sửa rất hiếm và danh sách ngắn. Ví dụ danh sách người đăng ký nhận thông báo. Danh sách 10.000 phần tử mà cứ thêm liên tục thì mỗi lần thêm là chép 10.000 ô.
 
 </details>
 
 <details>
 <summary><b>Câu 15:</b> Tạo một <code>Set</code> an toàn cho nhiều luồng thế nào?</summary>
 
-`ConcurrentHashMap.newKeySet()`.
+`ConcurrentHashMap.newKeySet()`. Kết quả là một `Set` dùng đủ `add`, `contains`, `remove`. Tương tự `Collections.newSetFromMap(new ConcurrentHashMap<>())` ở code cũ.
 
 </details>
 
 <details>
 <summary><b>Câu 16:</b> Bản nhiều luồng của <code>TreeMap</code> là gì?</summary>
 
-`ConcurrentSkipListMap`.
+`ConcurrentSkipListMap`. Nó giữ khóa theo thứ tự, có đủ `firstKey`, `ceilingKey`, và nhiều luồng dùng chung được. Bản `Set` là `ConcurrentSkipListSet`.
 
 </details>
 
@@ -1103,21 +1103,21 @@ Chúng khóa cả đối tượng cho mọi thao tác nên chậm, và đã có 
 <details>
 <summary><b>Câu 18:</b> <code>CountDownLatch</code> dùng để làm gì?</summary>
 
-Cho một hoặc nhiều luồng chờ tới khi đủ N sự kiện xảy ra.
+Cho một hoặc nhiều luồng chờ tới khi đủ N sự kiện xảy ra. Bên làm gọi `countDown()`, bên chờ gọi `await()`. Nên dùng bản có hạn `await(10, SECONDS)` để không chờ mãi.
 
 </details>
 
 <details>
 <summary><b>Câu 19:</b> <code>CountDownLatch</code> có dùng lại được không?</summary>
 
-Không. Về 0 rồi thì mọi `await()` đi qua ngay.
+Không. Về 0 rồi thì mọi `await()` đi qua ngay. Cần nhiều vòng thì dùng `CyclicBarrier`, hoặc tạo một latch mới cho mỗi vòng.
 
 </details>
 
 <details>
 <summary><b>Câu 20:</b> Vì sao <code>countDown()</code> nên nằm trong <code>finally</code>?</summary>
 
-Để việc bị lỗi vẫn đếm lùi, không làm người chờ kẹt mãi.
+Để việc bị lỗi vẫn đếm lùi, không làm người chờ kẹt mãi. Chỉ cần một việc ném exception trước khi đếm là con số không bao giờ về 0.
 
 </details>
 
@@ -1154,7 +1154,7 @@ Cho chúng `await()` trên một `CountDownLatch(1)`, rồi gọi `countDown()`.
 <details>
 <summary><b>Câu 25:</b> <code>Semaphore</code> dùng để làm gì?</summary>
 
-Giới hạn số luồng cùng dùng một tài nguyên.
+Giới hạn số luồng cùng dùng một tài nguyên. Giống bãi xe có N thẻ: vào lấy thẻ, ra trả thẻ, hết thẻ thì chờ ở cổng.
 
 </details>
 
@@ -1168,14 +1168,14 @@ Nó không có chủ: luồng nào cũng `release()` được, và không vào l
 <details>
 <summary><b>Câu 27:</b> <code>release()</code> khi chưa <code>acquire()</code> thì sao?</summary>
 
-Số thẻ tăng vượt mức ban đầu.
+Số thẻ tăng vượt mức ban đầu. Nó không kiểm tra bạn có thẻ hay không. Vì vậy phải gọi `acquire()` **trước** khối `try`, và `release()` trong `finally`.
 
 </details>
 
 <details>
 <summary><b>Câu 28:</b> <code>tryAcquire()</code> dùng khi nào?</summary>
 
-Khi không muốn chờ, hết chỗ thì trả lời ngay là đang bận.
+Khi không muốn chờ, hết chỗ thì trả lời ngay là đang bận. Ví dụ trả về mã 503 "hệ thống đang bận" ngay lập tức, tốt hơn là để khách chờ rồi hết giờ.
 
 </details>
 
@@ -1184,7 +1184,7 @@ Khi không muốn chờ, hết chỗ thì trả lời ngay là đang bận.
 <details>
 <summary><b>Câu 29:</b> API bên ngoài chỉ cho 5 cuộc gọi cùng lúc thì dùng gì?</summary>
 
-`Semaphore(5)`.
+`Semaphore(5)`. `acquire()` trước khi gọi, `release()` trong `finally`. Chạy nhiều máy chủ thì mỗi máy một `Semaphore` riêng, phải chia hạn mức hoặc dùng Redis.
 
 </details>
 

@@ -1999,6 +1999,128 @@ WHERE user_id = 42 AND status = 'Hoàn thành' ORDER BY order_date DESC LIMIT 10
 
 </details>
 
+### 21.4. Luyện thêm: năm câu đoán kết quả
+
+Che đáp án lại, viết kết quả ra giấy rồi mới mở. Mỗi câu gài đúng một chỗ hay nhầm.
+
+Chạy lại script ở [mục 1](#1-chuẩn-bị-dữ-liệu) cho sạch, rồi tạo ba index này. Với mỗi câu, hãy đoán MySQL dùng index nào:
+
+```sql
+CREATE UNIQUE INDEX uk_email ON people (email);
+CREATE INDEX idx_name ON people (last_name, first_name);
+CREATE INDEX idx_birthday ON people (birthday);
+```
+
+**Câu 1.**
+
+```sql
+EXPLAIN SELECT * FROM people WHERE first_name = 'Anna';
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++--------+------+---------------+------+---------+--------+-------------+
+| table  | type | possible_keys | key  | key_len | rows   | Extra       |
++--------+------+---------------+------+---------+--------+-------------+
+| people | ALL  | NULL          | NULL | NULL    | 197837 | Using where |
++--------+------+---------------+------+---------+--------+-------------+
+1 row in set
+```
+
+Không dùng index nào: `idx_name` xếp theo `last_name` trước, thiếu cột đầu thì giống tìm trong danh bạ mà chỉ biết tên, không biết họ. `type = ALL` là đọc cả bảng.
+
+</details>
+
+**Câu 2.**
+
+```sql
+EXPLAIN SELECT last_name, first_name FROM people WHERE first_name = 'Anna';
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++--------+-------+---------------+----------+---------+-------+----------------------------------------+
+| table  | type  | possible_keys | key      | key_len | rows  | Extra                                  |
++--------+-------+---------------+----------+---------+-------+----------------------------------------+
+| people | range | idx_name      | idx_name |     404 | 19783 | Using where; Using index for skip scan |
++--------+-------+---------------+----------+---------+-------+----------------------------------------+
+1 row in set
+```
+
+Cùng điều kiện như câu 1, chỉ khác các cột lấy ra. Mọi cột cần lấy đều có sẵn trong `idx_name`, và chỉ có khoảng 500 họ khác nhau, nên MySQL dùng **skip scan**: nhảy tới từng họ rồi tìm `Anna` trong họ đó. Đây là ngoại lệ đã nhắc ở [mục 8](#8-composite-index), đừng thiết kế index dựa vào nó. Trên phiên bản khác, bạn có thể thấy `type = index`, tức là đọc trọn index.
+
+</details>
+
+**Câu 3.**
+
+```sql
+EXPLAIN SELECT * FROM people WHERE YEAR(birthday) = 1990;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++--------+------+---------------+------+---------+--------+-------------+
+| table  | type | possible_keys | key  | key_len | rows   | Extra       |
++--------+------+---------------+------+---------+--------+-------------+
+| people | ALL  | NULL          | NULL | NULL    | 197837 | Using where |
++--------+------+---------------+------+---------+--------+-------------+
+1 row in set
+```
+
+Có index trên `birthday` mà không dùng được, vì cột bị bọc trong hàm. Index xếp theo ngày sinh, không xếp theo kết quả của `YEAR`. Viết lại thành khoảng: `birthday >= '1990-01-01' AND birthday < '1991-01-01'`.
+
+</details>
+
+**Câu 4.**
+
+```sql
+EXPLAIN SELECT * FROM people WHERE last_name LIKE 'Smithf%';
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++--------+-------+---------------+----------+---------+------+-----------------------+
+| table  | type  | possible_keys | key      | key_len | rows | Extra                 |
++--------+-------+---------------+----------+---------+------+-----------------------+
+| people | range | idx_name      | idx_name |     202 |  781 | Using index condition |
++--------+-------+---------------+----------+---------+------+-----------------------+
+1 row in set
+```
+
+Biết phần đầu thì nhảy thẳng tới chỗ đó trong index được, nên `type = range`. Đổi thành `LIKE '%field'` thì mất phần đầu, phải đọc cả bảng.
+
+</details>
+
+**Câu 5.**
+
+```sql
+EXPLAIN SELECT * FROM people WHERE email = 12345;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++--------+------+---------------+------+---------+--------+-------------+
+| table  | type | possible_keys | key  | key_len | rows   | Extra       |
++--------+------+---------------+------+---------+--------+-------------+
+| people | ALL  | uk_email      | NULL | NULL    | 197837 | Using where |
++--------+------+---------------+------+---------+--------+-------------+
+1 row in set
+```
+
+Cột `email` là chuỗi mà lại so với số, nên MySQL phải đổi **từng email** sang số rồi mới so, giống như bọc cột trong một hàm. Index bị bỏ qua. Luôn để giá trị đúng kiểu của cột: `email = '12345'`.
+
+</details>
+
 ---
 
 ## 22. Câu hỏi ôn tập

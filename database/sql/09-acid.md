@@ -1129,6 +1129,144 @@ Hai yêu cầu cùng mã tới cùng lúc thì yêu cầu sau **chờ** ở câu
 
 </details>
 
+### 14.4. Luyện thêm: năm câu đoán kết quả
+
+Che đáp án lại, viết kết quả ra giấy rồi mới mở. Mỗi câu gài đúng một chỗ hay nhầm.
+
+**Câu 1.**
+
+```sql
+CALL reset_data();
+START TRANSACTION;
+UPDATE accounts SET balance = balance - 300000 WHERE id = 1;
+-- đóng cửa sổ ở đây, mở kết nối mới rồi chạy câu dưới
+SELECT balance FROM accounts WHERE id = 1;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++---------+
+| balance |
++---------+
+| 1000000 |
++---------+
+1 row in set
+```
+
+Kết nối đứt khi chưa `COMMIT` thì MySQL tự hoàn lại. Đây là chữ **A**: hoặc làm trọn, hoặc như chưa hề làm. Bạn không cần viết `ROLLBACK` cho trường hợp mất mạng.
+
+</details>
+
+**Câu 2.**
+
+```sql
+CALL reset_data();
+START TRANSACTION;
+UPDATE accounts SET balance = balance - 50000 WHERE id = 1;
+UPDATE accounts SET balance = balance + 500000 WHERE id = 2;
+COMMIT;
+SELECT SUM(balance) AS total FROM accounts;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++---------+
+| total   |
++---------+
+| 2150000 |
++---------+
+1 row in set
+```
+
+Tổng thành 2.150.000, dư ra 450.000 vì gõ thiếu một số 0. Database không kêu gì, vì mọi ràng buộc nó biết đều đúng. Chữ **C** có một phần là trách nhiệm của người viết code.
+
+</details>
+
+**Câu 3.**
+
+```sql
+CALL reset_data();
+START TRANSACTION;
+UPDATE accounts SET balance = balance - 1000000 WHERE id = 1;
+UPDATE accounts SET balance = balance - 300000 WHERE id = 3;
+UPDATE accounts SET balance = balance + 1300000 WHERE id = 2;
+COMMIT;
+SELECT id, balance FROM accounts;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
+ERROR 3819 (HY000): Check constraint 'chk_accounts_balance' is violated.
++----+---------+
+| id | balance |
++----+---------+
+|  1 |       0 |
+|  2 | 1800000 |
+|  3 |  200000 |
++----+---------+
+3 rows in set
+```
+
+Câu thứ hai bị `CHECK` chặn vì Chi chỉ có 200.000, nhưng hai câu còn lại vẫn chạy và được lưu. Tổng tăng thêm 300.000 từ trên trời rơi xuống. Nguyên tử chỉ có nghĩa khi bạn `ROLLBACK` lúc gặp lỗi, thay vì cứ `COMMIT` tiếp.
+
+</details>
+
+**Câu 4.**
+
+```sql
+CALL reset_data();
+INSERT INTO tickets (showtime_id, seat, account_id, price) VALUES (1, 'A1', 1, 90000);
+INSERT INTO tickets (showtime_id, seat, account_id, price) VALUES (1, 'A1', 2, 90000);
+SELECT seat, account_id FROM tickets;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
+ERROR 1062 (23000): Duplicate entry '1-A1' for key 'tickets.uk_tickets_seat'
++------+------------+
+| seat | account_id |
++------+------------+
+| A1   |          1 |
++------+------------+
+1 row in set
+```
+
+Người thứ hai bị chặn bởi `UNIQUE (showtime_id, seat)`. Dù code có quên kiểm tra, dù hai người bấm cùng một lúc, database vẫn không cho hai vé trùng ghế.
+
+</details>
+
+**Câu 5.**
+
+```sql
+CALL reset_data();
+INSERT INTO transfers (from_id, to_id, amount) VALUES (1, 1, 100000);
+SELECT from_id, to_id, amount FROM transfers;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++---------+-------+--------+
+| from_id | to_id | amount |
++---------+-------+--------+
+|       1 |     1 | 100000 |
++---------+-------+--------+
+1 row in set
+```
+
+Chèn được: An chuyển tiền cho chính An. Mọi ràng buộc đều thỏa, chỉ là không ai nghĩ tới luật này. Thêm `CHECK (from_id <> to_id)` là xong. Ràng buộc chỉ giữ những luật mà bạn **đã viết ra**.
+
+</details>
+
 ---
 
 ## 15. Câu hỏi ôn tập
@@ -1170,7 +1308,7 @@ Không. Tùy engine. InnoDB có đủ, còn `MyISAM` và `MEMORY` không có tra
 <details>
 <summary><b>Câu 5:</b> Một câu <code>UPDATE</code> sửa 100 dòng, lỗi ở dòng 50. 49 dòng đầu thế nào?</summary>
 
-Được trả lại như cũ. Một câu lệnh lẻ cũng là nguyên tử.
+Được trả lại như cũ. Một câu lệnh lẻ cũng là nguyên tử. Bảng InnoDB làm được điều này nhờ undo log ghi lại giá trị cũ của từng dòng trước khi sửa.
 
 </details>
 

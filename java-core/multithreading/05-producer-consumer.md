@@ -291,6 +291,8 @@ public class Main {
 current thread is not owner
 ```
 
+Quy tắc 2 và 3 thì không có exception nào nhắc bạn cả: vi phạm vẫn chạy đúng hầu hết thời gian, rồi một ngày hàng đợi rỗng mà vẫn lấy, hoặc cả đội đứng im. Vì vậy hai quy tắc đó phải nhớ bằng thói quen, và [mục 2.3](#23-vì-sao-phải-là-while) cho bạn thấy tận mắt chuyện gì xảy ra khi bỏ quy tắc 2.
+
 ### 2.3. Vì sao phải là while?
 
 Cho hai người bán cùng chờ, chỉ có một ổ bánh, và chuông gọi cả hai dậy:
@@ -1156,7 +1158,7 @@ Trả khóa, đưa luồng vào phòng chờ, khi được gọi dậy thì lấ
 <details>
 <summary><b>Câu 6:</b> Gọi <code>wait()</code> ngoài <code>synchronized</code> thì sao?</summary>
 
-Ném `IllegalMonitorStateException`.
+Ném `IllegalMonitorStateException`. `notify()` và `notifyAll()` cũng vậy. Phải đang giữ khóa của **đúng** đối tượng đó, giữ khóa của đối tượng khác cũng không được.
 
 </details>
 
@@ -1170,7 +1172,7 @@ Khi thức dậy điều kiện có thể vẫn chưa đúng, do luồng khác n
 <details>
 <summary><b>Câu 8:</b> Spurious wakeup là gì?</summary>
 
-Luồng thức dậy từ `wait()` dù không có ai gọi `notify`.
+Luồng thức dậy từ `wait()` dù không có ai gọi `notify`. Hiếm, nhưng tài liệu Java nói rõ là có thể xảy ra. Đặt `wait()` trong `while` là đủ để an toàn.
 
 </details>
 
@@ -1205,7 +1207,7 @@ Không. Chúng phải đợi luồng hiện tại trả khóa rồi mới lần 
 <details>
 <summary><b>Câu 13:</b> <code>notify()</code> khi chưa ai chờ thì sao?</summary>
 
-Không có tác dụng gì và không được ghi nhớ.
+Không có tác dụng gì và không được ghi nhớ. Luồng tới sau vẫn sẽ ngủ. Vì vậy phải kiểm tra điều kiện trước khi `wait()`, đừng dựa vào tiếng gọi.
 
 </details>
 
@@ -1228,14 +1230,14 @@ Một khóa có thể có nhiều phòng chờ riêng, nên gọi đúng nhóm c
 <details>
 <summary><b>Câu 16:</b> Các phương thức của <code>Condition</code> là gì?</summary>
 
-`await()`, `signal()`, `signalAll()`.
+`await()`, `signal()`, `signalAll()`. Chúng tương ứng với `wait`, `notify`, `notifyAll`. Gọi nhầm `condition.wait()` vẫn biên dịch được, vì đối tượng nào cũng có `wait()`, nhưng chạy là lỗi.
 
 </details>
 
 <details>
 <summary><b>Câu 17:</b> Tạo <code>Condition</code> từ đâu?</summary>
 
-Từ `lock.newCondition()` của một `ReentrantLock`.
+Từ `lock.newCondition()` của một `ReentrantLock`. Ví dụ `Condition notFull = lock.newCondition();` và `Condition notEmpty = lock.newCondition();`. Muốn gọi `await()` thì phải đang giữ `lock`.
 
 </details>
 
@@ -1251,14 +1253,14 @@ Hàng đợi an toàn với nhiều luồng, có phương thức tự chờ khi 
 <details>
 <summary><b>Câu 19:</b> <code>put</code> và <code>offer</code> khác nhau thế nào?</summary>
 
-Khi đầy, `put` chờ còn `offer` trả về `false` ngay.
+Khi đầy, `put` chờ còn `offer` trả về `false` ngay. `offer(x, 2, SECONDS)` là bản ở giữa: chờ tối đa hai giây. Còn `add` thì ném `IllegalStateException` khi đầy.
 
 </details>
 
 <details>
 <summary><b>Câu 20:</b> <code>take</code> và <code>poll</code> khác nhau thế nào?</summary>
 
-Khi rỗng, `take` chờ còn `poll` trả về `null` ngay.
+Khi rỗng, `take` chờ còn `poll` trả về `null` ngay. `poll(2, SECONDS)` chờ tối đa hai giây. Consumer cần thỉnh thoảng làm việc khác thì dùng bản này.
 
 </details>
 
@@ -1286,14 +1288,14 @@ Consumer chậm khiến hàng đợi đầy, và producer tự bị kéo chậm 
 <details>
 <summary><b>Câu 24:</b> <code>BlockingQueue</code> có cho cất <code>null</code> không?</summary>
 
-Không, vì `null` được dùng để báo không có phần tử.
+Không, vì `null` được dùng để báo không có phần tử. Cất vào là bị `NullPointerException` ngay.
 
 </details>
 
 <details>
 <summary><b>Câu 25:</b> Cần lấy việc gấp trước thì dùng loại nào?</summary>
 
-`PriorityBlockingQueue`.
+`PriorityBlockingQueue`. Phần tử phải là `Comparable`, hoặc đưa vào một `Comparator`. Loại này không có giới hạn, nên `put` không bao giờ chờ.
 
 </details>
 
@@ -1309,7 +1311,7 @@ Một phần tử đặc biệt bỏ vào hàng đợi để báo cho consumer d
 <details>
 <summary><b>Câu 27:</b> Có 4 consumer thì cần mấy viên?</summary>
 
-Bốn, mỗi consumer một viên.
+Bốn, mỗi consumer một viên. Bỏ ít hơn thì sẽ có consumer chờ mãi và chương trình không tắt. Bỏ thuốc **sau** khi mọi producer đã xong.
 
 </details>
 

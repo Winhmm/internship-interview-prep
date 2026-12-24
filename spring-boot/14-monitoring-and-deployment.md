@@ -695,7 +695,7 @@ Cho xem tình trạng của ứng dụng đang chạy: sức khỏe, số đo, c
 <details>
 <summary><b>Câu 2:</b> Mặc định endpoint nào xem được qua web?</summary>
 
-Chỉ `health`.
+Chỉ `health`. Muốn thêm thì ghi rõ từng cái: `management.endpoints.web.exposure.include=health,info,metrics`.
 
 </details>
 
@@ -723,14 +723,14 @@ Họ hỏng sẽ làm ứng dụng của mình bị coi là chết và khởi đ
 <details>
 <summary><b>Câu 6:</b> Đổi cấp log khi ứng dụng đang chạy bằng cách nào?</summary>
 
-Gửi POST tới `/actuator/loggers/<package>` với cấp mới.
+Gửi POST tới `/actuator/loggers/<package>` với cấp mới. Ví dụ gửi `{"configuredLevel": "DEBUG"}`. Khởi động lại là trở về như cũ, và nhớ khóa endpoint này lại cho admin.
 
 </details>
 
 <details>
 <summary><b>Câu 7:</b> Health trả <code>DOWN</code> thì mã HTTP là gì?</summary>
 
-503 Service Unavailable.
+503 Service Unavailable. Nhờ vậy Docker, Nginx hay Kubernetes chỉ cần nhìn mã trạng thái, không phải đọc nội dung JSON.
 
 </details>
 
@@ -746,14 +746,14 @@ Liveness: còn sống không, không thì khởi động lại. Readiness: sẵn
 <details>
 <summary><b>Câu 9:</b> p99 = 800 ms nghĩa là gì?</summary>
 
-99% yêu cầu hoàn thành trong 800 ms trở xuống.
+99% yêu cầu hoàn thành trong 800 ms trở xuống. Còn 1% chậm hơn thế. Với 100.000 yêu cầu mỗi ngày thì đó là 1.000 lần khách phải chờ lâu.
 
 </details>
 
 <details>
 <summary><b>Câu 10:</b> Vì sao trung bình dễ gây hiểu nhầm?</summary>
 
-Một nhóm nhỏ rất chậm bị che khuất bởi số đông nhanh.
+Một nhóm nhỏ rất chậm bị che khuất bởi số đông nhanh. Ví dụ 95 yêu cầu mất 50 ms và 5 yêu cầu mất 10 giây: trung bình khoảng 550 ms, không giống trải nghiệm của ai cả.
 
 </details>
 
@@ -781,7 +781,7 @@ Prometheus thu thập và lưu số đo, Grafana vẽ biểu đồ và gửi c�
 <details>
 <summary><b>Câu 14:</b> <code>hikaricp.connections.pending</code> lớn hơn 0 kéo dài nghĩa là gì?</summary>
 
-Có yêu cầu đang phải chờ kết nối database.
+Có yêu cầu đang phải chờ kết nối database. Nguyên nhân thường gặp: truy vấn chậm, transaction ôm cả lời gọi API bên ngoài, hoặc quên trả kết nối.
 
 </details>
 
@@ -797,21 +797,21 @@ Có yêu cầu đang phải chờ kết nối database.
 <details>
 <summary><b>Câu 16:</b> Trang Swagger UI mặc định ở địa chỉ nào?</summary>
 
-`/swagger-ui.html`.
+`/swagger-ui.html`. Bản JSON cho máy đọc ở `/v3/api-docs`. Trên máy chủ thật thì nên tắt hoặc chỉ cho người trong nhóm xem.
 
 </details>
 
 <details>
 <summary><b>Câu 17:</b> Spring Boot 4 dùng springdoc dòng nào?</summary>
 
-Dòng 3.x. Spring Boot 3 dùng dòng 2.x.
+Dòng 3.x. Spring Boot 3 dùng dòng 2.x. Chọn nhầm dòng thì ứng dụng thường hỏng ngay lúc khởi động với lỗi thiếu class.
 
 </details>
 
 <details>
 <summary><b>Câu 18:</b> Lợi ích của tài liệu sinh từ code?</summary>
 
-Luôn khớp với code, không phải cập nhật bằng tay.
+Luôn khớp với code, không phải cập nhật bằng tay. Tài liệu viết tay thì chỉ vài tuần là lệch. Phần mô tả ý nghĩa vẫn phải tự thêm bằng `@Operation`.
 
 </details>
 
@@ -827,7 +827,7 @@ Thư viện ít đổi được giữ lại, mỗi lần chỉ phải đẩy ph�
 <details>
 <summary><b>Câu 20:</b> Vì sao dùng hai giai đoạn <code>FROM</code>?</summary>
 
-Image cuối chỉ chứa JRE và ứng dụng, nhẹ và an toàn hơn.
+Image cuối chỉ chứa JRE và ứng dụng, nhẹ và an toàn hơn. Giai đoạn đầu có JDK và Maven để build, xong việc thì bỏ lại.
 
 </details>
 
@@ -841,14 +841,14 @@ Cho Java dùng tối đa 75% bộ nhớ của container thay vì mặc định 2
 <details>
 <summary><b>Câu 22:</b> Container thoát với mã 137 thường do đâu?</summary>
 
-Vượt giới hạn bộ nhớ và bị hệ thống giết.
+Vượt giới hạn bộ nhớ và bị hệ thống giết. Kiểm tra bằng `docker inspect` xem `OOMKilled` có phải `true` không. Rồi tăng giới hạn, hoặc giảm `MaxRAMPercentage`.
 
 </details>
 
 <details>
 <summary><b>Câu 23:</b> Vì sao không chạy ứng dụng bằng quyền root trong container?</summary>
 
-Nếu bị xâm nhập, kẻ tấn công có ít quyền hơn.
+Nếu bị xâm nhập, kẻ tấn công có ít quyền hơn. Thêm một tài khoản thường trong Dockerfile và chuyển sang bằng `USER`.
 
 </details>
 
@@ -857,7 +857,7 @@ Nếu bị xâm nhập, kẻ tấn công có ít quyền hơn.
 <details>
 <summary><b>Câu 24:</b> Graceful shutdown là gì?</summary>
 
-Ngừng nhận yêu cầu mới, làm nốt việc đang dở rồi mới tắt.
+Ngừng nhận yêu cầu mới, làm nốt việc đang dở rồi mới tắt. Từ Spring Boot 3.4 đã bật sẵn, chỉ cần chỉnh thời gian chờ tối đa bằng `spring.lifecycle.timeout-per-shutdown-phase`.
 
 </details>
 
@@ -871,14 +871,14 @@ Ngừng nhận yêu cầu mới, làm nốt việc đang dở rồi mới tắt.
 <details>
 <summary><b>Câu 26:</b> <code>start_period</code> trong health check để làm gì?</summary>
 
-Cho ứng dụng thời gian khởi động trước khi tính là lỗi.
+Cho ứng dụng thời gian khởi động trước khi tính là lỗi. Ứng dụng Spring Boot thường cần 5 tới 30 giây. Không khai báo thì nó có thể bị coi là hỏng khi còn đang khởi động.
 
 </details>
 
 <details>
 <summary><b>Câu 27:</b> Vì sao không dùng thẻ <code>latest</code> trên máy chủ?</summary>
 
-Không biết đang chạy bản nào và khó quay lại bản trước.
+Không biết đang chạy bản nào và khó quay lại bản trước. Ghi số phiên bản hoặc mã commit, ví dụ `shop-api:1.4.2`. Muốn quay lại thì chỉ việc đổi số.
 
 </details>
 

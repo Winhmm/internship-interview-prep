@@ -759,14 +759,14 @@ Image giống class, container giống object. `docker run` giống `new`.
 <details>
 <summary><b>Câu 6:</b> Trong <code>mysql:8.4</code>, phần nào là tên, phần nào là tag?</summary>
 
-`mysql` là tên image, `8.4` là tag chỉ phiên bản.
+`mysql` là tên image, `8.4` là tag chỉ phiên bản. Cùng một tên có thể có nhiều tag: `mysql:8.0`, `mysql:8.4`. Khác tag là khác phiên bản, nên tải về là hai image riêng.
 
 </details>
 
 <details>
 <summary><b>Câu 7:</b> Không ghi tag thì Docker dùng tag nào?</summary>
 
-Dùng tag `latest`.
+Dùng tag `latest`. Vì vậy `docker run mysql` hôm nay và năm sau có thể ra hai phiên bản khác nhau. Làm đồ án nên ghi rõ tag.
 
 </details>
 
@@ -810,7 +810,7 @@ Container Linux cần nhân Linux. WSL 2 cung cấp nhân đó để các contai
 <details>
 <summary><b>Câu 13:</b> Container và máy ảo có dùng chung được không?</summary>
 
-Có. Rất nhiều hệ thống chạy container bên trong máy ảo.
+Có. Rất nhiều hệ thống chạy container bên trong máy ảo. Ví dụ thuê một máy chủ ảo (VPS) rồi cài Docker lên đó. Máy ảo lo chia máy thật, container lo đóng gói ứng dụng.
 
 </details>
 
@@ -840,14 +840,14 @@ Không. Docker báo máy chưa có image và sẽ tự tải ngay sau đó.
 <details>
 <summary><b>Câu 17:</b> Tùy chọn <code>-d</code> nghĩa là gì?</summary>
 
-Chạy ngầm (detached), trả lại dòng lệnh cho bạn gõ tiếp.
+Chạy ngầm (detached), trả lại dòng lệnh cho bạn gõ tiếp. Không có nó thì cửa sổ dòng lệnh bị log của chương trình chiếm, đóng cửa sổ là container có thể dừng theo. Muốn xem log sau đó thì gõ `docker logs`.
 
 </details>
 
 <details>
 <summary><b>Câu 18:</b> Trong <code>-p 8080:80</code>, số nào là cổng trên máy bạn?</summary>
 
-Số bên trái, 8080. Số bên phải là cổng trong container.
+Số bên trái, 8080. Số bên phải là cổng trong container. Mẹo nhớ: đọc từ ngoài vào trong. Gõ `localhost:8080` trên trình duyệt là được chuyển vào cổng 80 của container.
 
 </details>
 
@@ -861,7 +861,7 @@ nginx vẫn chạy, nhưng trình duyệt trên máy bạn vào `localhost` khô
 <details>
 <summary><b>Câu 20:</b> <code>Exited (0)</code> nghĩa là gì?</summary>
 
-Container đã chạy xong và thoát bình thường, không có lỗi.
+Container đã chạy xong và thoát bình thường, không có lỗi. Số khác 0 mới là có chuyện, ví dụ `Exited (1)` là chương trình bị lỗi. Khi đó đọc `docker logs`.
 
 </details>
 
@@ -912,7 +912,7 @@ Giới hạn những gì container nhìn thấy: tiến trình, mạng, ổ đĩ
 <details>
 <summary><b>Câu 27:</b> Cgroups dùng để làm gì?</summary>
 
-Giới hạn tài nguyên container được dùng, như RAM và CPU.
+Giới hạn tài nguyên container được dùng, như RAM và CPU. Ví dụ `docker run --memory 512m --cpus 1`. Không đặt thì một container có thể ăn hết tài nguyên của cả máy.
 
 </details>
 

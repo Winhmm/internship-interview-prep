@@ -1260,7 +1260,7 @@ Mặc định là `RuntimeException`. Chọn `Exception` khi muốn ép người
 <details>
 <summary><b>Câu 7:</b> Quên <code>super(message)</code> thì chuyện gì xảy ra?</summary>
 
-`getMessage()` trả về `null`, log không có thông tin.
+`getMessage()` trả về `null`, log không có thông tin. Log chỉ còn trơ tên lớp, không biết đơn hàng nào, giá trị nào. Hãy luôn chuyển lời nhắn lên cho lớp cha giữ.
 
 </details>
 
@@ -1306,7 +1306,7 @@ Exception gốc đã gây ra exception hiện tại, được gắn bên trong v
 <details>
 <summary><b>Câu 13:</b> Gắn nguyên nhân bằng cách nào?</summary>
 
-Truyền vào constructor: `super(message, cause)`.
+Truyền vào constructor: `super(message, cause)`. Quên `cause` thì mất phần `Caused by`, tức là mất luôn nơi lỗi thật sự bắt đầu. Lớp cha không có constructor phù hợp thì gọi `initCause(cause)`.
 
 </details>
 
@@ -1320,7 +1320,7 @@ Mất loại lỗi, lời nhắn và dấu vết ban đầu. Phải viết `new 
 <details>
 <summary><b>Câu 15:</b> Lấy nguyên nhân gốc cuối cùng thế nào?</summary>
 
-Lặp `getCause()` cho tới khi nó trả về `null`.
+Lặp `getCause()` cho tới khi nó trả về `null`. Viết bằng vòng lặp: `while (e.getCause() != null) e = e.getCause();`. Trong Spring có sẵn `NestedExceptionUtils.getRootCause`.
 
 </details>
 
@@ -1394,7 +1394,7 @@ Khi lỗi là chuyện chung đã có loại sẵn, và không ai cần bắt ri
 <details>
 <summary><b>Câu 25:</b> Tham số âm thì ném gì?</summary>
 
-`IllegalArgumentException` là đủ.
+`IllegalArgumentException` là đủ. Kèm lời nhắn có giá trị sai: `"amount must be positive, got -5"`. Tạo hẳn một lớp `NegativeAmountException` thì thường là thừa.
 
 </details>
 

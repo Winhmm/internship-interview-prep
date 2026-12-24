@@ -276,6 +276,8 @@ real   : java.lang.NumberFormatException: For input string: "12k"
 next job: 2
 ```
 
+Vì sao phải bọc? `get()` không biết trước việc của bạn ném loại lỗi nào, nên nó dùng chung một loại là `ExecutionException` và cất lỗi thật vào `getCause()`. Để ý dòng cuối: một việc hỏng **không** làm hỏng đội luồng, việc sau vẫn chạy bình thường.
+
 ### 2.4. Không chờ mãi
 
 ```java
@@ -711,6 +713,8 @@ public class Main {
 ```text
 email-1
 ```
+
+Số `1` là số bắt đầu, nên các luồng sẽ tên là `email-1`, `email-2`, `email-3`. Với luồng ảo thì đổi `ofPlatform()` thành `ofVirtual()`. (`Thread.ofPlatform()` có từ Java 21. Bản cũ hơn thì tự viết `r -> new Thread(r, "email")`.)
 
 ### 7.3. ForkJoinPool
 
@@ -1191,28 +1195,28 @@ Tạo luồng tốn kém, và số luồng không giới hạn sẽ làm máy c�
 <details>
 <summary><b>Câu 6:</b> <code>get()</code> làm gì khi việc chưa xong?</summary>
 
-Luồng gọi nó đứng chờ cho tới khi có kết quả.
+Luồng gọi nó đứng chờ cho tới khi có kết quả. Vì vậy hãy giao hết mọi việc trước, rồi mới gọi `get()` từng cái. Nên dùng bản có thời hạn `get(2, SECONDS)`.
 
 </details>
 
 <details>
 <summary><b>Câu 7:</b> Việc bị exception thì <code>get()</code> ném gì?</summary>
 
-`ExecutionException`, lỗi thật nằm ở `getCause()`.
+`ExecutionException`, lỗi thật nằm ở `getCause()`. Không gọi `get()` thì lỗi nằm im trong `Future`, không ai biết việc đã hỏng.
 
 </details>
 
 <details>
 <summary><b>Câu 8:</b> <code>get(200, MILLISECONDS)</code> hết giờ thì việc kia có dừng không?</summary>
 
-Không. Phải gọi `cancel(true)`.
+Không. Phải gọi `cancel(true)`. `cancel(true)` gửi tín hiệu ngắt. Việc đó chỉ dừng nếu nó đang chờ, hoặc tự kiểm tra cờ ngắt.
 
 </details>
 
 <details>
 <summary><b>Câu 9:</b> Vì sao <code>submit(...).get()</code> trong vòng lặp là chạy tuần tự?</summary>
 
-Vì giao xong là đứng chờ ngay, việc sau chưa được giao.
+Vì giao xong là đứng chờ ngay, việc sau chưa được giao. Mười việc mỗi việc một giây thì vẫn mất mười giây. Tách thành hai vòng: vòng đầu `submit`, vòng sau `get`.
 
 </details>
 
@@ -1228,14 +1232,14 @@ Vì giao xong là đứng chờ ngay, việc sau chưa được giao.
 <details>
 <summary><b>Câu 11:</b> <code>shutdown()</code> có đứng chờ các việc xong không?</summary>
 
-Không. Muốn chờ thì gọi `awaitTermination`.
+Không. Muốn chờ thì gọi `awaitTermination`. Khuôn đầy đủ là `shutdown()`, rồi `awaitTermination(10, SECONDS)`, chưa xong thì `shutdownNow()`.
 
 </details>
 
 <details>
 <summary><b>Câu 12:</b> Quên tắt đội luồng thì sao?</summary>
 
-Chương trình không kết thúc vì các luồng còn chờ việc.
+Chương trình không kết thúc vì các luồng còn chờ việc. Dấu hiệu là mọi thứ đã in ra hết mà dấu nhắc lệnh không quay lại. Luồng trong đội mặc định không phải daemon.
 
 </details>
 
@@ -1332,7 +1336,7 @@ Số luồng không giới hạn, đông việc thì tạo hàng nghìn luồng.
 <details>
 <summary><b>Câu 25:</b> Việc tính toán nên dùng bao nhiêu luồng?</summary>
 
-Khoảng bằng số lõi CPU.
+Khoảng bằng số lõi CPU. Nhiều hơn thì các luồng chỉ thay nhau dùng CPU, tổng thời gian không giảm mà còn tốn công chuyển đổi.
 
 </details>
 
@@ -1346,7 +1350,7 @@ Nhiều hơn số lõi. Ước lượng: số lõi × (1 + thời gian chờ / t
 <details>
 <summary><b>Câu 27:</b> Vì sao nên tách hai đội cho hai loại việc?</summary>
 
-Để việc chờ lâu không chiếm hết luồng của việc cần nhanh.
+Để việc chờ lâu không chiếm hết luồng của việc cần nhanh. Ví dụ gửi email chậm 5 giây mỗi cái chiếm hết đội, thì việc tính giá chỉ mất 1 mili giây cũng phải xếp hàng.
 
 </details>
 
@@ -1362,7 +1366,7 @@ Khi một việc đang chạy đứng chờ một việc khác nằm trong hàng
 <details>
 <summary><b>Câu 29:</b> Vì sao nên đặt tên cho luồng trong đội?</summary>
 
-Để đọc log và thread dump biết luồng thuộc nhóm việc nào.
+Để đọc log và thread dump biết luồng thuộc nhóm việc nào. Truyền một `ThreadFactory`, ví dụ `Thread.ofPlatform().name("mail-", 1).factory()`.
 
 </details>
 

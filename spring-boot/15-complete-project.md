@@ -164,6 +164,8 @@ Trên [start.spring.io](https://start.spring.io) chọn: **Spring Web, Validatio
 <dependency><groupId>com.h2database</groupId><artifactId>h2</artifactId><scope>test</scope></dependency>
 ```
 
+Trang đó còn tự thêm các gói kiểm thử đi kèm, tên là tên starter cộng đuôi `-test`, ví dụ `spring-boot-starter-webmvc-test` và `spring-boot-starter-data-jpa-test`. Đừng xóa chúng: mục 9 cần tới `MockMvc` nằm trong đó.
+
 ### 2.2. Thư mục
 
 ```text
@@ -333,6 +335,16 @@ public class ApiExceptionHandler {
     }
 }
 ```
+
+| Khi nào | Mã trả về | Ai ném |
+| :--- | :---: | :--- |
+| Dữ liệu gửi lên thiếu hoặc sai | 400 | Spring, nhờ `@Valid` |
+| JSON viết hỏng | 400 | Spring |
+| Sai tên hoặc mật khẩu | 401 | `AuthService` |
+| Không có sách, không có đơn, hoặc đơn của người khác | 404 | Các service |
+| Trùng tên, hết hàng, đơn đã hủy rồi | 409 | `Book`, `Order` và các service |
+
+Viết phần này **trước** khi viết nghiệp vụ thì về sau service chỉ việc `throw`, không phải nghĩ tới HTTP nữa. Chưa đăng nhập (401) và không đủ quyền (403) thì Spring Security tự trả lời, không đi qua đây.
 
 ---
 
@@ -527,6 +539,12 @@ public class AdminSeeder implements CommandLineRunner {
     }
 }
 ```
+
+So với [bài 10](./10-security-and-jwt.md#62-đăng-ký-và-đăng-nhập), `AuthService` chỉ đổi chỗ cất tài khoản: từ `Map` trong bộ nhớ sang `UserRepository`. Để ý hai điều:
+
+- `register` hỏi `existsByUsername` rồi mới lưu, nên hai người đăng ký cùng tên đúng cùng lúc vẫn có thể cùng lọt qua bước hỏi. Khi đó ràng buộc `UNIQUE` của bảng `users` chặn người thứ hai. Câu hỏi trong code là để báo lỗi cho đẹp, còn `UNIQUE` mới là thứ bảo đảm. Người thứ hai khi đó nhận `DataIntegrityViolationException`, nên hãy thêm handler trả 409 cho nó vào `ApiExceptionHandler` như ở [bài 7, mục 8](./07-validation-and-error-handling.md#8-ba-lớp-chắn), nếu không khách thấy mã 500.
+- Mật khẩu có nhiều chữ có dấu có thể vượt 72 byte dù chưa tới 72 ký tự. Cách chặn nằm ở [bài 10](./10-security-and-jwt.md#62-đăng-ký-và-đăng-nhập).
+- `AdminSeeder` chạy ở **mỗi** lần khởi động, nên phải kiểm tra đã có `admin` chưa. Trên máy chủ thật, nhớ đặt biến `ADMIN_PASSWORD`, đừng để mật khẩu mặc định.
 
 ### 5.3. Luật ra vào
 
@@ -808,6 +826,16 @@ public class BookController {
 }
 ```
 
+Vài dòng dễ lướt qua mà lại quan trọng:
+
+| Đoạn | Vì sao |
+| :--- | :--- |
+| `Math.min(Math.max(size, 1), 50)` | Khách gửi `size=1000000` cũng chỉ nhận tối đa 50 dòng, không kéo sập server |
+| `Sort.by("title", "id")` | Hai sách trùng tên thì xếp tiếp theo `id`, nhờ vậy các trang không bị lặp hay sót |
+| `findByIdForUpdate` trong `update` | Admin sửa kho đúng lúc khách đang mua thì phải chờ, không ghi đè lên số của nhau |
+| Trong `update` không gọi `save` | Cuối transaction, Hibernate thấy `book` thay đổi thì tự `update` (dirty checking, [bài 6](./06-spring-data-jpa.md)) |
+| `BookResponse` chỉ có `inStock` | Khách chỉ cần biết còn hàng hay không, số lượng tồn là chuyện của cửa hàng |
+
 ---
 
 ## 7. Đơn hàng: trái tim của hệ thống
@@ -952,6 +980,12 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     Optional<Order> findMineForUpdate(@Param("id") Long id, @Param("username") String username);
 }
 ```
+
+Ba chỗ đáng dừng lại:
+
+- **`OrderItem` nằm giữa `Order` và `Book`.** Một đơn có nhiều sách, một sách nằm trong nhiều đơn, và mỗi cặp còn cần ghi số lượng cùng giá. Vì vậy phải có một bảng riêng ở giữa.
+- **`mappedBy = "order"`** nghĩa là khóa ngoại nằm ở bảng `order_items`, do thuộc tính `order` của `OrderItem` giữ. Thiếu nó thì Hibernate tưởng có hai quan hệ khác nhau và đòi thêm một bảng nối.
+- **Constructor của `OrderItem` không có chữ `public`.** Chỉ các class cùng package mới tạo được, nên ở ngoài không ai lách qua `Order.add` để thêm món mà quên trừ kho.
 
 ### 7.2. Service: nơi mọi luật gặp nhau
 
@@ -1146,6 +1180,8 @@ public class OrderNotifier {
 (Thay dòng `log` bằng `JavaMailSender` ở [bài 13](./13-files-email-and-external-apis.md#3-gửi-email) là gửi email thật.)
 
 ![Đường đi của một lần đặt hàng: kiểm tra token, kiểm tra dữ liệu, khóa sách, trừ kho, lưu, rồi mới gửi email](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/spring-boot/15-order-flow.png)
+
+Controller chỉ còn đúng ba việc: lấy tên người dùng từ token, gọi service, chọn mã trả về. Không có câu `if` nào về nghiệp vụ. Nếu thấy mình đang viết `if` về kho hay trạng thái đơn ở đây thì nó đang nằm sai chỗ.
 
 ---
 
@@ -1435,6 +1471,10 @@ class OrderFlowTest {
 [INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
 [INFO] BUILD SUCCESS
 ```
+
+Vì sao file cấu hình cho test lại tắt Flyway và đổi `ddl-auto` thành `create-drop`? File `V1__create_tables.sql` viết theo cú pháp của MySQL, H2 không hiểu hết. Ở đây cứ để Hibernate tự tạo bảng từ các entity rồi xóa đi khi xong. Cái giá là test này **không** kiểm tra được file migration. Muốn kiểm tra luôn cả nó thì dùng Testcontainers với MySQL thật ([bài 9](./09-testing.md#8-testcontainers-database-thật-cho-test)).
+
+`@Transactional` trên class test nghĩa là mỗi test chạy xong thì mọi thay đổi được hoàn lại, nên test sau luôn bắt đầu với database sạch.
 
 ---
 
@@ -1750,28 +1790,28 @@ Danh sách yêu cầu (ai muốn gì), bảng dữ liệu, và danh sách API.
 <details>
 <summary><b>Câu 2:</b> Vì sao <code>order_items</code> lưu lại giá?</summary>
 
-Để đơn cũ giữ đúng số tiền lúc mua, dù giá sách thay đổi.
+Để đơn cũ giữ đúng số tiền lúc mua, dù giá sách thay đổi. Tương tự, hóa đơn giấy bạn cầm về không tự đổi số khi cửa hàng tăng giá.
 
 </details>
 
 <details>
 <summary><b>Câu 3:</b> Vì sao đặt tên bảng là <code>orders</code> thay vì <code>order</code>?</summary>
 
-`order` là từ khóa của SQL.
+`order` là từ khóa của SQL. Nó nằm trong `ORDER BY`. Muốn dùng vẫn được nhưng phải bọc dấu nháy ngược ở mọi câu lệnh, rất dễ quên.
 
 </details>
 
 <details>
 <summary><b>Câu 4:</b> Vì sao xếp code theo chức năng?</summary>
 
-Mở một thư mục là thấy mọi thứ liên quan, dễ tìm và dễ sửa.
+Mở một thư mục là thấy mọi thứ liên quan, dễ tìm và dễ sửa. Sửa phần đơn hàng thì chỉ mở thư mục `order`, không phải nhảy giữa bốn thư mục khác nhau.
 
 </details>
 
 <details>
 <summary><b>Câu 5:</b> Hủy đơn thì nên xóa dòng hay đổi trạng thái?</summary>
 
-Đổi trạng thái, để giữ lịch sử.
+Đổi trạng thái, để giữ lịch sử. Còn trả lời được khách "đơn này tôi hủy hôm nào", và báo cáo doanh thu không bị lệch.
 
 </details>
 
@@ -1780,14 +1820,14 @@ Mở một thư mục là thấy mọi thứ liên quan, dễ tìm và dễ sử
 <details>
 <summary><b>Câu 6:</b> Tên file migration của Flyway theo mẫu nào?</summary>
 
-`V<số>__<mô tả>.sql`, hai dấu gạch dưới.
+`V<số>__<mô tả>.sql`, hai dấu gạch dưới. Ví dụ `V1__create_tables.sql`. Viết một dấu gạch dưới thì Flyway không nhận ra file.
 
 </details>
 
 <details>
 <summary><b>Câu 7:</b> Đã chạy <code>V1</code> rồi muốn thêm cột thì làm sao?</summary>
 
-Tạo file `V2__...sql`, không sửa file cũ.
+Tạo file `V2__...sql`, không sửa file cũ. Flyway giữ mã kiểm tra của từng file đã chạy. Sửa file cũ là ứng dụng không khởi động, báo `checksum mismatch`.
 
 </details>
 
@@ -1801,7 +1841,7 @@ Kiểm tra entity có khớp với bảng không, lệch thì không khởi đ�
 <details>
 <summary><b>Câu 9:</b> <code>CHECK (stock &gt;= 0)</code> có ý nghĩa gì?</summary>
 
-Lớp chắn cuối ở database, không cho kho xuống số âm.
+Lớp chắn cuối ở database, không cho kho xuống số âm. Code có thể sai, ràng buộc ở database thì không ai đi vòng qua được. MySQL kiểm tra nó từ bản 8.0.16.
 
 </details>
 
@@ -1815,7 +1855,7 @@ Lưu tên thay vì số thứ tự, thêm bớt giá trị trong enum không là
 <details>
 <summary><b>Câu 11:</b> <code>cascade = CascadeType.ALL</code> trên <code>items</code> làm gì?</summary>
 
-Lưu đơn hàng thì lưu luôn các món trong đơn.
+Lưu đơn hàng thì lưu luôn các món trong đơn. Chỉ cần `orders.save(order)`. Hợp ở đây vì món hàng không thể tồn tại nếu không có đơn.
 
 </details>
 
@@ -1824,7 +1864,7 @@ Lưu đơn hàng thì lưu luôn các món trong đơn.
 <details>
 <summary><b>Câu 12:</b> Vì sao đặt hàng phải nằm trong một transaction?</summary>
 
-Một cuốn không đủ thì mọi cuốn đã trừ phải được hoàn lại.
+Một cuốn không đủ thì mọi cuốn đã trừ phải được hoàn lại. Mua ba cuốn mà cuốn thứ ba hết hàng thì hai cuốn đầu phải trở lại kho, và không có đơn nào được tạo.
 
 </details>
 
@@ -1838,21 +1878,21 @@ Khóa dòng sách bằng `SELECT ... FOR UPDATE`, người sau phải chờ rồ
 <details>
 <summary><b>Câu 14:</b> Deadlock là gì?</summary>
 
-Hai transaction giữ khóa của nhau và cùng chờ nhau.
+Hai transaction giữ khóa của nhau và cùng chờ nhau. MySQL tự phát hiện, hủy một bên và báo lỗi 1213. Bên bị hủy có thể thử lại.
 
 </details>
 
 <details>
 <summary><b>Câu 15:</b> Phòng deadlock trong project này bằng cách nào?</summary>
 
-Luôn khóa các cuốn sách theo thứ tự mã sách.
+Luôn khóa các cuốn sách theo thứ tự mã sách. Ai cũng khóa số nhỏ trước, nên không thể có chuyện người này giữ 1 chờ 2 còn người kia giữ 2 chờ 1.
 
 </details>
 
 <details>
 <summary><b>Câu 16:</b> Vì sao dùng <code>TreeMap</code> để gom các món?</summary>
 
-Vừa gộp món trùng, vừa xếp theo mã sách.
+Vừa gộp món trùng, vừa xếp theo mã sách. Một khách gửi hai dòng cùng một cuốn sách thì cộng lại thành một, rồi mới khóa.
 
 </details>
 
@@ -1866,14 +1906,14 @@ Nhiều yêu cầu cùng đọc một số lượng rồi ghi đè lên nhau, b�
 <details>
 <summary><b>Câu 18:</b> Vì sao khóa cả dòng đơn hàng khi hủy?</summary>
 
-Để hai lần bấm hủy cùng lúc không trả sách về kho hai lần.
+Để hai lần bấm hủy cùng lúc không trả sách về kho hai lần. Lần bấm sau phải chờ lần trước xong, rồi thấy trạng thái đã là `CANCELLED` và dừng lại.
 
 </details>
 
 <details>
 <summary><b>Câu 19:</b> Email xác nhận gửi lúc nào?</summary>
 
-Sau khi transaction lưu xong, ở luồng khác.
+Sau khi transaction lưu xong, ở luồng khác. Dùng `@TransactionalEventListener` cùng `@Async`. Gửi trước khi lưu thì có thể báo tin cho một đơn cuối cùng không tồn tại.
 
 </details>
 
@@ -1882,14 +1922,14 @@ Sau khi transaction lưu xong, ở luồng khác.
 <details>
 <summary><b>Câu 20:</b> Tên người đặt hàng lấy từ đâu?</summary>
 
-Từ token, không lấy từ dữ liệu client gửi.
+Từ token, không lấy từ dữ liệu client gửi. Tin vào dữ liệu gửi lên thì ai cũng đặt hàng dưới tên người khác được.
 
 </details>
 
 <details>
 <summary><b>Câu 21:</b> Làm sao để người này không xem được đơn người kia?</summary>
 
-Truy vấn đơn kèm tên chủ sở hữu, không khớp thì trả 404.
+Truy vấn đơn kèm tên chủ sở hữu, không khớp thì trả 404. Đây là cách chống IDOR ở [bài 10](./10-security-and-jwt.md). Điều kiện nằm ngay trong câu truy vấn nên không sợ quên kiểm tra.
 
 </details>
 
@@ -1903,7 +1943,7 @@ Tự thêm lúc khởi động nếu chưa có, mật khẩu lấy từ biến m
 <details>
 <summary><b>Câu 23:</b> Ai được thêm sách, và luật đó nằm ở đâu?</summary>
 
-`ADMIN`, khai báo trong `SecurityFilterChain`.
+`ADMIN`, khai báo trong `SecurityFilterChain`. Người dùng thường gọi vào thì nhận 403, và luật này có test riêng để không ai lỡ tay gỡ mất.
 
 </details>
 
@@ -1926,14 +1966,14 @@ Chỉ cần tạo object và gọi phương thức, không cần Spring hay mock
 <details>
 <summary><b>Câu 26:</b> Vì sao test dùng profile riêng?</summary>
 
-Để chạy với database tạm, không đụng tới dữ liệu thật.
+Để chạy với database tạm, không đụng tới dữ liệu thật. File `application-test.properties` ghi đè địa chỉ database. Bật bằng `@ActiveProfiles("test")`.
 
 </details>
 
 <details>
 <summary><b>Câu 27:</b> <code>findMine</code> dùng <code>join fetch</code> để tránh gì?</summary>
 
-Vấn đề N+1 khi lấy các món và sách của từng đơn.
+Vấn đề N+1 khi lấy các món và sách của từng đơn. Có 20 đơn mà không gộp thì là 1 câu lấy đơn, cộng thêm hàng chục câu nữa để lấy từng món.
 
 </details>
 
@@ -1947,7 +1987,7 @@ Là gì, khó ở đâu, giải quyết ra sao, kiểm chứng và học đượ
 <details>
 <summary><b>Câu 29:</b> Vì sao nên nói được điểm yếu của project?</summary>
 
-Cho thấy mình hiểu giới hạn và biết hướng cải tiến.
+Cho thấy mình hiểu giới hạn và biết hướng cải tiến. Ví dụ "chưa có thanh toán thật, nếu làm tiếp em sẽ thêm idempotency key". Nói vậy đáng tin hơn là "project không có điểm yếu".
 
 </details>
 

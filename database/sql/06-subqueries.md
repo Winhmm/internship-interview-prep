@@ -1497,6 +1497,129 @@ Hai cách ra cùng kết quả, có cả hai người đồng hạng. Đổi `RA
 
 </details>
 
+### 14.4. Luyện thêm: năm câu đoán kết quả
+
+Che đáp án lại, viết kết quả ra giấy rồi mới mở. Mỗi câu gài đúng một chỗ hay nhầm.
+
+**Câu 1.**
+
+```sql
+SELECT name
+FROM employees
+WHERE salary > (SELECT AVG(salary) FROM employees)
+ORDER BY id;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++---------------+
+| name          |
++---------------+
+| Trần Thị Bình |
+| Hoàng Văn Nam |
+| Đỗ Thị Mai    |
++---------------+
+3 rows in set
+```
+
+Lương trung bình đúng 13 triệu. Lê Quốc Cường lương **bằng** 13 triệu nên không thỏa dấu `>`. Còn lại Bình, Nam và Mai.
+
+</details>
+
+**Câu 2.**
+
+```sql
+SELECT department_name
+FROM departments
+WHERE id NOT IN (SELECT department_id FROM employees);
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
+Empty set
+```
+
+Không có dòng nào, dù rõ ràng Marketing chưa có ai. Trong danh sách có `NULL` của Hoàng Văn Nam, và `4 NOT IN (1, 2, 3, NULL)` cho ra `NULL` chứ không phải đúng. Thêm `WHERE department_id IS NOT NULL` vào truy vấn con, hoặc dùng `NOT EXISTS`.
+
+</details>
+
+**Câu 3.**
+
+```sql
+SELECT customer_name,
+       (SELECT COUNT(*) FROM orders o WHERE o.customer_id = c.customer_id) AS orders_count
+FROM customers c
+ORDER BY customer_id;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++---------------+--------------+
+| customer_name | orders_count |
++---------------+--------------+
+| Khách A       |            2 |
+| Khách B       |            1 |
+| Khách C       |            3 |
+| Khách D       |            0 |
++---------------+--------------+
+4 rows in set
+```
+
+Truy vấn con chạy lại cho từng khách. Khách D không có đơn nào nhưng vẫn có mặt với số 0, vì `COUNT` trên không dòng nào thì ra 0. Đổi `COUNT(*)` thành `SUM(total_amount)` thì khách D sẽ là `NULL`.
+
+</details>
+
+**Câu 4.**
+
+```sql
+SELECT name
+FROM employees
+WHERE salary = (SELECT salary FROM employees WHERE department_id = 2);
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
+ERROR 1242 (21000): Subquery returns more than 1 row
+```
+
+Lỗi 1242: phòng 2 có ba người nên truy vấn con trả về ba dòng, trong khi dấu `=` chỉ so được với một giá trị. Dùng `IN` nếu muốn so với bất kỳ giá trị nào trong đó.
+
+</details>
+
+**Câu 5.**
+
+```sql
+SELECT customer_name
+FROM customers c
+WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id AND o.total_amount >= 450)
+ORDER BY customer_id;
+```
+
+<details>
+<summary><b>Kết quả và giải thích</b></summary>
+
+```text
++---------------+
+| customer_name |
++---------------+
+| Khách A       |
+| Khách B       |
++---------------+
+2 rows in set
+```
+
+`EXISTS` chỉ hỏi "có hay không", nên mỗi khách hiện nhiều nhất một lần dù có bao nhiêu đơn thỏa điều kiện. Khách A có đơn 450, khách B có đơn 500. `SELECT 1` hay `SELECT *` bên trong đều cho kết quả như nhau.
+
+</details>
+
 ---
 
 ## 15. Câu hỏi ôn tập

@@ -1270,7 +1270,7 @@ Khi không làm được, bộ đầu trả về `false` hoặc `null`, bộ sau
 <details>
 <summary><b>Câu 3:</b> <code>poll()</code> và <code>peek()</code> khác nhau thế nào?</summary>
 
-`poll()` lấy phần tử đầu ra khỏi hàng, `peek()` chỉ xem.
+`poll()` lấy phần tử đầu ra khỏi hàng, `peek()` chỉ xem. Hàng rỗng thì cả hai đều trả về `null`. Hai bản ném lỗi tương ứng là `remove()` và `element()`.
 
 </details>
 
@@ -1307,7 +1307,7 @@ Hàng đợi hai đầu: thêm, lấy, xem được ở cả đầu lẫn cuối
 <details>
 <summary><b>Câu 8:</b> <code>push(x)</code> trên <code>Deque</code> tương đương phương thức nào?</summary>
 
-`addFirst(x)`. `pop()` tương đương `removeFirst()`.
+`addFirst(x)`. `pop()` tương đương `removeFirst()`. Vì vậy một `Deque` dùng được làm ngăn xếp: thêm và lấy cùng ở một đầu.
 
 </details>
 
@@ -1351,7 +1351,7 @@ Lấy phần tử đầu mà không phải dồn: chỉ dời vị trí `head`. 
 <details>
 <summary><b>Câu 14:</b> Mảng 5 ô, <code>head = 3</code>, <code>size = 4</code>. Phần tử nằm ở những ô nào?</summary>
 
-Ô 3, 4, 0, 1. Ô trống là ô 2, vì `(3 + 4) % 5 = 2`.
+Ô 3, 4, 0, 1. Ô trống là ô 2, vì `(3 + 4) % 5 = 2`. Đây là mảng vòng: hết ô cuối thì quay lại ô 0. Phép `%` lo phần quay vòng đó.
 
 </details>
 

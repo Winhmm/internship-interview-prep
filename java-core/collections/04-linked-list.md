@@ -1381,7 +1381,7 @@ Không. Thêm phần tử nào thì tạo nút đó, không có mảng dự tr�
 <details>
 <summary><b>Câu 5:</b> <code>prev</code> của nút đầu và <code>next</code> của nút cuối bằng gì?</summary>
 
-Bằng `null`, vì không còn nút nào ở phía đó.
+Bằng `null`, vì không còn nút nào ở phía đó. Nhờ dấu hiệu này mà vòng lặp biết đã đi hết. Danh sách chỉ có một nút thì cả hai đều là `null`.
 
 </details>
 
@@ -1397,7 +1397,7 @@ Chỉ khác khi danh sách rỗng: `removeFirst` ném `NoSuchElementException`, 
 <details>
 <summary><b>Câu 7:</b> <code>peekFirst()</code> có làm thay đổi danh sách không?</summary>
 
-Không, chỉ xem phần tử đầu. `pollFirst()` mới lấy ra.
+Không, chỉ xem phần tử đầu. `pollFirst()` mới lấy ra. Tương tự, `getFirst()` cũng chỉ xem, nhưng ném lỗi khi danh sách rỗng thay vì trả về `null`.
 
 </details>
 

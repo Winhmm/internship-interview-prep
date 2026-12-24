@@ -1369,7 +1369,7 @@ Vì `peek()` và `poll()` dùng `null` để báo rỗng. Cho phép `null` thì 
 <details>
 <summary><b>Câu 13:</b> Tự viết ngăn xếp bằng mảng thì đỉnh nên ở đầu hay cuối mảng?</summary>
 
-Ở cuối, vì thêm và xóa ở cuối không phải dời phần tử nào.
+Ở cuối, vì thêm và xóa ở cuối không phải dời phần tử nào. Đặt đỉnh ở đầu thì mỗi lần `push` phải đẩy toàn bộ sang phải, từ O(1) thành O(n).
 
 </details>
 
@@ -1443,7 +1443,7 @@ Không, chỉ cần một biến đếm: gặp mở thì cộng, gặp đóng th
 <details>
 <summary><b>Câu 23:</b> Tính <code>8 2 / 3 -</code> theo cách hậu tố ra bao nhiêu?</summary>
 
-8 / 2 = 4, rồi 4 - 3 = 1.
+8 / 2 = 4, rồi 4 - 3 = 1. Gặp số thì đẩy vào ngăn xếp, gặp phép tính thì lấy hai số ra. Số lấy ra **trước** là số đứng bên phải của phép tính.
 
 </details>
 

@@ -1266,7 +1266,7 @@ Vì nó bắt luôn cả lỗi lập trình như `NullPointerException` và xử
 <details>
 <summary><b>Câu 7:</b> Khi nào được dùng <code>catch (Exception e)</code>?</summary>
 
-Ở tầng biên, nơi cuối cùng trước khi trả lời ra bên ngoài.
+Ở tầng biên, nơi cuối cùng trước khi trả lời ra bên ngoài. Ví dụ trong `@RestControllerAdvice`, trong vòng lặp của một luồng nền, hay ở `main`. Ở đó phải ghi log đầy đủ rồi mới trả lời.
 
 </details>
 
@@ -1280,7 +1280,7 @@ Vì nó bắt cả `Error` như hết bộ nhớ, những thứ không nên ch�
 <details>
 <summary><b>Câu 9:</b> Vì sao không dùng exception để điều khiển luồng chạy thông thường?</summary>
 
-Khó đọc, chậm hơn, và che mất lỗi thật cùng loại.
+Khó đọc, chậm hơn, và che mất lỗi thật cùng loại. Dùng `if` để hỏi trước, ví dụ `map.containsKey(key)` thay vì cứ gọi rồi bắt `NullPointerException`.
 
 </details>
 
@@ -1303,7 +1303,7 @@ Ghi ở mỗi tầng rồi ném tiếp sẽ tạo nhiều bản ghi cho một s�
 <details>
 <summary><b>Câu 12:</b> <code>log.error(e.getMessage())</code> có gì không ổn?</summary>
 
-Mất loại lỗi, mất dấu vết, và lời nhắn có thể là `null`.
+Mất loại lỗi, mất dấu vết, và lời nhắn có thể là `null`. Viết `log.error("cannot load order {}", id, e)` thì có đủ cả ba.
 
 </details>
 
@@ -1317,7 +1317,7 @@ Mất loại lỗi, mất dấu vết, và lời nhắn có thể là `null`.
 <details>
 <summary><b>Câu 14:</b> Lời nhắn tốt gồm những gì?</summary>
 
-Đang làm việc gì, quy định là gì, và giá trị đã nhận được.
+Đang làm việc gì, quy định là gì, và giá trị đã nhận được. Ví dụ `"withdraw: amount must be positive, got -5"` tốt hơn hẳn `"invalid input"`.
 
 </details>
 
@@ -1370,7 +1370,7 @@ Khi các phần tử độc lập với nhau, hoặc khi người dùng cần th
 <details>
 <summary><b>Câu 21:</b> <code>try/catch</code> trong <code>main</code> có bắt được exception của luồng khác không?</summary>
 
-Không. Mỗi luồng có call stack riêng.
+Không. Mỗi luồng có call stack riêng. Lỗi ở luồng kia chỉ làm luồng đó chết, còn `main` vẫn chạy tiếp như không có gì.
 
 </details>
 
@@ -1384,7 +1384,7 @@ Không. Mỗi luồng có call stack riêng.
 <details>
 <summary><b>Câu 23:</b> Lấy lỗi thật từ <code>ExecutionException</code> thế nào?</summary>
 
-Gọi `getCause()`.
+Gọi `getCause()`. Nó có thể là checked, nên thường phải kiểm tra kiểu bằng `instanceof` rồi mới ném tiếp.
 
 </details>
 
@@ -1407,7 +1407,7 @@ Vì `sleep` đã xóa cờ khi ném exception. Không dựng lại thì code ph�
 <details>
 <summary><b>Câu 26:</b> Khối <code>try</code> không có lỗi có làm chậm chương trình không?</summary>
 
-Gần như không.
+Gần như không. Vì vậy đừng bỏ `try` đi chỉ để cho nhanh. Tốn kém nằm ở lúc **tạo** exception, không phải ở lúc canh.
 
 </details>
 

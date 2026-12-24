@@ -1149,7 +1149,7 @@ Nhìn kiểu trả về. Trả về stream là trung gian. Trả về thứ khá
 <details>
 <summary><b>Câu 5:</b> Stream có làm thay đổi danh sách gốc không?</summary>
 
-Không. Kết quả luôn là thứ mới.
+Không. Kết quả luôn là thứ mới. Muốn giữ kết quả thì phải nhận lấy: `List<String> names = ...toList();`. Riêng khi `map` sửa thuộc tính của chính phần tử thì đối tượng gốc vẫn bị đổi, nên đừng làm vậy.
 
 </details>
 
@@ -1172,21 +1172,21 @@ Nhận một `Predicate`. Giữ những phần tử cho `true`, bỏ những ph�
 <details>
 <summary><b>Câu 8:</b> <code>map</code> có làm thay đổi số lượng phần tử không?</summary>
 
-Không. Vào một thì ra đúng một, nhưng kiểu có thể đổi.
+Không. Vào một thì ra đúng một, nhưng kiểu có thể đổi. Ví dụ 5 quyển sách qua `map(Book::title)` thì ra 5 tên sách. Muốn số lượng thay đổi thì dùng `filter` (bớt đi) hoặc `flatMap` (nở ra).
 
 </details>
 
 <details>
 <summary><b>Câu 9:</b> Chữ <code>map</code> trong stream có liên quan tới <code>Map</code> không?</summary>
 
-Không. Nó nghĩa là ánh xạ, đổi thứ này thành thứ khác.
+Không. Nó nghĩa là ánh xạ, đổi thứ này thành thứ khác. `Map` là lớp lưu cặp khóa và giá trị. Hai thứ chỉ tình cờ trùng một từ tiếng Anh.
 
 </details>
 
 <details>
 <summary><b>Câu 10:</b> Hai <code>filter</code> liên tiếp có giống <code>&amp;&amp;</code> không?</summary>
 
-Có, cho cùng kết quả.
+Có, cho cùng kết quả. Viết tách ra thì mỗi điều kiện một dòng, dễ đọc hơn khi điều kiện dài. Tốc độ gần như không khác nhau.
 
 </details>
 
@@ -1202,14 +1202,14 @@ Các thao tác trung gian chỉ được ghi nhớ. Chúng chỉ chạy khi có 
 <details>
 <summary><b>Câu 12:</b> Quên thao tác kết thúc thì chuyện gì xảy ra?</summary>
 
-Không có gì chạy, và cũng không có lỗi nào được báo.
+Không có gì chạy, và cũng không có lỗi nào được báo. Đây là một trong những lỗi khó chịu nhất, vì nhìn code thấy đầy đủ mà kết quả thì trống không. Hãy soát xem cuối dây chuyền có `toList()`, `forEach`, `count()` hay chưa.
 
 </details>
 
 <details>
 <summary><b>Câu 13:</b> Stream lọc hết rồi mới <code>map</code> hết, hay từng phần tử?</summary>
 
-Từng phần tử đi hết dây chuyền rồi mới tới phần tử sau.
+Từng phần tử đi hết dây chuyền rồi mới tới phần tử sau. Vì vậy khi thêm `peek` để in, bạn thấy các dòng của `filter` và `map` đan xen nhau.
 
 </details>
 
@@ -1232,7 +1232,7 @@ Vì nó lười và biết dừng sớm. Chỉ lấy đúng số phần tử c�
 <details>
 <summary><b>Câu 16:</b> Gọi hai thao tác kết thúc trên cùng một stream thì sao?</summary>
 
-Lần thứ hai ném `IllegalStateException`.
+Lần thứ hai ném `IllegalStateException`. Lời nhắn là `stream has already been operated upon or closed`.
 
 </details>
 
@@ -1246,7 +1246,7 @@ Gọi `list.stream()` lần nữa, hoặc dùng `Supplier<Stream<T>>`.
 <details>
 <summary><b>Câu 18:</b> Có nên cất stream làm thuộc tính của lớp không?</summary>
 
-Không, vì nó chỉ dùng được một lần. Hãy cất `List`.
+Không, vì nó chỉ dùng được một lần. Hãy cất `List`. Muốn tiện cho người gọi thì viết một phương thức trả về stream mới mỗi lần: `Stream<Book> books() { return list.stream(); }`.
 
 </details>
 
@@ -1269,14 +1269,14 @@ Qua `entrySet().stream()`, `keySet().stream()` hoặc `values().stream()`.
 <details>
 <summary><b>Câu 21:</b> <code>IntStream.range(1, 5)</code> gồm những số nào?</summary>
 
-1, 2, 3, 4. Muốn có cả 5 thì dùng `rangeClosed`.
+1, 2, 3, 4. Muốn có cả 5 thì dùng `rangeClosed`. Quy tắc "lấy đầu, bỏ cuối" này giống hệt `substring` và vòng `for (int i = 1; i < 5; i++)`.
 
 </details>
 
 <details>
 <summary><b>Câu 22:</b> <code>"abc".chars()</code> trả về gì?</summary>
 
-Một `IntStream` gồm mã số của từng ký tự.
+Một `IntStream` gồm mã số của từng ký tự. Muốn in ra chữ thì đổi lại: `"abc".chars().mapToObj(c -> (char) c)`. Quên bước này thì màn hình hiện 97, 98, 99.
 
 </details>
 
@@ -1290,14 +1290,14 @@ Hai tham số thì vô hạn. Ba tham số có thêm điều kiện đi tiếp n
 <details>
 <summary><b>Câu 24:</b> Vì sao <code>Files.lines</code> phải nằm trong <code>try (...)</code>?</summary>
 
-Vì nó giữ file đang mở cho tới khi stream được đóng.
+Vì nó giữ file đang mở cho tới khi stream được đóng. Các stream mở từ `List` thì không cần đóng, vì chúng không giữ tài nguyên nào của hệ điều hành.
 
 </details>
 
 <details>
 <summary><b>Câu 25:</b> Cần chỉ số của phần tử thì làm thế nào?</summary>
 
-Dùng `IntStream.range(0, list.size())` rồi `mapToObj`.
+Dùng `IntStream.range(0, list.size())` rồi `mapToObj`. Ví dụ `IntStream.range(0, list.size()).mapToObj(i -> (i + 1) + ". " + list.get(i))`.
 
 </details>
 
@@ -1306,14 +1306,14 @@ Dùng `IntStream.range(0, list.size())` rồi `mapToObj`.
 <details>
 <summary><b>Câu 26:</b> <code>toList()</code> trả về danh sách sửa được không?</summary>
 
-Không. Gọi `add` sẽ ném `UnsupportedOperationException`.
+Không. Gọi `add` sẽ ném `UnsupportedOperationException`. Có từ Java 16. Bản cũ hơn phải viết `collect(Collectors.toList())`.
 
 </details>
 
 <details>
 <summary><b>Câu 27:</b> Cần danh sách sửa được thì viết thế nào?</summary>
 
-`collect(Collectors.toCollection(ArrayList::new))`.
+`collect(Collectors.toCollection(ArrayList::new))`. Hoặc ngắn hơn là bọc lại: `new ArrayList<>(stream.toList())`.
 
 </details>
 

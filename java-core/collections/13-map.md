@@ -1447,14 +1447,14 @@ A và B cùng 2 phiếu, nhưng A đạt 2 phiếu trước (ở phiếu thứ b
 <details>
 <summary><b>Câu 1:</b> <code>Map</code> lưu trữ cái gì?</summary>
 
-Các cặp khóa và giá trị. Mỗi khóa ứng với đúng một giá trị.
+Các cặp khóa và giá trị. Mỗi khóa ứng với đúng một giá trị. Giống cuốn danh bạ: tra theo tên thì ra số điện thoại.
 
 </details>
 
 <details>
 <summary><b>Câu 2:</b> Khóa có được trùng không? Giá trị có được trùng không?</summary>
 
-Khóa không được trùng. Giá trị thì được.
+Khóa không được trùng. Giá trị thì được. `put` lần nữa với khóa đã có thì giá trị cũ bị thay. Hai người vẫn có thể ở chung một địa chỉ.
 
 </details>
 
@@ -1468,7 +1468,7 @@ Vì `Collection` làm việc với từng phần tử một (`add(e)`), còn `Ma
 <details>
 <summary><b>Câu 4:</b> Vì sao không viết được <code>Map&lt;String, int&gt;</code>?</summary>
 
-Generics chỉ nhận kiểu tham chiếu, nên phải dùng `Integer`.
+Generics chỉ nhận kiểu tham chiếu, nên phải dùng `Integer`. Java tự đổi qua lại giữa `int` và `Integer`, nên vẫn viết `map.put("tea", 5)` như thường.
 
 </details>
 
@@ -1477,7 +1477,7 @@ Generics chỉ nhận kiểu tham chiếu, nên phải dùng `Integer`.
 <details>
 <summary><b>Câu 5:</b> <code>put</code> trả về gì?</summary>
 
-Giá trị cũ của khóa đó, hoặc `null` nếu trước đó chưa có.
+Giá trị cũ của khóa đó, hoặc `null` nếu trước đó chưa có. Nhờ vậy vừa ghi vừa biết được đã có ai ở đó chưa, không cần gọi `get` trước.
 
 </details>
 
@@ -1505,7 +1505,7 @@ Không có khóa thì `get` trả về `null`, đổi `null` sang `int` gây `Nu
 <details>
 <summary><b>Câu 9:</b> <code>getOrDefault(k, d)</code> có thêm khóa vào <code>Map</code> không?</summary>
 
-Không. Nó chỉ trả về `d`.
+Không. Nó chỉ trả về `d`. Muốn vừa lấy vừa cất vào luôn thì dùng `computeIfAbsent`.
 
 </details>
 
@@ -1521,7 +1521,7 @@ Không. Nó chỉ trả về `d`.
 <details>
 <summary><b>Câu 11:</b> Vì sao <code>values()</code> không phải là <code>Set</code>?</summary>
 
-Vì giá trị được phép trùng.
+Vì giá trị được phép trùng. Trả về `Set` thì hai người cùng 9 điểm sẽ bị gộp thành một, tính tổng hay đếm đều sai.
 
 </details>
 
@@ -1535,7 +1535,7 @@ Duyệt `entrySet()` hoặc `forEach`, không duyệt `keySet()` rồi gọi `ge
 <details>
 <summary><b>Câu 13:</b> Xóa mọi cặp có giá trị bằng 0 thế nào?</summary>
 
-`map.values().removeIf(v -> v == 0)`.
+`map.values().removeIf(v -> v == 0)`. `values()` là khung nhìn nên xóa ở đó là xóa cả cặp trong `Map`. Cần xét cả khóa thì dùng `entrySet().removeIf(...)`.
 
 </details>
 
@@ -1551,7 +1551,7 @@ Duyệt `entrySet()` hoặc `forEach`, không duyệt `keySet()` rồi gọi `ge
 <details>
 <summary><b>Câu 15:</b> Đếm số lần xuất hiện bằng một dòng?</summary>
 
-`map.merge(x, 1, Integer::sum)`.
+`map.merge(x, 1, Integer::sum)`. Lần đầu cất 1, những lần sau cộng thêm 1. `x` có thể là một từ, một ký tự hay một mã sản phẩm.
 
 </details>
 
@@ -1579,7 +1579,7 @@ Danh sách mới không được cất vào `Map`. Phải dùng `computeIfAbsent
 <details>
 <summary><b>Câu 19:</b> <code>compute(k, f)</code> nhận gì khi khóa chưa có?</summary>
 
-Giá trị cũ được truyền vào `f` là `null`.
+Giá trị cũ được truyền vào `f` là `null`. Vì vậy phải viết `(k, old) -> old == null ? 1 : old + 1`. Quên kiểm tra là bị `NullPointerException`.
 
 </details>
 
@@ -1588,14 +1588,14 @@ Giá trị cũ được truyền vào `f` là `null`.
 <details>
 <summary><b>Câu 20:</b> Ba mẫu dùng <code>Map</code> hay gặp nhất là gì?</summary>
 
-Đếm, gom nhóm, và lập bảng tra.
+Đếm, gom nhóm, và lập bảng tra. Đếm thì dùng `merge`, gom nhóm thì dùng `computeIfAbsent`, bảng tra thì chỉ cần `put` và `get`.
 
 </details>
 
 <details>
 <summary><b>Câu 21:</b> Gom các từ đảo chữ như <code>eat</code>, <code>tea</code>, <code>ate</code> thì khóa là gì?</summary>
 
-Các chữ cái của từ sau khi sắp xếp, ở đây là `aet`.
+Các chữ cái của từ sau khi sắp xếp, ở đây là `aet`. Các từ đảo chữ của nhau luôn cho cùng một khóa, nên tự rơi vào cùng một nhóm.
 
 </details>
 
@@ -1609,7 +1609,7 @@ Các chữ cái của từ sau khi sắp xếp, ở đây là `aet`.
 <details>
 <summary><b>Câu 23:</b> Cần khóa gồm hàng và cột thì làm sao?</summary>
 
-Tạo một `record` có hai thuộc tính đó.
+Tạo một `record` có hai thuộc tính đó. Ví dụ `record Cell(int row, int col) { }`. `record` có sẵn `equals` và `hashCode` đúng, lại không sửa được.
 
 </details>
 
@@ -1623,7 +1623,7 @@ Các cặp khác nhau có thể nối ra cùng một chuỗi, như `1` với `23
 <details>
 <summary><b>Câu 25:</b> Đảo <code>Map</code> người sang phòng ban thành phòng ban sang người thì giá trị nên có kiểu gì?</summary>
 
-`List` hoặc `Set`, vì nhiều người có thể cùng phòng ban.
+`List` hoặc `Set`, vì nhiều người có thể cùng phòng ban. Giá trị là một `String` đơn thì người sau ghi đè người trước, mỗi phòng chỉ còn lại một người.
 
 </details>
 

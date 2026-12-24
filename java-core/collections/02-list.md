@@ -1514,7 +1514,7 @@ Các thao tác theo vị trí: `get(i)`, `set(i, x)`, `add(i, x)`, `remove(i)`, 
 <details>
 <summary><b>Câu 7:</b> <code>subList(2, 5)</code> lấy những phần tử nào?</summary>
 
-Các phần tử ở vị trí 2, 3, 4. Tổng cộng 5 - 2 = 3 phần tử.
+Các phần tử ở vị trí 2, 3, 4. Tổng cộng 5 - 2 = 3 phần tử. Quy tắc quen thuộc: lấy đầu, bỏ cuối. Đây là khung nhìn, sửa qua nó là sửa luôn danh sách gốc.
 
 </details>
 

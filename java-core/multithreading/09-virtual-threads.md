@@ -905,7 +905,7 @@ Luồng nhẹ do máy ảo Java quản lý, chạy nhờ một số ít luồng 
 <details>
 <summary><b>Câu 2:</b> Có chính thức từ Java mấy?</summary>
 
-Java 21.
+Java 21. Ở Java 19 và 20 nó còn là bản thử nghiệm, phải bật bằng `--enable-preview`.
 
 </details>
 
@@ -926,28 +926,28 @@ Ngăn xếp của nó nằm trong heap và bắt đầu rất nhỏ, và khi ch�
 <details>
 <summary><b>Câu 5:</b> Carrier thread là gì?</summary>
 
-Luồng thật đang cõng một luồng ảo.
+Luồng thật đang cõng một luồng ảo. Đó là các luồng trong một `ForkJoinPool` riêng, tách biệt với common pool.
 
 </details>
 
 <details>
 <summary><b>Câu 6:</b> Mount và unmount nghĩa là gì?</summary>
 
-Luồng ảo lên carrier để chạy, và rời carrier khi phải chờ.
+Luồng ảo lên carrier để chạy, và rời carrier khi phải chờ. Khi rời đi, ngăn xếp của nó được cất vào heap, và carrier lập tức cõng luồng ảo khác.
 
 </details>
 
 <details>
 <summary><b>Câu 7:</b> Mặc định có bao nhiêu carrier?</summary>
 
-Bằng số lõi CPU mà Java thấy.
+Bằng số lõi CPU mà Java thấy. Đổi được bằng `-Djdk.virtualThreadScheduler.parallelism=N`, nhưng hiếm khi cần.
 
 </details>
 
 <details>
 <summary><b>Câu 8:</b> Chờ xong thì luồng ảo có quay lại đúng carrier cũ không?</summary>
 
-Không nhất thiết. Carrier nào rảnh thì lên.
+Không nhất thiết. Carrier nào rảnh thì lên. Code của bạn không nhận ra điều này, vì `Thread.currentThread()` vẫn luôn là luồng ảo đó.
 
 </details>
 
@@ -963,21 +963,21 @@ Không nhất thiết. Carrier nào rảnh thì lên.
 <details>
 <summary><b>Câu 10:</b> <code>newVirtualThreadPerTaskExecutor</code> có dùng lại luồng không?</summary>
 
-Không. Mỗi việc một luồng mới.
+Không. Mỗi việc một luồng mới. Vì vậy giao 10.000 việc là có 10.000 luồng ảo, không ai phải xếp hàng. Cần giới hạn thì tự thêm `Semaphore`.
 
 </details>
 
 <details>
 <summary><b>Câu 11:</b> Luồng ảo có phải daemon không?</summary>
 
-Luôn luôn, và không đổi được.
+Luôn luôn, và không đổi được. Gọi `setDaemon(false)` sẽ ném `IllegalArgumentException`. Vì vậy `main` phải `join()`, nếu không chương trình tắt trước khi việc xong.
 
 </details>
 
 <details>
 <summary><b>Câu 12:</b> Kiểm tra luồng hiện tại có phải luồng ảo bằng gì?</summary>
 
-`Thread.currentThread().isVirtual()`.
+`Thread.currentThread().isVirtual()`. Dùng khi muốn kiểm tra xem cấu hình bật luồng ảo của Spring Boot đã có tác dụng chưa.
 
 </details>
 
@@ -991,7 +991,7 @@ Luôn luôn, và không đổi được.
 <details>
 <summary><b>Câu 14:</b> Bỏ đội luồng thì giới hạn số việc cùng lúc bằng gì?</summary>
 
-`Semaphore`.
+`Semaphore`. Ví dụ `Semaphore(20)` quanh chỗ gọi dịch vụ ngoài: có một nghìn luồng ảo nhưng chỉ 20 luồng được gọi cùng lúc.
 
 </details>
 
@@ -1000,7 +1000,7 @@ Luôn luôn, và không đổi được.
 <details>
 <summary><b>Câu 15:</b> Luồng ảo hợp với việc gì?</summary>
 
-Việc phần lớn là chờ: mạng, database, file.
+Việc phần lớn là chờ: mạng, database, file. Trong lúc chờ, nó rời carrier nên máy vẫn làm được việc khác. Đây là hình dạng của hầu hết ứng dụng web.
 
 </details>
 
@@ -1014,14 +1014,14 @@ Không. Tốc độ bị giới hạn bởi số lõi, và nó giữ carrier su�
 <details>
 <summary><b>Câu 17:</b> Luồng ảo có làm một yêu cầu nhanh hơn không?</summary>
 
-Không. Nó giúp phục vụ được nhiều yêu cầu cùng lúc hơn.
+Không. Nó giúp phục vụ được nhiều yêu cầu cùng lúc hơn. Một câu truy vấn mất 200 mili giây thì vẫn là 200 mili giây. Khác ở chỗ một nghìn người cùng hỏi thì không ai phải chờ tới lượt luồng.
 
 </details>
 
 <details>
 <summary><b>Câu 18:</b> Dùng luồng ảo thì nút cổ chai thường chuyển đi đâu?</summary>
 
-Sang tài nguyên có giới hạn, như số kết nối database.
+Sang tài nguyên có giới hạn, như số kết nối database. Trước đây 200 luồng của Tomcat vô tình giữ cho database khỏi quá tải. Bỏ giới hạn đó thì hàng nghìn yêu cầu cùng xin 10 kết nối.
 
 </details>
 
@@ -1051,7 +1051,7 @@ Luồng ảo phải chờ mà không rời được carrier, làm carrier cũng 
 <details>
 <summary><b>Câu 22:</b> Ở Java 21, trường hợp nào hay gây pinning?</summary>
 
-Chờ lâu bên trong khối `synchronized`.
+Chờ lâu bên trong khối `synchronized`. Trường hợp thứ hai là đang ở trong một hàm native (viết bằng C). Khối `synchronized` ngắn, không chờ gì thì vô hại.
 
 </details>
 
@@ -1065,7 +1065,7 @@ Thay `synchronized` bằng `ReentrantLock` ở những chỗ chờ lâu và ch�
 <details>
 <summary><b>Câu 24:</b> Từ Java mấy thì <code>synchronized</code> không còn gây pinning?</summary>
 
-Java 24, theo JEP 491.
+Java 24, theo JEP 491. Chỉ còn vài trường hợp hiếm, như chờ bên trong hàm native. Bản hỗ trợ dài hạn đầu tiên có thay đổi này là Java 25.
 
 </details>
 
@@ -1095,7 +1095,7 @@ Số luồng có thể rất lớn, mỗi luồng giữ một bản thì tốn b
 <details>
 <summary><b>Câu 28:</b> <code>jstack</code> có thấy luồng ảo không?</summary>
 
-Không. Dùng `jcmd <pid> Thread.dump_to_file`.
+Không. Dùng `jcmd <pid> Thread.dump_to_file`. Lệnh đầy đủ là `jcmd <pid> Thread.dump_to_file -format=json threads.json`.
 
 </details>
 
@@ -1109,7 +1109,7 @@ Không cần từ khóa đặc biệt, hàm viết kiểu chờ bình thường 
 <details>
 <summary><b>Câu 30:</b> Đặt độ ưu tiên cho luồng ảo có tác dụng không?</summary>
 
-Không. Độ ưu tiên luôn là 5.
+Không. Độ ưu tiên luôn là 5. Gọi `setPriority` không báo lỗi, chỉ là không có gì thay đổi.
 
 </details>
 

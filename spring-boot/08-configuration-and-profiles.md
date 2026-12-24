@@ -405,6 +405,8 @@ Cùng một lệnh `mailSender.send("an@example.com", "Hi")`, chạy không prof
 [REAL EMAIL] to an@example.com: Hi
 ```
 
+Nơi gọi không hề biết mình đang cầm bản nào, và không có câu `if (môi trường là prod)` nào trong code nghiệp vụ. Hai điều kiện `!prod` và `prod` bù khít cho nhau nên lúc nào cũng có **đúng một** bean. Để hở (ví dụ một cái `dev`, một cái `prod`, mà chạy không bật profile nào) thì ứng dụng báo không tìm thấy bean.
+
 ---
 
 ## 6. Khai báo nhiều nơi, ai thắng?
@@ -631,7 +633,7 @@ Sai tên. Gạch ngang phải **bỏ đi**: `SHOP_MAXITEMSPERORDER=50`.
 | 4 | Đổi file cấu hình mà không thấy gì đổi | Chưa khởi động lại, hoặc bị biến môi trường đè lên |
 | 5 | File yaml báo lỗi lạ | Dùng Tab, hoặc thụt lề lệch |
 | 6 | Giá trị có dấu cách thừa ở cuối dòng | `.properties` giữ nguyên dấu cách cuối dòng. Xóa đi |
-| 7 | Chữ có dấu thành ký tự lạ | IntelliJ: **Settings**, **File Encodings**, chọn **UTF-8**, hoặc để chữ đó trong file yaml |
+| 7 | Chữ có dấu trong `.properties` thành ký tự lạ | Spring Boot đọc file `.properties` bằng bảng mã ISO-8859-1, không phải UTF-8. Để chữ đó trong file **yaml**. Muốn giữ `.properties` thì vào IntelliJ, **Settings**, **File Encodings**, đánh dấu **Transparent native-to-ascii conversion** |
 | 8 | Mật khẩu nằm trong `application-prod.properties` trên Git | Đổi mật khẩu, chuyển sang `${DB_PASSWORD}` |
 | 9 | Mỗi người trong nhóm sửa `application.properties` theo máy mình | Dùng `.env` hoặc `application-local.properties` không đưa lên Git |
 
@@ -837,7 +839,7 @@ Không in giá trị của bí mật ra thông báo lỗi, vì log có nhiều n
 <details>
 <summary><b>Câu 2:</b> Những loại giá trị nào nên nằm ngoài code?</summary>
 
-Giá trị đổi theo môi trường, giá trị hay chỉnh, và bí mật.
+Giá trị đổi theo môi trường, giá trị hay chỉnh, và bí mật. Ví dụ địa chỉ database, số món tối đa trong một đơn, mật khẩu. Còn luật cố định của nghiệp vụ thì cứ để trong code.
 
 </details>
 
@@ -851,7 +853,7 @@ Chỉ khác cách viết. Yaml gọn khi lồng nhiều cấp nhưng dễ sai th
 <details>
 <summary><b>Câu 4:</b> Tên cấu hình nên viết theo kiểu nào?</summary>
 
-Chữ thường nối bằng gạch ngang, như `max-items-per-order`.
+Chữ thường nối bằng gạch ngang, như `max-items-per-order`. Trong Java vẫn đặt `maxItemsPerOrder`, Spring Boot tự ghép hai cách viết với nhau.
 
 </details>
 
@@ -860,7 +862,7 @@ Chữ thường nối bằng gạch ngang, như `max-items-per-order`.
 <details>
 <summary><b>Câu 5:</b> <code>@Value("${a.b:5}")</code> nghĩa là gì?</summary>
 
-Lấy giá trị `a.b`, không có thì dùng 5.
+Lấy giá trị `a.b`, không có thì dùng 5. Không có dấu `:` thì bắt buộc phải khai báo. Viết `${a.b:}` thì mặc định là chuỗi rỗng.
 
 </details>
 
@@ -874,7 +876,7 @@ Lấy giá trị `a.b`, không có thì dùng 5.
 <details>
 <summary><b>Câu 7:</b> <code>@ConfigurationProperties("shop")</code> làm gì?</summary>
 
-Gom mọi giá trị bắt đầu bằng `shop.` vào một object.
+Gom mọi giá trị bắt đầu bằng `shop.` vào một object. Ví dụ `shop.max-items` đi vào `maxItems`. Khai báo bằng `record` là gọn nhất.
 
 </details>
 
@@ -902,7 +904,7 @@ Giá trị sai thì ứng dụng không khởi động, phát hiện ngay lúc t
 <details>
 <summary><b>Câu 11:</b> <code>shop.cart-timeout=45m</code> gán được vào kiểu nào?</summary>
 
-`Duration`, Spring Boot hiểu `45m` là 45 phút.
+`Duration`, Spring Boot hiểu `45m` là 45 phút. Các cách viết khác: `10s`, `500ms`, `2h`. Dung lượng cũng vậy: `10MB` vào kiểu `DataSize`.
 
 </details>
 
@@ -911,49 +913,49 @@ Giá trị sai thì ứng dụng không khởi động, phát hiện ngay lúc t
 <details>
 <summary><b>Câu 12:</b> Profile là gì?</summary>
 
-Tên một bộ cấu hình cho một môi trường, như `dev`, `prod`.
+Tên một bộ cấu hình cho một môi trường, như `dev`, `prod`. Cùng một file jar, bật `dev` thì nối vào database trên máy mình, bật `prod` thì nối vào database thật.
 
 </details>
 
 <details>
 <summary><b>Câu 13:</b> File <code>application-prod.properties</code> được đọc khi nào?</summary>
 
-Khi profile `prod` được bật, và nó ghi đè file chung.
+Khi profile `prod` được bật, và nó ghi đè file chung. Phần giữa dấu gạch và dấu chấm phải đúng tên profile. Gõ sai tên thì file bị bỏ qua mà không có lỗi nào.
 
 </details>
 
 <details>
 <summary><b>Câu 14:</b> Bật profile bằng biến môi trường nào?</summary>
 
-`SPRING_PROFILES_ACTIVE`.
+`SPRING_PROFILES_ACTIVE`. Ví dụ trong `compose.yaml`: `SPRING_PROFILES_ACTIVE: prod`. Chạy tay thì `java -jar app.jar --spring.profiles.active=prod`.
 
 </details>
 
 <details>
 <summary><b>Câu 15:</b> Có cần chép lại toàn bộ cấu hình vào file profile không?</summary>
 
-Không, chỉ ghi những chỗ khác với phần chung.
+Không, chỉ ghi những chỗ khác với phần chung. Chép lại hết thì sau này sửa một giá trị phải sửa nhiều file và rất dễ sót.
 
 </details>
 
 <details>
 <summary><b>Câu 16:</b> <code>@Profile("!prod")</code> nghĩa là gì?</summary>
 
-Bean được tạo ở mọi nơi, trừ khi bật `prod`.
+Bean được tạo ở mọi nơi, trừ khi bật `prod`. Hợp với những thứ chỉ để thử, như dữ liệu mẫu hay hộp thư giả.
 
 </details>
 
 <details>
 <summary><b>Câu 17:</b> Bật hai profile có cùng một giá trị thì ai thắng?</summary>
 
-Profile đứng sau trong danh sách.
+Profile đứng sau trong danh sách. `spring.profiles.active=dev,local` thì `local` ghi đè `dev`.
 
 </details>
 
 <details>
 <summary><b>Câu 18:</b> Làm sao biết ứng dụng đang chạy profile nào?</summary>
 
-Nhìn dòng `profile is active` ở đầu log.
+Nhìn dòng `profile is active` ở đầu log. Ghi là `The following 1 profile is active: "prod"`. Không bật gì thì thấy `No active profile set`.
 
 </details>
 
@@ -976,21 +978,21 @@ File chung, file profile, biến môi trường, tham số dòng lệnh.
 <details>
 <summary><b>Câu 21:</b> Vì sao không để mật khẩu trong file cấu hình trên Git?</summary>
 
-Ai đọc được repo cũng thấy, và nó nằm mãi trong lịch sử.
+Ai đọc được repo cũng thấy, và nó nằm mãi trong lịch sử. Có những công cụ tự động quét GitHub để tìm mật khẩu và khóa API, thường chỉ sau vài phút.
 
 </details>
 
 <details>
 <summary><b>Câu 22:</b> Lỡ đẩy mật khẩu lên GitHub, việc đầu tiên là gì?</summary>
 
-Đổi mật khẩu đó ở nơi cấp, rồi mới dọn lịch sử Git.
+Đổi mật khẩu đó ở nơi cấp, rồi mới dọn lịch sử Git. Xóa commit không đủ, vì có thể đã có người tải về. Mật khẩu cũ phải coi như đã lộ.
 
 </details>
 
 <details>
 <summary><b>Câu 23:</b> <code>${DB_PASSWORD}</code> trong file cấu hình lấy giá trị từ đâu?</summary>
 
-Từ biến môi trường hoặc nguồn cấu hình khác có tên đó.
+Từ biến môi trường hoặc nguồn cấu hình khác có tên đó. Không tìm thấy thì ứng dụng không khởi động, và như vậy là đúng ý: thà dừng còn hơn chạy với mật khẩu trống.
 
 </details>
 
@@ -1034,7 +1036,7 @@ Chỉ tạo khi bạn chưa tự khai báo, nên bean của bạn luôn được
 <details>
 <summary><b>Câu 29:</b> Muốn xem auto-configuration nào được bật thì làm gì?</summary>
 
-Chạy với `--debug` và đọc Condition Evaluation Report.
+Chạy với `--debug` và đọc Condition Evaluation Report. Báo cáo chia hai phần: `Positive matches` là được bật, `Negative matches` là bị bỏ qua kèm lý do.
 
 </details>
 

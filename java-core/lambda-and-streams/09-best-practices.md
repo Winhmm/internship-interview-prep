@@ -1156,14 +1156,14 @@ Khi bước sau phụ thuộc bước trước, cần chỉ số, cần thoát g
 <details>
 <summary><b>Câu 3:</b> Muốn xóa phần tử khỏi danh sách đang có thì dùng gì?</summary>
 
-`removeIf`, gọn hơn cả stream lẫn vòng `for`.
+`removeIf`, gọn hơn cả stream lẫn vòng `for`. Ví dụ `cart.removeIf(item -> item.quantity() == 0)`. Nó sửa thẳng danh sách và không bị `ConcurrentModificationException`.
 
 </details>
 
 <details>
 <summary><b>Câu 4:</b> <code>return</code> trong lambda của <code>forEach</code> có dừng cả vòng không?</summary>
 
-Không. Nó chỉ kết thúc lần gọi hiện tại, giống `continue`.
+Không. Nó chỉ kết thúc lần gọi hiện tại, giống `continue`. Phần tử tiếp theo vẫn được xử lý. Muốn dừng hẳn thì dùng vòng `for` với `break`.
 
 </details>
 
@@ -1223,14 +1223,14 @@ Mỗi thao tác một dòng, đặt tên cho điều kiện và bộ so sánh, t
 <details>
 <summary><b>Câu 12:</b> Lambda dài quá ba dòng nên làm gì?</summary>
 
-Đưa thành phương thức có tên rồi dùng method reference.
+Đưa thành phương thức có tên rồi dùng method reference. Ví dụ `map(this::toInvoice)`. Tên phương thức nói thay cho cả đoạn code, và còn viết test riêng được.
 
 </details>
 
 <details>
 <summary><b>Câu 13:</b> Stream lồng trong stream nên xử lý thế nào?</summary>
 
-Tách phần bên trong thành phương thức riêng.
+Tách phần bên trong thành phương thức riêng. Người đọc chỉ phải theo một dây chuyền ở mỗi lúc. Hai tầng lambda lồng nhau thì rất dễ nhầm biến nào thuộc tầng nào.
 
 </details>
 
@@ -1269,7 +1269,7 @@ Với việc rất nhẹ thì chậm hơn khoảng hai lần trong bài đo, nh�
 <details>
 <summary><b>Câu 18:</b> Khi nào nên lo về tốc độ của stream?</summary>
 
-Khi đã đo và thấy chính đoạn đó là nút thắt.
+Khi đã đo và thấy chính đoạn đó là nút thắt. Hầu hết ứng dụng web chờ database và mạng lâu gấp hàng nghìn lần thời gian chạy stream. Trước đó cứ chọn cách dễ đọc nhất.
 
 </details>
 
@@ -1285,7 +1285,7 @@ Dùng `IntStream` thay `Stream<Integer>`, và đặt `filter` trước các thao
 <details>
 <summary><b>Câu 20:</b> Bật stream song song thế nào?</summary>
 
-`parallelStream()` hoặc `.parallel()`.
+`parallelStream()` hoặc `.parallel()`. Chỉ thêm một chữ là xong, nên rất dễ bật bừa. Hãy soát đủ bốn điều kiện ở câu sau rồi mới dùng.
 
 </details>
 
@@ -1306,7 +1306,7 @@ Nhiều luồng cùng sửa một `ArrayList`, có thể mất phần tử hoặ
 <details>
 <summary><b>Câu 23:</b> <code>parallel()...toList()</code> có giữ thứ tự không?</summary>
 
-Có, theo thứ tự của nguồn.
+Có, theo thứ tự của nguồn. `forEach` thì không giữ, phải dùng `forEachOrdered`.
 
 </details>
 
@@ -1329,14 +1329,14 @@ Dễ: mảng, `ArrayList`, `IntStream.range`. Khó: `LinkedList`, `Stream.iterat
 <details>
 <summary><b>Câu 26:</b> <code>repository.findAll().stream().filter(...)</code> có vấn đề gì?</summary>
 
-Kéo cả bảng vào bộ nhớ rồi mới lọc. Nên để database lọc.
+Kéo cả bảng vào bộ nhớ rồi mới lọc. Nên để database lọc. Bảng một triệu dòng thì chậm và có thể hết bộ nhớ. Viết `findByActiveTrue()` hoặc thêm điều kiện vào câu truy vấn.
 
 </details>
 
 <details>
 <summary><b>Câu 27:</b> Đếm tần suất các từ thế nào?</summary>
 
-`groupingBy(Function.identity(), Collectors.counting())`.
+`groupingBy(Function.identity(), Collectors.counting())`. Kết quả là `Map<String, Long>`. Muốn xem từ nào nhiều nhất thì mở stream trên `entrySet()` rồi sắp theo giá trị giảm dần.
 
 </details>
 

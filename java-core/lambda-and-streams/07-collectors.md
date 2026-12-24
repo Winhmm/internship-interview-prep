@@ -1080,14 +1080,14 @@ Là thao tác kết thúc, cần một `Collector` nói cách gom các phần t�
 <details>
 <summary><b>Câu 2:</b> Gom vào <code>TreeSet</code> thế nào?</summary>
 
-`collect(Collectors.toCollection(TreeSet::new))`.
+`collect(Collectors.toCollection(TreeSet::new))`. Vừa bỏ trùng vừa xếp thứ tự. Đổi thành `LinkedHashSet::new` thì bỏ trùng mà giữ thứ tự gặp trước.
 
 </details>
 
 <details>
 <summary><b>Câu 3:</b> <code>joining(", ", "[", "]")</code> cho ra gì?</summary>
 
-Các chuỗi nối bằng dấu phẩy, nằm trong cặp ngoặc vuông.
+Các chuỗi nối bằng dấu phẩy, nằm trong cặp ngoặc vuông. Ví dụ `[An, Binh, Chi]`. Danh sách rỗng thì ra `[]`.
 
 </details>
 
@@ -1110,7 +1110,7 @@ Chuỗi (`CharSequence`). Kiểu khác thì `map(String::valueOf)` trước.
 <details>
 <summary><b>Câu 6:</b> <code>toMap</code> hai tham số nhận gì?</summary>
 
-Hàm lấy khóa và hàm lấy giá trị.
+Hàm lấy khóa và hàm lấy giá trị. Ví dụ `toMap(Student::id, Student::name)`: mã số là khóa, tên là giá trị.
 
 </details>
 
@@ -1124,21 +1124,21 @@ Ném `IllegalStateException`, trừ khi có tham số thứ ba là hàm gộp.
 <details>
 <summary><b>Câu 8:</b> Dựng <code>Map</code> tra cứu sách theo mã thế nào?</summary>
 
-`toMap(Book::id, Function.identity())`.
+`toMap(Book::id, Function.identity())`. Có `Map` rồi thì tra một mã là O(1), thay vì duyệt cả danh sách mỗi lần tìm.
 
 </details>
 
 <details>
 <summary><b>Câu 9:</b> Trùng khóa thì cộng dồn, viết thế nào?</summary>
 
-`toMap(khóa, giá trị, Integer::sum)`.
+`toMap(khóa, giá trị, Integer::sum)`. Ví dụ mỗi khách có nhiều đơn: `toMap(Order::customer, Order::total, Integer::sum)` ra tổng tiền của từng khách.
 
 </details>
 
 <details>
 <summary><b>Câu 10:</b> Giá trị <code>null</code> trong <code>toMap</code> thì sao?</summary>
 
-Ném `NullPointerException`.
+Ném `NullPointerException`. Đây là hạn chế khá bất ngờ, vì bản thân `HashMap` thì cho `null`. Lọc trước, hoặc dùng vòng `for` với `put`.
 
 </details>
 
@@ -1154,35 +1154,35 @@ Ném `NullPointerException`.
 <details>
 <summary><b>Câu 12:</b> <code>groupingBy(Order::city)</code> trả về kiểu gì?</summary>
 
-`Map<String, List<Order>>`.
+`Map<String, List<Order>>`. Khóa là thành phố, giá trị là danh sách đơn ở đó. Bên trong mặc định là `HashMap`, nên thứ tự các thành phố không cố định.
 
 </details>
 
 <details>
 <summary><b>Câu 13:</b> Đếm số phần tử mỗi nhóm thế nào?</summary>
 
-`groupingBy(khóa, Collectors.counting())`.
+`groupingBy(khóa, Collectors.counting())`. Tương đương `SELECT city, COUNT(*) ... GROUP BY city` trong SQL.
 
 </details>
 
 <details>
 <summary><b>Câu 14:</b> Kết quả của <code>counting()</code> là kiểu gì?</summary>
 
-`Long`.
+`Long`. Vì vậy khai báo `Map<String, Integer>` sẽ lỗi biên dịch. Muốn `Integer` thì dùng `summingInt(x -> 1)`.
 
 </details>
 
 <details>
 <summary><b>Câu 15:</b> Tính tổng tiền theo nhóm thế nào?</summary>
 
-`groupingBy(khóa, Collectors.summingInt(Order::total))`.
+`groupingBy(khóa, Collectors.summingInt(Order::total))`. Tiền lớn thì dùng `summingLong` để khỏi tràn số, còn `BigDecimal` thì dùng `reducing(BigDecimal.ZERO, Order::total, BigDecimal::add)`.
 
 </details>
 
 <details>
 <summary><b>Câu 16:</b> Muốn mỗi nhóm chỉ chứa tên thay vì cả đối tượng thì dùng gì?</summary>
 
-`mapping(Person::name, toList())` làm collector con.
+`mapping(Person::name, toList())` làm collector con. Ví dụ `groupingBy(Person::city, mapping(Person::name, toList()))` ra `Map<String, List<String>>`.
 
 </details>
 
@@ -1196,7 +1196,7 @@ Collector đặt ở tham số cuối của `groupingBy`, quyết định làm g
 <details>
 <summary><b>Câu 18:</b> <code>groupingBy</code> ba tham số có thứ tự thế nào?</summary>
 
-Hàm lấy khóa, loại `Map`, collector con.
+Hàm lấy khóa, loại `Map`, collector con. Ví dụ `groupingBy(Order::city, TreeMap::new, counting())` để các thành phố ra theo thứ tự chữ cái. Hay viết nhầm vì loại `Map` nằm ở **giữa**.
 
 </details>
 
@@ -1217,7 +1217,7 @@ Dùng một `record` làm khóa ghép, hoặc lồng hai `groupingBy`.
 <details>
 <summary><b>Câu 21:</b> Khóa nhóm là <code>null</code> thì sao?</summary>
 
-Ném `NullPointerException`. Phải lọc hoặc thay thế trước.
+Ném `NullPointerException`. Phải lọc hoặc thay thế trước. Ví dụ `groupingBy(o -> Objects.requireNonNullElse(o.city(), "unknown"))`.
 
 </details>
 
@@ -1240,7 +1240,7 @@ Ném `NullPointerException`. Phải lọc hoặc thay thế trước.
 <details>
 <summary><b>Câu 24:</b> <code>WHERE</code> tương ứng với gì?</summary>
 
-`filter` đứng trước `collect`.
+`filter` đứng trước `collect`. Lọc trước khi nhóm thì đỡ phải gom những phần tử đằng nào cũng bỏ.
 
 </details>
 
@@ -1254,7 +1254,7 @@ Ném `NullPointerException`. Phải lọc hoặc thay thế trước.
 <details>
 <summary><b>Câu 26:</b> Dữ liệu trong database thì nên nhóm ở đâu?</summary>
 
-Trong database bằng `GROUP BY`, chỉ lấy kết quả về.
+Trong database bằng `GROUP BY`, chỉ lấy kết quả về. Kéo một triệu dòng về chỉ để đếm vừa chậm vừa tốn bộ nhớ. Stream hợp với dữ liệu đã nằm sẵn trong bộ nhớ.
 
 </details>
 
@@ -1270,7 +1270,7 @@ Lọc bên ngoài làm mất hẳn những nhóm không còn phần tử. Lọc 
 <details>
 <summary><b>Câu 28:</b> <code>collectingAndThen</code> làm gì?</summary>
 
-Gom xong thì áp dụng thêm một hàm lên kết quả.
+Gom xong thì áp dụng thêm một hàm lên kết quả. Ví dụ `collectingAndThen(toList(), List::copyOf)` để danh sách ra đời đã không sửa được.
 
 </details>
 
