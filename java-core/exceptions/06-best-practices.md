@@ -492,6 +492,8 @@ Ba cách, từ dễ tới khó:
 
 *Phần nâng cao, lần đầu học có thể bỏ qua.*
 
+Muốn học luồng từ đầu, xem [phần Đa luồng](../multithreading/01-threads.md).
+
 ### 7.1. Luồng khác hỏng, main không biết
 
 ```java

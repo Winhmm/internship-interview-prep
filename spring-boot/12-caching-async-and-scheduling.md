@@ -250,6 +250,8 @@ price 2 seconds later: 50000
 
 ## 4. Chạy nền: khách không phải chờ
 
+Muốn hiểu bên dưới `@Async` là gì, đọc [đội luồng](../java-core/multithreading/06-executor-service.md) và [CompletableFuture](../java-core/multithreading/07-completable-future.md) ở phần Đa luồng.
+
 ### 4.1. Đặt hàng rồi gửi email
 
 Gửi email mất gần một giây. Khách có cần đứng chờ không? Bật `@EnableAsync`, rồi:

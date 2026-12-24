@@ -1363,5 +1363,5 @@ Kéo cả bảng vào bộ nhớ rồi mới lọc. Nên để database lọc.
 
 ---
 
-| [« Bài 8: Optional](./08-optional.md) | [Về đầu trang](#bài-9-quy-tắc-thực-tế-best-practices) | [Về lộ trình Lambda và Stream »](./01-lambda-expressions.md#11-lộ-trình-9-bài-lambda-và-stream) |
+| [« Bài 8: Optional](./08-optional.md) | [Về đầu trang](#bài-9-quy-tắc-thực-tế-best-practices) | [Phần Đa luồng: Thread »](../multithreading/01-threads.md) |
 | :--- | :---: | ---: |

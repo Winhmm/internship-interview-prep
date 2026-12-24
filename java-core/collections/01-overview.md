@@ -1351,7 +1351,7 @@ Các lớp này ra đời trước Collections Framework (Java 1.2). `Vector`, `
 
 ### 12.3. Dùng chung giữa nhiều luồng
 
-`ArrayList`, `HashMap`, `HashSet` **không an toàn** khi nhiều luồng cùng sửa một lúc: có thể mất dữ liệu mà không báo lỗi. Khi đó dùng các lớp trong gói `java.util.concurrent`, như `ConcurrentHashMap` và `CopyOnWriteArrayList`. Nếu mỗi luồng dùng collection riêng của mình thì không cần lo.
+`ArrayList`, `HashMap`, `HashSet` **không an toàn** khi nhiều luồng cùng sửa một lúc: có thể mất dữ liệu mà không báo lỗi. Khi đó dùng các lớp trong gói `java.util.concurrent`, như `ConcurrentHashMap` và `CopyOnWriteArrayList`. Chúng có bài riêng ở [phần Đa luồng](../multithreading/08-concurrent-utilities.md). Nếu mỗi luồng dùng collection riêng của mình thì không cần lo.
 
 ### 12.4. Loại nào chứa được null?
 

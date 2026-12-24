@@ -825,7 +825,7 @@ Shop closed
 
 ![Phục vụ đặt đơn lên quầy có hai chỗ, đầu bếp lấy đơn xuống, đầy hoặc rỗng thì đứng chờ](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/collections/06-blocking.png)
 
-Mô hình này tên là **người sản xuất và người tiêu thụ** (producer, consumer). Nó đứng sau `ExecutorService` của Java, và ở quy mô lớn hơn là Kafka, RabbitMQ. Giới hạn kích thước của hàng rất quan trọng: không có nó, việc đến nhanh hơn việc làm sẽ ăn hết bộ nhớ.
+Mô hình này tên là **người sản xuất và người tiêu thụ** (producer, consumer). Nó đứng sau `ExecutorService` của Java, và ở quy mô lớn hơn là Kafka, RabbitMQ. Giới hạn kích thước của hàng rất quan trọng: không có nó, việc đến nhanh hơn việc làm sẽ ăn hết bộ nhớ. Mô hình này được viết từng bước ở [bài 5 phần Đa luồng](../multithreading/05-producer-consumer.md).
 
 ---
 

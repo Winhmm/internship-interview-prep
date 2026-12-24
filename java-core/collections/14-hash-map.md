@@ -693,7 +693,7 @@ public class Main {
 `ConcurrentHashMap` không khóa cả bảng. Nó chỉ khóa **đúng ngăn đang ghi**, nên nhiều luồng ghi vào các ngăn khác nhau cùng lúc được, còn đọc thì hầu như không phải chờ ai.
 
 > [!CAUTION]
-> Đổi sang `ConcurrentHashMap` mà vẫn viết `map.put(k, map.get(k) + 1)` thì **vẫn mất dữ liệu**, vì giữa `get` và `put` luồng khác có thể chen vào. Phải dùng một phương thức làm trọn gói: `merge`, `compute`, `putIfAbsent`.
+> Đổi sang `ConcurrentHashMap` mà vẫn viết `map.put(k, map.get(k) + 1)` thì **vẫn mất dữ liệu**, vì giữa `get` và `put` luồng khác có thể chen vào. Phải dùng một phương thức làm trọn gói: `merge`, `compute`, `putIfAbsent`. Xem đầy đủ ở [bài 8 phần Đa luồng](../multithreading/08-concurrent-utilities.md).
 
 ### 9.3. HashMap, Hashtable, ConcurrentHashMap
 
