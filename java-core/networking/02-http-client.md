@@ -86,6 +86,8 @@ Dần dần cô có thêm luật:
 - Kho báo *"bận, quay lại sau"* thì chờ một chút rồi gọi lại, mỗi lần chờ **lâu hơn**. Gọi dồn dập chỉ làm kho bận thêm.
 - Có lần anh shipper mang tiền đi trả, trên đường về **mất điện thoại**. Đã trả chưa? Cô không biết. Cô nhờ anh khác đi trả lại, thành ra trả hai lần. Từ đó phiếu trả tiền nào cũng ghi **mã số**: kho thấy mã trùng thì không thu nữa.
 
+Đối chiếu sang Java:
+
 - Anh shipper là **`HttpClient`**. Phiếu là **`HttpRequest`**. Gói hàng là **`HttpResponse`**.
 - Ba mươi phút là **timeout**. Năm anh cùng lúc là **`sendAsync`**.
 - Mã số trên phiếu là **idempotency key**.

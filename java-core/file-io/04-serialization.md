@@ -80,6 +80,8 @@ Có ba chuyện đáng nhớ:
 - Lần sau bà gửi cái tủ **đời mới**, thêm một ngăn. Bác thợ Đà Lạt vẫn cầm tờ hướng dẫn đời cũ. Ráp không vô.
 - Tệ nhất: có người lạ gửi tới một thùng ghi "tủ của mẹ con". Bác thợ cứ ráp theo tờ hướng dẫn **để trong thùng**. Tờ đó viết: *"Bước 1: mở cổng nhà. Bước 2: tắt báo động."* Bác làm theo từng bước.
 
+Đối chiếu sang Java:
+
 - Tháo rời là **serialize**, ráp lại là **deserialize**.
 - Két vàng không gửi là trường **`transient`**.
 - Đời tủ là **`serialVersionUID`**.

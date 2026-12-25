@@ -82,6 +82,8 @@ Chị Bảy đổi sang **thực đơn đóng khung kính**: *cơm tấm, phở,
 - Có tờ hướng dẫn: "cơm tấm thì dĩa dẹt, phở thì tô, bún chả thì mẹt". Đọc món nào biết ngay làm gì, **và biết luôn cần lấy gì ra** (phở thì lấy bánh phở và nước, cơm thì lấy sườn).
 - Hôm chị thêm món thứ tư vào khung, tờ hướng dẫn thiếu một dòng, phụ bếp **thấy ngay** và hỏi lại trước khi mở cửa.
 
+Đối chiếu sang Java:
+
 - Khung kính là **`sealed`**, danh sách món là **`permits`**.
 - Tờ hướng dẫn là **`switch` theo kiểu**.
 - "Phở thì lấy bánh phở và nước ra" là **tách record** (record pattern).

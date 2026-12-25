@@ -90,6 +90,8 @@ Con gái bà đề nghị dán nhãn, từ chặt tới lỏng:
 - **"Không ai xài nữa thì vứt"**: cái ly của khách, khách về là dọn.
 - **"Vứt rồi thì báo tôi một tiếng"**: để bà gạch tên khỏi sổ.
 
+Đối chiếu sang Java:
+
 - Cô giúp việc là **GC**. Cái tủ là **`static List`**.
 - Đồ có chủ mà không ai dùng là **rò rỉ bộ nhớ**.
 - Bốn loại nhãn là **strong, soft, weak, phantom reference**.

@@ -86,6 +86,8 @@ Mẹ dạy thêm ba điều:
 - Về tới nhà phải **đổ xô vào bể**, để xô nước ngoài sân thì trong bếp vẫn không có nước.
 - Muốn nước sạch thì **gắn thêm cái lọc** vào đầu ống. Muốn đo lượng nước thì gắn thêm đồng hồ. Ống nối ống, nước vẫn chảy.
 
+Đối chiếu sang Java:
+
 - Giếng là **file**, bể là nơi nhận.
 - Muỗng là `read()` từng byte, xô là **mảng đệm** `byte[8192]`.
 - "Xô đầy một nửa" là **số byte mà `read` trả về**.
