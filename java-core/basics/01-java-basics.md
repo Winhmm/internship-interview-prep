@@ -157,7 +157,7 @@ Bài này là bài đầu tiên của cả bộ. Chưa cần quan tâm phần d�
 
 - **Mới bắt đầu:** đi theo thứ tự từ 1 tới 7. Phần 4 và 5 có bài khó, gặp mục *Phần nâng cao* thì cứ lướt qua.
 - **Sắp phỏng vấn thực tập:** ưu tiên 2, 4, 6, 7, rồi 8 và 9.
-- **Sắp làm đồ án:** thêm 11, 13, rồi sang [Spring Boot](../../spring-boot/01-overview.md).
+- **Sắp làm đồ án:** thêm 11, 13, rồi sang [Spring Boot](../../spring-boot/basics/01-overview.md).
 
 ---
 

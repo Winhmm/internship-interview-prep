@@ -182,7 +182,7 @@ Chạy thử vài trăm yêu cầu trên máy mình thì chẳng thấy gì. Lê
 
 ### 2.2. Cache không giới hạn
 
-`Map<Long, User> cache` cứ thêm mãi cũng chính là trường hợp trên, chỉ khác là có tên đẹp hơn. Cache thật phải có **số phần tử tối đa** và **hạn dùng**. Dùng Caffeine hoặc [cache của Spring](../../spring-boot/12-caching-async-and-scheduling.md), hoặc tự viết LRU như [bài 4](./04-garbage-collection.md#123-khó-cache-có-giới-hạn).
+`Map<Long, User> cache` cứ thêm mãi cũng chính là trường hợp trên, chỉ khác là có tên đẹp hơn. Cache thật phải có **số phần tử tối đa** và **hạn dùng**. Dùng Caffeine hoặc [cache của Spring](../../spring-boot/basics/12-caching-async-and-scheduling.md), hoặc tự viết LRU như [bài 4](./04-garbage-collection.md#123-khó-cache-có-giới-hạn).
 
 ### 2.3. Đăng ký mà không hủy đăng ký
 

@@ -587,7 +587,7 @@ Bây giờ bạn hiểu dòng code hay gặp này:
 List<User> users = mapper.readValue(json, new TypeReference<List<User>>() { });
 ```
 
-Viết `mapper.readValue(json, List.class)` thì Jackson chỉ biết "một danh sách gì đó", nên trả về danh sách các `LinkedHashMap`. Bạn gọi `users.get(0).getName()` là `ClassCastException`. Lỗi này **rất nhiều người** từng gặp. `RestClient` của Spring có `ParameterizedTypeReference` với cùng một mẹo, xem [Spring Boot bài 13](../../spring-boot/13-files-email-and-external-apis.md).
+Viết `mapper.readValue(json, List.class)` thì Jackson chỉ biết "một danh sách gì đó", nên trả về danh sách các `LinkedHashMap`. Bạn gọi `users.get(0).getName()` là `ClassCastException`. Lỗi này **rất nhiều người** từng gặp. `RestClient` của Spring có `ParameterizedTypeReference` với cùng một mẹo, xem [Spring Boot bài 13](../../spring-boot/basics/13-files-email-and-external-apis.md).
 
 ---
 
@@ -1123,7 +1123,7 @@ public class Main {
 }
 ```
 
-`register(Mailer.class, x -> new FakeMailer())` biên dịch được nhờ `? extends T`: chỉ cần tạo ra **một loại** `Mailer`. Đăng ký nhầm, như trả về `String` cho `Mailer.class`, là bị chặn ngay. Đây là ý tưởng cốt lõi của [IoC container trong Spring](../../spring-boot/03-ioc-and-di.md).
+`register(Mailer.class, x -> new FakeMailer())` biên dịch được nhờ `? extends T`: chỉ cần tạo ra **một loại** `Mailer`. Đăng ký nhầm, như trả về `String` cho `Mailer.class`, là bị chặn ngay. Đây là ý tưởng cốt lõi của [IoC container trong Spring](../../spring-boot/basics/03-ioc-and-di.md).
 
 </details>
 

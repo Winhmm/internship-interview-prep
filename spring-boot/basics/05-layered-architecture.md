@@ -1,6 +1,6 @@
 # Bài 5: Chia ba lớp để code không rối (Layered Architecture)
 
-> **Spring Boot · Bài 5**
+> **Spring Boot · Căn bản · Bài 5/15**
 >
 > Controller ở bài 4 làm **tất cả**: nhận yêu cầu, kiểm tra, tính toán, cất dữ liệu. Với năm endpoint thì vẫn ổn. Với năm mươi thì không ai dám sửa nữa. Bài này dạy cách mọi dự án Spring Boot đều dùng: chia thành **controller, service, repository**.
 
@@ -335,7 +335,7 @@ Ba điều cần để ý:
 3. **Đọc như đọc quy định của cửa hàng.** Người mới vào nhóm chỉ cần mở file này là biết luật bán sách.
 
 > [!NOTE]
-> **`synchronized` để làm gì?** "Xem còn bao nhiêu" rồi "trừ đi" là hai bước. Hai khách cùng mua cuốn cuối cùng có thể cùng thấy "còn 1" ([bài về race condition](../system-design/01-race-condition.md)). `synchronized` bắt họ lần lượt từng người. Cách này chỉ đúng khi có **một** server và là giải pháp tạm. Khi lên database, ta để database lo.
+> **`synchronized` để làm gì?** "Xem còn bao nhiêu" rồi "trừ đi" là hai bước. Hai khách cùng mua cuốn cuối cùng có thể cùng thấy "còn 1" ([bài về race condition](../../system-design/01-race-condition.md)). `synchronized` bắt họ lần lượt từng người. Cách này chỉ đúng khi có **một** server và là giải pháp tạm. Khi lên database, ta để database lo.
 
 ---
 

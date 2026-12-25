@@ -580,7 +580,7 @@ public class Main {
 
 `Validator` không biết gì về `RegisterRequest`. Mai mốt thêm lớp `ProductRequest` với vài tờ giấy dán là dùng được ngay, không sửa một dòng nào của `Validator`. Đó là lý do framework thích annotation: **bạn khai báo ý định, framework lo cách làm**.
 
-Bản thật (Hibernate Validator) có thêm: đọc quy tắc một lần rồi nhớ lại, kiểm tra lồng nhau bằng `@Valid`, thông báo nhiều ngôn ngữ. Xem [Spring Boot bài 7](../../spring-boot/07-validation-and-error-handling.md).
+Bản thật (Hibernate Validator) có thêm: đọc quy tắc một lần rồi nhớ lại, kiểm tra lồng nhau bằng `@Valid`, thông báo nhiều ngôn ngữ. Xem [Spring Boot bài 7](../../spring-boot/basics/07-validation-and-error-handling.md).
 
 ---
 

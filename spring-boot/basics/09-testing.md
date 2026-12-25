@@ -1,6 +1,6 @@
 # Bài 9: Kiểm thử tự động (Testing)
 
-> **Spring Boot · Bài 9**
+> **Spring Boot · Căn bản · Bài 9/15**
 >
 > "Sửa một dòng, hỏng ba chỗ khác." Ai đi làm cũng từng sợ câu này. Kiểm thử tự động là thứ giúp bạn **dám sửa code**: bấm một nút, vài giây sau biết ngay có làm hỏng gì không.
 
@@ -722,7 +722,7 @@ Hoặc viết tiếng Việt bằng `@DisplayName("không bán quá số sách c
 > [!NOTE]
 > **Coverage bao nhiêu là đủ?** Đừng chạy theo 100%. Kiểm thử getter chẳng để làm gì. Hãy ưu tiên nơi có **luật**, nơi **từng có lỗi**, và nơi **sai là mất tiền**. Coverage cao mà không có `assert` nào thì vẫn vô nghĩa.
 
-**Test chạy ở đâu?** Trên máy bạn trước khi đẩy code, và **tự động trên GitHub Actions** mỗi lần đẩy ([bài về CI/CD](../devops/docker/09-deployment-and-ci-cd.md)). Đỏ thì không cho gộp vào nhánh chính.
+**Test chạy ở đâu?** Trên máy bạn trước khi đẩy code, và **tự động trên GitHub Actions** mỗi lần đẩy ([bài về CI/CD](../../devops/docker/09-deployment-and-ci-cd.md)). Đỏ thì không cho gộp vào nhánh chính.
 
 ---
 

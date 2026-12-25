@@ -515,7 +515,7 @@ Phân biệt ba thuật ngữ hay lẫn:
 | O | Thêm một `@Component` cài đặt interface là được gom vào `List` |
 | L | `UserRepository` thật và bản giả của Mockito thay nhau được |
 | I | `CrudRepository`, `PagingAndSortingRepository`, `JpaRepository`: cần bao nhiêu kế thừa bấy nhiêu |
-| D | Constructor injection, xem [bài IoC và DI](../../spring-boot/03-ioc-and-di.md) |
+| D | Constructor injection, xem [bài IoC và DI](../../spring-boot/basics/03-ioc-and-di.md) |
 
 ---
 

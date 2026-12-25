@@ -517,7 +517,7 @@ length 6
 ******
 ```
 
-Trong ứng dụng web, mật khẩu đi qua JSON nên đã thành `String` từ trước. Điều quan trọng hơn nhiều là **không ghi nó ra log**, và lưu bản đã băm: xem [Security và JWT](../../spring-boot/10-security-and-jwt.md).
+Trong ứng dụng web, mật khẩu đi qua JSON nên đã thành `String` từ trước. Điều quan trọng hơn nhiều là **không ghi nó ra log**, và lưu bản đã băm: xem [Security và JWT](../../spring-boot/basics/10-security-and-jwt.md).
 
 ### 5.4. contentEquals
 

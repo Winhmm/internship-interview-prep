@@ -1,6 +1,6 @@
 # Bài 12: Nhanh hơn và tự động hơn (Caching, Async, Events and Scheduling)
 
-> **Spring Boot · Bài 12**
+> **Spring Boot · Căn bản · Bài 12/15**
 >
 > Trang chủ mất 2 giây để mở. Đặt hàng xong phải đứng nhìn vòng xoay chờ gửi email. Sáng nào cũng có người ngồi bấm nút tạo báo cáo. Ba chuyện này đều có cách chữa chỉ bằng **một hai cái nhãn**, miễn là bạn biết cái giá phải trả của từng cái.
 
@@ -208,7 +208,7 @@ Có câu đùa: trong tin học chỉ có hai việc khó, là đặt tên biế
 > **Dữ liệu riêng của người dùng thì khóa phải chứa người dùng đó.** `@Cacheable("cart") public Cart myCart()` không có tham số nào, nên An mở giỏ hàng trước là Bình thấy giỏ hàng của An. Viết `myCart(String username)`.
 
 > [!TIP]
-> Trước khi cache, hãy xem **vì sao** nó chậm. Rất hay gặp trường hợp chỉ thiếu một index ([bài về Index](../database/sql/07-indexes.md)) hoặc bị N+1. Cache lúc đó chỉ là lấy thảm che vết nứt.
+> Trước khi cache, hãy xem **vì sao** nó chậm. Rất hay gặp trường hợp chỉ thiếu một index ([bài về Index](../../database/sql/07-indexes.md)) hoặc bị N+1. Cache lúc đó chỉ là lấy thảm che vết nứt.
 
 ---
 
@@ -250,7 +250,7 @@ price 2 seconds later: 50000
 
 ## 4. Chạy nền: khách không phải chờ
 
-Muốn hiểu bên dưới `@Async` là gì, đọc [đội luồng](../java-core/multithreading/06-executor-service.md) và [CompletableFuture](../java-core/multithreading/07-completable-future.md) ở phần Đa luồng.
+Muốn hiểu bên dưới `@Async` là gì, đọc [đội luồng](../../java-core/multithreading/06-executor-service.md) và [CompletableFuture](../../java-core/multithreading/07-completable-future.md) ở phần Đa luồng.
 
 ### 4.1. Đặt hàng rồi gửi email
 
@@ -906,7 +906,7 @@ Khoảng 300 ms thay vì 900 ms. Thời gian bằng lời gọi chậm nhất, k
 <details>
 <summary><b>Câu 17:</b> Virtual threads giúp ích khi nào?</summary>
 
-Khi ứng dụng chủ yếu chờ vào ra như gọi database, gọi API. Bật bằng `spring.threads.virtual.enabled=true`. Việc tính toán nặng thì không nhanh hơn, xem [bài về luồng ảo](../java-core/multithreading/09-virtual-threads.md).
+Khi ứng dụng chủ yếu chờ vào ra như gọi database, gọi API. Bật bằng `spring.threads.virtual.enabled=true`. Việc tính toán nặng thì không nhanh hơn, xem [bài về luồng ảo](../../java-core/multithreading/09-virtual-threads.md).
 
 </details>
 

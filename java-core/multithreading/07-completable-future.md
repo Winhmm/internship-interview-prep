@@ -530,7 +530,7 @@ Chỉ lần `complete` đầu tiên có tác dụng.
 
 ### 6.3. Trong Spring Boot
 
-Đánh dấu `@Async` lên phương thức và cho nó trả về `CompletableFuture<T>`. Cách bật và cấu hình đội luồng có ở [bài 12 của Spring Boot](../../spring-boot/12-caching-async-and-scheduling.md).
+Đánh dấu `@Async` lên phương thức và cho nó trả về `CompletableFuture<T>`. Cách bật và cấu hình đội luồng có ở [bài 12 của Spring Boot](../../spring-boot/basics/12-caching-async-and-scheduling.md).
 
 ---
 

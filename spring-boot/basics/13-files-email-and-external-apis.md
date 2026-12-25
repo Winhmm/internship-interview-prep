@@ -1,6 +1,6 @@
 # Bài 13: Nói chuyện với thế giới bên ngoài (Files, Email and External APIs)
 
-> **Spring Boot · Bài 13**
+> **Spring Boot · Căn bản · Bài 13/15**
 >
 > Ứng dụng thật không sống một mình. Nó nhận ảnh khách tải lên, gửi email xác nhận, hỏi tỷ giá từ ngân hàng. Điểm chung của cả ba: **bên kia có thể chậm, có thể hỏng, có thể gửi thứ bạn không ngờ tới**. Bài này dạy cách làm, và cách không bị kéo sập theo.
 
@@ -243,7 +243,7 @@ Lỗi quá dung lượng do Spring ném `MaxUploadSizeExceededException`, bắt 
 
 | Nơi | Hợp với | Lưu ý |
 | :--- | :--- | :--- |
-| Thư mục trên máy chủ | Đồ án, một server | Chạy Docker phải gắn volume, không thì mất ([bài về Volume](../devops/docker/04-volumes.md)) |
+| Thư mục trên máy chủ | Đồ án, một server | Chạy Docker phải gắn volume, không thì mất ([bài về Volume](../../devops/docker/04-volumes.md)) |
 | **Kho file trên mạng** (Amazon S3, MinIO, Cloudflare R2) | Dự án thật | Nhiều server dùng chung, không lo đầy ổ |
 | Trong database | Gần như không bao giờ | Database phình to, sao lưu chậm |
 
@@ -658,7 +658,7 @@ public void placeOrder(...) {
 | 5 | `535 Authentication failed` với Gmail | Dùng mật khẩu ứng dụng, không dùng mật khẩu đăng nhập |
 | 6 | Ứng dụng treo lúc cao điểm | Gọi ra ngoài không có timeout |
 | 7 | Cộng chuỗi để tạo địa chỉ, gặp dấu cách hoặc `&` là hỏng | Dùng `uri("/x/{a}", giatri)` |
-| 8 | Gọi được trên máy mình, lên Docker thì `Connection refused` | `localhost` trong container là chính container. Dùng tên service ([bài về mạng](../devops/docker/05-networks.md)) |
+| 8 | Gọi được trên máy mình, lên Docker thì `Connection refused` | `localhost` trong container là chính container. Dùng tên service ([bài về mạng](../../devops/docker/05-networks.md)) |
 | 9 | Đọc cả file vào `byte[]` | File lớn là hết bộ nhớ. Dùng `InputStream`, `Resource` |
 
 ---

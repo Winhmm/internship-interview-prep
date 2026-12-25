@@ -597,7 +597,7 @@ false true
 query failed: SELECT id, name, price, discount, added_on FROM products WHERE id = ? | cause: true
 ```
 
-Phần còn lại của chương trình chỉ thấy `Optional<Product>` và `List<Product>`, không biết gì về `ResultSet` hay `SQLException`. Đó đúng là lớp repository trong [kiến trúc ba lớp](../../spring-boot/05-layered-architecture.md). Phương thức `query` cộng với `map` chính là ý tưởng của `JdbcTemplate` và `RowMapper` trong Spring.
+Phần còn lại của chương trình chỉ thấy `Optional<Product>` và `List<Product>`, không biết gì về `ResultSet` hay `SQLException`. Đó đúng là lớp repository trong [kiến trúc ba lớp](../../spring-boot/basics/05-layered-architecture.md). Phương thức `query` cộng với `map` chính là ý tưởng của `JdbcTemplate` và `RowMapper` trong Spring.
 
 ---
 

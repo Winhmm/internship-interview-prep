@@ -1,6 +1,6 @@
 # Bài 1: Làm quen với Spring Boot (Spring Boot Overview)
 
-> **Spring Boot · Bài 1**
+> **Spring Boot · Căn bản · Bài 1/15**
 >
 > Bạn đã biết Java, nhưng chương trình của bạn mới chỉ in chữ ra màn hình đen. Bài này đưa Java lên web: bạn sẽ hiểu Spring Boot là gì, tạo project đầu tiên trong vài phút, và mở trình duyệt thấy dòng chữ do chính mình viết ra.
 
@@ -43,7 +43,7 @@ mindmap
 > 3. Các dòng chữ có dấu `@` rất lạ mắt. Lần đầu chỉ cần biết **nó làm gì**, chưa cần biết nó hoạt động ra sao.
 
 > [!NOTE]
-> **Kiến thức cần có trước:** Java cơ bản: class, object, phương thức, `package` ([phần OOP](../java-core/oop/01-class-and-object.md)). Chưa cần biết gì về web.
+> **Kiến thức cần có trước:** Java cơ bản: class, object, phương thức, `package` ([phần OOP](../../java-core/oop/01-class-and-object.md)). Chưa cần biết gì về web.
 >
 > **Phiên bản:** bài viết theo Spring Boot **4.2** và Java **21**.
 >
@@ -531,7 +531,7 @@ java -jar target/demo-0.0.1-SNAPSHOT.jar
 
 ![Một file jar chứa code của bạn, các thư viện và Tomcat, máy nào có Java cũng chạy được](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/spring-boot/01-fat-jar.png)
 
-Đó cũng là file mà bạn đưa vào Docker image ở [phần DevOps](../devops/docker/03-images-and-dockerfile.md#11-áp-dụng-cho-spring-boot).
+Đó cũng là file mà bạn đưa vào Docker image ở [phần DevOps](../../devops/docker/03-images-and-dockerfile.md#11-áp-dụng-cho-spring-boot).
 
 ---
 
@@ -985,5 +985,5 @@ Tắt chương trình đang giữ cổng 8080, hoặc đổi `server.port`.
 
 ---
 
-| [« Phần DevOps: Docker](../devops/docker/09-deployment-and-ci-cd.md) | [Về đầu trang](#bài-1-làm-quen-với-spring-boot-spring-boot-overview) | [Bài 2: HTTP, REST và JSON »](./02-http-and-json.md) |
+| [« Phần DevOps: Docker](../../devops/docker/09-deployment-and-ci-cd.md) | [Về đầu trang](#bài-1-làm-quen-với-spring-boot-spring-boot-overview) | [Bài 2: HTTP, REST và JSON »](./02-http-and-json.md) |
 | :--- | :---: | ---: |

@@ -41,7 +41,7 @@ mindmap
 > 3. Bốn lớp ở [mục 1 tới 4](#1-apiresponset-một-khuôn-cho-mọi-câu-trả-lời) có thể chép thẳng vào dự án của bạn.
 
 > [!NOTE]
-> **Kiến thức cần có trước:** năm bài đầu của phần Generics. Đã làm quen [REST Controller](../../spring-boot/04-rest-controller.md) thì càng dễ hình dung.
+> **Kiến thức cần có trước:** năm bài đầu của phần Generics. Đã làm quen [REST Controller](../../spring-boot/basics/04-rest-controller.md) thì càng dễ hình dung.
 >
 > **Cách chạy thử code:** mỗi ví dụ lưu thành một file `Main.java` riêng. Mọi ví dụ đã được biên dịch và chạy thật bằng JDK 21, chỉ dùng Java thuần nên không cần cài Spring. Những đoạn có ghi "minh họa" thì chỉ để đọc.
 
@@ -349,7 +349,7 @@ interface UserRepository extends JpaRepository<User, Long> {
 }
 ```
 
-Giờ thì đọc được trọn vẹn: `JpaRepository<T, ID>` là interface có hai chỗ trống, bạn **điền** `User` và `Long`, nên `findById` nhận `Long` và trả về `Optional<User>`. Spring tự viết phần cài đặt. Và lớp `InMemoryRepository` ở trên chính là thứ nên dùng khi [viết test](../../spring-boot/09-testing.md) mà không muốn mở database.
+Giờ thì đọc được trọn vẹn: `JpaRepository<T, ID>` là interface có hai chỗ trống, bạn **điền** `User` và `Long`, nên `findById` nhận `Long` và trả về `Optional<User>`. Spring tự viết phần cài đặt. Và lớp `InMemoryRepository` ở trên chính là thứ nên dùng khi [viết test](../../spring-boot/basics/09-testing.md) mà không muốn mở database.
 
 ---
 

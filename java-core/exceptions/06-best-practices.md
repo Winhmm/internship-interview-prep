@@ -691,7 +691,7 @@ public class Main {
 2. fail: expected NumberFormatException but nothing was thrown
 ```
 
-Để ý lời hứa thứ hai: hàm **đáng lẽ phải ném mà không ném** cũng là hỏng. Viết test bằng `try/catch` tay rất hay quên trường hợp này. Chi tiết hơn có ở [bài Kiểm thử](../../spring-boot/09-testing.md) của Spring Boot.
+Để ý lời hứa thứ hai: hàm **đáng lẽ phải ném mà không ném** cũng là hỏng. Viết test bằng `try/catch` tay rất hay quên trường hợp này. Chi tiết hơn có ở [bài Kiểm thử](../../spring-boot/basics/09-testing.md) của Spring Boot.
 
 ---
 
@@ -1209,7 +1209,7 @@ public class Main {
 }
 ```
 
-`SoldOutException` dùng cách xử lý của chính nó, `NumberFormatException` mượn của cha. Dòng cuối không để lộ `secret table name`. Khi học tới [Spring Boot bài 7](../../spring-boot/07-validation-and-error-handling.md), bạn sẽ thấy `@ExceptionHandler` chọn theo đúng luật "gần nhất" này.
+`SoldOutException` dùng cách xử lý của chính nó, `NumberFormatException` mượn của cha. Dòng cuối không để lộ `secret table name`. Khi học tới [Spring Boot bài 7](../../spring-boot/basics/07-validation-and-error-handling.md), bạn sẽ thấy `@ExceptionHandler` chọn theo đúng luật "gần nhất" này.
 
 </details>
 

@@ -1,6 +1,6 @@
 # Bài 2: Web nói chuyện với nhau thế nào? (HTTP, REST and JSON)
 
-> **Spring Boot · Bài 2**
+> **Spring Boot · Căn bản · Bài 2/15**
 >
 > Spring Boot nhận yêu cầu và trả lời, nhưng yêu cầu trông ra sao? Nhiều bạn viết được controller mà gặp lỗi 400, 405, 415 thì không biết bắt đầu từ đâu. Bài này mở "phong bì" ra cho bạn xem bên trong có gì. Hiểu bài này, các bài sau sẽ nhẹ đi một nửa.
 
@@ -559,7 +559,7 @@ $ curl -s -X POST localhost:8080/api/books -H "Content-Type: application/json" -
 | `POST` | Không | **Không** |
 | `PATCH` | Không | Tùy cách viết |
 
-Vì vậy thao tác như thanh toán, đặt hàng (thường là POST) phải có cách chống gửi trùng, như đã học ở [bài race condition](../system-design/01-race-condition.md#71-unique-chặn-tạo-trùng).
+Vì vậy thao tác như thanh toán, đặt hàng (thường là POST) phải có cách chống gửi trùng, như đã học ở [bài race condition](../../system-design/01-race-condition.md#71-unique-chặn-tạo-trùng).
 
 ### 9.2. Stateless: server không nhớ bạn là ai
 

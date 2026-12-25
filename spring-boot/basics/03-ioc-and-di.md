@@ -1,6 +1,6 @@
 # Bài 3: Để Spring lắp ráp giúp bạn (IoC, DI and Beans)
 
-> **Spring Boot · Bài 3**
+> **Spring Boot · Căn bản · Bài 3/15**
 >
 > Ở bài 1, bạn chưa từng viết `new HelloController()`, vậy mà nó vẫn chạy. Ai đã tạo ra nó? Câu trả lời là **trái tim của Spring**. Đây cũng là câu hỏi phỏng vấn gần như chắc chắn gặp. Bài này đi chậm: từ Java thuần, tới tự viết một "Spring tí hon" 20 dòng, rồi mới tới Spring thật.
 
@@ -44,7 +44,7 @@ mindmap
 > 3. Mỗi khi thấy chữ `new` trong một class, hãy hỏi: "class này có nên **tự tạo** thứ đó không, hay nên **được đưa cho**?"
 
 > [!NOTE]
-> **Kiến thức cần có trước:** `interface`, đa hình, constructor ([phần OOP, bài Interface](../java-core/oop/08-interface.md)). Đã tạo được project ở [bài 1](./01-overview.md).
+> **Kiến thức cần có trước:** `interface`, đa hình, constructor ([phần OOP, bài Interface](../../java-core/oop/08-interface.md)). Đã tạo được project ở [bài 1](./01-overview.md).
 >
 > **Cách thử code:** trong project `demo`, tạo package `com.example.lab` (**ngoài** package `com.example.demo`, để không lẫn với ứng dụng web), chép các class vào rồi chạy hàm `main` của class `Lab`.
 >

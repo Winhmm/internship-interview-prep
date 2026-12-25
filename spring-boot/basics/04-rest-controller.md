@@ -1,6 +1,6 @@
 # Bài 4: Viết REST API đầu tiên (REST Controller)
 
-> **Spring Boot · Bài 4**
+> **Spring Boot · Căn bản · Bài 4/15**
 >
 > Ở bài 2, bạn gọi vào một server viết bằng Java thuần, dài hơn 90 dòng. Hôm nay bạn **tự viết** chính API đó bằng Spring Boot, ngắn hơn hẳn mà còn báo lỗi tử tế hơn. Xong bài này bạn đã có một API thật: xem, tìm, thêm, sửa, xóa sách.
 

@@ -1,6 +1,6 @@
 # Bài 7: Kiểm tra dữ liệu và xử lý lỗi (Validation and Error Handling)
 
-> **Spring Boot · Bài 7**
+> **Spring Boot · Căn bản · Bài 7/15**
 >
 > Client có thể gửi lên **bất cứ thứ gì**: tên rỗng, giá âm, email không có `@`. Bài này dạy cách chặn từ cửa chỉ bằng vài cái nhãn, và cách trả lỗi **rõ ràng, thống nhất** để người dùng API biết ngay phải sửa gì.
 

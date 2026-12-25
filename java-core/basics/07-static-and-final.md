@@ -363,7 +363,7 @@ Main.java:7: error: variable customer might not have been initialized
     ^
 ```
 
-Đó là lợi ích lớn: đối tượng không bao giờ ở trạng thái thiếu dữ liệu. Vì vậy tiêm phụ thuộc trong [Spring](../../spring-boot/03-ioc-and-di.md) luôn dùng thuộc tính `private final` với constructor.
+Đó là lợi ích lớn: đối tượng không bao giờ ở trạng thái thiếu dữ liệu. Vì vậy tiêm phụ thuộc trong [Spring](../../spring-boot/basics/03-ioc-and-di.md) luôn dùng thuộc tính `private final` với constructor.
 
 **Thói quen tốt:** thuộc tính nào không cần đổi thì cứ để `final`. Khi thật sự cần đổi mới bỏ.
 

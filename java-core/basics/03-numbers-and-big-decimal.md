@@ -466,7 +466,7 @@ Một `BigDecimal` gồm hai số nguyên: **unscaled value** và **scale**. S�
 | `long` số đồng nguyên | Nhanh, chính xác, viết gọn | Phải tự lo khi chia, khi có số lẻ | Tiền Việt, ví điểm |
 | **`BigDecimal`** | Chính xác, có số lẻ, có quy tắc làm tròn | Dài dòng | Hóa đơn, thuế, lãi, ngoại tệ |
 
-Trong MySQL, cột tương ứng là `DECIMAL(15, 2)`, không phải `FLOAT` hay `DOUBLE`. Trong Spring Boot, thuộc tính `BigDecimal` tự khớp với cột `DECIMAL`, như [bài JPA](../../spring-boot/06-spring-data-jpa.md) đã dùng.
+Trong MySQL, cột tương ứng là `DECIMAL(15, 2)`, không phải `FLOAT` hay `DOUBLE`. Trong Spring Boot, thuộc tính `BigDecimal` tự khớp với cột `DECIMAL`, như [bài JPA](../../spring-boot/basics/06-spring-data-jpa.md) đã dùng.
 
 ---
 

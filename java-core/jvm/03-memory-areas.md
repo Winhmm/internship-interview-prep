@@ -189,7 +189,7 @@ Trên máy thử nghiệm, stack 1 MB chứa được từ mười nghìn tới 
 Gần như mọi `StackOverflowError` đều do **đệ quy không có điểm dừng**. Ba thủ phạm hay gặp trong dự án thật:
 
 - `toString()` của `Order` in ra `Customer`, `toString()` của `Customer` lại in ra danh sách `Order`.
-- Chuyển entity có quan hệ hai chiều sang JSON, xem [Spring Data JPA](../../spring-boot/06-spring-data-jpa.md).
+- Chuyển entity có quan hệ hai chiều sang JSON, xem [Spring Data JPA](../../spring-boot/basics/06-spring-data-jpa.md).
 - Getter gọi chính nó: `int getAge() { return getAge(); }`.
 
 Tăng `-Xss` chỉ làm lỗi tới chậm hơn. Hãy đọc stack trace: vài dòng **lặp đi lặp lại** chính là vòng tròn.

@@ -510,7 +510,7 @@ Khi ở **máy mình**: giao diện đẹp, xem trực tiếp biểu đồ heap,
 
 ### 9.3. Actuator có thay được không?
 
-Phần lớn. Spring Boot có `/actuator/threaddump`, `/actuator/heapdump`, `/actuator/metrics`. **Không bao giờ** để những đường dẫn này mở ra Internet, xem [Actuator](../../spring-boot/14-monitoring-and-deployment.md).
+Phần lớn. Spring Boot có `/actuator/threaddump`, `/actuator/heapdump`, `/actuator/metrics`. **Không bao giờ** để những đường dẫn này mở ra Internet, xem [Actuator](../../spring-boot/basics/14-monitoring-and-deployment.md).
 
 ### 9.4. p95, p99 là gì, sao không dùng trung bình?
 

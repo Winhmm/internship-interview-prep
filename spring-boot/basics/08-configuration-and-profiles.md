@@ -1,6 +1,6 @@
 # Bài 8: Cấu hình cho từng môi trường (Configuration and Profiles)
 
-> **Spring Boot · Bài 8**
+> **Spring Boot · Căn bản · Bài 8/15**
 >
 > Trên máy bạn, database ở `localhost`, mật khẩu là `secret`. Trên máy chủ thật thì khác hết. Làm sao để **cùng một file jar** chạy đúng ở cả hai nơi, mà không ai phải sửa code và không mật khẩu nào bị đẩy lên GitHub?
 
@@ -488,7 +488,7 @@ Kèm theo một file `.env.example` chỉ có tên, không có giá trị, để
 
 ### 7.3. Trên máy chủ
 
-Với Docker Compose ([bài về Compose](../devops/docker/06-docker-compose.md)):
+Với Docker Compose ([bài về Compose](../../devops/docker/06-docker-compose.md)):
 
 ```yaml
 services:

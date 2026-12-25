@@ -524,7 +524,7 @@ Với 50 cuốn sách trên máy bạn, hai cách như nhau. Với một triệu
 | Ghép dữ liệu từ hai nguồn khác nhau | Stream, `toMap` |
 | Xử lý dữ liệu đã có sẵn trong bộ nhớ | Stream |
 
-Một cái bẫy nữa: gọi `order.getItems()` trong `map` có thể khiến mỗi phần tử chạy thêm một câu SQL, gọi là **N+1**. Xem [bài Spring Data JPA](../../spring-boot/06-spring-data-jpa.md).
+Một cái bẫy nữa: gọi `order.getItems()` trong `map` có thể khiến mỗi phần tử chạy thêm một câu SQL, gọi là **N+1**. Xem [bài Spring Data JPA](../../spring-boot/basics/06-spring-data-jpa.md).
 
 ---
 

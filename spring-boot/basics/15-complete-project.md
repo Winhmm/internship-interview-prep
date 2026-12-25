@@ -1,6 +1,6 @@
 # Bài 15: Project hoàn chỉnh từ A đến Z (Complete Project: Bookstore API)
 
-> **Spring Boot · Bài 15**
+> **Spring Boot · Căn bản · Bài 15/15**
 >
 > Mười bốn bài trước là từng viên gạch. Bài này xây **một ngôi nhà**: API cho nhà sách của An, có đăng nhập, phân quyền, kho hàng, đặt hàng, kiểm thử và đóng gói. Làm xong, bạn có một project thật để đưa vào CV, và quan trọng hơn, **kể được vì sao** mình làm như vậy.
 
@@ -1500,7 +1500,7 @@ docker compose logs -f app
 
 Lần đầu chạy, log sẽ có dòng Flyway báo đã áp dụng phiên bản 1, tiếp theo là `Started DemoApplication`.
 
-**Đưa lên GitHub:** nhớ có `.gitignore` (chứa `target/`, `.env`), kèm `.env.example`. Thêm GitHub Actions chạy `./mvnw verify` mỗi lần đẩy code ([bài Docker số 9](../devops/docker/09-deployment-and-ci-cd.md)).
+**Đưa lên GitHub:** nhớ có `.gitignore` (chứa `target/`, `.env`), kèm `.env.example`. Thêm GitHub Actions chạy `./mvnw verify` mỗi lần đẩy code ([bài Docker số 9](../../devops/docker/09-deployment-and-ci-cd.md)).
 
 ---
 
@@ -2000,5 +2000,5 @@ Làm lại với một đề khác, hoặc nâng cấp từng tính năng như t
 
 ---
 
-| [« Bài 14: Theo dõi và triển khai](./14-monitoring-and-deployment.md) | [Về đầu trang](#bài-15-project-hoàn-chỉnh-từ-a-đến-z-complete-project-bookstore-api) |   |
+| [« Bài 14: Theo dõi và triển khai](./14-monitoring-and-deployment.md) | [Về đầu trang](#bài-15-project-hoàn-chỉnh-từ-a-đến-z-complete-project-bookstore-api) | [Phần Spring Core, bài 1: Constructor Injection »](../core/01-constructor-injection.md) |
 | :--- | :---: | ---: |

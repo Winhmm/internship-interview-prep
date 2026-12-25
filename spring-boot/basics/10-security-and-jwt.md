@@ -1,6 +1,6 @@
 # Bài 10: Đăng nhập và phân quyền (Spring Security and JWT)
 
-> **Spring Boot · Bài 10**
+> **Spring Boot · Căn bản · Bài 10/15**
 >
 > API của bạn đang mở toang: ai cũng xóa được sách. Bài này lắp ổ khóa cho nó. Spring Security nổi tiếng khó, nhưng nếu nắm được **hai câu hỏi** "bạn là ai?" và "bạn được làm gì?", mọi thứ còn lại chỉ là trả lời hai câu đó.
 

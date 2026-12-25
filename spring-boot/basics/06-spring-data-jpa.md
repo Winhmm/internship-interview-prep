@@ -1,6 +1,6 @@
 # Bài 6: Cất dữ liệu vào MySQL (Spring Data JPA)
 
-> **Spring Boot · Bài 6**
+> **Spring Boot · Căn bản · Bài 6/15**
 >
 > Tắt ứng dụng là mất hết sách. Hôm nay ta chữa dứt điểm: nối vào **MySQL thật**. Điều bất ngờ là bạn sẽ **xóa** nhiều code hơn là viết thêm. Cả class `InMemoryBookRepository` dài ngoằng được thay bằng một interface **gần như rỗng**.
 
@@ -44,7 +44,7 @@ mindmap
 > 3. Khi dạy, viết `findByPriceLessThan` lên bảng rồi cho cả lớp **đoán câu SQL** trước khi chạy.
 
 > [!NOTE]
-> **Kiến thức cần có trước:** chia ba lớp ([bài 5](./05-layered-architecture.md)), SQL cơ bản ([phần SQL](../database/sql/01-fundamentals.md)), biết transaction là gì ([bài Transaction](../database/sql/08-transactions.md)).
+> **Kiến thức cần có trước:** chia ba lớp ([bài 5](./05-layered-architecture.md)), SQL cơ bản ([phần SQL](../../database/sql/01-fundamentals.md)), biết transaction là gì ([bài Transaction](../../database/sql/08-transactions.md)).
 >
 > **Về kết quả trong bài:** máy soạn bài chưa tải được Spring Boot 4, Hibernate và Spring Data. Code trong bài được chạy thật với **MySQL 8**, trên Spring 4.3 và một thư viện JPA khác (EclipseLink), còn phần Spring Data là **bản mô phỏng** viết riêng để thử. Vì vậy dữ liệu và mã trạng thái là kết quả thật, còn **các câu SQL** được viết theo dạng Hibernate sinh ra (đã chạy thử từng câu trên MySQL). Máy bạn có thể in khác đôi chút.
 
@@ -158,7 +158,7 @@ repository.findById(id)
 
 ### 2.1. Bật MySQL
 
-Dùng Docker là nhanh nhất ([bài về container](../devops/docker/02-containers.md)):
+Dùng Docker là nhanh nhất ([bài về container](../../devops/docker/02-containers.md)):
 
 ```bash
 docker run -d --name bookstore-db -p 3306:3306 -e MYSQL_ROOT_PASSWORD=secret -e MYSQL_DATABASE=bookstore -v bookstore-data:/var/lib/mysql mysql:8.4
@@ -567,7 +567,7 @@ SELECT title, stock FROM books WHERE id = 1;
 +-------------+-------+
 ```
 
-Đúng 5 người mua được, 15 người nhận 409, kho về 0, **không âm**. Bí quyết là `@Lock(PESSIMISTIC_WRITE)`: Hibernate thêm `for update` vào cuối câu `select`, và MySQL bắt những người đến sau **chờ** tới lượt. Nhờ khóa nằm ở database, cách này vẫn đúng khi có nhiều server, điều mà `synchronized` không làm được. Chi tiết ở [bài về race condition](../system-design/01-race-condition.md).
+Đúng 5 người mua được, 15 người nhận 409, kho về 0, **không âm**. Bí quyết là `@Lock(PESSIMISTIC_WRITE)`: Hibernate thêm `for update` vào cuối câu `select`, và MySQL bắt những người đến sau **chờ** tới lượt. Nhờ khóa nằm ở database, cách này vẫn đúng khi có nhiều server, điều mà `synchronized` không làm được. Chi tiết ở [bài về race condition](../../system-design/01-race-condition.md).
 
 ---
 
@@ -985,7 +985,7 @@ logging.level.org.hibernate.orm.jdbc.bind=trace
 | `select` rồi mới `insert` khi lưu cái mới | Entity đã có sẵn `id`, nên `save` tưởng là cập nhật |
 | Không thấy `update` nào | Đang sửa object **ngoài** transaction |
 
-Chậm mà không phải do số câu? Chép câu SQL đó ra, thêm `EXPLAIN` và xem nó có dùng index không ([bài về Index](../database/sql/07-indexes.md)).
+Chậm mà không phải do số câu? Chép câu SQL đó ra, thêm `EXPLAIN` và xem nó có dùng index không ([bài về Index](../../database/sql/07-indexes.md)).
 
 > [!CAUTION]
 > Chỉ bật khi phát triển. Trên máy chủ thật, log sẽ chứa dữ liệu của khách hàng và phình rất nhanh.

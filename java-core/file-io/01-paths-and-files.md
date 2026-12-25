@@ -499,7 +499,7 @@ public class Main {
 Bad file name: ../../../etc/passwd
 ```
 
-Ba bước: nối, **`normalize`**, rồi kiểm tra còn nằm trong thư mục cho phép. Tốt hơn nữa là tự đặt tên file bằng UUID khi lưu, như [bài Upload file](../../spring-boot/13-files-email-and-external-apis.md).
+Ba bước: nối, **`normalize`**, rồi kiểm tra còn nằm trong thư mục cho phép. Tốt hơn nữa là tự đặt tên file bằng UUID khi lưu, như [bài Upload file](../../spring-boot/basics/13-files-email-and-external-apis.md).
 
 ### 6.3. exists rồi mới đọc có an toàn không?
 

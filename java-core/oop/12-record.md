@@ -455,7 +455,7 @@ Từng thành phần: đối tượng dùng `equals`, số nguyên thủy so gi�
 
 ### 8.4. Jackson có đọc được record không?
 
-Có, từ Jackson 2.12. JSON được đưa thẳng vào constructor, nên kiểm tra trong compact constructor chạy luôn. Validation như `@NotBlank` đặt trước từng thành phần, như trong [bài Validation](../../spring-boot/07-validation-and-error-handling.md).
+Có, từ Jackson 2.12. JSON được đưa thẳng vào constructor, nên kiểm tra trong compact constructor chạy luôn. Validation như `@NotBlank` đặt trước từng thành phần, như trong [bài Validation](../../spring-boot/basics/07-validation-and-error-handling.md).
 
 ### 8.5. Record có nhanh hơn class không?
 

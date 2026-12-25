@@ -262,7 +262,7 @@ true false
 `s.matches(regex)` tiện, nhưng mỗi lần gọi lại phải **đọc hiểu mẫu từ đầu**. Mẫu dùng nhiều lần thì tạo sẵn một `Pattern` `static final`. `Pattern` bất biến, nhiều luồng dùng chung được.
 
 > [!NOTE]
-> Đừng cố viết regex kiểm tra email thật chặt. Mẫu đúng chuẩn dài hàng trăm ký tự, mà vẫn không biết hộp thư có tồn tại hay không. Kiểm tra hình dạng cơ bản, rồi **gửi thư xác nhận**. Trong Spring Boot thì dùng [`@Email`, `@Pattern`](../../spring-boot/07-validation-and-error-handling.md).
+> Đừng cố viết regex kiểm tra email thật chặt. Mẫu đúng chuẩn dài hàng trăm ký tự, mà vẫn không biết hộp thư có tồn tại hay không. Kiểm tra hình dạng cơ bản, rồi **gửi thư xác nhận**. Trong Spring Boot thì dùng [`@Email`, `@Pattern`](../../spring-boot/basics/07-validation-and-error-handling.md).
 
 ### 3.2. Tìm mọi chỗ khớp
 

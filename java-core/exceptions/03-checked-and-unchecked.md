@@ -688,7 +688,7 @@ Vì thế Spring, Hibernate và đa số ngôn ngữ ra đời sau Java (Kotlin,
 | `RuntimeException` hoặc `Error` | Hoàn tác |
 | Checked exception | **Vẫn lưu** những gì đã làm |
 
-Muốn hoàn tác với cả checked thì viết `@Transactional(rollbackFor = Exception.class)`. Chuyện này có kỹ trong [bài Spring Data JPA](../../spring-boot/06-spring-data-jpa.md#8-transactional-tất-cả-hoặc-không-gì-cả).
+Muốn hoàn tác với cả checked thì viết `@Transactional(rollbackFor = Exception.class)`. Chuyện này có kỹ trong [bài Spring Data JPA](../../spring-boot/basics/06-spring-data-jpa.md#8-transactional-tất-cả-hoặc-không-gì-cả).
 
 > [!NOTE]
 > **Vậy trong code của mình thì chọn loại nào?** Mặc định chọn **unchecked**. Chỉ chọn checked khi đủ cả hai: người gọi **có thể làm gì đó có ích**, và bạn **muốn ép** họ phải nghĩ tới. Trong ứng dụng web, trường hợp này rất hiếm.

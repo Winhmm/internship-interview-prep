@@ -372,7 +372,7 @@ public class Main {
 Xin nhiều hơn số đang có thì được bao nhiêu nhận bấy nhiêu, không báo lỗi. Công thức `skip(trang * cỡ).limit(cỡ)` chính là `OFFSET` và `LIMIT` trong SQL.
 
 > [!WARNING]
-> Đừng lấy hết bảng từ database lên rồi mới `skip` và `limit`. Hãy để database cắt trang, như ở [bài Spring Data JPA](../../spring-boot/06-spring-data-jpa.md).
+> Đừng lấy hết bảng từ database lên rồi mới `skip` và `limit`. Hãy để database cắt trang, như ở [bài Spring Data JPA](../../spring-boot/basics/06-spring-data-jpa.md).
 
 ### 4.2. takeWhile và dropWhile: cho tới khi
 

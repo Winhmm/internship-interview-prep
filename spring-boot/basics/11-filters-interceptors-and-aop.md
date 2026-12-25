@@ -1,6 +1,6 @@
 # Bài 11: Việc lặp lại ở mọi nơi (Filters, Interceptors, AOP and Logging)
 
-> **Spring Boot · Bài 11**
+> **Spring Boot · Căn bản · Bài 11/15**
 >
 > Ghi log, đo thời gian, chặn người gọi quá nhiều. Những việc này **chỗ nào cũng cần** nhưng không thuộc về nghiệp vụ nào cả. Bài này dạy cách viết chúng **một lần** rồi áp dụng cho cả ứng dụng, mà không đụng tới một dòng nào trong service.
 

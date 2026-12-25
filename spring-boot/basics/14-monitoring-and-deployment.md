@@ -1,6 +1,6 @@
 # Bài 14: Đưa lên máy chủ và theo dõi (Monitoring and Deployment)
 
-> **Spring Boot · Bài 14**
+> **Spring Boot · Căn bản · Bài 14/15**
 >
 > "Trên máy em chạy bình thường mà." Khoảng cách từ câu đó tới một ứng dụng chạy ổn định cho người thật dùng chính là bài này: đóng gói gọn, viết tài liệu API, tắt êm, và quan trọng nhất là **biết nó đang khỏe hay ốm trước khi khách gọi điện mắng**.
 
@@ -42,7 +42,7 @@ mindmap
 > 3. Tắt thử MySQL đi rồi xem trang health nói gì.
 
 > [!NOTE]
-> **Kiến thức cần có trước:** cấu hình theo môi trường ([bài 8](./08-configuration-and-profiles.md)), Docker cơ bản ([phần Docker](../devops/docker/01-overview.md)).
+> **Kiến thức cần có trước:** cấu hình theo môi trường ([bài 8](./08-configuration-and-profiles.md)), Docker cơ bản ([phần Docker](../../devops/docker/01-overview.md)).
 >
 > **Về kết quả trong bài:** đây là bài **chưa chạy thử nhiều nhất**. Phần Actuator, tài liệu API và Dockerfile viết theo tài liệu chính thức của Spring Boot 4 và springdoc, các đoạn JSON là **dạng mẫu**. Chỉ các chương trình Java ở mục 4 và phần bài tập là chạy thật.
 
@@ -371,7 +371,7 @@ ENTRYPOINT ["java", "-jar", "application.jar"]
 | `USER app` | Không chạy bằng quyền cao nhất |
 | `MaxRAMPercentage=75` | Java dùng tối đa 75% bộ nhớ của container |
 
-Không muốn viết Dockerfile? `./mvnw spring-boot:build-image` tự làm ra một image tốt. Chi tiết về Docker ở [bài về image](../devops/docker/03-images-and-dockerfile.md).
+Không muốn viết Dockerfile? `./mvnw spring-boot:build-image` tự làm ra một image tốt. Chi tiết về Docker ở [bài về image](../../devops/docker/03-images-and-dockerfile.md).
 
 ### 6.3. Bộ nhớ trong container
 
@@ -452,7 +452,7 @@ Mất kết nối database thì **đừng** để liveness báo chết: khởi �
 - [ ] Có cảnh báo khi ứng dụng chết, không chờ khách gọi
 - [ ] Biết cách quay lại bản trước trong 5 phút
 
-Triển khai từng bước lên một máy chủ thật, kèm HTTPS và GitHub Actions, có sẵn ở [bài Docker số 9](../devops/docker/09-deployment-and-ci-cd.md).
+Triển khai từng bước lên một máy chủ thật, kèm HTTPS và GitHub Actions, có sẵn ở [bài Docker số 9](../../devops/docker/09-deployment-and-ci-cd.md).
 
 ---
 

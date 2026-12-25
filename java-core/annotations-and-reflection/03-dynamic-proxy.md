@@ -492,7 +492,7 @@ COMMIT
 
 `exportAll` có `BEGIN` và `COMMIT`, nhưng hai lời gọi `exportOne` **bên trong** thì không. `this` là đối tượng thật, không phải proxy.
 
-Trong Spring, đây là lỗi kinh điển: phương thức không có `@Transactional` gọi `this.save()` có `@Transactional`, và **không có transaction nào cả**. Không báo lỗi, chỉ tới khi hỏng giữa chừng mới thấy dữ liệu dở dang. Cách sửa: chuyển phương thức kia sang một Bean khác, hoặc đặt `@Transactional` ở phương thức ngoài cùng. Chi tiết ở [Spring Boot bài 11](../../spring-boot/11-filters-interceptors-and-aop.md).
+Trong Spring, đây là lỗi kinh điển: phương thức không có `@Transactional` gọi `this.save()` có `@Transactional`, và **không có transaction nào cả**. Không báo lỗi, chỉ tới khi hỏng giữa chừng mới thấy dữ liệu dở dang. Cách sửa: chuyển phương thức kia sang một Bean khác, hoặc đặt `@Transactional` ở phương thức ngoài cùng. Chi tiết ở [Spring Boot bài 11](../../spring-boot/basics/11-filters-interceptors-and-aop.md).
 
 ---
 
@@ -715,7 +715,7 @@ true
 | `wrapIfNeeded` | `BeanPostProcessor` tạo proxy AOP |
 | In `BEGIN`, `COMMIT` | `PlatformTransactionManager` làm thật với database |
 
-Spring thật có thêm rất nhiều thứ, nhưng **bộ khung ý tưởng** chỉ có chừng này. Đọc tiếp ở [Spring Boot bài 3: IoC và DI](../../spring-boot/03-ioc-and-di.md).
+Spring thật có thêm rất nhiều thứ, nhưng **bộ khung ý tưởng** chỉ có chừng này. Đọc tiếp ở [Spring Boot bài 3: IoC và DI](../../spring-boot/basics/03-ioc-and-di.md).
 
 ---
 

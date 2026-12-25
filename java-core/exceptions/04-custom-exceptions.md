@@ -414,7 +414,7 @@ cause: NullPointerException
 
 ### 3.2. Dịch lỗi qua từng tầng
 
-Ứng dụng [chia ba lớp](../../spring-boot/05-layered-architecture.md) thì mỗi lớp nói một "ngôn ngữ". Lớp dưới nói chuyện SQL, lớp giữa nói chuyện đặt hàng, lớp trên nói chuyện với khách. Để `SQLException` bay thẳng tới khách thì vừa khó hiểu, vừa lộ bí mật bên trong.
+Ứng dụng [chia ba lớp](../../spring-boot/basics/05-layered-architecture.md) thì mỗi lớp nói một "ngôn ngữ". Lớp dưới nói chuyện SQL, lớp giữa nói chuyện đặt hàng, lớp trên nói chuyện với khách. Để `SQLException` bay thẳng tới khách thì vừa khó hiểu, vừa lộ bí mật bên trong.
 
 ```java
 import java.sql.SQLException;
@@ -570,7 +570,7 @@ public class Main {
 
 Một `catch` lo mọi lỗi nghiệp vụ, hiện tại lẫn **tương lai**. Thêm `CouponExpiredException` chỉ là thêm một lớp, `handle` không phải sửa dòng nào. Còn mọi thứ ngoài cây là lỗi code: trả lời chung chung cho khách, chi tiết thì ghi log.
 
-Đây chính là khung của `@RestControllerAdvice` trong [bài Kiểm tra dữ liệu và xử lý lỗi](../../spring-boot/07-validation-and-error-handling.md#5-lỗi-nghiệp-vụ-cũng-về-một-chỗ) của Spring Boot.
+Đây chính là khung của `@RestControllerAdvice` trong [bài Kiểm tra dữ liệu và xử lý lỗi](../../spring-boot/basics/07-validation-and-error-handling.md#5-lỗi-nghiệp-vụ-cũng-về-một-chỗ) của Spring Boot.
 
 ### 4.2. Lời nhắn cho người, mã lỗi cho máy
 

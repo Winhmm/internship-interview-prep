@@ -308,7 +308,7 @@ String json = mapper.writeValueAsString(user);           // đối tượng thà
 User back = mapper.readValue(json, User.class);          // JSON thành đối tượng
 ```
 
-Trong Spring Boot, bạn còn chẳng phải gọi: `@RestController` và `@RequestBody` tự làm, xem [REST controller](../../spring-boot/04-rest-controller.md). Muốn một trường không ra JSON thì `@JsonIgnore`, tương đương `transient`. Tốt hơn nữa là dùng **DTO riêng** chỉ chứa thứ cần gửi.
+Trong Spring Boot, bạn còn chẳng phải gọi: `@RestController` và `@RequestBody` tự làm, xem [REST controller](../../spring-boot/basics/04-rest-controller.md). Muốn một trường không ra JSON thì `@JsonIgnore`, tương đương `transient`. Tốt hơn nữa là dùng **DTO riêng** chỉ chứa thứ cần gửi.
 
 ---
 
