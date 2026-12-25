@@ -357,17 +357,12 @@ public class DemoApplication {
 **Kết quả:**
 
 ```text
-***************************
-APPLICATION FAILED TO START
-***************************
-
-Description:
-
-Web server failed to start. Port 8080 was already in use.
-
-Action:
-
-Identify and stop the process that's listening on port 8080 or configure this application to listen on another port.
+[màn hình của An] An đã vào phòng
+[màn hình của An] Chi đã vào phòng
+[màn hình của Chi] Chi đã vào phòng
+[màn hình của An] An: chào cả nhà
+[màn hình của Chi] An: chào cả nhà
+[màn hình của An] Chi đã rời phòng
 ```
 
 Trong trình duyệt, không cần thư viện nào:

@@ -184,11 +184,11 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
-import org.springframework.messaging.handler.annotation.support.MethodArgumentNotValidException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
-import org.springframework.web.reactive.result.method.annotation.ResponseEntityExceptionHandler;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.util.Map;
 import java.util.TreeMap;
@@ -243,10 +243,15 @@ public class EnrollController {
 }
 ```
 
-**Kết quả:**
-
-```text
-
+```console
+$ curl -X POST localhost:8080/enrollments \
+  -H 'Content-Type: application/json' \
+  -d '{"student":"An","courseId":9}'
+{"detail":"Khóa học đã đủ chỗ","status":409,"title":"Conflict","code":"COURSE_FULL"}
+$ curl -X POST localhost:8080/enrollments \
+  -H 'Content-Type: application/json' \
+  -d '{"student":"","courseId":-1}'
+{"detail":"Invalid request content.","status":400,"title":"Bad Request","code":"INVALID_INPUT","fields":{"courseId":"sai mã khóa","student":"cần tên"}}
 ```
 
 Phía giao diện viết `if (error.code === "COURSE_FULL") showWaitingList()`. Câu chữ `detail` đổi thoải mái, `code` thì **không bao giờ đổi**. Nếu bắt giao diện so sánh câu tiếng Việt, bạn sửa một dấu phẩy là hỏng ứng dụng.
@@ -804,7 +809,7 @@ $ curl localhost:8080/reports/r1
 {"id":"r1","status":"DONE","result":"/files/r1.pdf"}
 ```
 
-Ứng dụng hỏi lại mỗi vài giây, hoặc máy chủ chủ động báo qua [WebSocket](./04-websocket.md). Trong dự án thật, trạng thái công việc nằm trong database để không mất khi khởi động lại.
+Lần hỏi thứ hai cách lần đầu một giây, báo cáo đã xong. Ứng dụng hỏi lại mỗi vài giây, hoặc máy chủ chủ động báo qua [WebSocket](./04-websocket.md). Trong dự án thật, trạng thái công việc nằm trong database để không mất khi khởi động lại.
 
 ---
 
@@ -840,7 +845,7 @@ Dùng chuẩn ISO 8601 có múi giờ: `2026-12-26T09:00:00Z`. Trong Java là `I
 
 ### 8.6. Tiền
 
-Gửi số nguyên theo đơn vị nhỏ nhất kèm loại tiền: `{"amount": 800000, "currency": "VND"}`. Đừng dùng số thực, xem [số thực và tiền](../../java-core/basics/03-integers-floating-point-and-bigdecimal.md).
+Gửi số nguyên theo đơn vị nhỏ nhất kèm loại tiền: `{"amount": 800000, "currency": "VND"}`. Đừng dùng số thực, xem [số thực và tiền](../../java-core/basics/03-numbers-and-big-decimal.md).
 
 ---
 
