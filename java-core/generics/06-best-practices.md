@@ -1253,5 +1253,5 @@ Generics là bất biến: hai kiểu đó không có quan hệ cha con. Cách c
 
 ---
 
-| [« Bài 5: Xóa kiểu](./05-type-erasure.md) | [Về đầu trang](#bài-6-generics-trong-dự-án-thật-best-practices) | [Về lộ trình Generics »](./01-generic-classes.md#8-lộ-trình-6-bài-về-generics) |
+| [« Bài 5: Xóa kiểu](./05-type-erasure.md) | [Về đầu trang](#bài-6-generics-trong-dự-án-thật-best-practices) | [Phần Exceptions: Làm quen với ngoại lệ »](../exceptions/01-overview.md) |
 | :--- | :---: | ---: |

@@ -132,6 +132,33 @@ Bài khá dài, **không cần đọc hết trong một lần**:
 
 Lượt nào cũng nên làm vài [bài tập](#15-bài-tập-thực-hành) và thử trả lời vài câu hỏi ôn tập.
 
+### Lộ trình toàn bộ Java Core
+
+Bài này là bài đầu tiên của cả bộ. Chưa cần quan tâm phần dưới, nhưng khi học xong một phần và tự hỏi "tiếp theo học gì?", hãy quay lại đây:
+
+![Lộ trình 14 phần của Java Core, từ nhập môn tới lập trình mạng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/basics/01-roadmap.png)
+
+| Thứ tự | Phần | Số bài | Học xong bạn sẽ |
+| :---: | :--- | :---: | :--- |
+| 1 | **Nhập môn** (đang ở đây) | 9 | Viết được chương trình nhỏ, hiểu số, mảng, `static`, Maven |
+| 2 | [Lập trình hướng đối tượng](../oop/01-class-and-object.md) | 15 | Chia chương trình thành các lớp, hiểu bốn tính chất, SOLID |
+| 3 | [String](../strings/01-string-basics.md) | 7 | Xử lý chữ, tiếng Việt có dấu, biểu thức chính quy |
+| 4 | [Collections](../collections/01-overview.md) | 17 | Chọn đúng `List`, `Set`, `Map`, hiểu `HashMap` bên trong |
+| 5 | [Generics](../generics/01-generic-classes.md) | 6 | Đọc và viết được `<T extends Comparable<T>>` |
+| 6 | [Exceptions](../exceptions/01-overview.md) | 6 | Xử lý lỗi đúng cách, không che giấu lỗi |
+| 7 | [Lambda và Stream](../lambda-and-streams/01-lambda-expressions.md) | 9 | Viết code xử lý dữ liệu ngắn gọn, dùng `Optional` |
+| 8 | [Đa luồng](../multithreading/01-threads.md) | 10 | Chạy nhiều việc cùng lúc mà không sai dữ liệu |
+| 9 | [JVM](../jvm/01-overview.md) | 6 | Hiểu bộ nhớ, Garbage Collection, tìm được chỗ rò rỉ |
+| 10 | [File I/O](../file-io/01-paths-and-files.md) | 4 | Đọc ghi file, CSV, xử lý file lớn |
+| 11 | [Ngày giờ](../date-time/01-local-date-and-time.md) | 3 | Tính ngày tháng, không còn lỗi lệch 7 tiếng |
+| 12 | [Annotation và Reflection](../annotations-and-reflection/01-annotations.md) | 3 | Hiểu Spring làm việc thế nào, tự viết một Spring tí hon |
+| 13 | [JDBC](../jdbc/01-connecting-and-querying.md) | 3 | Nối Java với MySQL an toàn, hiểu transaction và connection pool |
+| 14 | [Lập trình mạng](../networking/01-sockets.md) | 2 | Viết máy chủ nhỏ, gọi API của người khác |
+
+- **Mới bắt đầu:** đi theo thứ tự từ 1 tới 7. Phần 4 và 5 có bài khó, gặp mục *Phần nâng cao* thì cứ lướt qua.
+- **Sắp phỏng vấn thực tập:** ưu tiên 2, 4, 6, 7, rồi 8 và 9.
+- **Sắp làm đồ án:** thêm 11, 13, rồi sang [Spring Boot](../../spring-boot/01-overview.md).
+
 ---
 
 ## 1. Chương trình đầu tiên

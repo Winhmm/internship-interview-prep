@@ -252,7 +252,7 @@ Ba loại JAR hay gặp:
 | JAR chạy được | Code của bạn. Thư viện phải nằm bên ngoài | `java -jar`, cần kèm thư viện |
 | **Fat JAR** | Code của bạn **và** mọi thư viện | `java -jar`, một file là đủ |
 
-Spring Boot tạo ra fat JAR: chép một file lên máy chủ là chạy. Xem [bài Triển khai](../../spring-boot/14-actuator-and-deployment.md).
+Spring Boot tạo ra fat JAR: chép một file lên máy chủ là chạy. Xem [bài Triển khai](../../spring-boot/14-monitoring-and-deployment.md).
 
 ---
 

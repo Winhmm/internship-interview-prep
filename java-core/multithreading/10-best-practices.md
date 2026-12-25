@@ -1471,5 +1471,5 @@ Khi đã đo và biết việc đó chia nhỏ được, hoặc phần lớn th�
 
 ---
 
-| [« Bài 9: Virtual thread](./09-virtual-threads.md) | [Về đầu trang](#bài-10-viết-code-nhiều-luồng-cho-đúng-best-practices) | [Về lộ trình Đa luồng »](./01-threads.md#10-lộ-trình-10-bài-đa-luồng) |
+| [« Bài 9: Virtual thread](./09-virtual-threads.md) | [Về đầu trang](#bài-10-viết-code-nhiều-luồng-cho-đúng-best-practices) | [Phần JVM: JVM là gì »](../jvm/01-overview.md) |
 | :--- | :---: | ---: |

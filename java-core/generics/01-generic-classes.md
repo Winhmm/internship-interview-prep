@@ -1298,5 +1298,5 @@ Logic của nó giống hệt nhau cho nhiều kiểu dữ liệu và không ph�
 
 ---
 
-| [« Collections: Tổng quan](../collections/01-overview.md) | [Về đầu trang](#bài-1-lớp-generic-generic-classes) | [Bài 2: Phương thức generic »](./02-generic-methods.md) |
+| [« Phần Collections: Iterator](../collections/17-iterator.md) | [Về đầu trang](#bài-1-lớp-generic-generic-classes) | [Bài 2: Phương thức generic »](./02-generic-methods.md) |
 | :--- | :---: | ---: |

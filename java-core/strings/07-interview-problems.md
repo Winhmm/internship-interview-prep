@@ -1173,5 +1173,5 @@ Ngay khi nhận vào, trước khi xử lý và lưu. Bỏ khoảng trắng hai 
 
 ---
 
-| [« Bài 6: Unicode và tiếng Việt](./06-unicode-and-encoding.md) | [Về đầu trang](#bài-7-bài-toán-về-chuỗi-khi-phỏng-vấn-string-interview-problems) | [Về lộ trình String »](./01-string-basics.md#9-lộ-trình-7-bài-về-string) |
+| [« Bài 6: Unicode và tiếng Việt](./06-unicode-and-encoding.md) | [Về đầu trang](#bài-7-bài-toán-về-chuỗi-khi-phỏng-vấn-string-interview-problems) | [Phần Collections: Tổng quan »](../collections/01-overview.md) |
 | :--- | :---: | ---: |

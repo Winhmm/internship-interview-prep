@@ -392,7 +392,7 @@ java \
 
 ![Vòng lặp tinh chỉnh: đo, tìm nút cổ chai, đổi một thứ, đo lại](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/jvm/06-tuning-loop.png)
 
-Và nhớ thứ tự này: một câu SQL thiếu index làm chậm gấp trăm lần, còn chỉnh GC giỏi lắm được mươi phần trăm. Kiểm tra [câu truy vấn](../../database/sql/01-basic-queries.md) trước khi đụng vào JVM.
+Và nhớ thứ tự này: một câu SQL thiếu index làm chậm gấp trăm lần, còn chỉnh GC giỏi lắm được mươi phần trăm. Kiểm tra [câu truy vấn và index](../../database/sql/07-indexes.md) trước khi đụng vào JVM.
 
 ---
 
@@ -510,7 +510,7 @@ Khi ở **máy mình**: giao diện đẹp, xem trực tiếp biểu đồ heap,
 
 ### 9.3. Actuator có thay được không?
 
-Phần lớn. Spring Boot có `/actuator/threaddump`, `/actuator/heapdump`, `/actuator/metrics`. **Không bao giờ** để những đường dẫn này mở ra Internet, xem [Actuator](../../spring-boot/14-actuator-and-deployment.md).
+Phần lớn. Spring Boot có `/actuator/threaddump`, `/actuator/heapdump`, `/actuator/metrics`. **Không bao giờ** để những đường dẫn này mở ra Internet, xem [Actuator](../../spring-boot/14-monitoring-and-deployment.md).
 
 ### 9.4. p95, p99 là gì, sao không dùng trung bình?
 

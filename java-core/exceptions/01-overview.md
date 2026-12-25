@@ -1380,5 +1380,5 @@ Bên trong vòng lặp, để mỗi phần tử được thử riêng.
 
 ---
 
-| [« Phần Collections: Iterator](../collections/17-iterator.md) | [Về đầu trang](#bài-1-làm-quen-với-ngoại-lệ-exception) | [Bài 2: try, catch, finally »](./02-try-catch-finally.md) |
+| [« Phần Generics: Dùng trong dự án thật](../generics/06-best-practices.md) | [Về đầu trang](#bài-1-làm-quen-với-ngoại-lệ-exception) | [Bài 2: try, catch, finally »](./02-try-catch-finally.md) |
 | :--- | :---: | ---: |

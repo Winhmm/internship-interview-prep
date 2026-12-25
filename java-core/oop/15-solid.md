@@ -515,7 +515,7 @@ Phân biệt ba thuật ngữ hay lẫn:
 | O | Thêm một `@Component` cài đặt interface là được gom vào `List` |
 | L | `UserRepository` thật và bản giả của Mockito thay nhau được |
 | I | `CrudRepository`, `PagingAndSortingRepository`, `JpaRepository`: cần bao nhiêu kế thừa bấy nhiêu |
-| D | Constructor injection, xem [bài IoC và DI](../../spring-boot/03-ioc-di-and-beans.md) |
+| D | Constructor injection, xem [bài IoC và DI](../../spring-boot/03-ioc-and-di.md) |
 
 ---
 
@@ -1092,5 +1092,5 @@ Nói ngắn định nghĩa, rồi kể một đoạn code của mình đã sửa
 
 ---
 
-| [« Bài 14: Sao chép đối tượng](./14-object-copying.md) | [Về đầu trang](#bài-15-năm-nguyên-tắc-solid) | [Phần Collections: Tổng quan »](../collections/01-overview.md) |
+| [« Bài 14: Sao chép đối tượng](./14-object-copying.md) | [Về đầu trang](#bài-15-năm-nguyên-tắc-solid) | [Phần String: Làm quen với chuỗi »](../strings/01-string-basics.md) |
 | :--- | :---: | ---: |

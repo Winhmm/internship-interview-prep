@@ -2337,5 +2337,5 @@ Java tự gọi `obj.toString()`, nếu lớp không ghi đè `toString()` thì 
 
 ---
 
-| [« Nhập môn Java](../basics/01-java-basics.md) | [Về đầu trang](#bài-1-lớp-và-đối-tượng-class-and-object) | [Bài 2: Tính đóng gói »](./02-encapsulation.md) |
+| [« Nhập môn: Các phiên bản Java](../basics/09-java-versions.md) | [Về đầu trang](#bài-1-lớp-và-đối-tượng-class-and-object) | [Bài 2: Tính đóng gói »](./02-encapsulation.md) |
 | :--- | :---: | ---: |

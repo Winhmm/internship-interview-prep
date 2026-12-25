@@ -1177,5 +1177,5 @@ Viết `\\`. Trong Java, `\` báo rằng ký tự sau nó có nghĩa đặc bi�
 
 ---
 
-| [« Java căn bản](../basics/01-java-basics.md) | [Về đầu trang](#bài-1-làm-quen-với-chuỗi-string-basics) | [Bài 2: So sánh và String Pool »](./02-string-comparison-and-pool.md) |
+| [« Phần OOP: SOLID](../oop/15-solid.md) | [Về đầu trang](#bài-1-làm-quen-với-chuỗi-string-basics) | [Bài 2: So sánh và String Pool »](./02-string-comparison-and-pool.md) |
 | :--- | :---: | ---: |

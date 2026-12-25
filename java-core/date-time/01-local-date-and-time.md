@@ -320,6 +320,8 @@ Thứ Năm, ngày 5 tháng 3 năm 2026
 | `EEEE` | Thứ, đầy đủ | |
 | `'ngày'` | Chữ giữ nguyên, đặt trong nháy đơn | |
 
+`Locale.of("vi", "VN")` có từ Java 19. Dự án dùng Java 17 trở xuống thì viết `new Locale("vi", "VN")`.
+
 Viết thường hay viết hoa là hai nghĩa khác nhau. Mẹo: **đơn vị lớn thì chữ hoa hơn**: `MM` (tháng) lớn hơn `mm` (phút).
 
 ### 4.2. Đọc vào
