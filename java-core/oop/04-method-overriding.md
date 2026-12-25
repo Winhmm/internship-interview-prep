@@ -1,6 +1,6 @@
 # Bài 4: Ghi đè phương thức (Method Overriding)
 
-> **Java Core · OOP · Bài 4/9**
+> **Java Core · OOP · Bài 4/15**
 >
 > [Bài 3](./03-inheritance.md#5-ghi-đè-phương-thức-override) đã giới thiệu ghi đè như một phần của kế thừa. Bài này đi sâu vào riêng chủ đề đó: JVM chọn phương thức để chạy như thế nào, **vì sao** có từng quy tắc, cách ghi đè đúng `equals`, `hashCode`, `toString` (việc bạn sẽ làm hằng ngày), và các đoạn code "đoán kết quả" hay gặp khi phỏng vấn. Hiểu chắc bài này thì bài đa hình tiếp theo gần như chỉ còn là gọi tên lại những gì đã biết.
 

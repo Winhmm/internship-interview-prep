@@ -1,6 +1,6 @@
 # Bài 9: Tính trừu tượng (Abstraction)
 
-> **Java Core · OOP · Bài 9/9**
+> **Java Core · OOP · Bài 9/15**
 >
 > Đây là bài về **tính chất**, không phải về cú pháp. [Bài 7](./07-abstract-class.md) đã dạy cách viết abstract class, [bài 8](./08-interface.md) đã dạy cách viết interface. Nhưng biết dùng hai công cụ đó chưa có nghĩa là biết trừu tượng hóa, cũng như biết cầm bút chưa có nghĩa là biết viết văn. Bài này trả lời những câu hỏi khó hơn: **nên giấu cái gì, để lộ cái gì, ở mức nào là đủ**, và cuối bài ghép cả bốn tính chất của OOP lại với nhau.
 
@@ -1527,5 +1527,5 @@ Viết test hoặc ít nhất ghi lại kết quả hiện tại để so sánh,
 
 ---
 
-| [« Bài 8: Giao diện](./08-interface.md) | [Về đầu trang](#bài-9-tính-trừu-tượng-abstraction) | [Phần Collections: Tổng quan »](../collections/01-overview.md) |
+| [« Bài 8: Giao diện](./08-interface.md) | [Về đầu trang](#bài-9-tính-trừu-tượng-abstraction) | [Bài 10: Lớp lồng nhau »](./10-nested-classes.md) |
 | :--- | :---: | ---: |

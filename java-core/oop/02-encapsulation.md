@@ -1,6 +1,6 @@
 # Bài 2: Tính đóng gói (Encapsulation)
 
-> **Java Core · OOP · Bài 2/9**
+> **Java Core · OOP · Bài 2/15**
 >
 > Đóng gói là tính chất nền tảng nhất trong bốn tính chất của OOP (đóng gói, kế thừa, đa hình, trừu tượng). Đây cũng là chủ đề gần như luôn xuất hiện trong phỏng vấn Java, từ câu hỏi cơ bản về `private`, getter, setter đến các câu nâng cao về sao chép phòng vệ và lớp bất biến. Bài tiếp theo: [Inheritance](./03-inheritance.md).
 

@@ -1,6 +1,6 @@
 # Bài 1: Lớp và đối tượng (Class and Object)
 
-> **Java Core · OOP · Bài 1/9**
+> **Java Core · OOP · Bài 1/15**
 >
 > Lớp (class) và đối tượng (object) là nền móng của lập trình hướng đối tượng. Mọi chủ đề phía sau như đóng gói, kế thừa, đa hình hay trừu tượng đều xây dựng trên hai khái niệm này.
 
@@ -152,7 +152,9 @@ Kết quả giống nhau, nhưng ở cách 2, tên và điểm của An **không
 
 Không muốn cài gì thì có thể dùng một trang chạy Java trực tuyến, chọn phiên bản 21. Nếu quen dòng lệnh: `javac Main.java` để biên dịch, `java Main` để chạy.
 
-### Lộ trình 9 bài OOP
+### Lộ trình 15 bài OOP
+
+Chín bài đầu là phần nền, nên học **theo thứ tự**, vì mỗi bài dựa trên bài trước:
 
 ![Lộ trình 9 bài: nền tảng, bốn tính chất và công cụ](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/01-roadmap.png)
 
@@ -168,7 +170,16 @@ Không muốn cài gì thì có thể dùng một trang chạy Java trực tuy�
 | [8. Giao diện](./08-interface.md) | Làm sao để các lớp không họ hàng cùng làm một việc? |
 | [9. Tính trừu tượng](./09-abstraction.md) | Nên cho người khác thấy gì, giấu gì? |
 
-Mỗi bài dựa trên bài trước, nên hãy học **theo thứ tự**.
+Sáu bài sau là công cụ dùng hằng ngày trong dự án, học theo thứ tự nào cũng được:
+
+| Bài | Bạn sẽ trả lời được |
+| :--- | :--- |
+| [10. Lớp lồng nhau](./10-nested-classes.md) | Vì sao có lớp viết bên trong lớp khác? |
+| [11. Enum](./11-enum.md) | Làm sao để trạng thái không bao giờ bị gõ sai? |
+| [12. Record](./12-record.md) | Vì sao bốn mươi dòng rút còn một dòng? |
+| [13. Sealed và pattern matching](./13-sealed-and-pattern-matching.md) | Làm sao để máy nhắc khi mình quên một trường hợp? |
+| [14. Sao chép đối tượng](./14-object-copying.md) | Vì sao sửa bản sao mà bản gốc cũng đổi? |
+| [15. SOLID](./15-solid.md) | Thế nào là code dễ sửa? |
 
 ### Từ mới trong bài
 

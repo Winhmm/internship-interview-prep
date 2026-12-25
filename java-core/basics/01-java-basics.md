@@ -1,6 +1,6 @@
 # Bài 1: Nhập môn Java (Java Basics)
 
-> **Java Core · Nhập môn · Bài 1/1**
+> **Java Core · Nhập môn · Bài 1/9**
 >
 > Bài này dành cho người **chưa từng viết một dòng code nào**. Không cần biết gì trước, chỉ cần một chiếc máy tính. Học xong, bạn viết được những chương trình nhỏ có tính toán, có lựa chọn, có lặp lại, và đủ nền để bước vào [lập trình hướng đối tượng](../oop/01-class-and-object.md). Nếu bạn đã biết biến, `if`, vòng lặp, mảng và hàm thì đọc lướt mục 2, 8, 10 rồi sang phần OOP.
 
@@ -2151,5 +2151,5 @@ Làm thử một việc có thể lỗi. Nếu lỗi xảy ra thì chạy phần
 
 ---
 
-|   | [Về đầu trang](#bài-1-nhập-môn-java-java-basics) | [Phần OOP: Lớp và đối tượng »](../oop/01-class-and-object.md) |
+|   | [Về đầu trang](#bài-1-nhập-môn-java-java-basics) | [Bài 2: Kiểu nguyên thủy và lớp bọc »](./02-primitive-and-wrapper.md) |
 | :--- | :---: | ---: |

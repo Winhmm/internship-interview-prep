@@ -1,6 +1,6 @@
 # Bài 8: Giao diện (Interface)
 
-> **Java Core · OOP · Bài 8/9**
+> **Java Core · OOP · Bài 8/15**
 >
 > Các bài trước đã nhiều lần dùng tới interface: [bài 6](./06-polymorphism.md#5-đa-hình-qua-interface) dùng nó để đa hình giữa các lớp không cùng họ, [bài 7](./07-abstract-class.md#7-abstract-class-và-interface) so sánh nó với abstract class. Bài này đi vào chính interface: **viết thế nào**, mỗi phiên bản Java đã thêm gì, vì sao có `default`, xử lý xung đột ra sao, và những interface có sẵn mà bạn sẽ dùng mỗi ngày như `Comparable`, `Comparator`, `Runnable`. Đây cũng là bài chuẩn bị trực tiếp cho lambda và Stream.
 

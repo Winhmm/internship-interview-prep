@@ -1,6 +1,6 @@
 # Bài 5: Nạp chồng phương thức (Method Overloading)
 
-> **Java Core · OOP · Bài 5/9**
+> **Java Core · OOP · Bài 5/15**
 >
 > [Bài 4](./04-method-overriding.md) nói về ghi đè: lớp con viết lại phương thức của lớp cha. Bài này nói về thứ có tên gần giống nhưng bản chất khác hẳn: **nạp chồng**, tức là nhiều phương thức **cùng tên, khác tham số**. Khai báo thì rất dễ, cái khó là trả lời: *khi có nhiều bản cùng nhận được đối số, trình biên dịch chọn bản nào?* Bài này đi hết quy tắc chọn đó, kèm những cái bẫy có thật trong thư viện Java mà bạn sẽ gặp khi đi làm.
 

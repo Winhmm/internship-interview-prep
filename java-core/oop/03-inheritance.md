@@ -1,6 +1,6 @@
 # Bài 3: Tính kế thừa (Inheritance)
 
-> **Java Core · OOP · Bài 3/9**
+> **Java Core · OOP · Bài 3/15**
 >
 > Kế thừa cho phép xây lớp mới dựa trên lớp có sẵn, thay vì viết lại từ đầu. Đây là nền tảng để hiểu [tính đa hình](./06-polymorphism.md), và là chủ đề có nhiều câu hỏi "bẫy" khi phỏng vấn: thứ tự chạy constructor, ghi đè hay nạp chồng, vì sao Java không cho kế thừa nhiều lớp, và khi nào **không nên** dùng kế thừa.
 

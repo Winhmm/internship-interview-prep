@@ -1,6 +1,6 @@
 # Bài 7: Lớp trừu tượng (Abstract Class)
 
-> **Java Core · OOP · Bài 7/9**
+> **Java Core · OOP · Bài 7/15**
 >
 > Đây là tính chất cuối cùng trong bốn tính chất của OOP, sau [đóng gói](./02-encapsulation.md), [kế thừa](./03-inheritance.md) và [đa hình](./06-polymorphism.md). Bài gồm hai phần gắn liền nhau: **trừu tượng** là một cách nghĩ (chỉ giữ lại điều quan trọng, giấu cách làm), còn **abstract class** là công cụ Java cho bạn để viết cách nghĩ đó thành code. Câu hỏi "abstract class khác interface thế nào?" gần như chắc chắn xuất hiện khi phỏng vấn Java, và bài này trả lời đầy đủ.
 

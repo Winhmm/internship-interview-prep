@@ -2043,5 +2043,5 @@ Danh sách rỗng, ví dụ `List.of()`. Nơi gọi cứ việc duyệt mà khô
 
 ---
 
-| [« Phần OOP: Tính trừu tượng](../oop/09-abstraction.md) | [Về đầu trang](#bài-1-tổng-quan-collections-framework-collections-overview) | [Bài 2: Danh sách (List) »](./02-list.md) |
+| [« Phần OOP: SOLID](../oop/15-solid.md) | [Về đầu trang](#bài-1-tổng-quan-collections-framework-collections-overview) | [Bài 2: Danh sách (List) »](./02-list.md) |
 | :--- | :---: | ---: |

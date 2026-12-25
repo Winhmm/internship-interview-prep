@@ -1,6 +1,6 @@
 # Bài 6: Tính đa hình (Polymorphism)
 
-> **Java Core · OOP · Bài 6/9**
+> **Java Core · OOP · Bài 6/15**
 >
 > Đây là tính chất thứ ba trong bốn tính chất của OOP, và là nơi các bài trước gặp nhau: [kế thừa](./03-inheritance.md) cho phép coi con như cha, [ghi đè](./04-method-overriding.md) cho phép mỗi lớp con làm theo cách riêng. Ghép hai thứ đó lại, ta có **đa hình**. Hai bài trước trả lời câu hỏi *Java hoạt động như thế nào*. Bài này trả lời câu hỏi quan trọng hơn khi đi làm: **dùng nó để viết code dễ mở rộng ra sao**, và khi nào thì không nên dùng.
 
