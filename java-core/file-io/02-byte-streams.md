@@ -262,7 +262,7 @@ public class Main {
             countZeros(in);
         }
         long t3 = System.nanoTime();
-        System.out.println("buffered is more than 10 times faster: " + ((t2 - t1) > 10 * (t3 - t2)));
+        System.out.println("buffered is at least 3 times faster: " + ((t2 - t1) > 3 * (t3 - t2)));
         Files.delete(p);
     }
 }
@@ -271,7 +271,7 @@ public class Main {
 **Kết quả:**
 
 ```text
-buffered is more than 10 times faster: true
+buffered is at least 3 times faster: true
 ```
 
 Trên máy thử nghiệm: đọc 2 triệu byte từng cái một mất khoảng 0,75 giây, có đệm chỉ khoảng 0,04 giây. Code trong vòng lặp **y hệt nhau**, chỉ khác lớp bọc bên ngoài.
