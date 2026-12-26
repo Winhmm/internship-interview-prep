@@ -272,6 +272,8 @@ Vẫn còn một khe hở rất hẹp, nên **luôn đặt TTL**: lệch cỡ n�
 
 Đọc nhiều, sửa ít, và **cũ vài phút không chết ai**: danh mục, trang chủ, hồ sơ công khai. Đừng cache số dư, số vé còn lại lúc quyết định bán.
 
+> **Muốn hiểu kỹ về cache:** đặt ở đâu, vì sao trả lời sai, đo tai nạn bằng số thật, và thiết kế cache cho một trang sản phẩm, xem [bài Caching](../../system-design/02-caching.md) ở phần System Design.
+
 ---
 
 ## 4. Ba tai nạn nổi tiếng
@@ -319,6 +321,8 @@ for i in 1 2 3 4 5 6 7; do redis-cli --eval limit.lua rate:login:an , 5 60; done
 ```text
 1 1 1 1 1 0 0
 ```
+
+Đây là cách đơn giản nhất trong năm cách. Bốn cách còn lại, và lúc nào dùng cách nào, có ở [bài Rate limiting](../../system-design/03-rate-limiting.md).
 
 ### 5.2. Khóa phân tán
 

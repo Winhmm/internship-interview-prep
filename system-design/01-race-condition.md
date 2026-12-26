@@ -1044,7 +1044,7 @@ GROUP BY t.id, t.name, t.stock;
 
 Kết thúc phần trình bày bằng một câu: *"Thiết kế này đúng, nhưng mọi khách đều tranh một dòng vé nên tốc độ có trần. Khi lượng truy cập vượt quá sức database, em đặt thêm một lớp chặn phía trước như Redis hoặc hàng đợi, để phần lớn người đến muộn được trả lời 'hết vé' mà không đụng tới MySQL. Database vẫn là nơi quyết định cuối cùng."*
 
-Cách làm lớp chặn đó có ở [bài SQL số 8, mục 15](../database/sql/08-transactions.md#15-khi-database-thành-nút-thắt-redis-và-rabbitmq).
+Cách làm lớp chặn đó có ở [bài SQL số 8, mục 15](../database/sql/08-transactions.md#15-khi-database-thành-nút-thắt-redis-và-rabbitmq). Giới hạn số lượt bấm của mỗi khách thì xem [bài 3: Rate limiting](./03-rate-limiting.md).
 
 ---
 
@@ -1494,5 +1494,5 @@ Là câu truy vấn định kỳ so vé còn lại cộng vé đã giao với s�
 
 ---
 
-| [« Phần Database: MongoDB](../database/nosql/03-mongodb.md) | [Về đầu trang](#bài-1-tranh-chấp-dữ-liệu-trong-database-race-condition) | [Phần DevOps: Docker »](../devops/docker/01-overview.md) |
+| [« Phần Database: MongoDB](../database/nosql/03-mongodb.md) | [Về đầu trang](#bài-1-tranh-chấp-dữ-liệu-trong-database-race-condition) | [Bài 2: Caching »](./02-caching.md) |
 | :--- | :---: | ---: |

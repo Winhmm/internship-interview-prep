@@ -522,7 +522,7 @@ An gọi 7 lần: [true, true, true, true, true, false, false]
 Chi gọi lần đầu: true
 ```
 
-Vì bộ đếm nằm ở Redis, chạy mười máy chủ vẫn đếm **chung** một con số. Đặt nó trong filter và trả về `429 Too Many Requests` là xong.
+Vì bộ đếm nằm ở Redis, chạy mười máy chủ vẫn đếm **chung** một con số. Đặt nó trong filter và trả về `429 Too Many Requests` là xong. Cách đếm này còn hở ở ranh giới giữa hai cửa sổ, và `increment` với `expire` là hai lệnh rời. Cách vá và các thuật toán khác có ở [bài Rate limiting](../../system-design/03-rate-limiting.md).
 
 ### 4.3. Chống cache stampede
 
@@ -530,6 +530,8 @@ Trang chủ có 5 000 người xem mỗi giây, dữ liệu cache vừa hết h�
 
 - `@Cacheable(cacheNames = "home", sync = true)`: trong mỗi máy chủ chỉ **một** thread đi hỏi, các thread khác đợi.
 - TTL **lệch nhau một chút**: 10 phút cộng ngẫu nhiên 0 tới 60 giây, để các khóa không hết hạn cùng lúc.
+
+Số đo thật với 100 người cùng tới, và ba tai nạn khác của cache, có ở [bài Caching](../../system-design/02-caching.md#7-bốn-tai-nạn-của-cache).
 
 ---
 

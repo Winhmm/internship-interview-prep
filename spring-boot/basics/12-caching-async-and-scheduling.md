@@ -209,6 +209,8 @@ Có câu đùa: trong tin học chỉ có hai việc khó, là đặt tên biế
 
 > [!TIP]
 > Trước khi cache, hãy xem **vì sao** nó chậm. Rất hay gặp trường hợp chỉ thiếu một index ([bài về Index](../../database/sql/07-indexes.md)) hoặc bị N+1. Cache lúc đó chỉ là lấy thảm che vết nứt.
+>
+> Muốn hiểu cache ở mức cả hệ thống (đặt ở đâu, vì sao trả lời sai, bốn tai nạn hay gặp) thì đọc [bài Caching](../../system-design/02-caching.md).
 
 ---
 

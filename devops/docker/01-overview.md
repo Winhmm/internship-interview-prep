@@ -941,5 +941,5 @@ Không. Docker chỉ làm môi trường giống nhau. Code sai thì vẫn sai, 
 
 ---
 
-| [« Phần System Design: Race Condition](../../system-design/01-race-condition.md) | [Về đầu trang](#bài-1-làm-quen-với-docker-docker-overview) | [Bài 2: Làm việc với container »](./02-containers.md) |
+| [« Phần System Design: Rate limiting](../../system-design/03-rate-limiting.md) | [Về đầu trang](#bài-1-làm-quen-với-docker-docker-overview) | [Bài 2: Làm việc với container »](./02-containers.md) |
 | :--- | :---: | ---: |
