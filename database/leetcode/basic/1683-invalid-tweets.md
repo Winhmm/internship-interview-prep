@@ -1,6 +1,6 @@
 # 1683. Invalid Tweets
 
-> **Mức độ:** Easy · **Kiến thức:** `WHERE`, `CHAR_LENGTH` · [Đề gốc trên LeetCode](https://leetcode.com/problems/invalid-tweets/)
+> **Mức độ:** Easy · **Kiến thức:** `WHERE`, `CHAR_LENGTH` · **Ôn lại:** [hàm chuỗi](../../sql/03-functions-and-set-operations.md) · [Đề gốc trên LeetCode](https://leetcode.com/problems/invalid-tweets/)
 
 ## 1. Đề bài
 

@@ -1,6 +1,6 @@
 # 1757. Recyclable and Low Fat Products
 
-> **Mức độ:** Easy · **Kiến thức:** `SELECT`, `FROM`, `WHERE`, `AND` · [Đề gốc trên LeetCode](https://leetcode.com/problems/recyclable-and-low-fat-products/)
+> **Mức độ:** Easy · **Kiến thức:** `SELECT`, `FROM`, `WHERE`, `AND` · **Ôn lại:** [WHERE](../../sql/01-fundamentals.md) · [Đề gốc trên LeetCode](https://leetcode.com/problems/recyclable-and-low-fat-products/)
 
 ## 1. Đề bài
 

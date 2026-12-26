@@ -1,6 +1,6 @@
 # 610. Triangle Judgement
 
-> **Mức độ:** Easy · **Kiến thức:** `CASE WHEN`, `AND` · [Đề gốc trên LeetCode](https://leetcode.com/problems/triangle-judgement/)
+> **Mức độ:** Easy · **Kiến thức:** `CASE WHEN`, `AND` · **Ôn lại:** [CASE WHEN](../../sql/03-functions-and-set-operations.md) · [Đề gốc trên LeetCode](https://leetcode.com/problems/triangle-judgement/)
 
 ## 1. Đề bài
 

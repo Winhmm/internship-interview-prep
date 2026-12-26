@@ -1,6 +1,6 @@
 # 620. Not Boring Movies
 
-> **Mức độ:** Easy · **Kiến thức:** `<>`, `MOD`, `ORDER BY ... DESC` · [Đề gốc trên LeetCode](https://leetcode.com/problems/not-boring-movies/)
+> **Mức độ:** Easy · **Kiến thức:** `<>`, `MOD`, `ORDER BY ... DESC` · **Ôn lại:** [WHERE](../../sql/01-fundamentals.md) · [Đề gốc trên LeetCode](https://leetcode.com/problems/not-boring-movies/)
 
 ## 1. Đề bài
 

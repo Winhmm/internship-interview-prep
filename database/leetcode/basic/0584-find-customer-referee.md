@@ -1,6 +1,6 @@
 # 584. Find Customer Referee
 
-> **Mức độ:** Easy · **Kiến thức:** `NULL`, `IS NULL`, `OR` · [Đề gốc trên LeetCode](https://leetcode.com/problems/find-customer-referee/)
+> **Mức độ:** Easy · **Kiến thức:** `NULL`, `IS NULL`, `OR` · **Ôn lại:** [NULL](../../sql/01-fundamentals.md) · [Đề gốc trên LeetCode](https://leetcode.com/problems/find-customer-referee/)
 
 ## 1. Đề bài
 

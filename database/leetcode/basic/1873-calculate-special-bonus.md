@@ -1,6 +1,6 @@
 # 1873. Calculate Special Bonus
 
-> **Mức độ:** Easy · **Kiến thức:** `CASE WHEN`, `MOD`, `NOT LIKE` · [Đề gốc trên LeetCode](https://leetcode.com/problems/calculate-special-bonus/)
+> **Mức độ:** Easy · **Kiến thức:** `CASE WHEN`, `MOD`, `NOT LIKE` · **Ôn lại:** [CASE WHEN](../../sql/03-functions-and-set-operations.md) · [Đề gốc trên LeetCode](https://leetcode.com/problems/calculate-special-bonus/)
 
 ## 1. Đề bài
 

@@ -1,6 +1,6 @@
 # 1527. Patients With a Condition
 
-> **Mức độ:** Easy · **Kiến thức:** `LIKE`, `%`, `OR` · [Đề gốc trên LeetCode](https://leetcode.com/problems/patients-with-a-condition/)
+> **Mức độ:** Easy · **Kiến thức:** `LIKE`, `%`, `OR` · **Ôn lại:** [LIKE](../../sql/01-fundamentals.md) · [Đề gốc trên LeetCode](https://leetcode.com/problems/patients-with-a-condition/)
 
 ## 1. Đề bài
 

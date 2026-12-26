@@ -1,6 +1,6 @@
 # 595. Big Countries
 
-> **Mức độ:** Easy · **Kiến thức:** `WHERE`, `OR`, `>=` · [Đề gốc trên LeetCode](https://leetcode.com/problems/big-countries/)
+> **Mức độ:** Easy · **Kiến thức:** `WHERE`, `OR`, `>=` · **Ôn lại:** [WHERE](../../sql/01-fundamentals.md) · [Đề gốc trên LeetCode](https://leetcode.com/problems/big-countries/)
 
 ## 1. Đề bài
 

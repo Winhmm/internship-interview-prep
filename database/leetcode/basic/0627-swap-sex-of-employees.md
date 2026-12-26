@@ -1,6 +1,6 @@
 # 627. Swap Sex of Employees
 
-> **Mức độ:** Easy · **Kiến thức:** `UPDATE`, `SET`, `CASE WHEN` · [Đề gốc trên LeetCode](https://leetcode.com/problems/swap-sex-of-employees/)
+> **Mức độ:** Easy · **Kiến thức:** `UPDATE`, `SET`, `CASE WHEN` · **Ôn lại:** [UPDATE](../../sql/02-data-manipulation.md) · [Đề gốc trên LeetCode](https://leetcode.com/problems/swap-sex-of-employees/)
 
 ## 1. Đề bài
 

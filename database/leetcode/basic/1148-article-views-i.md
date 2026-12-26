@@ -1,6 +1,6 @@
 # 1148. Article Views I
 
-> **Mức độ:** Easy · **Kiến thức:** `DISTINCT`, `AS`, `ORDER BY` · [Đề gốc trên LeetCode](https://leetcode.com/problems/article-views-i/)
+> **Mức độ:** Easy · **Kiến thức:** `DISTINCT`, `AS`, `ORDER BY` · **Ôn lại:** [ORDER BY](../../sql/04-sorting-and-grouping.md) · [Đề gốc trên LeetCode](https://leetcode.com/problems/article-views-i/)
 
 ## 1. Đề bài
 

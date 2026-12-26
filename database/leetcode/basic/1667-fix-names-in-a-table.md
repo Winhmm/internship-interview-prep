@@ -1,6 +1,6 @@
 # 1667. Fix Names in a Table
 
-> **Mức độ:** Easy · **Kiến thức:** `SUBSTRING`, `UPPER`, `LOWER`, `CONCAT` · [Đề gốc trên LeetCode](https://leetcode.com/problems/fix-names-in-a-table/)
+> **Mức độ:** Easy · **Kiến thức:** `SUBSTRING`, `UPPER`, `LOWER`, `CONCAT` · **Ôn lại:** [hàm chuỗi](../../sql/03-functions-and-set-operations.md) · [Đề gốc trên LeetCode](https://leetcode.com/problems/fix-names-in-a-table/)
 
 ## 1. Đề bài
 
