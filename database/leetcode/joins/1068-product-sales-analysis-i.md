@@ -76,6 +76,8 @@ INSERT INTO Product VALUES (100, 'Quạt'), (200, 'Nồi cơm'), (300, 'Ấm đu
 
 ## 2. Hiểu đề
 
+**Đọc một dòng trong bảng:** dòng `1, 100, 2024, 10, 500` trong `Sales` nghĩa là "lần bán số 1, sản phẩm 100 (quạt), năm 2024, bán 10 cái, giá 500 mỗi cái".
+
 Hai trong ba cột cần in (`year`, `price`) đã có sẵn ở `Sales`. Thiếu mỗi **tên**, phải sang `Product` lấy, dựa vào mã sản phẩm có ở cả hai bảng.
 
 "Mỗi dòng trong `Sales`" nghĩa là kết quả có đúng 3 dòng, bằng số dòng của `Sales`. Ấm đun chưa bán lần nào nên không xuất hiện.
@@ -89,6 +91,25 @@ JOIN Product AS p ON p.product_id = s.product_id;
 ```
 
 ## 4. Giải thích đáp án
+
+### Từng phần trong câu lệnh
+
+| Đoạn | Làm gì |
+| :--- | :--- |
+| `FROM Sales AS s` | Bắt đầu từ bảng bán hàng, vì đề hỏi "mỗi dòng trong `Sales`" |
+| `JOIN Product AS p` | Ghép thêm thông tin sản phẩm |
+| `ON p.product_id = s.product_id` | Ghép theo mã sản phẩm |
+| `p.product_name, s.year, s.price` | Tên lấy từ `Product`, năm và giá lấy từ `Sales` |
+
+Đọc thành lời: "Với mỗi lần bán, tra tên sản phẩm rồi in tên, năm và giá."
+
+### Câu lệnh chạy từng bước
+
+**Bước 1. `FROM Sales`:** 3 lần bán.
+
+**Bước 2. `JOIN Product`:** mỗi lần bán tìm được đúng một sản phẩm.
+
+**Bước 3. `SELECT`:** chọn 3 cột.
 
 | Dòng `Sales` | `product_id` | Tìm trong `Product` | Tên |
 | :---: | :---: | :--- | :--- |

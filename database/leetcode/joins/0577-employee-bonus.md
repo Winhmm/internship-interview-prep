@@ -75,6 +75,8 @@ INSERT INTO Bonus VALUES (2, 500), (4, 2000);
 
 ## 2. Hiểu đề
 
+**Đọc một dòng trong bảng:** dòng `2, 500` trong `Bonus` nghĩa là "nhân viên mã 2 (Bình) được thưởng 500".
+
 Có hai nhóm cần lấy: thưởng dưới 1000, **và** không có dòng nào trong `Bonus`. Nhóm sau chỉ thấy được nhờ `LEFT JOIN`, và cột `bonus` của họ là `NULL`.
 
 `NULL < 1000` là gì? Không phải đúng, cũng không phải sai, mà là **không biết**. `WHERE` chỉ giữ dòng nào **đúng**. Vì vậy phải hỏi riêng về `NULL`.
@@ -89,6 +91,27 @@ WHERE b.bonus < 1000 OR b.bonus IS NULL;
 ```
 
 ## 4. Giải thích đáp án
+
+### Từng phần trong câu lệnh
+
+| Đoạn | Làm gì |
+| :--- | :--- |
+| `FROM Employee AS e` | Giữ đủ mọi nhân viên |
+| `LEFT JOIN Bonus AS b` | Ghép tiền thưởng nếu có, không có thì `NULL` |
+| `b.bonus < 1000` | Có thưởng, nhưng dưới 1000 |
+| `OR b.bonus IS NULL` | Hoặc không có thưởng |
+
+Đọc thành lời: "Lấy mọi nhân viên kèm tiền thưởng, giữ người được thưởng dưới 1000 hoặc không được thưởng."
+
+### Câu lệnh chạy từng bước
+
+**Bước 1. `FROM Employee`:** 4 người.
+
+**Bước 2. `LEFT JOIN Bonus`:** Bình và Dũng có tiền thưởng, An và Chi là `NULL`.
+
+**Bước 3. `WHERE`:** xét hai vế, chỉ cần một vế đúng là giữ.
+
+**Bước 4. `SELECT`:** in tên và tiền thưởng.
 
 | tên | thưởng | bonus < 1000 | giữ lại? |
 | :--- | ---: | :--- | :--- |

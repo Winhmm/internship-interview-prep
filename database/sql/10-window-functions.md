@@ -1014,6 +1014,9 @@ Từ 8.0.
 
 </details>
 
+> [!TIP]
+> **Muốn đi sâu hơn:** luyện với nhóm LeetCode [xếp hạng, N dòng đầu mỗi nhóm](../leetcode/ranking/0177-nth-highest-salary.md), [cộng dồn, trượt cửa sổ](../leetcode/window-aggregates/0585-investments-in-2016.md), [so với dòng trước, dòng sau](../leetcode/lag-and-lead/3580-find-consistently-improving-employees.md) và [dãy liên tiếp](../leetcode/consecutive-rows/0180-consecutive-numbers.md).
+
 ---
 
 | [« Bài 9: ACID](./09-acid.md) | [Về đầu trang](#bài-10-tính-toán-trên-từng-nhóm-mà-không-gộp-dòng-window-functions) | [Bài 11: CTE »](./11-common-table-expressions.md) |

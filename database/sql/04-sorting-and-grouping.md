@@ -2248,7 +2248,7 @@ Vì `start_time` không nằm trong `GROUP BY` cũng không trong hàm gộp nê
 </details>
 
 > [!TIP]
-> **Muốn đi sâu hơn:** luyện với nhóm LeetCode [hàm tổng hợp](../leetcode/aggregation/0511-game-play-analysis-i.md) và [gom nhóm](../leetcode/sorting-and-grouping/0182-duplicate-emails.md). Muốn xếp hạng, cộng dồn mà vẫn giữ từng dòng thì đọc [window function](./10-window-functions.md).
+> **Muốn đi sâu hơn:** luyện với nhóm LeetCode [gom nhóm](../leetcode/group-by/0511-game-play-analysis-i.md), [lọc nhóm](../leetcode/having/0182-duplicate-emails.md) và [đếm và cộng có điều kiện](../leetcode/conditional-aggregation/1179-reformat-department-table.md). Muốn xếp hạng, cộng dồn mà vẫn giữ từng dòng thì đọc [window function](./10-window-functions.md).
 
 ---
 

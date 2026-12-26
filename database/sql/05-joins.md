@@ -1949,7 +1949,7 @@ Thuộc bước `FROM`, chạy đầu tiên. Các bảng được ghép xong r�
 </details>
 
 > [!TIP]
-> **Muốn đi sâu hơn:** luyện với nhóm LeetCode [nối bảng](../leetcode/joins/0175-combine-two-tables.md). Muốn hiểu vì sao dữ liệu lại được tách ra nhiều bảng thì đọc [thiết kế database](../design/01-entity-relationship-model.md).
+> **Muốn đi sâu hơn:** luyện với nhóm LeetCode [nối bảng](../leetcode/joins/0175-combine-two-tables.md), [tìm thứ không tồn tại](../leetcode/anti-joins/0183-customers-who-never-order.md) và [nối bảng với chính nó](../leetcode/self-joins/0181-employees-earning-more-than-their-managers.md). Muốn hiểu vì sao dữ liệu lại được tách ra nhiều bảng thì đọc [thiết kế database](../design/01-entity-relationship-model.md).
 
 ---
 

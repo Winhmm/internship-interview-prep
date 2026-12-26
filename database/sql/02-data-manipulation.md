@@ -2864,7 +2864,7 @@ Có, `BETWEEN x AND y` tương đương `>= x AND <= y`. Với cột `DATETIME`,
 </details>
 
 > [!TIP]
-> **Muốn đi sâu hơn:** thêm xóa sửa với tài khoản không phải `root` ở bài [phân quyền và SQL injection](../administration/01-users-and-permissions.md), xóa nhầm thì đọc [sao lưu và khôi phục](../administration/02-backup-and-recovery.md).
+> **Muốn đi sâu hơn:** luyện với nhóm LeetCode [so khớp mẫu chữ](../leetcode/pattern-matching/1517-find-users-with-valid-e-mails.md) và [sửa và xóa dữ liệu](../leetcode/data-modification/0196-delete-duplicate-emails.md). Thêm xóa sửa với tài khoản không phải `root` ở bài [phân quyền và SQL injection](../administration/01-users-and-permissions.md), xóa nhầm thì đọc [sao lưu và khôi phục](../administration/02-backup-and-recovery.md).
 
 ---
 

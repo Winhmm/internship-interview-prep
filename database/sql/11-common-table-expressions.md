@@ -916,6 +916,9 @@ Không có chữ `RECURSIVE`.
 
 </details>
 
+> [!TIP]
+> **Muốn đi sâu hơn:** luyện với nhóm LeetCode [duyệt cây](../leetcode/recursive-queries/3482-analyze-organization-hierarchy.md).
+
 ---
 
 | [« Bài 10: Window function](./10-window-functions.md) | [Về đầu trang](#bài-11-chia-câu-truy-vấn-thành-từng-bước-common-table-expressions) | [Bài 12: View »](./12-views.md) |

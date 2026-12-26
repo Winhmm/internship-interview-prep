@@ -1898,7 +1898,7 @@ Biến cần một câu `SET` riêng nên chỉ hợp khi chạy nhiều lệnh 
 </details>
 
 > [!TIP]
-> **Muốn đi sâu hơn:** [CTE](./11-common-table-expressions.md) giúp câu dài dễ đọc và duyệt được cây thư mục, [window function](./10-window-functions.md) thay được nhiều truy vấn con chạy lặp. Luyện với nhóm LeetCode [truy vấn con](../leetcode/subqueries/0176-second-highest-salary.md).
+> **Muốn đi sâu hơn:** luyện với nhóm LeetCode [truy vấn con](../leetcode/subqueries/0176-second-highest-salary.md). [CTE](./11-common-table-expressions.md) giúp câu dài dễ đọc và duyệt được cây thư mục, [window function](./10-window-functions.md) thay được nhiều truy vấn con chạy lặp.
 
 ---
 

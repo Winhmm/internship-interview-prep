@@ -75,6 +75,8 @@ INSERT INTO Address VALUES (10, 2, 'Huế', 'Thừa Thiên Huế'), (11, 9, 'Đ�
 
 ## 2. Hiểu đề
 
+**Đọc một dòng trong bảng:** dòng `10, 2, Huế, Thừa Thiên Huế` trong `Address` nghĩa là "địa chỉ số 10 là của người mã 2 (Bình), ở Huế".
+
 Hai chữ quan trọng nhất là **"mọi người"**. An và Chi chưa có địa chỉ, nhưng vẫn phải có mặt trong kết quả.
 
 | Kiểu nối | Ai có mặt? |
@@ -94,11 +96,29 @@ LEFT JOIN Address AS a ON a.personId = p.personId;
 
 ## 4. Giải thích đáp án
 
-- `FROM Person AS p`: bảng muốn **giữ đủ** thì đặt bên trái.
-- `LEFT JOIN Address AS a`: ghép thêm địa chỉ nếu có.
-- `ON a.personId = p.personId`: ghép khi hai mã bằng nhau.
+### Từng phần trong câu lệnh
 
-| Người | Tìm trong `Address` | Kết quả |
+| Đoạn | Làm gì |
+| :--- | :--- |
+| `FROM Person AS p` | Bảng muốn **giữ đủ** thì đặt bên trái. `AS p` là đặt tên gọi tắt |
+| `LEFT JOIN Address AS a` | Ghép thêm địa chỉ nếu có, không có thì điền `NULL` |
+| `ON a.personId = p.personId` | Hai dòng ghép được với nhau khi cùng một mã người |
+| `p.firstName, p.lastName` | Tên và họ lấy từ `Person` |
+| `a.city, a.state` | Thành phố và bang lấy từ `Address` |
+
+Đọc thành lời: "Lấy mọi người, ghép thêm địa chỉ của họ nếu có, rồi in tên, họ, thành phố, bang."
+
+### Câu lệnh chạy từng bước
+
+**Bước 1. `FROM Person`:** đọc 3 người.
+
+**Bước 2. `LEFT JOIN Address`:** với từng người, tìm địa chỉ có cùng mã.
+
+**Bước 3. `SELECT`:** chọn 4 cột cần in.
+
+Bước ghép diễn ra như sau:
+
+| Người | Tìm trong `Address` | `city`, `state` |
 | :--- | :--- | :--- |
 | An (1) | Không có dòng nào | `NULL`, `NULL` |
 | Bình (2) | Địa chỉ 10 | Huế, Thừa Thiên Huế |

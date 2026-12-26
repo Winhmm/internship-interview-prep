@@ -53,6 +53,8 @@ INSERT INTO Employee VALUES (1, 100), (2, 200), (3, 300), (4, 300);
 
 ## 2. Hiểu đề
 
+**Đọc một dòng trong bảng:** dòng `4, 300` nghĩa là "nhân viên 4 có lương 300", bằng với nhân viên 3.
+
 Hai cái bẫy:
 
 1. **Trùng lương.** Hai người cùng 300. Xếp giảm dần rồi lấy dòng thứ hai thì ra 300, sai. Phải bỏ trùng trước.
@@ -71,7 +73,26 @@ SELECT (
 
 ## 4. Giải thích đáp án
 
-**Câu bên trong:** bỏ trùng còn 300, 200, 100. `OFFSET 1` bỏ qua dòng đầu, `LIMIT 1` lấy một dòng: 200.
+### Từng phần trong câu lệnh
+
+| Đoạn | Làm gì |
+| :--- | :--- |
+| `SELECT DISTINCT salary` | Lấy các mức lương, bỏ trùng |
+| `ORDER BY salary DESC` | Xếp từ cao xuống |
+| `LIMIT 1 OFFSET 1` | Bỏ qua 1 dòng đầu, rồi lấy 1 dòng |
+| `SELECT ( ... ) AS SecondHighestSalary` | Coi cả câu bên trong là **một giá trị**, đặt tên cho nó |
+
+Đọc thành lời: "Bỏ các mức lương trùng, xếp giảm dần, bỏ mức đầu, lấy mức kế tiếp."
+
+### Câu lệnh chạy từng bước
+
+**Bước 1. `SELECT DISTINCT salary`:** 4 người còn 3 mức lương: 100, 200, 300.
+
+**Bước 2. `ORDER BY salary DESC`:** 300, 200, 100.
+
+**Bước 3. `LIMIT 1 OFFSET 1`:** bỏ 300, lấy 200.
+
+**Bước 4. Câu bên ngoài:** in giá trị đó, hoặc `NULL` nếu bên trong rỗng.
 
 **Câu bên ngoài** trông như thừa, nhưng nó giải quyết bẫy số 2. Truy vấn con đặt trong `SELECT` mà không trả về dòng nào thì giá trị của nó là `NULL`. Vì vậy luôn có đúng một dòng kết quả.
 

@@ -3054,7 +3054,7 @@ Hoặc `GROUP BY product_id HAVING COUNT(DISTINCT supplier_id) = 1 AND MAX(suppl
 </details>
 
 > [!TIP]
-> **Muốn đi sâu hơn:** luyện ngay với nhóm bài LeetCode [căn bản](../leetcode/basic/1757-recyclable-and-low-fat-products.md) và [chuỗi, ngày tháng](../leetcode/strings-and-dates/1484-group-sold-products-by-the-date.md).
+> **Muốn đi sâu hơn:** luyện với nhóm LeetCode [rẽ nhánh theo điều kiện](../leetcode/conditional-expressions/0610-triangle-judgement.md), [xử lý chuỗi](../leetcode/string-functions/1484-group-sold-products-by-the-date.md) và [gộp nhiều kết quả](../leetcode/set-operations/1789-primary-department-for-each-employee.md).
 
 ---
 

@@ -75,6 +75,8 @@ INSERT INTO EmployeeUNI VALUES (3, 1), (11, 2), (90, 3);
 
 ## 2. Hiểu đề
 
+**Đọc một dòng trong bảng:** dòng `11, 2` trong `EmployeeUNI` nghĩa là "nhân viên có mã cũ 11 (Chi) được cấp mã mới là 2".
+
 Danh sách gốc là `Employees`, phải giữ đủ 4 người. Mã mới chỉ là thứ **thêm vào nếu có**. Đó là hình dáng của `LEFT JOIN`.
 
 Người mã 3 có mã mới nhưng không có trong `Employees` (có thể đã nghỉ), bỏ qua.
@@ -88,6 +90,25 @@ LEFT JOIN EmployeeUNI AS u ON u.id = e.id;
 ```
 
 ## 4. Giải thích đáp án
+
+### Từng phần trong câu lệnh
+
+| Đoạn | Làm gì |
+| :--- | :--- |
+| `FROM Employees AS e` | Danh sách phải giữ đủ |
+| `LEFT JOIN EmployeeUNI AS u` | Ghép mã mới nếu có |
+| `ON u.id = e.id` | Khớp theo mã cũ, có ở cả hai bảng |
+| `u.unique_id, e.name` | Mã mới và tên |
+
+Đọc thành lời: "Lấy mọi nhân viên, ghép thêm mã mới nếu họ đã được cấp."
+
+### Câu lệnh chạy từng bước
+
+**Bước 1. `FROM Employees`:** 4 nhân viên.
+
+**Bước 2. `LEFT JOIN EmployeeUNI`:** Chi và Dũng tìm thấy mã mới, hai người kia là `NULL`.
+
+**Bước 3. `SELECT`:** in mã mới và tên.
 
 | Nhân viên | Có trong `EmployeeUNI` không? | `unique_id` |
 | :--- | :--- | :---: |

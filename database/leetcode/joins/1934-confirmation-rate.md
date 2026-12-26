@@ -83,6 +83,8 @@ INSERT INTO Confirmations VALUES
 
 ## 2. Hiểu đề
 
+**Đọc một dòng trong bảng:** dòng `3, 2026-01-06 03:30, timeout` trong `Confirmations` nghĩa là "người 3 yêu cầu mã xác nhận lúc 3 giờ 30 ngày 6/1, nhưng để **hết hạn** không bấm".
+
 Mẹo cho mọi bài tính tỷ lệ: đổi mỗi dòng thành **1** (thỏa) hoặc **0** (không thỏa), rồi lấy **trung bình**. Ba số 1, 0, 1 có trung bình 0,67, đúng bằng 2 trên 3.
 
 "Mọi người", kể cả người 6 chưa yêu cầu lần nào: `LEFT JOIN` từ `Signups`.
@@ -97,6 +99,28 @@ GROUP BY s.user_id;
 ```
 
 ## 4. Giải thích đáp án
+
+### Từng phần trong câu lệnh
+
+| Đoạn | Làm gì |
+| :--- | :--- |
+| `FROM Signups AS s` | Danh sách đủ mọi người đăng ký |
+| `LEFT JOIN Confirmations AS c` | Ghép các lần yêu cầu, ai chưa yêu cầu thì `NULL` |
+| `IF(c.action = 'confirmed', 1, 0)` | Xác nhận thì 1, còn lại (hết hạn hoặc `NULL`) thì 0 |
+| `AVG(...)` | Trung bình của các số 1 và 0, chính là tỷ lệ |
+| `ROUND(..., 2)` | Làm tròn 2 chữ số |
+
+Đọc thành lời: "Với mỗi người, đổi từng lần yêu cầu thành 1 hoặc 0 rồi lấy trung bình."
+
+### Câu lệnh chạy từng bước
+
+**Bước 1. `FROM Signups`:** 4 người.
+
+**Bước 2. `LEFT JOIN`:** thành 8 dòng, trong đó người 6 có một dòng `NULL`.
+
+**Bước 3. `GROUP BY s.user_id`:** 4 nhóm.
+
+**Bước 4. `AVG(IF(...))` và `ROUND`:** ra tỷ lệ của từng người.
 
 | người | kết quả | điểm |
 | ---: | :--- | ---: |

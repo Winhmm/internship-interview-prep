@@ -92,6 +92,8 @@ INSERT INTO Examinations VALUES (1, 'Toán'), (1, 'Toán'), (1, 'Văn'), (2, 'L�
 
 ## 2. Hiểu đề
 
+**Đọc một dòng trong bảng:** dòng `1, Toán` trong `Examinations` nghĩa là "học sinh 1 (An) có đi thi môn Toán một lần". Dòng này xuất hiện hai lần, tức là An thi Toán hai lần.
+
 Kết quả phải có **2 học sinh × 3 môn = 6 dòng**. Nhưng bảng `Examinations` chỉ nhắc tới 3 cặp. Ba cặp còn lại (An với Lý, Bình với Toán, Bình với Văn) lấy ở đâu ra?
 
 Phải **tự tạo** đủ 6 cặp trước, rồi mới ghép lượt thi vào. Tạo mọi cặp có thể chính là việc của `CROSS JOIN`.
@@ -110,9 +112,31 @@ ORDER BY st.student_id, su.subject_name;
 
 ## 4. Giải thích đáp án
 
-**Bước 1, `CROSS JOIN`:** mỗi học sinh đi với mỗi môn, 6 dòng.
+### Từng phần trong câu lệnh
 
-**Bước 2, `LEFT JOIN`:** ghép lượt thi vào từng cặp. An thi Toán hai lần nên cặp này thành hai dòng, tổng cộng 7 dòng:
+| Đoạn | Làm gì |
+| :--- | :--- |
+| `Students AS st CROSS JOIN Subjects AS su` | Tạo mọi cặp học sinh và môn, không cần điều kiện `ON` |
+| `LEFT JOIN Examinations AS e` | Ghép lượt thi vào từng cặp, cặp nào không thi thì `NULL` |
+| `ON e.student_id = ... AND e.subject_name = ...` | Phải khớp **cả hai**: đúng học sinh và đúng môn |
+| `COUNT(e.student_id)` | Đếm lượt thi, bỏ qua `NULL` |
+| `GROUP BY ...` | Mỗi cặp học sinh và môn một dòng |
+
+Đọc thành lời: "Tạo đủ mọi cặp học sinh và môn, rồi đếm số lượt thi của từng cặp."
+
+### Câu lệnh chạy từng bước
+
+**Bước 1. `CROSS JOIN`:** mỗi học sinh đi với mỗi môn, ra 6 dòng.
+
+**Bước 2. `LEFT JOIN`:** ghép lượt thi vào. An thi Toán hai lần nên thành 7 dòng.
+
+**Bước 3. `GROUP BY`:** gom lại còn 6 nhóm.
+
+**Bước 4. `COUNT(e.student_id)`:** đếm từng nhóm.
+
+**Bước 5. `ORDER BY`:** xếp theo mã học sinh rồi tên môn.
+
+Bảng tạm sau bước 2:
 
 | học sinh | môn | lượt thi |
 | :--- | :--- | :--- |
@@ -124,7 +148,7 @@ ORDER BY st.student_id, su.subject_name;
 | Bình | Toán | `NULL` |
 | Bình | Văn | `NULL` |
 
-**Bước 3, `COUNT(e.student_id)`:** `COUNT(cột)` **bỏ qua `NULL`**, nên cặp không có lượt thi nào ra đúng số 0.
+Vì sao đếm ra được 0? `COUNT(cột)` **bỏ qua `NULL`**, nên cặp không có lượt thi nào ra đúng số 0.
 
 ### Lỗi hay gặp
 
