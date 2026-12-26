@@ -1,6 +1,6 @@
 # Bài 4: Sắp xếp và gom nhóm dữ liệu (Sorting and Grouping)
 
-> **Database · SQL · Bài 4/9**
+> **Database · SQL · Bài 4/16**
 >
 > Bài này nối tiếp [bài 3 về hàm và phép toán tập hợp](./03-functions-and-set-operations.md). Nội dung gồm: sắp xếp kết quả bằng `ORDER BY`, lấy một phần kết quả bằng `LIMIT`, `OFFSET`, gom dữ liệu thành nhóm để thống kê bằng `GROUP BY`, lọc nhóm bằng `HAVING`, và **thứ tự thực thi** của câu lệnh SQL, chìa khóa để hiểu vì sao câu này chạy được còn câu kia báo lỗi. Bài tiếp theo: [Kết hợp nhiều bảng với JOIN](./05-joins.md).
 
@@ -2246,6 +2246,9 @@ ORDER BY last_used_at DESC;
 Vì `start_time` không nằm trong `GROUP BY` cũng không trong hàm gộp nên báo `ERROR 1055`. Dùng `MAX(start_time)` cũng không chắc đúng vì có thể lấy giờ của một chuyến khác, ví dụ chuyến chưa trả xe. Cách đúng là lấy kết quả nhóm làm bảng tạm rồi nối lại với bảng gốc theo `bike_number` và `end_time`.
 
 </details>
+
+> [!TIP]
+> **Muốn đi sâu hơn:** luyện với nhóm LeetCode [hàm tổng hợp](../leetcode/aggregation/0511-game-play-analysis-i.md) và [gom nhóm](../leetcode/sorting-and-grouping/0182-duplicate-emails.md). Muốn xếp hạng, cộng dồn mà vẫn giữ từng dòng thì đọc [window function](./10-window-functions.md).
 
 ---
 

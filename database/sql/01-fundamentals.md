@@ -1,6 +1,6 @@
 # Bài 1: Làm quen với SQL (SQL Fundamentals)
 
-> **Database · SQL · Bài 1/9**
+> **Database · SQL · Bài 1/16**
 >
 > SQL là kỹ năng gần như bắt buộc với mọi vị trí lập trình viên backend, kể cả thực tập sinh. Bài này dành cho người **chưa biết gì về cơ sở dữ liệu**: bắt đầu từ việc cài đặt và chạy câu lệnh đầu tiên, sau đó đi từ kiểu dữ liệu, toán tử so sánh, ràng buộc toàn vẹn, thay đổi cấu trúc bảng đến câu truy vấn `SELECT ... FROM ... WHERE`, đổi tên bằng `AS` và thêm dữ liệu bằng `INSERT INTO`. Bài tiếp theo: [SQL nâng cao về ràng buộc, thao tác dữ liệu và toán tử lọc](./02-data-manipulation.md).
 
@@ -141,9 +141,22 @@ Bạn vừa dùng SQL để làm ba việc quan trọng nhất: **tạo** bảng
 
 Workbench hiện kết quả dạng lưới thay vì khung `+---+` như trên, nội dung thì giống nhau. Xem xong hãy xóa đi cho gọn: `DROP DATABASE first_try;`. Nếu chạy lại mà gặp lỗi `database exists` thì cũng chạy câu này trước.
 
-### Lộ trình 9 bài SQL
+### Lộ trình toàn bộ Database
 
-![Lộ trình 9 bài: hỏi một bảng, hỏi nhiều bảng, chạy nhanh và chạy đúng](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/01-roadmap.png)
+Đây là bài đầu tiên của cả phần Database: **36 bài học** và **64 bài LeetCode**. Chưa cần quan tâm phần dưới. Khi học xong một phần và tự hỏi "tiếp theo học gì?", hãy quay lại đây:
+
+![Lộ trình sáu phần của Database, từ câu lệnh đầu tiên tới hệ thống nhiều máy chủ](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/sql/01-roadmap.png)
+
+| Thứ tự | Phần | Số bài | Học xong bạn sẽ |
+| :---: | :--- | :---: | :--- |
+| 1 | **SQL** (đang ở đây) | 16 | Viết được mọi câu truy vấn, hiểu index và giao dịch |
+| 2 | [Thiết kế](../design/01-entity-relationship-model.md) | 6 | Vẽ sơ đồ thực thể, tách bảng đúng, thiết kế một hệ thống hoàn chỉnh |
+| 3 | [Hiệu năng](../performance/01-innodb-architecture.md) | 5 | Đọc kế hoạch thực thi, biến câu 5 giây thành 5 mili giây |
+| 4 | [Vận hành](../administration/01-users-and-permissions.md) | 4 | Phân quyền, chặn SQL injection, sao lưu, tìm lỗi, đổi bảng khi đang chạy |
+| 5 | [Mở rộng](../scaling/01-replication.md) | 2 | Dùng nhiều máy chủ: chép dữ liệu, chia dữ liệu |
+| 6 | [NoSQL](../nosql/01-sql-vs-nosql.md) | 3 | Biết khi nào dùng Redis, MongoDB, khi nào không |
+
+**Riêng 16 bài SQL:**
 
 | Bài | Bạn sẽ trả lời được |
 | :--- | :--- |
@@ -156,8 +169,22 @@ Workbench hiện kết quả dạng lưới thay vì khung `+---+` như trên, n
 | [7. Chỉ mục](./07-indexes.md) | Vì sao câu này chạy 5 giây, làm sao còn 5 mili giây? |
 | [8. Giao dịch](./08-transactions.md) | Nhiều người cùng sửa một dòng thì ai đúng? |
 | [9. ACID](./09-acid.md) | Đang chuyển tiền mà mất điện thì tiền có mất không? |
+| [10. Window function](./10-window-functions.md) | Ba người lương cao nhất **mỗi phòng** là ai? |
+| [11. CTE](./11-common-table-expressions.md) | Lấy cả cây danh mục, câu dài viết sao cho dễ đọc? |
+| [12. View](./12-views.md) | Cho người khác xem dữ liệu mà giấu bớt cột thế nào? |
+| [13. Procedure và trigger](./13-stored-procedures-and-triggers.md) | Bắt database tự làm một việc khi có dữ liệu mới? |
+| [14. JSON](./14-json-data.md) | Mỗi sản phẩm một bộ thuộc tính khác nhau thì lưu sao? |
+| [15. Truy vấn báo cáo](./15-analytical-queries.md) | Doanh thu từng tháng, tỷ lệ quay lại, chuỗi ngày liên tiếp? |
+| [16. MySQL và PostgreSQL](./16-mysql-and-postgresql.md) | Đổi database thì phải sửa câu lệnh nào? |
 
-Mỗi bài dựa trên bài trước, nên hãy học **theo thứ tự**.
+**Nên đi theo đường nào?**
+
+- **Mới bắt đầu:** SQL bài 1 tới 6, học **theo thứ tự**. Xong bài nào thì làm nhóm LeetCode của bài đó.
+- **Sắp phỏng vấn thực tập:** SQL bài 1 tới 10, Thiết kế bài 1 tới 3, Hiệu năng bài 2 và 3, Vận hành bài 1, NoSQL bài 1.
+- **Sắp làm đồ án:** SQL bài 1 tới 8, cả phần Thiết kế, Vận hành bài 1 và 2.
+- **Phần Mở rộng** để dành cho lúc ôn thiết kế hệ thống, hoặc khi thật sự có nhiều người dùng.
+
+**Các nhóm bài LeetCode**, từ dễ tới khó: [căn bản](../leetcode/basic/1757-recyclable-and-low-fat-products.md) (11), [nối bảng](../leetcode/joins/0175-combine-two-tables.md) (12), [hàm tổng hợp](../leetcode/aggregation/0511-game-play-analysis-i.md) (10), [gom nhóm](../leetcode/sorting-and-grouping/0182-duplicate-emails.md) (8), [chuỗi và ngày](../leetcode/strings-and-dates/1484-group-sold-products-by-the-date.md) (3), [truy vấn con](../leetcode/subqueries/0176-second-highest-salary.md) (9), [kết hợp nhiều kỹ thuật](../leetcode/advanced-select/1731-the-number-of-employees-which-report-to-each-employee.md) (6), [window function](../leetcode/window-functions/0178-rank-scores.md) (5).
 
 ### Từ mới trong bài
 

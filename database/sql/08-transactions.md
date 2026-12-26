@@ -1,6 +1,6 @@
 # Bài 8: Giao dịch (Transactions)
 
-> **Database · SQL · Bài 8/9**
+> **Database · SQL · Bài 8/16**
 >
 > Bài này nối tiếp [bài 7 về index](./07-indexes.md). Từ đầu tới giờ ta chỉ viết câu lệnh cho **một** người dùng. Bài này trả lời hai câu hỏi của hệ thống thật: **đang làm dở thì hỏng, dữ liệu sẽ ra sao?** và **nhiều người cùng sửa một dòng thì ai đúng?** Đây là phần được hỏi nhiều bậc nhất khi phỏng vấn backend, thường qua các tình huống như trừ tiền, bán hàng giới hạn, đăng ký tín chỉ.
 
@@ -2216,6 +2216,9 @@ Vì khóa bị giữ suốt thời gian chờ API. Giữ 300 ms thì mỗi giây
 Khi đã đo và thấy database là nút thắt, thường là hàng nghìn yêu cầu mỗi giây dồn vào vài dòng. Khi đó Redis giữ chỗ bằng script Lua, hàng đợi đưa việc cho worker ghi database. Đổi lại phải xử lý dữ liệu lệch, giao lại message và đối soát. Dưới mức đó thì atomic update là đủ.
 
 </details>
+
+> [!TIP]
+> **Muốn đi sâu hơn:** tìm ai đang giữ khóa khi hệ thống thật bị nghẽn ở bài [theo dõi và tìm lỗi](../administration/03-monitoring-and-troubleshooting.md), hai người mua chung một vé ở bài [race condition](../../system-design/01-race-condition.md), và giao dịch nằm trên hai máy ở bài [sharding](../scaling/02-sharding.md).
 
 ---
 

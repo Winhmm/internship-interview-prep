@@ -1,6 +1,6 @@
 # Bài 6: Truy vấn con (Subqueries)
 
-> **Database · SQL · Bài 6/9**
+> **Database · SQL · Bài 6/16**
 >
 > Bài này nối tiếp [bài 5 về JOIN](./05-joins.md). **Truy vấn con** là câu `SELECT` nằm bên trong một câu lệnh khác. Bài phân loại truy vấn con theo **kết quả trả về** (một giá trị, một cột, nhiều cột, bảng ảo) và theo **sự phụ thuộc** vào truy vấn cha, chỉ ra các lỗi hay gặp, và khi nào nên thay bằng `JOIN`. Bài tiếp theo: [Chỉ mục (Index)](./07-indexes.md).
 
@@ -1896,6 +1896,9 @@ Hoặc thêm `DISTINCT` trước khi dùng `OFFSET`.
 Biến cần một câu `SET` riêng nên chỉ hợp khi chạy nhiều lệnh trong cùng phiên. Bảng ảo một dòng kết hợp `CROSS JOIN`, hoặc `WITH`, làm được trong một câu duy nhất nên dùng được ở mọi nơi.
 
 </details>
+
+> [!TIP]
+> **Muốn đi sâu hơn:** [CTE](./11-common-table-expressions.md) giúp câu dài dễ đọc và duyệt được cây thư mục, [window function](./10-window-functions.md) thay được nhiều truy vấn con chạy lặp. Luyện với nhóm LeetCode [truy vấn con](../leetcode/subqueries/0176-second-highest-salary.md).
 
 ---
 

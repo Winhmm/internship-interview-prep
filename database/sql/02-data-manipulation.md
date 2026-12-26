@@ -1,6 +1,6 @@
 # Bài 2: Thao tác và lọc dữ liệu (Data Manipulation)
 
-> **Database · SQL · Bài 2/9**
+> **Database · SQL · Bài 2/16**
 >
 > Bài này nối tiếp [SQL cơ bản](./01-fundamentals.md): bổ sung các ràng buộc `UNIQUE`, `DEFAULT`, `CHECK`, chỉ mục `INDEX`, các lệnh sửa và xóa dữ liệu `INSERT INTO ... SELECT`, `UPDATE`, `DELETE`, cách xử lý giá trị `NULL`, năm hàm gộp `MIN`, `MAX`, `COUNT`, `AVG`, `SUM`, và các toán tử lọc `LIKE`, `REGEXP`, `IN`, `BETWEEN`. Bài tiếp theo: [Rẽ nhánh, hàm có sẵn và phép toán tập hợp](./03-functions-and-set-operations.md).
 
@@ -2862,6 +2862,9 @@ Vì collation của cột (`utf8mb4_unicode_ci` hay `utf8mb4_0900_ai_ci`) không
 Có, `BETWEEN x AND y` tương đương `>= x AND <= y`. Với cột `DATETIME`, `'1996-07-31'` được hiểu là `1996-07-31 00:00:00`, nên đơn hàng sau 0 giờ ngày 31 nằm ngoài khoảng. Cách đúng: `order_date >= '1996-07-01' AND order_date < '1996-08-01'`.
 
 </details>
+
+> [!TIP]
+> **Muốn đi sâu hơn:** thêm xóa sửa với tài khoản không phải `root` ở bài [phân quyền và SQL injection](../administration/01-users-and-permissions.md), xóa nhầm thì đọc [sao lưu và khôi phục](../administration/02-backup-and-recovery.md).
 
 ---
 

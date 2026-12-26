@@ -1,6 +1,6 @@
 # Bài 3: Hàm và phép toán tập hợp (Functions and Set Operations)
 
-> **Database · SQL · Bài 3/9**
+> **Database · SQL · Bài 3/16**
 >
 > Bài này nối tiếp [bài 2 về thao tác dữ liệu](./02-data-manipulation.md). Nội dung gồm bốn phần: rẽ nhánh ngay trong câu truy vấn (`CASE`, `IF`, `IFNULL`, `NULLIF`), các hàm có sẵn để xử lý ngày giờ, chuỗi và số, phép toán tập hợp (`UNION`, `INTERSECT`, `EXCEPT`), và so sánh với truy vấn con bằng `ANY`, `ALL`, `EXISTS`. Bài tiếp theo: [Sắp xếp và nhóm dữ liệu](./04-sorting-and-grouping.md).
 
@@ -3052,6 +3052,9 @@ SELECT product_id FROM sales WHERE supplier_id <> 'S1';
 Hoặc `GROUP BY product_id HAVING COUNT(DISTINCT supplier_id) = 1 AND MAX(supplier_id) = 'S1'`, hoặc dùng `NOT EXISTS`.
 
 </details>
+
+> [!TIP]
+> **Muốn đi sâu hơn:** luyện ngay với nhóm bài LeetCode [căn bản](../leetcode/basic/1757-recyclable-and-low-fat-products.md) và [chuỗi, ngày tháng](../leetcode/strings-and-dates/1484-group-sold-products-by-the-date.md).
 
 ---
 

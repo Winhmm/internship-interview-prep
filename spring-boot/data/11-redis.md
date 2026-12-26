@@ -45,7 +45,7 @@ mindmap
 > 3. Với mỗi khóa bạn tạo, trả lời ba câu: tên khóa là gì, sống bao lâu, mất thì sao?
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [Cache căn bản](../basics/12-caching-async-and-scheduling.md), [Docker](../../devops/docker/02-containers.md) để chạy Redis cho nhanh.
+> **Kiến thức cần có trước:** [Cache căn bản](../basics/12-caching-async-and-scheduling.md), [Docker](../../devops/docker/02-containers.md) để chạy Redis cho nhanh. Muốn hiểu chính Redis (dòng lệnh, Lua, lưu xuống đĩa, đầy bộ nhớ) thì đọc [bài Redis của phần Database](../../database/nosql/02-redis.md).
 >
 > **Cách chạy thử code:** tạo project `demo` như [bài 1 phần căn bản](../basics/01-overview.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-data-redis`. Chạy Redis bằng `docker run -d -p 6379:6379 redis:8`. Không cần cấu hình gì thêm, mặc định ứng dụng kết nối `localhost:6379`.
 >

@@ -1,6 +1,6 @@
 # Bài 7: Chỉ mục (Indexes)
 
-> **Database · SQL · Bài 7/9**
+> **Database · SQL · Bài 7/16**
 >
 > Bài này nối tiếp [bài 6 về truy vấn con](./06-subqueries.md). **Index** là cách hiệu quả nhất để tăng tốc câu truy vấn, và cũng là chủ đề được hỏi nhiều nhất về database khi phỏng vấn backend. Bài đi từ cấu trúc bên trong (B+ tree, clustered, secondary) tới các loại index (composite, covering, prefix, functional, full-text, hash), rồi cách đọc `EXPLAIN` để biết index có được dùng hay không.
 
@@ -2344,6 +2344,9 @@ Deferred join: truy vấn con chỉ lấy `id` trên covering index rồi nối 
 Chạy `EXPLAIN` để xem có quét bảng không, kiểm tra cách viết có làm mất index không và viết lại nếu được. Nếu câu chỉ lấy ít dòng thì tạo hoặc mở rộng composite index phù hợp. Sau đó chạy lại `EXPLAIN` và đo thời gian trên dữ liệu đủ lớn để xác nhận.
 
 </details>
+
+> [!TIP]
+> **Muốn đi sâu hơn:** phần [Hiệu năng](../performance/01-innodb-architecture.md) đi tiếp từ đây: bên trong InnoDB, [đọc kế hoạch thực thi](../performance/02-execution-plans.md), [mười cách làm câu truy vấn nhanh hơn](../performance/03-query-optimization.md), [phân trang](../performance/04-pagination.md), [partition](../performance/05-partitioning.md).
 
 ---
 

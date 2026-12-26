@@ -1,6 +1,6 @@
 # Bài 9: Bốn tính chất ACID (ACID)
 
-> **Database · SQL · Bài 9/9**
+> **Database · SQL · Bài 9/16**
 >
 > "ACID là gì?" gần như chắc chắn xuất hiện khi phỏng vấn backend. Hầu hết ứng viên đọc được bốn chữ, nhưng khựng lại ở câu hỏi tiếp theo: *"Vậy đang chạy dở mà mất điện thì chuyện gì xảy ra?"*. [Bài 8](./08-transactions.md) đã dạy cách **viết** transaction. Bài này đi vào **bốn lời hứa** đứng sau nó, và không bắt bạn tin suông: với mỗi chữ, ta sẽ cố tình **phá** nó, kể cả tắt ngang máy chủ MySQL giữa chừng, rồi xem lời hứa có được giữ không.
 
@@ -1495,7 +1495,10 @@ Mỗi bước đã `COMMIT` thật và người khác có thể đã thấy. Khi
 
 </details>
 
+> [!TIP]
+> **Muốn đi sâu hơn:** redo log, undo log nằm ở đâu trong MySQL thì xem [bên trong InnoDB](../performance/01-innodb-architecture.md), cứu dữ liệu sau tai nạn ở bài [sao lưu](../administration/02-backup-and-recovery.md), và ACID gặp nhiều máy chủ ở bài [replication](../scaling/01-replication.md).
+
 ---
 
-| [« Bài 8: Giao dịch](./08-transactions.md) | [Về đầu trang](#bài-9-bốn-tính-chất-acid-acid) | [Phần System Design: Race Condition »](../../system-design/01-race-condition.md) |
+| [« Bài 8: Giao dịch](./08-transactions.md) | [Về đầu trang](#bài-9-bốn-tính-chất-acid-acid) | [Bài 10: Window function »](./10-window-functions.md) |
 | :--- | :---: | ---: |

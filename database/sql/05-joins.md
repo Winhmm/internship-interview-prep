@@ -1,6 +1,6 @@
 # Bài 5: Kết hợp nhiều bảng (Joins)
 
-> **Database · SQL · Bài 5/9**
+> **Database · SQL · Bài 5/16**
 >
 > Bài này nối tiếp [bài 4 về sắp xếp và nhóm dữ liệu](./04-sorting-and-grouping.md). Dữ liệu thực tế luôn nằm rải ở nhiều bảng, `JOIN` là cách ghép chúng lại. Nội dung gồm các loại `INNER`, `LEFT`, `RIGHT`, `FULL OUTER`, `CROSS`, `SELF JOIN`, câu hỏi kinh điển "điều kiện đặt ở `ON` hay `WHERE`", nối ba bảng, và bài toán tìm kiếm tồn tại. Bài tiếp theo: [Truy vấn con](./06-subqueries.md).
 
@@ -1947,6 +1947,9 @@ Cho cùng kết quả. Cách dùng `JOIN ... ON` tách rõ điều kiện nối 
 Thuộc bước `FROM`, chạy đầu tiên. Các bảng được ghép xong rồi mới tới `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `ORDER BY`, `LIMIT`.
 
 </details>
+
+> [!TIP]
+> **Muốn đi sâu hơn:** luyện với nhóm LeetCode [nối bảng](../leetcode/joins/0175-combine-two-tables.md). Muốn hiểu vì sao dữ liệu lại được tách ra nhiều bảng thì đọc [thiết kế database](../design/01-entity-relationship-model.md).
 
 ---
 
