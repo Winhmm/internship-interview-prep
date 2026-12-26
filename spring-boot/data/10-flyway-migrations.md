@@ -1,6 +1,6 @@
 # Bài 10: Quản lý cấu trúc database với Flyway (Database Migrations)
 
-> **Spring Boot · Data · Bài 10/12**
+> **Spring Boot · Data · Bài 10/13**
 >
 > Khi học, bạn để Hibernate tự tạo bảng. Trên máy chủ thật có dữ liệu của khách, điều đó giống như để thợ xây tự ý đập tường khi nhà đang có người ở. **Flyway** biến mỗi thay đổi cấu trúc thành một file SQL được đánh số, chạy đúng một lần, đúng thứ tự, trên mọi máy. Database của bạn có lịch sử, y như code có Git.
 

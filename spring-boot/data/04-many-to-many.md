@@ -1,6 +1,6 @@
 # Bài 4: Quan hệ nhiều nhiều (@ManyToMany)
 
-> **Spring Boot · Data · Bài 4/12**
+> **Spring Boot · Data · Bài 4/13**
 >
 > Một học viên học nhiều khóa, một khóa có nhiều học viên. Bảng không chứa được danh sách trong một ô, nên phải có **bảng thứ ba** đứng giữa. `@ManyToMany` giấu bảng đó đi cho gọn. Nhưng trong phần lớn dự án thật, tới một ngày bạn sẽ cần lôi nó ra ánh sáng.
 

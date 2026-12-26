@@ -1,6 +1,6 @@
 # Bài 1: Trang web với Spring MVC (Thymeleaf)
 
-> **Spring Boot · Web · Bài 1/4**
+> **Spring Boot · Web · Bài 1/5**
 >
 > Phần căn bản dạy bạn trả về **JSON** cho ứng dụng khác đọc. Bài này trả về **HTML** cho con người đọc: danh sách, trang chi tiết, menu dùng chung, tiếng Việt và tiếng Anh. Không cần React, chỉ cần Spring Boot và **Thymeleaf**.
 
@@ -1045,5 +1045,5 @@ Gắn `@ResponseBody` lên phương thức đó.
 
 ---
 
-| [« Data, bài 12: Spring Data REST](../data/12-spring-data-rest.md) | [Về đầu trang](#bài-1-trang-web-với-spring-mvc-thymeleaf) | [Bài 2: Form và kiểm tra dữ liệu »](./02-forms-and-validation.md) |
+| [« Data, bài 13: Ánh xạ entity](../data/13-entity-mapping.md) | [Về đầu trang](#bài-1-trang-web-với-spring-mvc-thymeleaf) | [Bài 2: Form và kiểm tra dữ liệu »](./02-forms-and-validation.md) |
 | :--- | :---: | ---: |

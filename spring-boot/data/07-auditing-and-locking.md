@@ -1,6 +1,6 @@
 # Bài 7: Ai sửa, sửa lúc nào, và hai người cùng sửa (Auditing & Locking)
 
-> **Spring Boot · Data · Bài 7/12**
+> **Spring Boot · Data · Bài 7/13**
 >
 > Hai câu hỏi mà dự án nào cũng gặp. Một: "Dòng này do **ai** sửa, **lúc nào**?" Spring Data tự ghi giúp bạn, khỏi phải nhớ. Hai: "Hai người **cùng sửa một dòng** thì ai thắng?" Nếu không làm gì, người lưu sau sẽ xóa sạch công sức của người trước mà không ai hay biết.
 

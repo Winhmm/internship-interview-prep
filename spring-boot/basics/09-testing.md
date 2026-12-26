@@ -809,6 +809,8 @@ static List<String> cart = new ArrayList<>();
 
 **Trả lời phỏng vấn trong 30 giây:** *"Em viết test theo kim tự tháp. Nhiều nhất là unit test cho service bằng JUnit và Mockito, giả repository để chạy nhanh và không cần database. Với controller, em dùng @WebMvcTest cùng MockMvc để kiểm tra địa chỉ, validation và mã trạng thái, còn service thì thay bằng @MockitoBean. Câu @Query phức tạp thì dùng @DataJpaTest, mỗi test tự hoàn lại dữ liệu. Cuối cùng là vài kịch bản quan trọng với @SpringBootTest, dùng Testcontainers để chạy trên đúng loại database của máy chủ. Khi gặp lỗi, em viết một test tái hiện lỗi trước rồi mới sửa."*
 
+**Học sâu hơn chủ đề này:** [Kiểm thử chuyên sâu](../advanced/07-testing-in-depth.md).
+
 ---
 
 ## 13. Bài tập thực hành

@@ -1,6 +1,6 @@
 # Bài 5: Tải đúng thứ cần dùng (Fetching & Projections)
 
-> **Spring Boot · Data · Bài 5/12**
+> **Spring Boot · Data · Bài 5/13**
 >
 > Trang danh sách khóa học chạy tốt với 10 dòng, tới 200 dòng thì mất ba giây. Code không sai, chỉ là nó gửi **201 câu SQL** thay vì một. Đây là vấn đề hiệu năng **số một** của mọi dự án dùng JPA. Bài này dạy cách phát hiện, bốn cách chữa, và cách chỉ lấy đúng những cột cần thiết.
 

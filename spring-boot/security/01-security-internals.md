@@ -1251,5 +1251,5 @@ Mật khẩu không băm. Chỉ dành cho ví dụ.
 
 ---
 
-| [« Web, bài 4: WebSocket](../web/04-websocket.md) | [Về đầu trang](#bài-1-bên-trong-spring-security-architecture) | [Bài 2: Đăng nhập bằng form »](./02-form-login-and-sessions.md) |
+| [« Web, bài 5: Đa ngôn ngữ](../web/05-internationalization.md) | [Về đầu trang](#bài-1-bên-trong-spring-security-architecture) | [Bài 2: Đăng nhập bằng form »](./02-form-login-and-sessions.md) |
 | :--- | :---: | ---: |

@@ -1,6 +1,6 @@
 # Bài 6: Tìm kiếm với bộ lọc tùy chọn (Specification)
 
-> **Spring Boot · Data · Bài 6/12**
+> **Spring Boot · Data · Bài 6/13**
 >
 > Trang tìm kiếm có năm ô lọc: tên, danh mục, giá từ, giá đến, còn hàng. Khách điền ô nào thì lọc ô đó. Năm ô bật tắt tùy ý là **32 tổ hợp**. Không ai viết 32 phương thức trong repository cả. Bài này dạy cách ghép điều kiện như ghép hình, thêm phân trang và sắp xếp an toàn.
 

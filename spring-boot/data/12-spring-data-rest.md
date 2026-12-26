@@ -1,6 +1,6 @@
 # Bài 12: API từ repository (Spring Data REST)
 
-> **Spring Boot · Data · Bài 12/12**
+> **Spring Boot · Data · Bài 12/13**
 >
 > Viết controller chỉ để gọi thẳng `repository.findAll()`, `save()`, `deleteById()` là việc lặp đi lặp lại. **Spring Data REST** nhìn vào repository và tự tạo cả bộ API: xem, thêm, sửa, xóa, phân trang, tìm kiếm, kèm đường dẫn tới các dữ liệu liên quan. Bài này dạy cách dùng, cách **khóa bớt**, và khi nào thì đừng dùng.
 
@@ -1115,5 +1115,5 @@ Data REST chờ địa chỉ của giáo viên, ví dụ `/api/teachers/1`.
 
 ---
 
-| [« Bài 11: Redis](./11-redis.md) | [Về đầu trang](#bài-12-api-từ-repository-spring-data-rest) | [Web, bài 1: Spring MVC và Thymeleaf »](../web/01-spring-mvc-and-thymeleaf.md) |
+| [« Bài 11: Redis](./11-redis.md) | [Về đầu trang](#bài-12-api-từ-repository-spring-data-rest) | [Bài 13: Ánh xạ entity »](./13-entity-mapping.md) |
 | :--- | :---: | ---: |

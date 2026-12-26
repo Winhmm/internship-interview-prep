@@ -116,7 +116,7 @@ Học xong, hãy tự làm [bài tập thực hành](#14-bài-tập-thực-hành
 
 ### Lộ trình toàn bộ Spring Boot
 
-Bài này là bài đầu tiên của cả bộ **52 bài**. Chưa cần quan tâm phần dưới, nhưng khi học xong một phần và tự hỏi "tiếp theo học gì?", hãy quay lại đây:
+Bài này là bài đầu tiên của cả bộ **55 bài**. Chưa cần quan tâm phần dưới, nhưng khi học xong một phần và tự hỏi "tiếp theo học gì?", hãy quay lại đây:
 
 ![Lộ trình sáu phần của Spring Boot, từ căn bản tới hệ thống lớn](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/spring-boot/01-roadmap.png)
 
@@ -124,10 +124,10 @@ Bài này là bài đầu tiên của cả bộ **52 bài**. Chưa cần quan t�
 | :---: | :--- | :---: | :--- |
 | 1 | **Căn bản** (đang ở đây) | 15 | Tự làm một API hoàn chỉnh: database, đăng nhập, kiểm thử, đưa lên máy chủ |
 | 2 | [Spring Core](../core/01-constructor-injection.md) | 11 | Hiểu IoC, bean, scope, vòng đời, AOP, tự viết một starter |
-| 3 | [Dữ liệu](../data/01-entity-manager-and-persistence-context.md) | 12 | Nối các bảng, tránh N+1, hiểu transaction, dùng Flyway và Redis |
-| 4 | [Web](../web/01-spring-mvc-and-thymeleaf.md) | 4 | Làm trang web và form với Thymeleaf, thiết kế API, đẩy dữ liệu tức thời |
+| 3 | [Dữ liệu](../data/01-entity-manager-and-persistence-context.md) | 13 | Nối các bảng, tránh N+1, hiểu transaction, dùng Flyway và Redis |
+| 4 | [Web](../web/01-spring-mvc-and-thymeleaf.md) | 5 | Làm trang web và form với Thymeleaf, thiết kế API, đẩy dữ liệu tức thời, đa ngôn ngữ |
 | 5 | [Bảo mật](../security/01-security-internals.md) | 4 | Hiểu bên trong Spring Security, refresh token, đăng nhập bằng Google |
-| 6 | [Nâng cao](../advanced/01-rabbitmq.md) | 6 | RabbitMQ, Kafka, Batch, microservices, WebFlux, GraphQL |
+| 6 | [Nâng cao](../advanced/01-rabbitmq.md) | 7 | RabbitMQ, Kafka, Batch, microservices, WebFlux, GraphQL, kiểm thử chuyên sâu |
 
 - **Mới bắt đầu:** đi hết phần 1, rồi học phần 2 từ bài 1 tới bài 8.
 - **Sắp phỏng vấn thực tập:** phần 1, thêm phần 2 (bài 1 tới 7), phần 3 (bài 1, 3, 8), phần 5 (bài 1).

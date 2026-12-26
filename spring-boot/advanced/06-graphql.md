@@ -1,6 +1,6 @@
 # Bài 6: API theo ý người gọi với GraphQL (GraphQL)
 
-> **Spring Boot · Nâng cao · Bài 6/6**
+> **Spring Boot · Nâng cao · Bài 6/7**
 >
 > Màn hình điện thoại cần tên khóa học và ảnh. Trang web cần thêm giáo viên, đánh giá, lịch học. Với REST, bạn làm hai API, hoặc một API trả thừa đủ thứ. **GraphQL** đảo ngược: máy chủ công bố mình **có** gì, người gọi viết ra đúng thứ mình **cần**.
 
@@ -830,5 +830,5 @@ API công khai, dịch vụ gọi nhau, thao tác đơn giản, cần bộ nhớ
 
 ---
 
-| [« Bài 5: WebFlux](./05-webflux.md) | [Về đầu trang](#bài-6-api-theo-ý-người-gọi-với-graphql-graphql) | [Về lộ trình Spring Boot »](../basics/01-overview.md#lộ-trình-toàn-bộ-spring-boot) |
+| [« Bài 5: WebFlux](./05-webflux.md) | [Về đầu trang](#bài-6-api-theo-ý-người-gọi-với-graphql-graphql) | [Bài 7: Kiểm thử chuyên sâu »](./07-testing-in-depth.md) |
 | :--- | :---: | ---: |

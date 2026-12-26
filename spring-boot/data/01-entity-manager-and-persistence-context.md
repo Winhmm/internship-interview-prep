@@ -1,6 +1,6 @@
 # Bài 1: EntityManager và bộ nhớ tạm của Hibernate (Persistence Context)
 
-> **Spring Boot · Data · Bài 1/12**
+> **Spring Boot · Data · Bài 1/13**
 >
 > Ở [phần căn bản](../basics/06-spring-data-jpa.md), bạn gọi `repository.save()` và mọi thứ chạy. Nhưng có những chuyện khó hiểu: vì sao sửa object mà **không gọi `save`** vẫn được lưu? Vì sao gọi `findById` hai lần chỉ có **một** câu SQL? Câu trả lời nằm ở một vùng nhớ mà ít tài liệu nhập môn nhắc tới. Hiểu nó rồi, 11 bài còn lại nhẹ đi một nửa.
 

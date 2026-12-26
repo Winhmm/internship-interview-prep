@@ -1,6 +1,6 @@
 # Bài 3: Thiết kế API dùng được lâu dài (API Design)
 
-> **Spring Boot · Web · Bài 3/4**
+> **Spring Boot · Web · Bài 3/5**
 >
 > Viết API chạy được thì không khó. Khó là khi có ba ứng dụng đang dùng nó, mạng chập chờn khiến request bị gửi hai lần, và bạn phải đổi cấu trúc JSON mà không làm ai hỏng. Bài này là những thứ phân biệt một API "chạy được" với một API đem ra dùng thật.
 

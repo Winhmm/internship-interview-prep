@@ -1,6 +1,6 @@
 # Bài 3: Quan hệ một nhiều (@OneToMany & @ManyToOne)
 
-> **Spring Boot · Data · Bài 3/12**
+> **Spring Boot · Data · Bài 3/13**
 >
 > Một giáo viên dạy nhiều khóa học, một khóa học có nhiều đánh giá, một đơn hàng có nhiều dòng. Đây là quan hệ **gặp nhiều nhất** trong mọi dự án. Phần căn bản đã giới thiệu `@ManyToOne`. Bài này đi hết phần còn lại: danh sách ở phía "một", lưu và xóa phần tử con, và những cái bẫy khiến Hibernate sinh ra SQL lạ.
 

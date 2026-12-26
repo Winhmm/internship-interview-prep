@@ -1,6 +1,6 @@
 # Bài 2: Quan hệ một một (@OneToOne)
 
-> **Spring Boot · Data · Bài 2/12**
+> **Spring Boot · Data · Bài 2/13**
 >
 > Mỗi giáo viên có **một** trang giới thiệu, mỗi trang giới thiệu thuộc về **một** giáo viên. Đây là quan hệ đơn giản nhất, nên là chỗ tốt nhất để học ba khái niệm sẽ theo bạn suốt phần này: **khóa ngoại nằm ở bên nào**, **cascade** và **quan hệ hai chiều**.
 

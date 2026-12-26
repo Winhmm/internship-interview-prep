@@ -1,6 +1,6 @@
 # Bài 8: Transaction chuyên sâu (Propagation, Rollback & Isolation)
 
-> **Spring Boot · Data · Bài 8/12**
+> **Spring Boot · Data · Bài 8/13**
 >
 > `@Transactional` trông đơn giản: dán lên là xong. Rồi một ngày phương thức này gọi phương thức kia, cái trong lỗi, cái ngoài bắt lỗi, và tất cả bị hủy kèm dòng chữ lạ `Transaction silently rolled back`. Bài này giải thích từng nút vặn của `@Transactional`, kèm ví dụ chạy thật để bạn không phải học thuộc.
 

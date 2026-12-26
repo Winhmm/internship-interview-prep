@@ -1,6 +1,6 @@
 # Bài 9: Viết SQL trực tiếp với JdbcClient
 
-> **Spring Boot · Data · Bài 9/12**
+> **Spring Boot · Data · Bài 9/13**
 >
 > JPA lo rất tốt việc thêm, sửa, xóa. Nhưng với báo cáo phức tạp, truy vấn cần tối ưu từng chữ, hay chèn mười nghìn dòng, bạn sẽ muốn **viết SQL**. `JdbcClient` cho bạn làm điều đó mà không phải mở, đóng kết nối hay lặp qua `ResultSet`. Nó sống chung hòa thuận với JPA trong cùng một dự án.
 

@@ -607,7 +607,7 @@ $ curl -s -X POST localhost:8080/api/contacts -H "Content-Type: application/json
 
 **Trả lời phỏng vấn trong 30 giây:** *"Em kiểm tra dữ liệu vào bằng Bean Validation: dán các nhãn như NotBlank, Positive lên DTO và thêm @Valid ở controller. Sai thì Spring ném MethodArgumentNotValidException. Em xử lý lỗi tập trung bằng @RestControllerAdvice, mỗi loại exception ứng với một mã, trả về theo chuẩn ProblemDetail kèm danh sách trường sai. Luật cần tra cứu như trùng tên thì để ở service, và database vẫn có ràng buộc unique để chặn trường hợp hai yêu cầu tới cùng lúc. Với lỗi không lường trước, em ghi log đầy đủ nhưng chỉ trả về thông báo chung để không lộ thông tin nội bộ."*
 
-**Học sâu hơn chủ đề này:** [Form và kiểm tra dữ liệu](../web/02-forms-and-validation.md), [Thiết kế API](../web/03-api-design-in-practice.md).
+**Học sâu hơn chủ đề này:** [Form và kiểm tra dữ liệu](../web/02-forms-and-validation.md), [Thiết kế API](../web/03-api-design-in-practice.md), [Đa ngôn ngữ](../web/05-internationalization.md).
 
 ---
 

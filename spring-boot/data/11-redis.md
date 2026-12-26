@@ -1,6 +1,6 @@
 # Bài 11: Dữ liệu cực nhanh với Redis
 
-> **Spring Boot · Data · Bài 11/12**
+> **Spring Boot · Data · Bài 11/13**
 >
 > MySQL giữ dữ liệu trên đĩa, chắc chắn nhưng phải đi một vòng. **Redis** giữ dữ liệu trong bộ nhớ, trả lời dưới một phần nghìn giây. Nó không thay MySQL, mà đứng bên cạnh lo những việc MySQL làm chậm hoặc làm không tiện: nhớ tạm kết quả, mã OTP tự hết hạn, đếm lượt gọi, bảng xếp hạng.
 

@@ -1,6 +1,6 @@
 # Bài 4: Đẩy dữ liệu tức thời (WebSocket)
 
-> **Spring Boot · Web · Bài 4/4**
+> **Spring Boot · Web · Bài 4/5**
 >
 > Với HTTP, trình duyệt hỏi thì máy chủ mới trả lời. Vậy làm sao tin nhắn mới tự hiện ra, tài xế tự di chuyển trên bản đồ, đơn hàng tự nhảy sang "Đang giao"? Bài này dạy hai cách để máy chủ **chủ động nói trước**: SSE cho một chiều và WebSocket cho hai chiều.
 
@@ -993,5 +993,5 @@ Không, chỉ chiếm bộ nhớ và một socket.
 
 ---
 
-| [« Bài 3: Thiết kế API](./03-api-design-in-practice.md) | [Về đầu trang](#bài-4-đẩy-dữ-liệu-tức-thời-websocket) | [Security, bài 1: Bên trong Spring Security »](../security/01-security-internals.md) |
+| [« Bài 3: Thiết kế API](./03-api-design-in-practice.md) | [Về đầu trang](#bài-4-đẩy-dữ-liệu-tức-thời-websocket) | [Bài 5: Đa ngôn ngữ »](./05-internationalization.md) |
 | :--- | :---: | ---: |

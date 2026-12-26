@@ -1,6 +1,6 @@
 # Bài 3: Xử lý dữ liệu hàng loạt (Spring Batch)
 
-> **Spring Boot · Nâng cao · Bài 3/6**
+> **Spring Boot · Nâng cao · Bài 3/7**
 >
 > Nhập một file 500 000 dòng điểm. Mỗi đêm tính học phí cho mọi học viên. Cuối tháng xuất hóa đơn. Những việc này chạy lâu, không có ai ngồi nhìn, và **hỏng giữa chừng** là ác mộng: đã làm tới đâu rồi, chạy lại có bị trùng không? Spring Batch sinh ra để trả lời hai câu đó.
 

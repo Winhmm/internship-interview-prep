@@ -1,6 +1,6 @@
 # Bài 2: Dòng sự kiện với Kafka (Event Streaming)
 
-> **Spring Boot · Nâng cao · Bài 2/6**
+> **Spring Boot · Nâng cao · Bài 2/7**
 >
 > RabbitMQ là hộp thư: đọc xong thì thư biến mất. **Kafka** là một cuốn nhật ký: ghi vào rồi thì nằm đó, ai cũng đọc được, đọc lại cũng được. Vì vậy nó hợp với lượng sự kiện khổng lồ và nhiều hệ thống cùng quan tâm một chuyện: lượt xem, vị trí xe, giao dịch.
 

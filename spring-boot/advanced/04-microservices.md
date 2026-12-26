@@ -1,6 +1,6 @@
 # Bài 4: Tách hệ thống thành nhiều dịch vụ (Microservices)
 
-> **Spring Boot · Nâng cao · Bài 4/6**
+> **Spring Boot · Nâng cao · Bài 4/7**
 >
 > Microservices không phải là "viết code hiện đại hơn". Nó là cách **đổi** một loại rắc rối lấy loại khác: bớt giẫm chân nhau khi nhiều nhóm cùng làm, nhưng thêm mạng chập chờn, dữ liệu nằm nhiều nơi, và lỗi khó lần theo. Bài này dạy cả hai mặt, rồi cho bạn chạy thật ba dịch vụ trên máy mình.
 

@@ -1,6 +1,6 @@
 # Bài 1: Hàng đợi tin nhắn với RabbitMQ (Message Queue)
 
-> **Spring Boot · Nâng cao · Bài 1/6**
+> **Spring Boot · Nâng cao · Bài 1/7**
 >
 > Khách bấm "Đặt hàng". Hệ thống phải lưu đơn, trừ kho, gửi email, báo cho kho đóng gói, cộng điểm. Làm hết rồi mới trả lời thì khách chờ mười giây, và máy chủ email chết là đơn hàng cũng chết theo. **Hàng đợi tin nhắn** tách những việc đó ra: ghi một mẩu giấy, để lên bàn, ai rảnh thì làm.
 

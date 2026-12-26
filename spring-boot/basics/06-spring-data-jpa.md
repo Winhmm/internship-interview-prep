@@ -1189,7 +1189,7 @@ Có 50 cuốn sách của 10 tác giả. `books.findAll()` rồi in tên tác gi
 
 **Trả lời phỏng vấn trong 30 giây:** *"JPA là bản đặc tả, Hibernate là cài đặt, còn Spring Data JPA sinh sẵn repository để em không phải viết code lặp lại. Em khai báo entity, repository kế thừa JpaRepository, truy vấn đơn giản thì đặt theo tên phương thức, phức tạp thì dùng @Query. Em đặt @Transactional ở service, trong đó Hibernate có dirty checking nên sửa entity là tự cập nhật. Vấn đề em hay để ý là N+1: lấy danh sách một câu rồi mỗi phần tử thêm một câu cho quan hệ LAZY. Em phát hiện bằng log SQL và sửa bằng join fetch hoặc EntityGraph."*
 
-**Học sâu hơn chủ đề này:** [Persistence Context](../data/01-entity-manager-and-persistence-context.md), [Quan hệ một nhiều và lỗi N+1](../data/03-one-to-many.md), [Quan hệ nhiều nhiều](../data/04-many-to-many.md), [Tìm kiếm với bộ lọc](../data/06-dynamic-queries.md), [Transaction chuyên sâu](../data/08-transactions-in-depth.md), [Flyway](../data/10-flyway-migrations.md).
+**Học sâu hơn chủ đề này:** [Persistence Context](../data/01-entity-manager-and-persistence-context.md), [Quan hệ một nhiều và lỗi N+1](../data/03-one-to-many.md), [Quan hệ nhiều nhiều](../data/04-many-to-many.md), [Tìm kiếm với bộ lọc](../data/06-dynamic-queries.md), [Transaction chuyên sâu](../data/08-transactions-in-depth.md), [Flyway](../data/10-flyway-migrations.md), [Ánh xạ entity](../data/13-entity-mapping.md).
 
 ---
 

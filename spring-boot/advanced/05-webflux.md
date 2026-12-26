@@ -1,6 +1,6 @@
 # Bài 5: Lập trình phản ứng với WebFlux (Reactive)
 
-> **Spring Boot · Nâng cao · Bài 5/6**
+> **Spring Boot · Nâng cao · Bài 5/7**
 >
 > Spring có hai cách làm web. Cách bạn đã học, Spring MVC, cho mỗi request **một thread**. **WebFlux** cho vài thread phục vụ hàng nghìn request, đổi lại code viết theo kiểu khác hẳn. Bài này giúp bạn đọc hiểu, viết được, và quan trọng nhất: biết khi nào **không** cần nó.
 
