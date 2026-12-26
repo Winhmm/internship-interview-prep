@@ -43,7 +43,7 @@ mindmap
 > [!NOTE]
 > **Kiến thức cần có trước:** proxy và bẫy gọi nội bộ ([bài 11, mục 7](./11-filters-interceptors-and-aop.md#7-khi-aop-im-lặng-không-chạy)), transaction ([bài 6, mục 8](./06-spring-data-jpa.md#8-transactional-tất-cả-hoặc-không-gì-cả)).
 >
-> **Về kết quả trong bài:** cache, chạy nền, sự kiện và hẹn giờ đều chạy thật với Spring 4.3 và Caffeine. Số mili giây trên máy bạn sẽ khác, hãy nhìn vào **tỷ lệ**.
+> **Về kết quả trong bài:** chạy thật với đúng code trong bài, bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21 và Caffeine 3. Số mili giây trên máy bạn sẽ khác, hãy nhìn vào **tỷ lệ**.
 
 ---
 
@@ -293,8 +293,8 @@ $ curl -s -o /dev/null -w "%{time_total}s\n" -X POST localhost:8080/orders/fast
 
 ```text
 00:43:50.068  INFO --- [nio-8080-exec-2] com.example.demo.EmailService  : Email sent to an@example.com
-00:43:50.068  INFO --- [nio-8080-exec-2] c.e.demo.OrderController       : Order done
-00:43:50.085  INFO --- [nio-8080-exec-3] c.e.demo.OrderController       : Order done
+00:43:50.068  INFO --- [nio-8080-exec-2] com.example.demo.OrderController : Order done
+00:43:50.085  INFO --- [nio-8080-exec-3] com.example.demo.OrderController : Order done
 00:43:50.886  INFO --- [         task-2] com.example.demo.EmailService  : Email sent to binh@example.com
 ```
 
@@ -593,6 +593,8 @@ Khoảng **3 lần**, liền nhau. Chỉ có một luồng, và cùng một vi�
 > - **`@Scheduled`**: `fixedDelay` an toàn hơn `fixedRate`, cron có 6 phần, nhớ múi giờ, và cẩn thận khi có nhiều server.
 
 **Trả lời phỏng vấn trong 30 giây:** *"Với dữ liệu đọc nhiều sửa ít, em dùng @Cacheable, đặt thời gian hết hạn và @CacheEvict ở mọi chỗ sửa. Chạy một server thì dùng Caffeine, nhiều server thì dùng Redis để các server thấy cùng một cache. Việc phụ như gửi email thì em cho chạy nền bằng @Async, thường kích hoạt từ @TransactionalEventListener để chắc chắn dữ liệu đã lưu xong. Nếu không được phép mất việc thì em dùng hàng đợi như RabbitMQ. Việc định kỳ dùng @Scheduled, và khi có nhiều server thì thêm ShedLock để chỉ một server chạy."*
+
+**Học sâu hơn chủ đề này:** [Redis](../data/11-redis.md), [RabbitMQ](../advanced/01-rabbitmq.md), [Spring Batch](../advanced/03-spring-batch.md).
 
 ---
 

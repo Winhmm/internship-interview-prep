@@ -47,7 +47,7 @@ mindmap
 >
 > **Phiên bản:** bài viết theo Spring Boot **4.2** và Java **21**.
 >
-> **Về kết quả trong bài:** code và kết quả ở bài này được viết theo [tài liệu chính thức của Spring Boot 4.2](https://docs.spring.io/spring-boot/tutorial/first-application/), **chưa chạy lại trên máy thử** như các phần khác của kho bài học. Thời gian, số tiến trình trên máy bạn sẽ khác.
+> **Về kết quả trong bài:** các controller và bài tập đều chạy thật với đúng code trong bài, bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Phần bấm chuột trên trang tạo project và các lệnh `mvnw` viết theo [tài liệu chính thức](https://docs.spring.io/spring-boot/tutorial/first-application/). Thời gian, số tiến trình trên máy bạn sẽ khác.
 
 ---
 
@@ -113,6 +113,25 @@ Chưa cần học thuộc. Khi đọc gặp từ lạ thì quay lại đây tra:
 Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
 
 Học xong, hãy tự làm [bài tập thực hành](#14-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
+
+### Lộ trình toàn bộ Spring Boot
+
+Bài này là bài đầu tiên của cả bộ **52 bài**. Chưa cần quan tâm phần dưới, nhưng khi học xong một phần và tự hỏi "tiếp theo học gì?", hãy quay lại đây:
+
+![Lộ trình sáu phần của Spring Boot, từ căn bản tới hệ thống lớn](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/spring-boot/01-roadmap.png)
+
+| Thứ tự | Phần | Số bài | Học xong bạn sẽ |
+| :---: | :--- | :---: | :--- |
+| 1 | **Căn bản** (đang ở đây) | 15 | Tự làm một API hoàn chỉnh: database, đăng nhập, kiểm thử, đưa lên máy chủ |
+| 2 | [Spring Core](../core/01-constructor-injection.md) | 11 | Hiểu IoC, bean, scope, vòng đời, AOP, tự viết một starter |
+| 3 | [Dữ liệu](../data/01-entity-manager-and-persistence-context.md) | 12 | Nối các bảng, tránh N+1, hiểu transaction, dùng Flyway và Redis |
+| 4 | [Web](../web/01-spring-mvc-and-thymeleaf.md) | 4 | Làm trang web và form với Thymeleaf, thiết kế API, đẩy dữ liệu tức thời |
+| 5 | [Bảo mật](../security/01-security-internals.md) | 4 | Hiểu bên trong Spring Security, refresh token, đăng nhập bằng Google |
+| 6 | [Nâng cao](../advanced/01-rabbitmq.md) | 6 | RabbitMQ, Kafka, Batch, microservices, WebFlux, GraphQL |
+
+- **Mới bắt đầu:** đi hết phần 1, rồi học phần 2 từ bài 1 tới bài 8.
+- **Sắp phỏng vấn thực tập:** phần 1, thêm phần 2 (bài 1 tới 7), phần 3 (bài 1, 3, 8), phần 5 (bài 1).
+- **Sắp làm đồ án:** phần 1, rồi chọn thêm từ phần 3, 4, 5 theo thứ đang cần. Phần 6 để dành cho lúc thật sự cần tới.
 
 ---
 
@@ -272,7 +291,7 @@ Người mới chỉ cần quan tâm **ba** chỗ: `pom.xml`, thư mục `java`,
 <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>4.2.0</version>
+    <version>4.2.1</version>
 </parent>
 
 <groupId>com.example</groupId>

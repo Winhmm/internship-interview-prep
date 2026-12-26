@@ -44,7 +44,7 @@ mindmap
 > [!NOTE]
 > **Kiến thức cần có trước:** `application.properties` ([bài 1, mục 8](./01-overview.md#8-cấu-hình-đầu-tiên)), bean và `@Bean` ([bài 3](./03-ioc-and-di.md)).
 >
-> **Về kết quả trong bài:** Spring Framework 4.3 chạy thật, còn phần đọc cấu hình của Spring Boot (`@ConfigurationProperties`, profile, thứ tự ưu tiên) là bản mô phỏng làm theo [tài liệu chính thức](https://docs.spring.io/spring-boot/reference/features/external-config.html). Câu chữ trong thông báo có thể khác đôi chút.
+> **Về kết quả trong bài:** chạy thật với đúng code trong bài, bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21.
 
 ---
 
@@ -280,8 +280,15 @@ Binding to target com.example.demo.ShopProperties failed:
 
     Property: shop.maxItemsPerOrder
     Value: "0"
+    Origin: "shop.max-items-per-order" from property source "commandLineArgs"
     Reason: must be greater than 0
+
+Action:
+
+Update your application's configuration
 ```
+
+Dòng `Origin` chỉ đúng **chỗ đặt giá trị sai**. Ở đây là tham số dòng lệnh. Viết sai trong file thì nó ghi tên file và số dòng.
 
 Thà không chạy được lúc 3 giờ chiều khi mọi người còn đang ngồi đó, còn hơn chạy với giá trị sai và phát hiện lúc 3 giờ sáng.
 
@@ -652,6 +659,8 @@ Sai tên. Gạch ngang phải **bỏ đi**: `SHOP_MAXITEMSPERORDER=50`.
 
 **Trả lời phỏng vấn trong 30 giây:** *"Em tách cấu hình ra khỏi code để cùng một file jar chạy được ở mọi môi trường. Cấu hình chung nằm trong application.properties, phần khác nhau nằm trong file theo profile như application-prod. Biến môi trường và tham số dòng lệnh được ưu tiên cao hơn file, nên em dùng biến môi trường cho mật khẩu và không bao giờ đưa bí mật lên Git. Với một nhóm cấu hình, em dùng @ConfigurationProperties kèm @Validated để sai là ứng dụng không khởi động. Auto-configuration của Spring Boot cũng dựa trên các điều kiện, ví dụ ConditionalOnMissingBean, nên bean em tự khai báo luôn được ưu tiên."*
 
+**Học sâu hơn chủ đề này:** [Auto-configuration và tự viết starter](../core/10-custom-starter.md).
+
 ---
 
 ## 13. Bài tập thực hành
@@ -815,7 +824,7 @@ Lần lượt: chạy ở máy cá nhân; chạy `prod` mà quên đặt; chạy
 
 ```text
 1. Started
-2. APPLICATION FAILED TO START: java.lang.IllegalStateException: app.jwt-secret is not safe for production
+2. Application run failed: java.lang.IllegalStateException: app.jwt-secret is not safe for production
 3. Started
 ```
 

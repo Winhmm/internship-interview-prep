@@ -44,7 +44,7 @@ mindmap
 > [!NOTE]
 > **Kiến thức cần có trước:** controller ([bài 4](./04-rest-controller.md)), ba lớp và DTO ([bài 5](./05-layered-architecture.md)).
 >
-> **Về kết quả trong bài:** chạy thật với đúng code trong bài, trên Spring MVC 4.3 và Hibernate Validator 5 như các bài trước. `ProblemDetail` chỉ có từ Spring 6, nên ở đây là bản mô phỏng theo tài liệu. Thứ tự các trường trong JSON trên máy bạn có thể khác.
+> **Về kết quả trong bài:** chạy thật với đúng code trong bài, bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21 và Hibernate Validator. Thứ tự các trường trong JSON trên máy bạn có thể khác.
 
 ---
 
@@ -248,9 +248,9 @@ Gửi lại **đúng yêu cầu lúc nãy**:
 
 ```console
 $ curl -s -X POST localhost:8080/api/books -H "Content-Type: application/json" -d '{"title":"  ","price":-5,"importPrice":1000,"stock":5}'
-{"detail":"Some fields are invalid","instance":"/api/books","status":400,"title":"Bad Request","errors":{"price":"must be greater than 0","title":"must not be blank"}}
+{"detail":"Some fields are invalid","status":400,"title":"Bad Request","errors":{"price":"must be greater than 0","title":"must not be blank"}}
 $ curl -s -X POST localhost:8080/api/books -H "Content-Type: application/json" -d '{"title":"Tắt đèn"}'
-{"detail":"Some fields are invalid","instance":"/api/books","status":400,"title":"Bad Request","errors":{"importPrice":"must not be null","price":"must not be null","stock":"must not be null"}}
+{"detail":"Some fields are invalid","status":400,"title":"Bad Request","errors":{"importPrice":"must not be null","price":"must not be null","stock":"must not be null"}}
 ```
 
 Báo **tất cả** lỗi trong một lần, chỉ rõ trường nào. Frontend chỉ việc lấy `errors.price` hiện ngay dưới ô nhập giá.
@@ -379,15 +379,15 @@ Thử đủ loại. Dòng cuối gọi một phương thức có lỗi chia cho 
 
 ```console
 $ curl -s localhost:8080/api/books/99
-{"detail":"book 99 not found","instance":"/api/books/99","status":404,"title":"Not Found"}
+{"detail":"book 99 not found","status":404,"title":"Not Found"}
 $ curl -s localhost:8080/api/books/abc
-{"detail":"'id' has a wrong format","instance":"/api/books/abc","status":400,"title":"Bad Request"}
+{"detail":"'id' has a wrong format","status":400,"title":"Bad Request"}
 $ curl -s -X POST localhost:8080/api/books -H "Content-Type: application/json" -d '{"title": "A", "price": }'
-{"detail":"Request body is missing or not valid JSON","instance":"/api/books","status":400,"title":"Bad Request"}
+{"detail":"Request body is missing or not valid JSON","status":400,"title":"Bad Request"}
 $ curl -s -X POST localhost:8080/api/books -H "Content-Type: application/json" -d '{"title":"tắt đèn","price":1,"importPrice":1,"stock":1}'
-{"detail":"book already exists: tắt đèn","instance":"/api/books","status":409,"title":"Conflict"}
+{"detail":"book already exists: tắt đèn","status":409,"title":"Conflict"}
 $ curl -s "localhost:8080/api/books/1/split?parts=0"
-{"detail":"Something went wrong on our side","instance":"/api/books/1/split","status":500,"title":"Internal Server Error"}
+{"detail":"Something went wrong on our side","status":500,"title":"Internal Server Error"}
 ```
 
 Trong khi đó, log của server có đầy đủ chi tiết cho **bạn**:
@@ -395,7 +395,7 @@ Trong khi đó, log của server có đầy đủ chi tiết cho **bạn**:
 **Kết quả:**
 
 ```text
-00:40:39.944 ERROR --- [nio-8080-exec-6] c.e.d.e.ApiExceptionHandler    : Unexpected error
+00:40:39.944 ERROR --- [nio-8080-exec-6] c.e.demo.error.ApiExceptionHandler : Unexpected error
 java.lang.ArithmeticException: / by zero
 	at com.example.demo.book.BookService.discount(BookService.java:6)
 ...
@@ -441,7 +441,7 @@ public class OrderController {
 
 ```console
 $ curl -s -X POST localhost:8080/api/orders -H "Content-Type: application/json" -d '{"address":{"street":"12 Lê Lợi","zipCode":"70"},"items":[{"bookId":1,"quantity":2},{"quantity":0}]}'
-{"detail":"Some fields are invalid","instance":"/api/orders","status":400,"title":"Bad Request","errors":{"address.zipCode":"must match \"\\d{6}\"","items[1].bookId":"must not be null","items[1].quantity":"must be greater than or equal to 1"}}
+{"detail":"Some fields are invalid","status":400,"title":"Bad Request","errors":{"address.zipCode":"must match \"\\d{6}\"","items[1].bookId":"must not be null","items[1].quantity":"must be greater than or equal to 1"}}
 ```
 
 `items[1]` là món **thứ hai** (đếm từ 0): thiếu mã sách và sai số lượng. Quên `@Valid` trên `items` thì cả danh sách lọt qua mà không ai xem.
@@ -534,7 +534,7 @@ Dùng như nhãn có sẵn: `record Contact(@VnPhone String phone) {}`
 $ curl -s -X POST localhost:8080/api/contacts -H "Content-Type: application/json" -d '{"phone":"+84 912 345 678"}'
 OK
 $ curl -s -X POST localhost:8080/api/contacts -H "Content-Type: application/json" -d '{"phone":"0212345678"}'
-{"detail":"Some fields are invalid","instance":"/api/contacts","status":400,"title":"Bad Request","errors":{"phone":"must be a Vietnamese mobile number"}}
+{"detail":"Some fields are invalid","status":400,"title":"Bad Request","errors":{"phone":"must be a Vietnamese mobile number"}}
 ```
 
 **Điều kiện dính tới hai trường** (giá bán không thấp hơn giá nhập) thì sao? Dán nhãn lên **class** thay vì lên trường, validator nhận cả object. Nhưng nếu chỉ dùng một nơi, viết một câu `if` trong service vẫn dễ đọc hơn.
@@ -607,6 +607,8 @@ $ curl -s -X POST localhost:8080/api/contacts -H "Content-Type: application/json
 
 **Trả lời phỏng vấn trong 30 giây:** *"Em kiểm tra dữ liệu vào bằng Bean Validation: dán các nhãn như NotBlank, Positive lên DTO và thêm @Valid ở controller. Sai thì Spring ném MethodArgumentNotValidException. Em xử lý lỗi tập trung bằng @RestControllerAdvice, mỗi loại exception ứng với một mã, trả về theo chuẩn ProblemDetail kèm danh sách trường sai. Luật cần tra cứu như trùng tên thì để ở service, và database vẫn có ràng buộc unique để chặn trường hợp hai yêu cầu tới cùng lúc. Với lỗi không lường trước, em ghi log đầy đủ nhưng chỉ trả về thông báo chung để không lộ thông tin nội bộ."*
 
+**Học sâu hơn chủ đề này:** [Form và kiểm tra dữ liệu](../web/02-forms-and-validation.md), [Thiết kế API](../web/03-api-design-in-practice.md).
+
 ---
 
 ## 13. Bài tập thực hành
@@ -654,7 +656,7 @@ public class SignupController {
 
 ```console
 $ curl -s -X POST localhost:8080/api/signup -H "Content-Type: application/json" -d '{"username":"An Nguyen","email":"an.example.com","age":10,"password":"123"}'
-{"detail":"Some fields are invalid","instance":"/api/signup","status":400,"title":"Bad Request","errors":{"age":"must be greater than or equal to 16","email":"must be a well-formed email address","password":"size must be between 8 and 72","username":"must be 3-20 lowercase letters or digits"}}
+{"detail":"Some fields are invalid","status":400,"title":"Bad Request","errors":{"age":"must be greater than or equal to 16","email":"must be a well-formed email address","password":"size must be between 8 and 72","username":"must be 3-20 lowercase letters or digits"}}
 $ curl -s -X POST localhost:8080/api/signup -H "Content-Type: application/json" -d '{"username":"an01","email":"an@example.com","age":20,"password":"mat-khau-dai"}'
 Welcome an01
 ```
@@ -727,9 +729,9 @@ public class ApiErrors {
 
 ```console
 $ curl -s localhost:8080/api/books/7
-{"detail":"book 7 not found","instance":"/api/books/7","status":404,"title":"Not Found","code":"BOOK_NOT_FOUND"}
+{"detail":"book 7 not found","status":404,"title":"Not Found","code":"BOOK_NOT_FOUND"}
 $ curl -s -X POST localhost:8080/api/books/7/sell
-{"detail":"only 0 left","instance":"/api/books/7/sell","status":409,"title":"Conflict","code":"OUT_OF_STOCK"}
+{"detail":"only 0 left","status":409,"title":"Conflict","code":"OUT_OF_STOCK"}
 ```
 
 Câu chữ có thể sửa thoải mái, còn `code` là lời hứa với frontend, không được đổi tùy tiện.
@@ -802,7 +804,7 @@ public record Promotion(@NotNull LocalDate start, @NotNull LocalDate end) {
 
 ```console
 $ curl -s -X POST localhost:8080/api/promotions -H "Content-Type: application/json" -d '{"start":"2026-12-20","end":"2026-12-01"}'
-{"detail":"Some fields are invalid","instance":"/api/promotions","status":400,"title":"Bad Request","errors":{"end":"must not be before start"}}
+{"detail":"Some fields are invalid","status":400,"title":"Bad Request","errors":{"end":"must not be before start"}}
 $ curl -s -X POST localhost:8080/api/promotions -H "Content-Type: application/json" -d '{"start":"2026-12-20","end":"2026-12-31"}'
 {"start":"2026-12-20","end":"2026-12-31"}
 ```

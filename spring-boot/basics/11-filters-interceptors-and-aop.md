@@ -42,7 +42,7 @@ mindmap
 > [!NOTE]
 > **Kiến thức cần có trước:** `DispatcherServlet` ([bài 4, mục 9](./04-rest-controller.md#9-chuyện-gì-xảy-ra-bên-trong)), proxy ([bài 6, mục 8.3](./06-spring-data-jpa.md#83-ba-cái-bẫy)).
 >
-> **Về kết quả trong bài:** chạy thật với Spring 4.3, AspectJ và Logback. Dòng log được rút gọn cho dễ đọc: Spring Boot thật in thêm ngày tháng và số tiến trình.
+> **Về kết quả trong bài:** chạy thật với đúng code trong bài, bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Dòng log được rút gọn cho dễ đọc: Spring Boot in thêm ngày tháng và số tiến trình.
 
 ---
 
@@ -285,12 +285,12 @@ Log của server:
 **Kết quả:**
 
 ```text
-00:43:03.404  INFO [df0230de] --- [nio-8080-exec-1] c.e.demo.PriceController       : Looking for A
-00:43:03.403  INFO [5a7941af] --- [nio-8080-exec-2] c.e.demo.PriceController       : Looking for B
-00:43:03.446  INFO [5a7941af] --- [nio-8080-exec-2] c.e.demo.PriceController       : Found price of B
-00:43:03.473  INFO [5a7941af] --- [nio-8080-exec-2] c.e.demo.RequestLogFilter      : GET /api/price -> 200 (97 ms)
-00:43:03.526  INFO [df0230de] --- [nio-8080-exec-1] c.e.demo.PriceController       : Found price of A
-00:43:03.528  INFO [df0230de] --- [nio-8080-exec-1] c.e.demo.RequestLogFilter      : GET /api/price -> 200 (153 ms)
+00:43:03.404  INFO [df0230de] --- [nio-8080-exec-1] com.example.demo.PriceController : Looking for A
+00:43:03.403  INFO [5a7941af] --- [nio-8080-exec-2] com.example.demo.PriceController : Looking for B
+00:43:03.446  INFO [5a7941af] --- [nio-8080-exec-2] com.example.demo.PriceController : Found price of B
+00:43:03.473  INFO [5a7941af] --- [nio-8080-exec-2] com.example.demo.RequestLogFilter : GET /api/price -> 200 (97 ms)
+00:43:03.526  INFO [df0230de] --- [nio-8080-exec-1] com.example.demo.PriceController : Found price of A
+00:43:03.528  INFO [df0230de] --- [nio-8080-exec-1] com.example.demo.RequestLogFilter : GET /api/price -> 200 (153 ms)
 ```
 
 Dù xen kẽ, nhìn mã trong ngoặc vuông là biết dòng nào thuộc yêu cầu nào. Khách báo lỗi và gửi kèm mã `X-Request-Id`, bạn tìm một phát ra trọn câu chuyện:
@@ -373,8 +373,8 @@ ok
 **Kết quả:**
 
 ```text
-00:43:07.496  INFO --- [nio-8080-exec-2] c.e.demo.TimingInterceptor     : About to call BookController.findAll
-00:43:07.530  INFO --- [nio-8080-exec-2] c.e.demo.TimingInterceptor     : Completed with status 200
+00:43:07.496  INFO --- [nio-8080-exec-2] com.example.demo.TimingInterceptor : About to call BookController.findAll
+00:43:07.530  INFO --- [nio-8080-exec-2] com.example.demo.TimingInterceptor : Completed with status 200
 ```
 
 Địa chỉ `/api/health` không bị ghi, vì đã loại trừ.
@@ -447,8 +447,8 @@ public class ReportService {
 **Kết quả:**
 
 ```text
-00:43:11.447  INFO --- [           main] c.e.demo.ServiceTimingAspect   : ReportService.monthly() took 129 ms
-00:43:11.449  INFO --- [           main] c.e.demo.ServiceTimingAspect   : ReportService.daily() took 0 ms
+00:43:11.447  INFO --- [           main] com.example.demo.ServiceTimingAspect : ReportService.monthly() took 129 ms
+00:43:11.449  INFO --- [           main] com.example.demo.ServiceTimingAspect : ReportService.daily() took 0 ms
 ```
 
 `ReportService` **không hề biết** mình đang bị đo. Đó là sức mạnh của AOP, và cũng là lý do phải dùng dè dặt.
@@ -753,6 +753,8 @@ Tomcat **dùng lại** luồng cho khách khác. Những dòng log ghi ngoài ph
 
 **Trả lời phỏng vấn trong 30 giây:** *"Filter thuộc về servlet, chạy trước DispatcherServlet nên thấy mọi yêu cầu, em dùng để gắn mã yêu cầu và giới hạn lượt gọi. Interceptor thuộc Spring MVC, chạy ngay trước controller và biết phương thức nào sẽ xử lý. AOP thì áp dụng cho phương thức của bất kỳ bean nào, em dùng để đo thời gian hoặc thử lại. AOP của Spring dựa trên proxy: Spring bọc bean gốc bằng một object khác, nên gọi nội bộ trong cùng class sẽ không đi qua proxy và aspect không chạy. @Transactional và @Cacheable cũng dùng cơ chế này."*
 
+**Học sâu hơn chủ đề này:** [AOP chuyên sâu](../core/11-aop-in-depth.md).
+
 ---
 
 ## 12. Bài tập thực hành
@@ -786,7 +788,7 @@ Chỉ thêm một câu `if` trong khối `finally`.
 **Kết quả:**
 
 ```text
-00:43:26.854  WARN --- [           main] c.e.demo.ServiceTimingAspect   : SLOW: ReportService.monthly() took 128 ms
+00:43:26.854  WARN --- [           main] com.example.demo.ServiceTimingAspect : SLOW: ReportService.monthly() took 128 ms
 ```
 
 `daily()` chạy nhanh nên không bị nhắc tới. Log ít mà đáng đọc thì tốt hơn log nhiều.

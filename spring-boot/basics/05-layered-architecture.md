@@ -45,7 +45,7 @@ mindmap
 >
 > **Nhắc nhanh `Optional`:** là một cái hộp có thể **có** hoặc **không có** đồ bên trong. `findById` trả về `Optional<Book>` để nhắc người gọi: "có thể không tìm thấy đấy". `orElseThrow(...)` nghĩa là "lấy đồ ra, không có thì ném lỗi này".
 >
-> **Về kết quả trong bài:** đều chạy thật với đúng code trong bài, trên **Spring MVC 4.3 và Tomcat 9** như [bài 4](./04-rest-controller.md). Nội dung JSON khi có lỗi được dựng theo dạng mặc định của Spring Boot.
+> **Về kết quả trong bài:** đều chạy thật với đúng code trong bài, bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21, giống [bài 4](./04-rest-controller.md).
 
 ---
 
@@ -761,6 +761,8 @@ $ curl -s localhost:8080/api/books
 > - Tách lớp xong thì **kiểm thử** service chỉ là gọi phương thức Java.
 
 **Trả lời phỏng vấn trong 30 giây:** *"Em chia ứng dụng thành ba lớp. Controller nhận yêu cầu, gọi service và chọn mã trạng thái. Service chứa nghiệp vụ, không biết gì về HTTP. Repository lo đọc ghi dữ liệu. Các lớp gọi một chiều và nối với nhau qua constructor injection. Nhờ vậy em thay database mà không đụng tới nghiệp vụ, và viết test cho service bằng repository giả rất nhanh. Dữ liệu vào ra API thì em dùng DTO, để không lộ những trường nhạy cảm và không cho client tự gửi những trường không được phép."*
+
+**Học sâu hơn chủ đề này:** [Constructor Injection](../core/01-constructor-injection.md), [Thiết kế API](../web/03-api-design-in-practice.md).
 
 ---
 

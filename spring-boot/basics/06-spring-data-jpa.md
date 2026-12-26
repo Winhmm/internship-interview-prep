@@ -46,7 +46,7 @@ mindmap
 > [!NOTE]
 > **Kiến thức cần có trước:** chia ba lớp ([bài 5](./05-layered-architecture.md)), SQL cơ bản ([phần SQL](../../database/sql/01-fundamentals.md)), biết transaction là gì ([bài Transaction](../../database/sql/08-transactions.md)).
 >
-> **Về kết quả trong bài:** máy soạn bài chưa tải được Spring Boot 4, Hibernate và Spring Data. Code trong bài được chạy thật với **MySQL 8**, trên Spring 4.3 và một thư viện JPA khác (EclipseLink), còn phần Spring Data là **bản mô phỏng** viết riêng để thử. Vì vậy dữ liệu và mã trạng thái là kết quả thật, còn **các câu SQL** được viết theo dạng Hibernate sinh ra (đã chạy thử từng câu trên MySQL). Máy bạn có thể in khác đôi chút.
+> **Về kết quả trong bài:** chạy thật với đúng code trong bài, bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21, **Hibernate 7.4** và **MySQL 8**. Vì `show-sql=true` nên cửa sổ chạy còn in rất nhiều dòng `Hibernate: ...`. Trong bài, các dòng đó được lược bớt, chỉ chép ra khi cần đọc.
 
 ---
 
@@ -727,7 +727,7 @@ Page 0 of 2, total 4
 `PageRequest.of(trang, số dòng mỗi trang, cách sắp xếp)`. **Trang bắt đầu từ 0.** Hibernate gửi đi hai câu: một câu lấy dữ liệu, một câu đếm tổng:
 
 ```sql
-select b1_0.id,b1_0.import_price,b1_0.price,b1_0.stock,b1_0.title from books b1_0 order by b1_0.price desc limit ?
+select b1_0.id,b1_0.import_price,b1_0.price,b1_0.stock,b1_0.title from books b1_0 order by b1_0.price desc limit ?,?
 select count(b1_0.id) from books b1_0
 ```
 
@@ -1188,6 +1188,8 @@ Có 50 cuốn sách của 10 tác giả. `books.findAll()` rồi in tên tác gi
 > - `ddl-auto=update` chỉ để học. Dự án thật dùng **Flyway**.
 
 **Trả lời phỏng vấn trong 30 giây:** *"JPA là bản đặc tả, Hibernate là cài đặt, còn Spring Data JPA sinh sẵn repository để em không phải viết code lặp lại. Em khai báo entity, repository kế thừa JpaRepository, truy vấn đơn giản thì đặt theo tên phương thức, phức tạp thì dùng @Query. Em đặt @Transactional ở service, trong đó Hibernate có dirty checking nên sửa entity là tự cập nhật. Vấn đề em hay để ý là N+1: lấy danh sách một câu rồi mỗi phần tử thêm một câu cho quan hệ LAZY. Em phát hiện bằng log SQL và sửa bằng join fetch hoặc EntityGraph."*
+
+**Học sâu hơn chủ đề này:** [Persistence Context](../data/01-entity-manager-and-persistence-context.md), [Quan hệ một nhiều và lỗi N+1](../data/03-one-to-many.md), [Quan hệ nhiều nhiều](../data/04-many-to-many.md), [Tìm kiếm với bộ lọc](../data/06-dynamic-queries.md), [Transaction chuyên sâu](../data/08-transactions-in-depth.md), [Flyway](../data/10-flyway-migrations.md).
 
 ---
 

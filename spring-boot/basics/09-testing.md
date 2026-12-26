@@ -42,7 +42,7 @@ mindmap
 > [!NOTE]
 > **Kiến thức cần có trước:** chia ba lớp ([bài 5](./05-layered-architecture.md)), JPA ([bài 6](./06-spring-data-jpa.md)), xử lý lỗi ([bài 7](./07-validation-and-error-handling.md)).
 >
-> **Về kết quả trong bài:** JUnit 5, Mockito, AssertJ, MockMvc đều chạy thật. Riêng `@WebMvcTest`, `@DataJpaTest`, `@SpringBootTest` là phần của Spring Boot nên dùng bản mô phỏng theo tài liệu. Kết quả đậu hay rớt là thật, còn cách trình bày trên máy bạn có thể khác.
+> **Về kết quả trong bài:** chạy thật với đúng code trong bài, bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21, JUnit 6, Mockito, AssertJ. Bảng tổng kết đậu, rớt trình bày giống Maven, nhưng các test được chạy bằng bộ chạy của JUnit, không phải lệnh `mvn test`.
 
 ---
 
@@ -654,11 +654,11 @@ IntelliJ hiện từng dòng dữ liệu như một test riêng:
 **Kết quả:**
 
 ```text
-PASS  1 copies cost 38000
-PASS  9 copies cost 342000
-PASS  10 copies cost 361000
-PASS  49 copies cost 1768900
-PASS  50 copies cost 1710000
+PASS  "1" copies cost "38000"
+PASS  "9" copies cost "342000"
+PASS  "10" copies cost "361000"
+PASS  "49" copies cost "1768900"
+PASS  "50" copies cost "1710000"
 ```
 
 Nhìn bảng này, bạn có thấy gì lạ không? Mua **50** cuốn (1.710.000) lại **rẻ hơn** mua 49 cuốn (1.768.900). Code không sai, nhưng **luật** có vấn đề, đáng mang đi hỏi lại sếp. Viết test đôi khi giúp phát hiện những chuyện như vậy.
@@ -874,10 +874,10 @@ class ShippingServiceTest {
 
 ```text
 PASS  negativeTotalIsRejected()
-PASS  total 0 -> fee 25000
-PASS  total 299999 -> fee 25000
-PASS  total 300000 -> fee 0
-PASS  total 1000000 -> fee 0
+PASS  total "0" -> fee "25000"
+PASS  total "299999" -> fee "25000"
+PASS  total "300000" -> fee "0"
+PASS  total "1000000" -> fee "0"
 ```
 
 </details>

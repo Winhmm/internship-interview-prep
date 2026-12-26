@@ -48,7 +48,7 @@ mindmap
 >
 > **Cách đọc khung lệnh:** dấu `$` là lệnh bạn gõ (không gõ dấu `$`), các dòng dưới là kết quả. Trên Windows, dùng **Git Bash** hoặc **Postman**, vì cửa sổ `cmd` không hiểu dấu nháy đơn trong các lệnh `curl` dưới đây.
 >
-> **Về kết quả trong bài:** các kết quả đều chạy thật với đúng code trong bài, nhưng trên **Spring MVC 4.3 và Tomcat 9**, vì máy soạn bài chưa tải được Spring Boot 4. Các nhãn trong bài giống hệt nhau ở hai bản. Nội dung JSON khi có lỗi được dựng theo dạng mặc định của Spring Boot, nên máy bạn có thể khác đôi chút.
+> **Về kết quả trong bài:** đều chạy thật với đúng code trong bài, bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21, máy chủ Tomcat 11.
 
 ---
 
@@ -530,12 +530,12 @@ Bước 2 lập bảng từ lúc khởi động nên có một điều hay: hai 
 
 ```text
 Ambiguous mapping. Cannot map 'bookController' method
-public java.util.List<java.lang.String> BookController.findAll()
-to {[/api/books],methods=[GET]}: There is already 'bookController' bean method
-public java.util.List<java.lang.String> BookController.search(java.lang.String) mapped.
+BookController#findAll()
+to {GET [/api/books]}: There is already 'bookController' bean method
+BookController#search(String) mapped.
 ```
 
-Bản mới in ra câu chữ hơi khác, nhưng luôn có cụm **`Ambiguous mapping`**. Thấy nó là đi tìm hai phương thức trùng nhau.
+Cụm cần nhớ là **`Ambiguous mapping`**. Thấy nó là đi tìm hai phương thức trùng nhau.
 
 ---
 
@@ -673,6 +673,8 @@ Lỗi **500**. `required = false` nói "không có cũng được", nên Spring 
 > - Mọi yêu cầu đi qua **`DispatcherServlet`**.
 
 **Trả lời phỏng vấn trong 30 giây:** *"Yêu cầu tới Tomcat, rồi vào DispatcherServlet. Nó hỏi HandlerMapping để biết phương thức nào trong controller nhận địa chỉ này. Sau đó Spring chuẩn bị tham số: PathVariable lấy từ đường dẫn, RequestParam lấy từ chuỗi truy vấn, còn RequestBody thì nhờ HttpMessageConverter, cụ thể là Jackson, đổi JSON thành object. Gọi phương thức xong, kết quả lại được Jackson đổi thành JSON. Nếu cần tự đặt mã trạng thái và header, em trả về ResponseEntity."*
+
+**Học sâu hơn chủ đề này:** [Thiết kế API](../web/03-api-design-in-practice.md), [Trang web với Thymeleaf](../web/01-spring-mvc-and-thymeleaf.md).
 
 ---
 

@@ -43,7 +43,7 @@ mindmap
 > [!NOTE]
 > **Kiến thức cần có trước:** controller ([bài 4](./04-rest-controller.md)), cấu hình ([bài 8](./08-configuration-and-profiles.md)), chạy nền ([bài 12](./12-caching-async-and-scheduling.md)).
 >
-> **Về kết quả trong bài:** upload file và gửi email chạy thật (Tomcat và JavaMail). `RestClient` chỉ có từ Spring 6 nên dùng bản mô phỏng, nhưng các lời gọi HTTP, thời gian chờ và mã lỗi đều diễn ra thật.
+> **Về kết quả trong bài:** chạy thật với đúng code trong bài, bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Hộp thư và dịch vụ tỷ giá là hai chương trình nhỏ giả làm máy chủ, chạy ngay trên máy.
 
 ---
 
@@ -224,9 +224,9 @@ Thử bốn file: ảnh thật, file giả mạo đuôi `.png`, ảnh quá nặn
 $ curl -s -F "file=@cover.png" localhost:8080/api/covers
 {"name":"897c7a21-107e-4b7c-a6b6-d1ff6953d745.png"}
 $ curl -s -F "file=@fake.png" localhost:8080/api/covers
-{"detail":"only PNG and JPEG images are accepted","instance":"/api/covers","status":400,"title":"Bad Request"}
+{"detail":"only PNG and JPEG images are accepted","status":400,"title":"Bad Request"}
 $ curl -s -F "file=@big.png" localhost:8080/api/covers
-{"detail":"file is too large","instance":"/api/covers","status":413,"title":"Payload Too Large"}
+{"detail":"file is too large","status":413,"title":"Content Too Large"}
 $ curl -s -F "file=@cover.png;filename=../../hack.png" localhost:8080/api/covers
 {"name":"e132d775-24f0-4759-a93b-774334c49350.png"}
 $ ls uploads | wc -l
@@ -235,7 +235,7 @@ $ ls uploads | wc -l
 
 Tên `../../hack.png` không gây hại gì, vì ta **không dùng** nó. Muốn nhớ tên gốc để hiện cho khách thì cất vào database như một dòng chữ bình thường.
 
-Lỗi quá dung lượng do Spring ném `MaxUploadSizeExceededException`, bắt nó trong `@RestControllerAdvice` để trả lời tử tế như trên. (Tùy phiên bản, chữ ở `title` có thể là "Payload Too Large" hoặc "Content Too Large". Con số 413 thì không đổi.)
+Lỗi quá dung lượng do Spring ném `MaxUploadSizeExceededException`, bắt nó trong `@RestControllerAdvice` để trả lời tử tế như trên. (Bản Spring cũ ghi `title` là "Payload Too Large". Con số 413 thì không đổi.)
 
 ![File tải lên đi qua ba bước: kiểm tra dung lượng, xem chữ ký file, đổi tên rồi mới cất](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/spring-boot/13-upload.png)
 
@@ -472,10 +472,12 @@ Dịch vụ tỷ giá thử lần lượt: bình thường, không có loại ti
 
 ```text
 USD     after a moment: 26000
-XYZ     after a moment: HttpClientErrorException: 404 Not Found
-BROKEN  after a moment: HttpServerErrorException: 503 Service Unavailable
+XYZ     after a moment: NotFound: 404 Not Found: "{"error":"unknown currency"}"
+BROKEN  after a moment: ServiceUnavailable: 503 Service Unavailable: "{"error":"maintenance"}"
 SLOW    after 4 s: 26000
 ```
+
+(`NotFound` và `ServiceUnavailable` là class con của `HttpClientErrorException` và `HttpServerErrorException`, nên bắt class cha là đủ.)
 
 Dòng cuối đáng sợ nhất, vì **không có lỗi nào cả**. Mỗi khách giữ một luồng suốt 4 giây. Tomcat mặc định có 200 luồng, chỉ cần 50 khách mỗi giây là hết sạch, và **cả ứng dụng** đứng hình vì một dịch vụ phụ. Mặc định không có giới hạn chờ hợp lý, nên phải tự đặt:
 
@@ -487,7 +489,7 @@ spring.http.clients.read-timeout=1s
 **Kết quả:**
 
 ```text
-SLOW    after 1 s: ResourceAccessException: I/O error on GET request for "http://localhost:9000/rates/SLOW": Read timed out; nested exception is java.
+SLOW    after 1 s: ResourceAccessException: I/O error on GET request for "http://localhost:9000/rates/SLOW": Request cancelled
 ```
 
 > [!CAUTION]
@@ -552,9 +554,11 @@ Gọi một lần lúc bình thường, rồi **tắt hẳn** dịch vụ tỷ g
 ```text
 First call:  26000
 (rate server is now down)
-00:44:34.791  WARN --- [           main] com.example.demo.RateService   : Rate service failed, using last known rate for USD: I/O error on GET request for "http://localhost:9000/rates/USD": Connection refused; nested exception is java.net.ConnectException
+00:44:34.791  WARN --- [           main] com.example.demo.RateService   : Rate service failed, using last known rate for USD: I/O error on GET request for "http://localhost:9000/rates/USD": null
 Second call: 26000
 ```
+
+(Chữ `null` ở cuối dòng cảnh báo là vì Java không nối được tới máy chủ mà không kèm lời giải thích nào.)
 
 Khách vẫn mua hàng được, còn bạn thì thấy cảnh báo trong log.
 
@@ -562,7 +566,7 @@ Khách vẫn mua hàng được, còn bạn thì thấy cảnh báo trong log.
 
 ### 5.3. Ngắt mạch
 
-Bên kia đã hỏng 10 phút, mà mỗi khách tới bạn vẫn gọi thử và chờ 1 giây? **Circuit breaker** (cầu dao) đếm số lần hỏng: hỏng nhiều quá thì **ngắt**, trong 30 giây tiếp theo trả lỗi ngay không thèm gọi, rồi thử lại một lần xem đã sống chưa. Thư viện quen thuộc là **Resilience4j**. Người mới chỉ cần biết ý tưởng này, hay được hỏi.
+Bên kia đã hỏng 10 phút, mà mỗi khách tới bạn vẫn gọi thử và chờ 1 giây? **Circuit breaker** (cầu dao) đếm số lần hỏng: hỏng nhiều quá thì **ngắt**, trong 30 giây tiếp theo trả lỗi ngay không thèm gọi, rồi thử lại một lần xem đã sống chưa. Thư viện quen thuộc là **Resilience4j**. Người mới chỉ cần biết ý tưởng này, hay được hỏi. Cách viết có ở [bài Microservices](../advanced/04-microservices.md).
 
 ---
 
@@ -675,6 +679,8 @@ public void placeOrder(...) {
 > - Việc phụ (email) không được làm hỏng việc chính (đơn hàng).
 
 **Trả lời phỏng vấn trong 30 giây:** *"Khi gọi dịch vụ bên ngoài, em gom vào một class client riêng dùng RestClient, địa chỉ và khóa để trong cấu hình. Quan trọng nhất là đặt timeout, vì nếu họ chậm mà mình cứ chờ thì sẽ cạn luồng và sập theo. Em phân biệt lỗi 4xx là do mình gửi sai với 5xx là họ hỏng, chỉ thử lại những thao tác an toàn, và có phương án dự phòng như dùng dữ liệu gần nhất. Với upload, em không tin tên và kiểu file client gửi: em kiểm tra chữ ký file, tự đặt tên bằng UUID và giới hạn dung lượng, còn database chỉ lưu đường dẫn."*
+
+**Học sâu hơn chủ đề này:** [Microservices, retry và circuit breaker](../advanced/04-microservices.md), [WebSocket](../web/04-websocket.md).
 
 ---
 
@@ -833,8 +839,6 @@ Nhận body bằng `@RequestBody String` để ký đúng **từng ký tự** h�
 ```java
 package com.example.demo;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HexFormat;
@@ -845,6 +849,8 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @RestController
 public class PaymentWebhook {
@@ -869,7 +875,7 @@ public class PaymentWebhook {
         }
 
         JsonNode event = json.readTree(body);
-        if (!processed.add(event.get("eventId").asText())) {
+        if (!processed.add(event.get("eventId").asString())) {
             return ResponseEntity.ok("already processed");                   // vẫn trả 200 để họ ngừng gửi lại
         }
         return ResponseEntity.ok("order " + event.get("orderId").asInt() + " marked as paid");
@@ -888,7 +894,7 @@ $ curl -s -X POST localhost:8080/api/webhooks/payment -H "Content-Type: applicat
 already processed
 ```
 
-(Spring Boot 4 dùng Jackson 3, nên hai dòng `import` đầu tiên đổi `com.fasterxml.jackson.databind` thành `tools.jackson.databind`, và `asText()` thành `asString()`.)
+(Spring Boot 4 dùng Jackson 3, gói `tools.jackson`. Dự án cũ dùng Spring Boot 3 thì `import` từ `com.fasterxml.jackson.databind`, và `asString()` viết là `asText()`.)
 
 `MessageDigest.isEqual` luôn so sánh hết cả chuỗi, trong khi `equals` dừng ngay ở ký tự sai đầu tiên. Chênh lệch thời gian đó đủ để kẻ tấn công kiên nhẫn dò ra chữ ký từng ký tự một.
 

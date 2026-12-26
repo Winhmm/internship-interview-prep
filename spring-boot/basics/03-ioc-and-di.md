@@ -48,7 +48,7 @@ mindmap
 >
 > **Cách thử code:** trong project `demo`, tạo package `com.example.lab` (**ngoài** package `com.example.demo`, để không lẫn với ứng dụng web), chép các class vào rồi chạy hàm `main` của class `Lab`.
 >
-> **Về kết quả trong bài:** mọi kết quả ở mục 1 đến 9 đều chạy thật, bằng Spring Framework 4.3. Spring Boot 4 dùng Spring Framework 7, các nhãn và cách viết trong bài **giống hệt nhau** ở hai bản, chỉ câu chữ của thông báo lỗi có thể khác đôi chút. Riêng mục 10 viết theo tài liệu, chưa chạy lại.
+> **Về kết quả trong bài:** mọi kết quả đều chạy thật với đúng code trong bài, bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21.
 
 ---
 
@@ -499,8 +499,11 @@ Xóa nhãn `@Component` của `EmailSender` rồi chạy lại:
 **Kết quả:**
 
 ```text
-NoSuchBeanDefinitionException: No qualifying bean of type 'com.example.lab.MessageSender' available
+UnsatisfiedDependencyException: Error creating bean with name 'orderService' ...: Unsatisfied dependency
+expressed through constructor parameter 0: No qualifying bean of type 'com.example.lab.MessageSender' available: ...
 ```
+
+(Dấu `...` là phần được lược bớt. Thông báo gốc rất dài, chỗ cần đọc nằm ở **cuối câu**.)
 
 *Không có bean nào thuộc kiểu `MessageSender`.* Trong Spring Boot, khung `APPLICATION FAILED TO START` ghi dễ hiểu hơn, dạng: *"Parameter 0 of constructor in ...OrderService required a bean of type '...MessageSender' that could not be found."*
 
@@ -513,7 +516,8 @@ Dán `@Component` cho **cả hai** `EmailSender` và `SmsSender`:
 **Kết quả:**
 
 ```text
-NoUniqueBeanDefinitionException: No qualifying bean of type 'com.example.lab.MessageSender' available: expected single matching bean but found 2: emailSender,smsSender
+UnsatisfiedDependencyException: Error creating bean with name 'orderService' ...: No qualifying bean of type
+'com.example.lab.MessageSender' available: expected single matching bean but found 2: emailSender,smsSender
 ```
 
 *Cần một mà tìm thấy hai: `emailSender`, `smsSender`.* Spring không đoán bừa, nó hỏi lại bạn. Hai cách trả lời:
@@ -563,7 +567,9 @@ public OrderService(List<MessageSender> senders) { ... }
 **Kết quả:**
 
 ```text
-BeanCurrentlyInCreationException: Error creating bean with name 'orderService': Requested bean is currently in creation: Is there an unresolvable circular reference?
+UnsatisfiedDependencyException: Error creating bean with name 'orderService' ...: Error creating bean with name
+'paymentService' ...: Error creating bean with name 'orderService': Requested bean is currently in creation:
+Is there an unresolvable circular reference or an asynchronous initialization dependency?
 ```
 
 ![OrderService chờ PaymentService, PaymentService chờ OrderService, không ai được tạo trước](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/spring-boot/03-circular.png)
@@ -834,6 +840,8 @@ SMS. `@Primary` chỉ là mặc định khi không ai nói gì. `@Qualifier` là
 > - Bean mặc định là **singleton**, không được giữ dữ liệu riêng của từng khách.
 
 **Trả lời phỏng vấn trong 30 giây:** *"IoC là đảo ngược quyền điều khiển: thay vì class tự tạo các object nó cần, em giao việc đó cho container của Spring. DI là cách thực hiện, Spring đưa phụ thuộc vào qua constructor. Nhờ vậy các class chỉ phụ thuộc vào interface, dễ thay thế và dễ viết test với đối tượng giả. Object do Spring quản lý gọi là bean, mặc định là singleton nên em không lưu trạng thái riêng của người dùng trong đó. Em ưu tiên constructor injection vì dùng được final và không tạo ra object thiếu phụ thuộc."*
+
+**Học sâu hơn chủ đề này:** [Constructor Injection](../core/01-constructor-injection.md), [Component Scanning](../core/02-component-scanning.md), [Qualifier và Primary](../core/04-qualifier-and-primary.md), [Bean Scopes](../core/06-bean-scopes.md), [Bean Lifecycle](../core/07-bean-lifecycle.md), [Java Config](../core/08-java-config.md).
 
 ---
 

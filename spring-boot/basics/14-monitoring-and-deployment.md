@@ -44,7 +44,7 @@ mindmap
 > [!NOTE]
 > **Kiến thức cần có trước:** cấu hình theo môi trường ([bài 8](./08-configuration-and-profiles.md)), Docker cơ bản ([phần Docker](../../devops/docker/01-overview.md)).
 >
-> **Về kết quả trong bài:** đây là bài **chưa chạy thử nhiều nhất**. Phần Actuator, tài liệu API và Dockerfile viết theo tài liệu chính thức của Spring Boot 4 và springdoc, các đoạn JSON là **dạng mẫu**. Chỉ các chương trình Java ở mục 4 và phần bài tập là chạy thật.
+> **Về kết quả trong bài:** Actuator, phép kiểm tra tự viết, bộ đếm và tắt êm đều chạy thật với đúng code trong bài, bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Riêng springdoc (mục 5), Prometheus và lệnh đóng gói (mục 6) viết theo tài liệu chính thức, chưa chạy lại.
 
 ---
 
@@ -134,10 +134,10 @@ Thứ tự dùng khi có sự cố cũng như vậy: health báo **có chuyện*
 Vào `http://localhost:8080/actuator/health`:
 
 ```json
-{"status":"UP"}
+{"groups":["liveness","readiness"],"status":"UP"}
 ```
 
-(Bản mới có thể kèm thêm danh sách `groups`.) Tắt MySQL rồi vào lại: `{"status":"DOWN"}` với mã **503**. Spring Boot tự thấy bạn dùng database nên tự kiểm tra giúp.
+(`groups` là hai nhóm câu hỏi nhỏ hơn, nói ở mục 8.) Tắt MySQL rồi vào lại: `"status":"DOWN"` với mã **503**. Spring Boot tự thấy bạn dùng database nên tự kiểm tra giúp.
 
 ### 2.2. Mở thêm, nhưng cẩn thận
 
@@ -206,7 +206,16 @@ public class UploadFolderHealthIndicator implements HealthIndicator {
 }
 ```
 
-Tên trong kết quả là tên class bỏ đuôi `HealthIndicator`: `uploadFolder`. (Trước Spring Boot 4, hai class này nằm ở package `org.springframework.boot.actuate.health`.)
+Xóa thư mục `uploads` rồi hỏi lại (bật `show-details=always` để thấy từng phần, chỉ nên bật trên máy mình):
+
+```console
+$ curl -s localhost:8080/actuator/health
+{"components":{"db":{"details":{"database":"MySQL","validationQuery":"isValid()"},"status":"UP"},
+ ...
+ "uploadFolder":{"details":{"reason":"upload folder is not writable"},"status":"DOWN"}},"groups":["liveness","readiness"],"status":"DOWN"}
+```
+
+Chỉ **một** phần hỏng là cả ứng dụng báo `DOWN`. Tên trong kết quả là tên class bỏ đuôi `HealthIndicator`: `uploadFolder`. (Trước Spring Boot 4, hai class này nằm ở package `org.springframework.boot.actuate.health`.)
 
 > [!WARNING]
 > **Đừng kiểm tra dịch vụ của người khác ở đây.** Cổng thanh toán hỏng 5 phút, health của bạn thành `DOWN`, hệ thống tưởng ứng dụng chết nên **khởi động lại liên tục**. Lỗi của họ biến thành sự cố của bạn. Health chỉ nên trả lời: "**tôi** có làm việc được không?"
@@ -280,6 +289,13 @@ public class OrderService {
         ordersPlaced.increment();
     }
 }
+```
+
+Đặt một đơn rồi hỏi con số đó:
+
+```console
+$ curl -s localhost:8080/actuator/metrics/shop.orders.placed
+{"availableTags":[],"measurements":[{"statistic":"COUNT","value":1.0}],"name":"shop.orders.placed"}
 ```
 
 Máy chủ vẫn xanh hết mà số đơn hàng đột nhiên về 0 lúc 8 giờ tối thì chắc chắn có chuyện, ví dụ nút "Đặt hàng" trên web bị hỏng.
@@ -398,6 +414,13 @@ Spring Boot mặc định **tắt êm**: nhận lệnh dừng thì ngừng nhậ
 spring.lifecycle.timeout-per-shutdown-phase=20s
 ```
 
+Thử với một API mất 3 giây: gọi nó, rồi ra lệnh dừng khi nó đang chạy. Khách cũ vẫn nhận `order saved`, khách mới thì không kết nối được nữa. Log ghi:
+
+```text
+08:47:52.867  INFO ... GracefulShutdown : Commencing graceful shutdown. Waiting for active requests to complete
+08:47:55.177  INFO ... GracefulShutdown : Graceful shutdown complete
+```
+
 > [!WARNING]
 > **`docker stop` chỉ chờ 10 giây** rồi giết thẳng tay. Đặt 20 giây cho Spring thì cũng phải tăng `stop_grace_period: 30s` trong Compose. Và `ENTRYPOINT` phải viết kiểu mảng `["java", ...]`. Viết kiểu chuỗi thì lệnh dừng không tới được Java.
 
@@ -417,7 +440,7 @@ Việc `@Async` đang dở cũng cần được chờ: `spring.task.execution.sh
 | Trả lời "không" thì | **Khởi động lại** ứng dụng | **Tạm ngừng** đưa khách tới |
 | Ví dụ | Bị treo cứng | Đang khởi động, đang nạp dữ liệu |
 
-Mất kết nối database thì **đừng** để liveness báo chết: khởi động lại ứng dụng đâu có sửa được database.
+Mất kết nối database thì **đừng** để liveness báo chết: khởi động lại ứng dụng đâu có sửa được database. Spring Boot làm đúng như vậy sẵn: tắt MySQL thì `/actuator/health` báo `DOWN`, còn `/actuator/health/liveness` vẫn `UP`.
 
 **"Cập nhật mà khách không thấy gián đoạn thì làm sao?"** Chạy ít nhất **hai** bản. Bật bản mới, chờ readiness báo sẵn sàng, chuyển khách sang, rồi mới tắt bản cũ. Kubernetes làm sẵn việc này. Với một máy chủ nhỏ, đứt vài giây lúc nửa đêm là chấp nhận được.
 
@@ -521,6 +544,8 @@ Rất đáng lo, dù trung bình gần như không đổi. Một nhóm nhỏ yê
 > - Dùng thẻ phiên bản rõ ràng để **quay lại được**.
 
 **Trả lời phỏng vấn trong 30 giây:** *"Em dùng Actuator để có health check và metrics, chỉ mở những endpoint cần thiết và bảo vệ phần còn lại vì heapdump hay env có thể lộ bí mật. Metrics đi qua Micrometer sang Prometheus và Grafana, em theo dõi p95, p99, tỷ lệ lỗi, bộ nhớ và số kết nối database. Khi triển khai, em đóng gói thành Docker image tách tầng, chạy bằng user không phải root, giới hạn bộ nhớ bằng MaxRAMPercentage. Em phân biệt liveness để khởi động lại và readiness để tạm ngừng nhận khách. Spring Boot có graceful shutdown nên cập nhật phiên bản không cắt ngang yêu cầu đang xử lý."*
+
+**Học sâu hơn chủ đề này:** [Microservices](../advanced/04-microservices.md), [bài Docker số 9](../../devops/docker/09-deployment-and-ci-cd.md).
 
 ---
 

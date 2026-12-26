@@ -44,7 +44,7 @@ mindmap
 > [!NOTE]
 > **Kiến thức cần có trước:** HTTP header và mã trạng thái ([bài 2](./02-http-and-json.md)), cấu hình và bí mật ([bài 8](./08-configuration-and-profiles.md)).
 >
-> **Về kết quả trong bài:** phần BCrypt (mục 4) và tự tạo JWT (mục 5) chạy thật hoàn toàn. Spring Security chưa tải được về máy soạn bài, nên mục 3, 6, 7 chạy trên **bản mô phỏng** viết theo [tài liệu chính thức](https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html) của Spring Security 7. Mã trạng thái đúng như mô tả trong tài liệu, nhưng bạn nên tự chạy lại trên máy mình.
+> **Về kết quả trong bài:** chạy thật với đúng code trong bài, bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21 và **Spring Security 7**. Chuỗi mã hóa mật khẩu và token trên máy bạn sẽ khác, vì chúng có phần ngẫu nhiên và thời gian.
 
 ---
 
@@ -158,6 +158,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.core.userdetails.*;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -185,11 +186,7 @@ public class SecurityConfig {
     UserDetailsService users(PasswordEncoder encoder) {
         UserDetails an = User.withUsername("an").password(encoder.encode("an123")).roles("USER").build();
         UserDetails boss = User.withUsername("boss").password(encoder.encode("boss123")).roles("ADMIN").build();
-        return name -> name.equals("an") ? an : name.equals("boss") ? boss : notFound(name);
-    }
-
-    private UserDetails notFound(String name) {
-        throw new UsernameNotFoundException(name);
+        return new InMemoryUserDetailsManager(an, boss);                                 // danh sách nằm trong RAM
     }
 }
 ```
@@ -206,12 +203,15 @@ orders of an -> 200
 $ curl -s -w " -> %{http_code}\n" -u an:sai localhost:8080/api/orders
  -> 401
 $ curl -s -w " -> %{http_code}\n" -u an:an123 -X DELETE localhost:8080/api/books/1
- -> 403
+{"timestamp":"2026-12-26T01:46:28.410Z","status":403,"error":"Forbidden","path":"/api/books/1"} -> 403
 $ curl -s -w " -> %{http_code}\n" -u boss:boss123 -X DELETE localhost:8080/api/books/1
  -> 204
 ```
 
 Đối chiếu từng dòng với hai câu hỏi ở mục 1: không đăng nhập là 401, sai mật khẩu là 401, An đăng nhập đúng nhưng không phải admin là **403**.
+
+> [!WARNING]
+> **Đừng tự viết `name -> an`, trả đi trả lại cùng một object `UserDetails`.** Đăng nhập xong, Spring Security **xóa mật khẩu** khỏi object đó cho an toàn. Lần đầu vào được, từ lần thứ hai trở đi là 401. `InMemoryUserDetailsManager` trả về bản sao nên không bị. Lấy từ database cũng không bị, vì mỗi lần là một object mới.
 
 > [!CAUTION]
 > **Luật được xét từ trên xuống, gặp dòng khớp đầu tiên là dừng.** Viết `requestMatchers("/api/**").permitAll()` lên đầu thì mọi dòng dưới vô dụng. Dòng cuối cùng luôn nên là `anyRequest().authenticated()`: quên khai báo thì bị **khóa**, chứ không bị hở.
@@ -584,7 +584,7 @@ record Credentials(@NotBlank @Size(max = 50) String username,
 $ curl -s -o /dev/null -w "%{http_code}\n" -X POST localhost:8080/api/auth/register -H "Content-Type: application/json" -d '{"username":"an","password":"mat-khau-cua-an"}'
 201
 $ curl -s -X POST localhost:8080/api/auth/login -H "Content-Type: application/json" -d '{"username":"an","password":"doan-bua-1"}'
-{"detail":"wrong username or password","instance":"/api/auth/login","status":401,"title":"Unauthorized"}
+{"detail":"wrong username or password","status":401,"title":"Unauthorized"}
 $ curl -s -X POST localhost:8080/api/auth/login -H "Content-Type: application/json" -d '{"username":"an","password":"mat-khau-cua-an"}'
 {"accessToken":"eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhbiIsImlhdCI6MTc5ODA0Nzc2MiwiZXhwIjoxNzk4MDUxMzYyLCJyb2xlcyI6WyJVU0VSIl19.mQZzQAkUgmxYIpXn0wSef7oku4GcFpoJa-oAZ8B86sc"}
 ```
@@ -682,7 +682,7 @@ public class OrderController {
 $ curl -s -w " -> %{http_code}\n" -H "Authorization: Bearer $AN" localhost:8080/api/my-orders/1
 {"id":1,"owner":"an","title":"Tắt đèn"} -> 200
 $ curl -s -w " -> %{http_code}\n" -H "Authorization: Bearer $AN" localhost:8080/api/my-orders/2
-{"detail":"order 2 not found","instance":"/api/my-orders/2","status":404,"title":"Not Found"} -> 404
+{"detail":"order 2 not found","status":404,"title":"Not Found"} -> 404
 ```
 
 Trả **404 thay vì 403** là có chủ ý: trả 403 tức là đã tiết lộ "đơn số 2 có tồn tại đấy". Với JPA, cách gọn nhất là đưa chủ sở hữu vào câu truy vấn: `findByIdAndOwner(id, username)`.
@@ -808,6 +808,8 @@ An được nâng lên `ADMIN` trong database lúc 9 giờ. Token của An phát
 
 **Trả lời phỏng vấn trong 30 giây:** *"Em dùng Spring Security với JWT. Người dùng đăng nhập, server so mật khẩu bằng BCrypt rồi phát một access token có tên, vai trò và thời hạn, ký bằng khóa bí mật. Các yêu cầu sau gửi token trong header Authorization, bộ lọc của Spring Security kiểm tra chữ ký rồi mới cho vào controller. Em phân quyền theo địa chỉ trong SecurityFilterChain và theo phương thức bằng @PreAuthorize. Ngoài vai trò, em luôn kiểm tra dữ liệu có thuộc về người gọi không để tránh IDOR. Vì JWT không thu hồi được nên em để access token sống ngắn và dùng refresh token lưu trong database."*
 
+**Học sâu hơn chủ đề này:** [Bên trong Spring Security](../security/01-security-internals.md), [Đăng nhập bằng form](../security/02-form-login-and-sessions.md), [Refresh token](../security/03-refresh-token-and-logout.md), [Đăng nhập bằng Google](../security/04-oauth2-login.md).
+
 ---
 
 ## 13. Bài tập thực hành
@@ -904,7 +906,7 @@ public class PasswordController {
 
 ```console
 $ curl -s -w " -> %{http_code}\n" -H "Authorization: Bearer $AN" -X POST localhost:8080/api/me/password -H "Content-Type: application/json" -d '{"oldPassword":"sai-roi","newPassword":"mat-khau-moi"}'
-{"detail":"old password is not correct","instance":"/api/me/password","status":409,"title":"Conflict"} -> 409
+{"detail":"old password is not correct","status":409,"title":"Conflict"} -> 409
 $ curl -s -w " -> %{http_code}\n" -H "Authorization: Bearer $AN" -X POST localhost:8080/api/me/password -H "Content-Type: application/json" -d '{"oldPassword":"mat-khau-cua-an","newPassword":"mat-khau-moi"}'
  -> 204
 $ curl -s -o /dev/null -w "%{http_code}\n" -X POST localhost:8080/api/auth/login -H "Content-Type: application/json" -d '{"username":"an","password":"mat-khau-cua-an"}'

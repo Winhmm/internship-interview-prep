@@ -43,7 +43,7 @@ mindmap
 > [!NOTE]
 > **Kiến thức cần có trước:** các bài từ 4 tới 10. Quên phần nào thì bấm vào liên kết ở mục đó.
 >
-> **Về kết quả trong bài:** toàn bộ code ở mục 3 tới 9 đã **chạy trọn vẹn với MySQL 8** và mọi test đều xanh, trên môi trường của khóa học: Spring 4.3, cùng phần Spring Data, Spring Security và Spring Boot Test là bản mô phỏng (xem ghi chú ở bài 6, 9, 10). Mục 2 (`pom.xml`) và mục 10 (Docker) viết theo tài liệu, chưa chạy thử.
+> **Về kết quả trong bài:** toàn bộ code ở mục 3 tới 9 đã **chạy trọn vẹn** bằng **Spring Boot 4.2.1**, Hibernate 7.4, Flyway, Spring Security 7 và **MySQL 8**, mọi test đều xanh. Mục 2 (`pom.xml`) và mục 10 (Docker) viết theo tài liệu, chưa chạy thử.
 
 ---
 
@@ -1207,9 +1207,9 @@ Bình đặt "Tắt đèn" (còn 3) **và** "Số đỏ" (vừa hết). Rồi B�
 
 ```console
 $ curl -s -H "Authorization: Bearer $BINH" -X POST localhost:8080/api/orders -H "Content-Type: application/json" -d '{"items":[{"bookId":1,"quantity":1},{"bookId":2,"quantity":1}]}'
-{"detail":"'Số đỏ' has only 0 left","instance":"/api/orders","status":409,"title":"Conflict"}
+{"detail":"'Số đỏ' has only 0 left","status":409,"title":"Conflict"}
 $ curl -s -H "Authorization: Bearer $BINH" localhost:8080/api/orders/1
-{"detail":"order 1 not found","instance":"/api/orders/1","status":404,"title":"Not Found"}
+{"detail":"order 1 not found","status":404,"title":"Not Found"}
 $ curl -s -H "Authorization: Bearer $BINH" -X PUT localhost:8080/api/books/1 -H "Content-Type: application/json" -d '{"price":1,"stock":999}' -w "%{http_code}"
 403
 ```
@@ -1237,7 +1237,7 @@ Vẫn là 3, nhờ `@Transactional`. Giờ An đổi ý, hủy đơn, rồi lỡ
 $ curl -s -H "Authorization: Bearer $AN" -X POST localhost:8080/api/orders/1/cancel
 {"id":1,"status":"CANCELLED","total":138000,"createdAt":"2026-12-23T17:49:33.071841Z","items":[{"title":"Tắt đèn","quantity":2,"price":38000},{"title":"Số đỏ","quantity":1,"price":62000}]}
 $ curl -s -H "Authorization: Bearer $AN" -X POST localhost:8080/api/orders/1/cancel
-{"detail":"order is already cancelled","instance":"/api/orders/1/cancel","status":409,"title":"Conflict"}
+{"detail":"order is already cancelled","status":409,"title":"Conflict"}
 ```
 
 ```sql
@@ -1284,9 +1284,9 @@ SELECT b.title, b.stock, SUM(i.quantity) AS sold FROM books b JOIN order_items i
 **Kết quả:**
 
 ```text
-00:49:33.139  INFO --- [         task-1] c.e.demo.order.OrderNotifier   : Sending confirmation of order 1 to an, total 138000
-00:49:33.988  INFO --- [         task-2] c.e.demo.order.OrderNotifier   : Sending confirmation of order 2 to an, total 100000
-00:49:34.060  INFO --- [         task-3] c.e.demo.order.OrderNotifier   : Sending confirmation of order 3 to an, total 100000
+00:49:33.139  INFO --- [         task-1] com.example.demo.order.OrderNotifier : Sending confirmation of order 1 to an, total 138000
+00:49:33.988  INFO --- [         task-2] com.example.demo.order.OrderNotifier : Sending confirmation of order 2 to an, total 100000
+00:49:34.060  INFO --- [         task-3] com.example.demo.order.OrderNotifier : Sending confirmation of order 3 to an, total 100000
 ```
 
 ---
@@ -1607,6 +1607,8 @@ Mình đã thử bỏ khóa và chạy lại đúng bài thử ở mục 8: **c�
 > - Email gửi **sau khi** đã lưu xong, ở luồng khác.
 > - Kiểm thử trước những chỗ sai là mất tiền.
 > - Khi kể về project: một khó khăn thật, cách giải quyết, cách kiểm chứng.
+
+**Học gì tiếp theo?** Xem [lộ trình toàn bộ Spring Boot](./01-overview.md#lộ-trình-toàn-bộ-spring-boot): còn năm phần nữa, chọn theo thứ bạn đang cần.
 
 **Trả lời phỏng vấn trong 30 giây:** *"Khi đặt hàng, em mở một transaction, gộp các món trùng, rồi khóa từng dòng sách bằng SELECT FOR UPDATE theo thứ tự mã sách để tránh deadlock. Mỗi cuốn được kiểm tra và trừ kho, giá được chép vào chi tiết đơn. Có cuốn nào không đủ thì ném lỗi, cả transaction được hoàn lại nên không bao giờ trừ kho dở dang. Lưu xong, em phát một sự kiện để gửi email ở luồng khác, nên email chậm hay lỗi không ảnh hưởng tới đơn hàng."*
 
@@ -1994,7 +1996,7 @@ Cho thấy mình hiểu giới hạn và biết hướng cải tiến. Ví dụ 
 <details>
 <summary><b>Câu 30:</b> Bước tiếp theo sau project này nên làm gì?</summary>
 
-Làm lại với một đề khác, hoặc nâng cấp từng tính năng như thanh toán, upload, cache.
+Làm lại với một đề khác, hoặc nâng cấp từng tính năng như thanh toán, upload, cache. Song song, học tiếp [phần Spring Core](../core/01-constructor-injection.md) để hiểu Spring làm việc bên trong ra sao.
 
 </details>
 
