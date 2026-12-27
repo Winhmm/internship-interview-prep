@@ -320,7 +320,7 @@ Quên `close()` là file **thiếu phần cuối**, mà không có lỗi nào b�
 
 ## 4. Lồng stream vào nhau
 
-Mỗi lớp thêm một chức năng, lớp ngoài gọi lớp trong. Đây là mẫu thiết kế **Decorator**.
+Mỗi lớp thêm một chức năng, lớp ngoài gọi lớp trong. Đây là mẫu thiết kế **Decorator**, học kỹ ở [bài Decorator](../../design-patterns/structural/02-decorator.md).
 
 ```java
 import java.io.ByteArrayOutputStream;

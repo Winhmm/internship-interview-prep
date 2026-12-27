@@ -376,7 +376,7 @@ Trong Spring, một phương thức `@Async` cũng trả về được `Completa
 
 ## 6. Sự kiện: báo tin thay vì gọi từng người
 
-`OrderService` đặt hàng xong phải gọi gửi email, cộng điểm, báo kho, ghi thống kê... Mỗi tính năng mới lại phải mở `OrderService` ra sửa. Đảo lại: nó chỉ **thông báo** "có đơn mới", ai quan tâm thì tự nghe.
+`OrderService` đặt hàng xong phải gọi gửi email, cộng điểm, báo kho, ghi thống kê... Mỗi tính năng mới lại phải mở `OrderService` ra sửa. Đảo lại: nó chỉ **thông báo** "có đơn mới", ai quan tâm thì tự nghe. Ý tưởng này là mẫu thiết kế **Observer**, học kỹ ở [phần Design Patterns](../../design-patterns/behavioral/02-observer.md).
 
 ```java
 package com.example.demo;

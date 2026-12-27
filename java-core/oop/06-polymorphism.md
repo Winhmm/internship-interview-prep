@@ -1051,7 +1051,7 @@ JVM nhớ mảng này thật ra là `Dog[]` nên từ chối con mèo. Generics 
 
 ### 9.1. Kế thừa thì cố định, thuộc tính thì thay được
 
-Đã là `ExpressDelivery` thì mãi là `ExpressDelivery`. Nếu cách làm cần **đổi trong lúc chạy**, hoặc có nhiều phần cùng thay đổi, thì đưa phần đó ra thành một interface, và giữ nó trong **thuộc tính**. Mẫu này tên là **Strategy** (chiến lược):
+Đã là `ExpressDelivery` thì mãi là `ExpressDelivery`. Nếu cách làm cần **đổi trong lúc chạy**, hoặc có nhiều phần cùng thay đổi, thì đưa phần đó ra thành một interface, và giữ nó trong **thuộc tính**. Mẫu này tên là **Strategy** (chiến lược, học kỹ ở [bài Strategy](../../design-patterns/behavioral/01-strategy.md)):
 
 ![Cart giữ một DiscountPolicy trong thuộc tính, có thể thay bằng chính sách khác lúc chạy](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/oop/06-strategy.png)
 

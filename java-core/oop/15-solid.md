@@ -726,6 +726,8 @@ int fee(Order o) {
 > - **D**: phụ thuộc vào interface, nhận đối tượng từ bên ngoài.
 > - Dùng vừa đủ: đau ở đâu sửa ở đó. KISS và YAGNI là phanh.
 
+SOLID nói **nên** thiết kế thế nào. Muốn xem những cách làm cụ thể để đạt được điều đó, học tiếp phần [Design Patterns](../../design-patterns/01-overview.md).
+
 ---
 
 ## 13. Bài tập thực hành

@@ -817,7 +817,7 @@ public class Main {
 }
 ```
 
-JVM bảo đảm phần `static` chỉ chạy một lần, kể cả khi nhiều luồng cùng gọi, nên cách này an toàn mà không cần khóa. Trong Spring, bạn không phải tự viết: bean mặc định đã là singleton.
+JVM bảo đảm phần `static` chỉ chạy một lần, kể cả khi nhiều luồng cùng gọi, nên cách này an toàn mà không cần khóa. Trong Spring, bạn không phải tự viết: bean mặc định đã là singleton. Các cách viết khác và mặt trái của mẫu này nằm ở [bài Singleton](../../design-patterns/creational/01-singleton.md).
 
 </details>
 

@@ -607,7 +607,7 @@ $ curl -X POST "localhost:8080/payments/bitcoin?amount=50000"
 {"timestamp":"2026-12-25T19:52:25.313Z","status":400,"error":"Bad Request","path":"/payments/bitcoin"}
 ```
 
-Đây là mẫu thiết kế **Strategy**, và là cách thay cho chuỗi `if (code.equals("card")) ... else if ...`. Thêm cách thanh toán mới là thêm một class, không sửa `PaymentService`.
+Đây là mẫu thiết kế **Strategy**, và là cách thay cho chuỗi `if (code.equals("card")) ... else if ...`. Thêm cách thanh toán mới là thêm một class, không sửa `PaymentService`. Học kỹ ở [bài Strategy](../../design-patterns/behavioral/01-strategy.md).
 
 > [!TIP]
 > Dùng thẳng `Map<String, PaymentMethod>` do Spring đưa vào thì khóa là **tên bean** (`cardPayment`). Tên bean là chuyện nội bộ, đổi tên class là đổi luôn khóa. Tự khai báo `code()` như trên thì mã gửi từ ngoài vào không phụ thuộc tên class.

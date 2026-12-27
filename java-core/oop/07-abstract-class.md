@@ -620,7 +620,7 @@ class Product extends Entity {
 
 ## 6. Viết khung ở lớp cha: Template Method
 
-Sức mạnh lớn nhất của abstract class là viết được **cả quy trình** ở lớp cha, chỉ chừa trống vài bước. Mẫu này tên là **Template Method**. Bạn đã gặp nó trong [bài 3 (bảng lương)](./03-inheritance.md#12-ví-dụ-tổng-hợp-tính-lương-nhân-viên) và [bài 4 (gửi thông báo)](./04-method-overriding.md#12-ví-dụ-tổng-hợp-hệ-thống-gửi-thông-báo). Dưới đây là dạng ngắn gọn nhất, đủ ba loại bước:
+Sức mạnh lớn nhất của abstract class là viết được **cả quy trình** ở lớp cha, chỉ chừa trống vài bước. Mẫu này tên là **Template Method** (học kỹ ở [bài Template Method](../../design-patterns/behavioral/03-template-method.md)). Bạn đã gặp nó trong [bài 3 (bảng lương)](./03-inheritance.md#12-ví-dụ-tổng-hợp-tính-lương-nhân-viên) và [bài 4 (gửi thông báo)](./04-method-overriding.md#12-ví-dụ-tổng-hợp-hệ-thống-gửi-thông-báo). Dưới đây là dạng ngắn gọn nhất, đủ ba loại bước:
 
 ```java
 import java.util.List;

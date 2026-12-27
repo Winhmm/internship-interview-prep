@@ -514,7 +514,7 @@ Spring Boot mặc định dùng CGLIB cho cả hai trường hợp. Đó là lý
 
 ### 5.2. Proxy khác Decorator chỗ nào?
 
-Cấu trúc y hệt: cùng interface, giữ đối tượng bên trong. Khác ở **mục đích**: Decorator **thêm chức năng** (`BufferedInputStream`), Proxy **kiểm soát việc truy cập** (quyền, transaction, tải chậm). Thực tế ranh giới khá mờ.
+Cấu trúc y hệt: cùng interface, giữ đối tượng bên trong. Khác ở **mục đích**: Decorator **thêm chức năng** (`BufferedInputStream`), Proxy **kiểm soát việc truy cập** (quyền, transaction, tải chậm). Thực tế ranh giới khá mờ. So sánh kỹ hơn ở [bài Proxy trong phần Design Patterns](../../design-patterns/structural/04-proxy.md#8-phân-biệt-proxy-với-decorator).
 
 ### 5.3. toString, equals, hashCode của proxy đi đâu?
 

@@ -604,6 +604,8 @@ Trong thực tế: **hơn 95% bean là singleton**. API dùng JWT thì gần nh�
 
 ### 6.1. Singleton của Spring và mẫu thiết kế Singleton
 
+(Mẫu Singleton tự viết được học kỹ ở [phần Design Patterns](../../design-patterns/creational/01-singleton.md).)
+
 | | Mẫu Singleton (Gang of Four) | Singleton của Spring |
 | :--- | :--- | :--- |
 | Ai bảo đảm chỉ có một | **Chính class đó**: constructor `private`, `getInstance()` | **Container** |

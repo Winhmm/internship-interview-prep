@@ -567,7 +567,7 @@ public class Main {
 
 ## 8. Ví dụ tổng hợp: Builder và Iterator
 
-Hai chỗ mà lớp lồng nhau thật sự tỏa sáng, trong cùng một lớp `Menu`:
+Hai chỗ mà lớp lồng nhau thật sự tỏa sáng, trong cùng một lớp `Menu` (học kỹ về Builder ở [bài Builder](../../design-patterns/creational/03-builder.md)):
 
 ```java
 import java.util.ArrayList;
