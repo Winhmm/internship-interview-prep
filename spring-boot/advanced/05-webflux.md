@@ -1,6 +1,6 @@
 # Bài 5: Lập trình phản ứng với WebFlux (Reactive)
 
-> **Spring Boot · Nâng cao · Bài 5/7**
+> **Spring Boot · Nâng cao · Bài 5/10**
 >
 > Spring có hai cách làm web. Cách bạn đã học, Spring MVC, cho mỗi request **một thread**. **WebFlux** cho vài thread phục vụ hàng nghìn request, đổi lại code viết theo kiểu khác hẳn. Bài này giúp bạn đọc hiểu, viết được, và quan trọng nhất: biết khi nào **không** cần nó.
 
@@ -47,7 +47,7 @@ mindmap
 > [!NOTE]
 > **Kiến thức cần có trước:** [Lambda và Stream](../../java-core/lambda-and-streams/01-lambda-expressions.md), [CompletableFuture](../../java-core/multithreading/07-completable-future.md), [Thread ảo](../../java-core/multithreading/09-virtual-threads.md).
 >
-> **Cách chạy thử code:** tạo project `demo` như [bài 1 phần căn bản](../basics/01-overview.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-webflux`, **không** kèm `spring-boot-starter-webmvc`.
+> **Cách chạy thử code:** tạo project `demo` như [bài 2 phần căn bản](../basics/02-project-setup.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-webflux`, **không** kèm `spring-boot-starter-webmvc`.
 >
 > **Về kết quả trong bài:** mọi ví dụ đều được biên dịch và chạy thật bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Các dòng log khởi động của Spring được lược bớt cho dễ nhìn. Các ví dụ chạy WebFlux trên máy chủ Tomcat ở chế độ không chặn. Dự án của bạn mặc định dùng Netty, code không khác gì.
 

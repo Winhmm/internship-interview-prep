@@ -1,6 +1,6 @@
-# Bài 13: Nói chuyện với thế giới bên ngoài (Files, Email and External APIs)
+# Bài 9: Nói chuyện với thế giới bên ngoài (Files, Email and External APIs)
 
-> **Spring Boot · Căn bản · Bài 13/15**
+> **Spring Boot · Nâng cao · Bài 9/10**
 >
 > Ứng dụng thật không sống một mình. Nó nhận ảnh khách tải lên, gửi email xác nhận, hỏi tỷ giá từ ngân hàng. Điểm chung của cả ba: **bên kia có thể chậm, có thể hỏng, có thể gửi thứ bạn không ngờ tới**. Bài này dạy cách làm, và cách không bị kéo sập theo.
 
@@ -41,7 +41,7 @@ mindmap
 > 3. Đừng gửi email thật khi học. Dùng hộp thư giả ở mục 3.1.
 
 > [!NOTE]
-> **Kiến thức cần có trước:** controller ([bài 4](./04-rest-controller.md)), cấu hình ([bài 8](./08-configuration-and-profiles.md)), chạy nền ([bài 12](./12-caching-async-and-scheduling.md)).
+> **Kiến thức cần có trước:** controller ([bài 7 phần căn bản](../basics/07-spring-mvc.md)), cấu hình ([bài 5 phần căn bản](../basics/05-auto-configuration.md)), chạy nền ([bài 12](./08-caching-async-and-scheduling.md)).
 >
 > **Về kết quả trong bài:** chạy thật với đúng code trong bài, bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Hộp thư và dịch vụ tỷ giá là hai chương trình nhỏ giả làm máy chủ, chạy ngay trên máy.
 
@@ -379,7 +379,7 @@ spring.mail.properties.mail.smtp.timeout=5000
 
 Gmail giới hạn vài trăm thư mỗi ngày. Dự án thật dùng dịch vụ chuyên gửi thư như Amazon SES, SendGrid.
 
-Và nhớ: gửi email mất gần một giây, nên hãy **chạy nền**, sau khi đơn hàng đã lưu xong ([bài 12, mục 6](./12-caching-async-and-scheduling.md#6-sự-kiện-báo-tin-thay-vì-gọi-từng-người)).
+Và nhớ: gửi email mất gần một giây, nên hãy **chạy nền**, sau khi đơn hàng đã lưu xong ([bài 8, mục 6](./08-caching-async-and-scheduling.md#6-sự-kiện-báo-tin-thay-vì-gọi-từng-người)).
 
 ---
 
@@ -566,7 +566,7 @@ Khách vẫn mua hàng được, còn bạn thì thấy cảnh báo trong log.
 
 ### 5.3. Ngắt mạch
 
-Bên kia đã hỏng 10 phút, mà mỗi khách tới bạn vẫn gọi thử và chờ 1 giây? **Circuit breaker** (cầu dao) đếm số lần hỏng: hỏng nhiều quá thì **ngắt**, trong 30 giây tiếp theo trả lỗi ngay không thèm gọi, rồi thử lại một lần xem đã sống chưa. Thư viện quen thuộc là **Resilience4j**. Người mới chỉ cần biết ý tưởng này, hay được hỏi. Cách viết có ở [bài Microservices](../advanced/04-microservices.md).
+Bên kia đã hỏng 10 phút, mà mỗi khách tới bạn vẫn gọi thử và chờ 1 giây? **Circuit breaker** (cầu dao) đếm số lần hỏng: hỏng nhiều quá thì **ngắt**, trong 30 giây tiếp theo trả lỗi ngay không thèm gọi, rồi thử lại một lần xem đã sống chưa. Thư viện quen thuộc là **Resilience4j**. Người mới chỉ cần biết ý tưởng này, hay được hỏi. Cách viết có ở [bài Microservices](./04-microservices.md).
 
 ---
 
@@ -680,7 +680,7 @@ public void placeOrder(...) {
 
 **Trả lời phỏng vấn trong 30 giây:** *"Khi gọi dịch vụ bên ngoài, em gom vào một class client riêng dùng RestClient, địa chỉ và khóa để trong cấu hình. Quan trọng nhất là đặt timeout, vì nếu họ chậm mà mình cứ chờ thì sẽ cạn luồng và sập theo. Em phân biệt lỗi 4xx là do mình gửi sai với 5xx là họ hỏng, chỉ thử lại những thao tác an toàn, và có phương án dự phòng như dùng dữ liệu gần nhất. Với upload, em không tin tên và kiểu file client gửi: em kiểm tra chữ ký file, tự đặt tên bằng UUID và giới hạn dung lượng, còn database chỉ lưu đường dẫn."*
 
-**Học sâu hơn chủ đề này:** [Microservices, retry và circuit breaker](../advanced/04-microservices.md), [WebSocket](../web/04-websocket.md).
+**Học sâu hơn chủ đề này:** [Microservices, retry và circuit breaker](./04-microservices.md), [WebSocket](../web/04-websocket.md).
 
 ---
 
@@ -1124,5 +1124,5 @@ Mã duy nhất cho mỗi giao dịch, giúp bên kia nhận ra yêu cầu lặp 
 
 ---
 
-| [« Bài 12: Cache, chạy nền và hẹn giờ](./12-caching-async-and-scheduling.md) | [Về đầu trang](#bài-13-nói-chuyện-với-thế-giới-bên-ngoài-files-email-and-external-apis) | [Bài 14: Theo dõi và triển khai »](./14-monitoring-and-deployment.md) |
+| [« Bài 8: Cache, chạy nền và hẹn giờ](./08-caching-async-and-scheduling.md) | [Về đầu trang](#bài-9-nói-chuyện-với-thế-giới-bên-ngoài-files-email-and-external-apis) | [Bài 10: Theo dõi và triển khai »](./10-monitoring-and-deployment.md) |
 | :--- | :---: | ---: |

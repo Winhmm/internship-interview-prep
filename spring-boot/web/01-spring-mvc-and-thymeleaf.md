@@ -43,9 +43,9 @@ mindmap
 > 3. Thêm từng thuộc tính một, tải lại trang, nhìn sự khác nhau.
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [REST controller](../basics/04-rest-controller.md), HTML căn bản (thẻ `h1`, `table`, `a`).
+> **Kiến thức cần có trước:** [REST controller](../basics/07-spring-mvc.md), HTML căn bản (thẻ `h1`, `table`, `a`).
 >
-> **Cách chạy thử code:** tạo project `demo` như [bài 1 phần căn bản](../basics/01-overview.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-webmvc` và `spring-boot-starter-thymeleaf`. File HTML đặt trong `src/main/resources/templates`.
+> **Cách chạy thử code:** tạo project `demo` như [bài 2 phần căn bản](../basics/02-project-setup.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-webmvc` và `spring-boot-starter-thymeleaf`. File HTML đặt trong `src/main/resources/templates`.
 >
 > **Về kết quả trong bài:** mọi ví dụ đều được biên dịch và chạy thật bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Các dòng log khởi động của Spring được lược bớt cho dễ nhìn.
 

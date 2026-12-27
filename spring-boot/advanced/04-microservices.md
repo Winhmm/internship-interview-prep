@@ -1,6 +1,6 @@
 # Bài 4: Tách hệ thống thành nhiều dịch vụ (Microservices)
 
-> **Spring Boot · Nâng cao · Bài 4/7**
+> **Spring Boot · Nâng cao · Bài 4/10**
 >
 > Microservices không phải là "viết code hiện đại hơn". Nó là cách **đổi** một loại rắc rối lấy loại khác: bớt giẫm chân nhau khi nhiều nhóm cùng làm, nhưng thêm mạng chập chờn, dữ liệu nằm nhiều nơi, và lỗi khó lần theo. Bài này dạy cả hai mặt, rồi cho bạn chạy thật ba dịch vụ trên máy mình.
 
@@ -46,9 +46,9 @@ mindmap
 > 3. Trước mỗi lời gọi qua mạng, hỏi: "Nếu nó không bao giờ trả lời thì sao?".
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [Gọi API ngoài](../basics/13-files-email-and-external-apis.md), [RabbitMQ](./01-rabbitmq.md), [Docker Compose](../../devops/docker/06-docker-compose.md).
+> **Kiến thức cần có trước:** [Gọi API ngoài](./09-files-email-and-external-apis.md), [RabbitMQ](./01-rabbitmq.md), [Docker Compose](../../devops/docker/06-docker-compose.md).
 >
-> **Cách chạy thử code:** tạo project `demo` như [bài 1 phần căn bản](../basics/01-overview.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Mỗi dịch vụ là một dự án riêng với `spring-boot-starter-webmvc`. Thêm `spring-boot-starter-restclient` để gọi nhau, `resilience4j-circuitbreaker` cho mục 4, `spring-cloud-starter-gateway-server-webmvc` cho mục 5.
+> **Cách chạy thử code:** tạo project `demo` như [bài 2 phần căn bản](../basics/02-project-setup.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Mỗi dịch vụ là một dự án riêng với `spring-boot-starter-webmvc`. Thêm `spring-boot-starter-restclient` để gọi nhau, `resilience4j-circuitbreaker` cho mục 4, `spring-cloud-starter-gateway-server-webmvc` cho mục 5.
 >
 > **Về kết quả trong bài:** mọi ví dụ đều được biên dịch và chạy thật bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Các dòng log khởi động của Spring được lược bớt cho dễ nhìn. Nhiều ứng dụng chạy cùng lúc ở các cổng khác nhau.
 

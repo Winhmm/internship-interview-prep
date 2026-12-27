@@ -42,7 +42,7 @@ mindmap
 > 3. Làm xong bài, hãy tập nói **không** với JSON. Mục 6 quan trọng hơn mục 2.
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [Index](./07-indexes.md), biết JSON trông thế nào ([bài HTTP và JSON](../../spring-boot/basics/02-http-and-json.md)).
+> **Kiến thức cần có trước:** [Index](./07-indexes.md), biết JSON trông thế nào ([bài HTTP và JSON](../../spring-boot/basics/06-http-and-rest.md)).
 >
 > Mọi câu lệnh trong bài đã được chạy thật trên **MySQL 8.0.46**, engine InnoDB.
 

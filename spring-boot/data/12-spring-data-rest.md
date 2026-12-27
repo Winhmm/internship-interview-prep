@@ -42,13 +42,13 @@ mindmap
 > [!TIP]
 > **Cách học (và cách dạy) bài này hiệu quả:**
 > 1. Mở trình duyệt vào địa chỉ gốc `/api`, rồi **chỉ bấm vào các đường dẫn** trong JSON để đi tiếp. Bạn sẽ hiểu ý tưởng của HATEOAS ngay.
-> 2. Khi dạy, cho lớp đếm số dòng controller phải viết ở [bài REST controller](../basics/04-rest-controller.md), rồi so với bài này.
+> 2. Khi dạy, cho lớp đếm số dòng controller phải viết ở [bài REST controller](../basics/07-spring-mvc.md), rồi so với bài này.
 > 3. Đọc kỹ mục 4. Bật Data REST mà không khóa gì là mở toang cửa kho.
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [HTTP và REST](../basics/02-http-and-json.md), [Bài 3: OneToMany](./03-one-to-many.md).
+> **Kiến thức cần có trước:** [HTTP và REST](../basics/06-http-and-rest.md), [Bài 3: OneToMany](./03-one-to-many.md).
 >
-> **Cách chạy thử code:** tạo project `demo` như [bài 1 phần căn bản](../basics/01-overview.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-data-rest`, `spring-boot-starter-data-jpa` và driver MySQL. Cấu hình database như [bài 1](./01-entity-manager-and-persistence-context.md#11-chuẩn-bị).
+> **Cách chạy thử code:** tạo project `demo` như [bài 2 phần căn bản](../basics/02-project-setup.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-data-rest`, `spring-boot-starter-data-jpa` và driver MySQL. Cấu hình database như [bài 1](./01-entity-manager-and-persistence-context.md#11-chuẩn-bị).
 >
 > **Về kết quả trong bài:** mọi ví dụ đều được biên dịch và chạy thật bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Các dòng log khởi động của Spring được lược bớt cho dễ nhìn. Spring Data REST 5.2, Spring HATEOAS 3.2.
 
@@ -628,7 +628,7 @@ Data REST gọi kiểm tra theo **sự kiện**: `beforeCreate` (trước khi th
 
 ### 4.4. Phân quyền
 
-Gắn thẳng `@PreAuthorize` lên phương thức repository, hoặc chặn theo địa chỉ trong `SecurityFilterChain`. Cách dùng ở [bài bảo mật](../basics/10-security-and-jwt.md).
+Gắn thẳng `@PreAuthorize` lên phương thức repository, hoặc chặn theo địa chỉ trong `SecurityFilterChain`. Cách dùng ở [bài bảo mật](../basics/16-security-and-jwt.md).
 
 ---
 

@@ -44,7 +44,7 @@ mindmap
 > [!NOTE]
 > **Kiến thức cần có trước:** [Bài 1: Bên trong Spring Security](./01-security-internals.md), [Spring MVC và Thymeleaf](../web/01-spring-mvc-and-thymeleaf.md).
 >
-> **Cách chạy thử code:** tạo project `demo` như [bài 1 phần căn bản](../basics/01-overview.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-webmvc`, `spring-boot-starter-security`, `spring-boot-starter-thymeleaf` và `thymeleaf-extras-springsecurity6`.
+> **Cách chạy thử code:** tạo project `demo` như [bài 2 phần căn bản](../basics/02-project-setup.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-webmvc`, `spring-boot-starter-security`, `spring-boot-starter-thymeleaf` và `thymeleaf-extras-springsecurity6`.
 >
 > **Về kết quả trong bài:** mọi ví dụ đều được biên dịch và chạy thật bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Các dòng log khởi động của Spring được lược bớt cho dễ nhìn. Trình duyệt được thay bằng `curl` với hai tùy chọn: `-c` lưu cookie vào file, `-b` gửi cookie từ file.
 

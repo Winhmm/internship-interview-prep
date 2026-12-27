@@ -1,6 +1,6 @@
-# Bài 14: Đưa lên máy chủ và theo dõi (Monitoring and Deployment)
+# Bài 10: Đưa lên máy chủ và theo dõi (Monitoring and Deployment)
 
-> **Spring Boot · Căn bản · Bài 14/15**
+> **Spring Boot · Nâng cao · Bài 10/10**
 >
 > "Trên máy em chạy bình thường mà." Khoảng cách từ câu đó tới một ứng dụng chạy ổn định cho người thật dùng chính là bài này: đóng gói gọn, viết tài liệu API, tắt êm, và quan trọng nhất là **biết nó đang khỏe hay ốm trước khi khách gọi điện mắng**.
 
@@ -42,7 +42,7 @@ mindmap
 > 3. Tắt thử MySQL đi rồi xem trang health nói gì.
 
 > [!NOTE]
-> **Kiến thức cần có trước:** cấu hình theo môi trường ([bài 8](./08-configuration-and-profiles.md)), Docker cơ bản ([phần Docker](../../devops/docker/01-overview.md)).
+> **Kiến thức cần có trước:** cấu hình theo môi trường ([bài 5 phần căn bản](../basics/05-auto-configuration.md)), Docker cơ bản ([phần Docker](../../devops/docker/01-overview.md)).
 >
 > **Về kết quả trong bài:** Actuator, phép kiểm tra tự viết, bộ đếm và tắt êm đều chạy thật với đúng code trong bài, bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Riêng springdoc (mục 5), Prometheus và lệnh đóng gói (mục 6) viết theo tài liệu chính thức, chưa chạy lại.
 
@@ -114,7 +114,7 @@ Học xong, hãy tự làm [bài tập thực hành](#13-bài-tập-thực-hành
 | :--- | :--- | :--- |
 | **Health** | Có sống không? | Actuator |
 | **Metrics** | Chạy nhanh hay chậm, có đang xấu dần không? | Micrometer, Prometheus, Grafana |
-| **Log** | Chuyện gì đã xảy ra với **yêu cầu này**? | Logback ([bài 11](./11-filters-interceptors-and-aop.md#2-ghi-log-cho-đúng)) |
+| **Log** | Chuyện gì đã xảy ra với **yêu cầu này**? | Logback ([bài 15 phần căn bản](../basics/15-filters-and-aop.md#4-thực-hành-filter-ghi-log-mọi-request)) |
 
 Thứ tự dùng khi có sự cố cũng như vậy: health báo **có chuyện**, metrics chỉ ra **ở đâu và từ lúc nào**, log cho biết **vì sao**.
 
@@ -527,7 +527,7 @@ Rất đáng lo, dù trung bình gần như không đổi. Một nhóm nhỏ yê
 | 5 | `./mvnw: Permission denied` khi build trên Linux | `git update-index --chmod=+x mvnw` |
 | 6 | Địa chỉ trả về là `http://` dù khách vào bằng `https://` | Đứng sau Nginx: thêm `server.forward-headers-strategy=native` |
 | 7 | Swagger UI trả 404 | Sai dòng phiên bản springdoc so với Spring Boot |
-| 8 | Lên máy chủ mới phát hiện sai cấu hình | Dùng `@Validated` ([bài 8](./08-configuration-and-profiles.md#42-sai-thì-biết-ngay)) và chạy thử profile `prod` ở máy mình |
+| 8 | Lên máy chủ mới phát hiện sai cấu hình | Dùng `@Validated` ([bài 12 phần căn bản](../basics/12-validation-and-error-handling.md#63-kiểm-tra-cấu-hình)) và chạy thử profile `prod` ở máy mình |
 
 ---
 
@@ -545,7 +545,7 @@ Rất đáng lo, dù trung bình gần như không đổi. Một nhóm nhỏ yê
 
 **Trả lời phỏng vấn trong 30 giây:** *"Em dùng Actuator để có health check và metrics, chỉ mở những endpoint cần thiết và bảo vệ phần còn lại vì heapdump hay env có thể lộ bí mật. Metrics đi qua Micrometer sang Prometheus và Grafana, em theo dõi p95, p99, tỷ lệ lỗi, bộ nhớ và số kết nối database. Khi triển khai, em đóng gói thành Docker image tách tầng, chạy bằng user không phải root, giới hạn bộ nhớ bằng MaxRAMPercentage. Em phân biệt liveness để khởi động lại và readiness để tạm ngừng nhận khách. Spring Boot có graceful shutdown nên cập nhật phiên bản không cắt ngang yêu cầu đang xử lý."*
 
-**Học sâu hơn chủ đề này:** [Microservices](../advanced/04-microservices.md), [bài Docker số 9](../../devops/docker/09-deployment-and-ci-cd.md).
+**Học sâu hơn chủ đề này:** [Microservices](./04-microservices.md), [bài Docker số 9](../../devops/docker/09-deployment-and-ci-cd.md).
 
 ---
 
@@ -930,5 +930,5 @@ Khi ứng dụng đứng sau Nginx hoặc proxy, để biết đúng địa ch�
 
 ---
 
-| [« Bài 13: Upload file, email và gọi API ngoài](./13-files-email-and-external-apis.md) | [Về đầu trang](#bài-14-đưa-lên-máy-chủ-và-theo-dõi-monitoring-and-deployment) | [Bài 15: Project hoàn chỉnh »](./15-complete-project.md) |
+| [« Bài 9: Upload file, email và gọi API ngoài](./09-files-email-and-external-apis.md) | [Về đầu trang](#bài-10-đưa-lên-máy-chủ-và-theo-dõi-monitoring-and-deployment) | [Về lộ trình Spring Boot »](../basics/01-overview.md#7-lộ-trình-20-bài) |
 | :--- | :---: | ---: |

@@ -45,9 +45,9 @@ mindmap
 > 3. Chạy hai ứng dụng ở mục 3. Tự làm "Google" một lần thì không còn gì bí ẩn.
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [Bài 1](./01-security-internals.md), [Bài 2: session](./02-form-login-and-sessions.md), [JWT](../basics/10-security-and-jwt.md).
+> **Kiến thức cần có trước:** [Bài 1](./01-security-internals.md), [Bài 2: session](./02-form-login-and-sessions.md), [JWT](../basics/16-security-and-jwt.md).
 >
-> **Cách chạy thử code:** tạo project `demo` như [bài 1 phần căn bản](../basics/01-overview.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Ứng dụng web cần `spring-boot-starter-security-oauth2-client`. Máy chủ xác thực cần `spring-boot-starter-security-oauth2-authorization-server`.
+> **Cách chạy thử code:** tạo project `demo` như [bài 2 phần căn bản](../basics/02-project-setup.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Ứng dụng web cần `spring-boot-starter-security-oauth2-client`. Máy chủ xác thực cần `spring-boot-starter-security-oauth2-authorization-server`.
 >
 > **Về kết quả trong bài:** mọi ví dụ đều được biên dịch và chạy thật bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Các dòng log khởi động của Spring được lược bớt cho dễ nhìn. Mục 2 (Google, GitHub) cần tài khoản thật của bạn nên chỉ có cấu hình. Từ mục 3, mọi thứ chạy thật với máy chủ xác thực tự dựng, dùng đúng các bước như Google.
 

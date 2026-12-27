@@ -43,9 +43,9 @@ mindmap
 > 3. Trước mỗi lỗi 401, 403, hỏi: "Ai trong chuỗi đã chặn?".
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [Bảo mật và JWT](../basics/10-security-and-jwt.md), [Filter](../basics/11-filters-interceptors-and-aop.md), [Spring Data JPA](../basics/06-spring-data-jpa.md).
+> **Kiến thức cần có trước:** [Bảo mật và JWT](../basics/16-security-and-jwt.md), [Filter](../basics/15-filters-and-aop.md), [Spring Data JPA](../basics/10-spring-data-jpa.md).
 >
-> **Cách chạy thử code:** tạo project `demo` như [bài 1 phần căn bản](../basics/01-overview.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-webmvc` và `spring-boot-starter-security`. Mục 3 cần thêm JPA và MySQL.
+> **Cách chạy thử code:** tạo project `demo` như [bài 2 phần căn bản](../basics/02-project-setup.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-webmvc` và `spring-boot-starter-security`. Mục 3 cần thêm JPA và MySQL.
 >
 > **Về kết quả trong bài:** mọi ví dụ đều được biên dịch và chạy thật bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Các dòng log khởi động của Spring được lược bớt cho dễ nhìn. Spring Security 7.2.
 

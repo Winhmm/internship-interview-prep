@@ -42,7 +42,7 @@ mindmap
 > 3. Đừng tìm điều gì cao siêu trong pattern này. Nó đơn giản thật. Cái khó là **giữ cho nó đừng phình to**.
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [Đóng gói](../../java-core/oop/02-encapsulation.md), [Exception](../../java-core/exceptions/02-try-catch-finally.md). Đã học [ba lớp controller, service, repository](../../spring-boot/basics/05-layered-architecture.md) thì mục 6 sẽ rất quen.
+> **Kiến thức cần có trước:** [Đóng gói](../../java-core/oop/02-encapsulation.md), [Exception](../../java-core/exceptions/02-try-catch-finally.md). Đã học [ba lớp controller, service, repository](../../spring-boot/basics/08-layered-architecture.md) thì mục 6 sẽ rất quen.
 >
 > **Cách chạy thử code:** mỗi ví dụ lưu thành một file `Main.java` riêng. Mọi ví dụ có phần kết quả đều đã được biên dịch và chạy thật bằng JDK 21, ví dụ có Spring thì chạy với Spring Framework 7 (muốn tự chạy thì dán vào một project Spring Boot).
 

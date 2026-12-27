@@ -540,7 +540,7 @@ true
 | `JdbcTemplate` | Mở, chạy, duyệt, đóng, đổi exception | Lambda đọc một dòng (`RowMapper`) |
 | `InputStream` | `read(byte[])`, `readAllBytes`, `skip` | `read()` |
 
-`OncePerRequestFilter` là cái bạn gặp sớm nhất, khi viết bộ lọc JWT ([bài bảo mật](../../spring-boot/basics/10-security-and-jwt.md)).
+`OncePerRequestFilter` là cái bạn gặp sớm nhất, khi viết bộ lọc JWT ([bài bảo mật](../../spring-boot/basics/16-security-and-jwt.md)).
 
 ---
 

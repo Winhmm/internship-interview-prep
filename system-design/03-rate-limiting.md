@@ -46,7 +46,7 @@ mindmap
 > 3. Với mỗi cách đếm, tập hỏi một câu: "**kẻ phá phải canh lúc nào để gọi được nhiều nhất?**"
 
 > [!NOTE]
-> **Kiến thức cần có trước:** `INCR`, `EXPIRE`, sorted set trong [bài Redis](../database/nosql/02-redis.md), mã trạng thái HTTP ([bài HTTP và JSON](../spring-boot/basics/02-http-and-json.md)). Nên đọc [bài 2: Caching](./02-caching.md) trước.
+> **Kiến thức cần có trước:** `INCR`, `EXPIRE`, sorted set trong [bài Redis](../database/nosql/02-redis.md), mã trạng thái HTTP ([bài HTTP và JSON](../spring-boot/basics/06-http-and-rest.md)). Nên đọc [bài 2: Caching](./02-caching.md) trước.
 >
 > **Môi trường:** mọi kết quả trong bài đều chạy thật trên Redis 7.0, Nginx 1.24, MySQL 8.0. Bản viết bằng Java có ở [bài Redis của Spring, mục 4.2](../spring-boot/data/11-redis.md#42-giới-hạn-số-lần-gọi).
 
@@ -809,7 +809,7 @@ Chặn càng sớm thì càng đỡ tốn. Nhưng càng ở ngoài thì càng bi
 | **Trong ứng dụng** | Người dùng, gói cước, nội dung gọi | Luật nghiệp vụ: 3 OTP mỗi giờ, 5 lần sai mật khẩu |
 | **Trước dịch vụ yếu** | Tổng số lượt đang gọi | Giữ cho database hay API của bên khác không quá tải |
 
-Hệ thống thật dùng **nhiều lớp**: Nginx chặn thô theo IP với giới hạn rộng, ứng dụng chặn kỹ theo người dùng. Trong Spring Boot, chỗ thích hợp là một [filter hoặc interceptor](../spring-boot/basics/11-filters-interceptors-and-aop.md), để mọi controller dùng chung mà không phải viết lại.
+Hệ thống thật dùng **nhiều lớp**: Nginx chặn thô theo IP với giới hạn rộng, ứng dụng chặn kỹ theo người dùng. Trong Spring Boot, chỗ thích hợp là một [filter hoặc interceptor](../spring-boot/basics/15-filters-and-aop.md), để mọi controller dùng chung mà không phải viết lại.
 
 > [!NOTE]
 > Rate limiting trong ứng dụng **không** chống được tấn công từ chối dịch vụ quy mô lớn (DDoS). Khi hàng trăm nghìn máy cùng gọi, chỉ riêng việc nhận và từ chối cũng đủ làm nghẽn đường truyền. Việc đó phải chặn ở CDN.

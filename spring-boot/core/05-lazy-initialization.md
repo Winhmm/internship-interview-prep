@@ -43,7 +43,7 @@ mindmap
 > [!NOTE]
 > **Kiến thức cần có trước:** [Bài 1: Constructor Injection](./01-constructor-injection.md).
 >
-> **Cách chạy thử code:** tạo project `demo` như [bài 1 phần căn bản](../basics/01-overview.md), chép từng file vào đúng package rồi chạy `DemoApplication`.
+> **Cách chạy thử code:** tạo project `demo` như [bài 2 phần căn bản](../basics/02-project-setup.md), chép từng file vào đúng package rồi chạy `DemoApplication`.
 >
 > **Về kết quả trong bài:** mọi ví dụ đều được biên dịch và chạy thật bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Các dòng log khởi động của Spring được lược bớt cho dễ nhìn.
 
@@ -550,7 +550,7 @@ Trang chủ chạy, màn hình báo `Started`, mọi người tưởng đã ổn
 | Chạy trên máy lúc viết code, muốn khởi động lại nhanh | Bật lazy toàn bộ trong `application-dev.properties` |
 | Một bean nặng, hiếm khi dùng, ví dụ xuất báo cáo năm | `@Lazy` riêng bean đó |
 | Máy chủ thật | Giữ mặc định |
-| Khởi động chậm | Tìm nguyên nhân trước: đo bằng `/actuator/startup`, xem [bài giám sát](../basics/14-monitoring-and-deployment.md) |
+| Khởi động chậm | Tìm nguyên nhân trước: đo bằng `/actuator/startup`, xem [bài giám sát](../advanced/10-monitoring-and-deployment.md) |
 
 ---
 

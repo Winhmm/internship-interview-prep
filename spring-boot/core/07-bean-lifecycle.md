@@ -42,7 +42,7 @@ mindmap
 > [!NOTE]
 > **Kiến thức cần có trước:** [Bài 3: Setter và Field](./03-setter-and-field-injection.md) (thứ tự tiêm), [Bài 6: Scopes](./06-bean-scopes.md).
 >
-> **Cách chạy thử code:** tạo project `demo` như [bài 1 phần căn bản](../basics/01-overview.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Muốn xem phần dọn dẹp, hãy tắt ứng dụng bằng `Ctrl + C` trong terminal hoặc nút **Exit** của IDE.
+> **Cách chạy thử code:** tạo project `demo` như [bài 2 phần căn bản](../basics/02-project-setup.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Muốn xem phần dọn dẹp, hãy tắt ứng dụng bằng `Ctrl + C` trong terminal hoặc nút **Exit** của IDE.
 >
 > **Về kết quả trong bài:** mọi ví dụ đều được biên dịch và chạy thật bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Các dòng log khởi động của Spring được lược bớt cho dễ nhìn.
 
@@ -530,7 +530,7 @@ Khách vẫn nhận được câu trả lời, dù lệnh tắt đã tới từ 
 spring.lifecycle.timeout-per-shutdown-phase=20s
 ```
 
-Muốn tắt ngay lập tức như trước đây thì đặt `server.shutdown=immediate`. Phần triển khai xem [bài giám sát và triển khai](../basics/14-monitoring-and-deployment.md).
+Muốn tắt ngay lập tức như trước đây thì đặt `server.shutdown=immediate`. Phần triển khai xem [bài giám sát và triển khai](../advanced/10-monitoring-and-deployment.md).
 
 ---
 

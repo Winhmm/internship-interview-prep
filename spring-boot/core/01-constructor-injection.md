@@ -49,7 +49,7 @@ mindmap
 > [!NOTE]
 > **Kiến thức cần có trước:** [Bài 3 phần căn bản: IoC, DI và Bean](../basics/03-ioc-and-di.md), [Interface trong OOP](../../java-core/oop/08-interface.md).
 >
-> **Cách chạy thử code:** tạo project `demo` như [bài 1 phần căn bản](../basics/01-overview.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Project cần starter `spring-boot-starter-webmvc`.
+> **Cách chạy thử code:** tạo project `demo` như [bài 2 phần căn bản](../basics/02-project-setup.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Project cần starter `spring-boot-starter-webmvc`.
 >
 > **Về kết quả trong bài:** mọi ví dụ đều được biên dịch và chạy thật bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Các dòng log khởi động của Spring được lược bớt cho dễ nhìn.
 
@@ -1761,5 +1761,5 @@ Object đó nằm ngoài Spring: không ai tiêm phụ thuộc, `@Transactional`
 
 ---
 
-| [« Phần căn bản, bài 15: Project hoàn chỉnh](../basics/15-complete-project.md) | [Về đầu trang](#bài-1-tiêm-phụ-thuộc-qua-constructor-constructor-injection) | [Bài 2: Component Scanning »](./02-component-scanning.md) |
+| [« Phần căn bản, bài 20: Đưa lên máy chủ](../basics/20-deployment.md) | [Về đầu trang](#bài-1-tiêm-phụ-thuộc-qua-constructor-constructor-injection) | [Bài 2: Component Scanning »](./02-component-scanning.md) |
 | :--- | :---: | ---: |

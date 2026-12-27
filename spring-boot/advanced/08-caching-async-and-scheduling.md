@@ -1,6 +1,6 @@
-# Bài 12: Nhanh hơn và tự động hơn (Caching, Async, Events and Scheduling)
+# Bài 8: Nhanh hơn và tự động hơn (Caching, Async, Events and Scheduling)
 
-> **Spring Boot · Căn bản · Bài 12/15**
+> **Spring Boot · Nâng cao · Bài 8/10**
 >
 > Trang chủ mất 2 giây để mở. Đặt hàng xong phải đứng nhìn vòng xoay chờ gửi email. Sáng nào cũng có người ngồi bấm nút tạo báo cáo. Ba chuyện này đều có cách chữa chỉ bằng **một hai cái nhãn**, miễn là bạn biết cái giá phải trả của từng cái.
 
@@ -41,7 +41,7 @@ mindmap
 > 3. Đừng thêm cả bốn thứ vào project cùng lúc. Thêm một, chạy một tuần, rồi tới cái tiếp theo.
 
 > [!NOTE]
-> **Kiến thức cần có trước:** proxy và bẫy gọi nội bộ ([bài 11, mục 7](./11-filters-interceptors-and-aop.md#7-khi-aop-im-lặng-không-chạy)), transaction ([bài 6, mục 8](./06-spring-data-jpa.md#8-transactional-tất-cả-hoặc-không-gì-cả)).
+> **Kiến thức cần có trước:** proxy và bẫy gọi nội bộ ([bài 15 phần căn bản, mục 3](../basics/15-filters-and-aop.md#3-proxy-thật-của-spring)), transaction ([bài 13 phần căn bản, mục 4](../basics/13-orders-and-transactions.md#4-transaction-được-hết-hoặc-không-gì-cả)).
 >
 > **Về kết quả trong bài:** chạy thật với đúng code trong bài, bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21 và Caffeine 3. Số mili giây trên máy bạn sẽ khác, hãy nhìn vào **tỷ lệ**.
 
@@ -596,7 +596,7 @@ Khoảng **3 lần**, liền nhau. Chỉ có một luồng, và cùng một vi�
 
 **Trả lời phỏng vấn trong 30 giây:** *"Với dữ liệu đọc nhiều sửa ít, em dùng @Cacheable, đặt thời gian hết hạn và @CacheEvict ở mọi chỗ sửa. Chạy một server thì dùng Caffeine, nhiều server thì dùng Redis để các server thấy cùng một cache. Việc phụ như gửi email thì em cho chạy nền bằng @Async, thường kích hoạt từ @TransactionalEventListener để chắc chắn dữ liệu đã lưu xong. Nếu không được phép mất việc thì em dùng hàng đợi như RabbitMQ. Việc định kỳ dùng @Scheduled, và khi có nhiều server thì thêm ShedLock để chỉ một server chạy."*
 
-**Học sâu hơn chủ đề này:** [Redis](../data/11-redis.md), [RabbitMQ](../advanced/01-rabbitmq.md), [Spring Batch](../advanced/03-spring-batch.md).
+**Học sâu hơn chủ đề này:** [Redis](../data/11-redis.md), [RabbitMQ](./01-rabbitmq.md), [Spring Batch](./03-spring-batch.md).
 
 ---
 
@@ -1013,5 +1013,5 @@ Cache vừa hết hạn, rất nhiều yêu cầu cùng lao vào database. Dùng
 
 ---
 
-| [« Bài 11: Filter, Interceptor, AOP và log](./11-filters-interceptors-and-aop.md) | [Về đầu trang](#bài-12-nhanh-hơn-và-tự-động-hơn-caching-async-events-and-scheduling) | [Bài 13: Upload file, email và gọi API ngoài »](./13-files-email-and-external-apis.md) |
+| [« Bài 7: Kiểm thử chuyên sâu](./07-testing-in-depth.md) | [Về đầu trang](#bài-8-nhanh-hơn-và-tự-động-hơn-caching-async-events-and-scheduling) | [Bài 9: Upload file, email và gọi API ngoài »](./09-files-email-and-external-apis.md) |
 | :--- | :---: | ---: |

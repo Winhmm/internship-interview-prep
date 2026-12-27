@@ -41,9 +41,9 @@ mindmap
 > 3. Bắt đầu từ SSE. Rất nhiều bài toán chỉ cần tới đó.
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [REST controller](../basics/04-rest-controller.md), [Đa luồng: collection an toàn](../../java-core/multithreading/08-concurrent-utilities.md).
+> **Kiến thức cần có trước:** [REST controller](../basics/07-spring-mvc.md), [Đa luồng: collection an toàn](../../java-core/multithreading/08-concurrent-utilities.md).
 >
-> **Cách chạy thử code:** tạo project `demo` như [bài 1 phần căn bản](../basics/01-overview.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Mục 2 chỉ cần `spring-boot-starter-webmvc`. Từ mục 3 cần thêm `spring-boot-starter-websocket`.
+> **Cách chạy thử code:** tạo project `demo` như [bài 2 phần căn bản](../basics/02-project-setup.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Mục 2 chỉ cần `spring-boot-starter-webmvc`. Từ mục 3 cần thêm `spring-boot-starter-websocket`.
 >
 > **Về kết quả trong bài:** mọi ví dụ đều được biên dịch và chạy thật bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Các dòng log khởi động của Spring được lược bớt cho dễ nhìn. Các ví dụ WebSocket có kèm client viết bằng Java để bạn chạy và thấy kết quả ngay trong cửa sổ lệnh, không cần trình duyệt.
 

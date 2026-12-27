@@ -2,7 +2,7 @@
 
 > **Spring Boot · Core · Bài 11/11**
 >
-> [Phần căn bản](../basics/11-filters-interceptors-and-aop.md) đã cho bạn dùng thử `@Around`. Bài này đi hết phần còn lại: **năm loại advice** chạy ở năm thời điểm khác nhau, và **ngôn ngữ pointcut** để chỉ đúng chỗ cần chen vào. Học xong, bạn đọc được aspect của bất kỳ dự án nào, và hiểu vì sao có lúc nó im lặng không chạy.
+> [Phần căn bản](../basics/15-filters-and-aop.md) đã cho bạn dùng thử `@Around`. Bài này đi hết phần còn lại: **năm loại advice** chạy ở năm thời điểm khác nhau, và **ngôn ngữ pointcut** để chỉ đúng chỗ cần chen vào. Học xong, bạn đọc được aspect của bất kỳ dự án nào, và hiểu vì sao có lúc nó im lặng không chạy.
 
 **Sau bài này bạn sẽ nắm được:**
 
@@ -48,9 +48,9 @@ mindmap
 > 3. Viết xong pointcut, luôn thử với một phương thức **không** nên khớp. Pointcut quá rộng nguy hiểm hơn quá hẹp.
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [Filter, Interceptor và AOP](../basics/11-filters-interceptors-and-aop.md), [Bài 9: Container Startup](./09-container-startup.md) (phần proxy).
+> **Kiến thức cần có trước:** [Filter, Interceptor và AOP](../basics/15-filters-and-aop.md), [Bài 9: Container Startup](./09-container-startup.md) (phần proxy).
 >
-> **Cách chạy thử code:** tạo project `demo` như [bài 1 phần căn bản](../basics/01-overview.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần thêm starter `spring-boot-starter-aspectj`.
+> **Cách chạy thử code:** tạo project `demo` như [bài 2 phần căn bản](../basics/02-project-setup.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần thêm starter `spring-boot-starter-aspectj`.
 >
 > **Về kết quả trong bài:** mọi ví dụ đều được biên dịch và chạy thật bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Các dòng log khởi động của Spring được lược bớt cho dễ nhìn.
 

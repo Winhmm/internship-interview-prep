@@ -42,9 +42,9 @@ mindmap
 > 3. Với mỗi ô nhập, hỏi: "Để trống thì sao? Gõ chữ vào ô số thì sao?".
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [Bài 1: Spring MVC và Thymeleaf](./01-spring-mvc-and-thymeleaf.md), [Kiểm tra dữ liệu](../basics/07-validation-and-error-handling.md).
+> **Kiến thức cần có trước:** [Bài 1: Spring MVC và Thymeleaf](./01-spring-mvc-and-thymeleaf.md), [Kiểm tra dữ liệu](../basics/12-validation-and-error-handling.md).
 >
-> **Cách chạy thử code:** tạo project `demo` như [bài 1 phần căn bản](../basics/01-overview.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-webmvc`, `spring-boot-starter-thymeleaf`, `spring-boot-starter-validation`. Mục 6 cần thêm JPA và MySQL.
+> **Cách chạy thử code:** tạo project `demo` như [bài 2 phần căn bản](../basics/02-project-setup.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-webmvc`, `spring-boot-starter-thymeleaf`, `spring-boot-starter-validation`. Mục 6 cần thêm JPA và MySQL.
 >
 > **Về kết quả trong bài:** mọi ví dụ đều được biên dịch và chạy thật bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Các dòng log khởi động của Spring được lược bớt cho dễ nhìn.
 

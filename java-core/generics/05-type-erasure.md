@@ -587,7 +587,7 @@ Bây giờ bạn hiểu dòng code hay gặp này:
 List<User> users = mapper.readValue(json, new TypeReference<List<User>>() { });
 ```
 
-Viết `mapper.readValue(json, List.class)` thì Jackson chỉ biết "một danh sách gì đó", nên trả về danh sách các `LinkedHashMap`. Bạn gọi `users.get(0).getName()` là `ClassCastException`. Lỗi này **rất nhiều người** từng gặp. `RestClient` của Spring có `ParameterizedTypeReference` với cùng một mẹo, xem [Spring Boot bài 13](../../spring-boot/basics/13-files-email-and-external-apis.md).
+Viết `mapper.readValue(json, List.class)` thì Jackson chỉ biết "một danh sách gì đó", nên trả về danh sách các `LinkedHashMap`. Bạn gọi `users.get(0).getName()` là `ClassCastException`. Lỗi này **rất nhiều người** từng gặp. `RestClient` của Spring có `ParameterizedTypeReference` với cùng một mẹo, xem [bài gọi API ngoài trong Spring Boot](../../spring-boot/advanced/09-files-email-and-external-apis.md).
 
 ---
 

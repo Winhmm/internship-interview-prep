@@ -41,9 +41,9 @@ mindmap
 > 3. Trước khi viết `DROP` hay `RENAME`, hãy hỏi: "Bản code **cũ** vẫn đang chạy thì có hỏng không?"
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [Spring Data JPA căn bản, mục ddl-auto](../basics/06-spring-data-jpa.md#11-ddl-auto-và-flyway), [CREATE TABLE và ràng buộc](../../database/sql/01-fundamentals.md).
+> **Kiến thức cần có trước:** [Spring Data JPA căn bản, mục ddl-auto](../basics/10-spring-data-jpa.md#61-ddl-auto), [CREATE TABLE và ràng buộc](../../database/sql/01-fundamentals.md).
 >
-> **Cách chạy thử code:** tạo project `demo` như [bài 1 phần căn bản](../basics/01-overview.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-flyway`, `flyway-mysql` và `mysql-connector-j`.
+> **Cách chạy thử code:** tạo project `demo` như [bài 2 phần căn bản](../basics/02-project-setup.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-flyway`, `flyway-mysql` và `mysql-connector-j`.
 >
 > **Về kết quả trong bài:** mọi ví dụ đều được biên dịch và chạy thật bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Các dòng log khởi động của Spring được lược bớt cho dễ nhìn. Flyway 12.11 chạy thật với **MySQL 8**.
 

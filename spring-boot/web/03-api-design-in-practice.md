@@ -41,9 +41,9 @@ mindmap
 > 3. Mỗi mục là một câu hỏi phỏng vấn thật. Hãy tập trả lời bằng ví dụ trong bài.
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [HTTP và JSON](../basics/02-http-and-json.md), [REST controller](../basics/04-rest-controller.md), [Xử lý lỗi](../basics/07-validation-and-error-handling.md).
+> **Kiến thức cần có trước:** [HTTP và JSON](../basics/06-http-and-rest.md), [REST controller](../basics/07-spring-mvc.md), [Xử lý lỗi](../basics/12-validation-and-error-handling.md).
 >
-> **Cách chạy thử code:** tạo project `demo` như [bài 1 phần căn bản](../basics/01-overview.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-webmvc`, `spring-boot-starter-validation`. Mục 5 và 6 cần thêm JPA và MySQL.
+> **Cách chạy thử code:** tạo project `demo` như [bài 2 phần căn bản](../basics/02-project-setup.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-webmvc`, `spring-boot-starter-validation`. Mục 5 và 6 cần thêm JPA và MySQL.
 >
 > **Về kết quả trong bài:** mọi ví dụ đều được biên dịch và chạy thật bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Các dòng log khởi động của Spring được lược bớt cho dễ nhìn.
 
@@ -837,7 +837,7 @@ Không. Trả DTO. Entity có thể chứa trường nội bộ, kéo theo quan 
 
 ### 8.4. Tài liệu API
 
-springdoc đọc controller và sinh trang Swagger UI. Cách cài ở [bài 14 phần căn bản](../basics/14-monitoring-and-deployment.md#5-tài-liệu-api-tự-sinh). Hãy viết thêm mô tả cho những chỗ JSON không tự nói được: các `code` lỗi, đơn vị tiền, múi giờ.
+springdoc đọc controller và sinh trang Swagger UI. Cách cài ở [bài 10 phần nâng cao](../advanced/10-monitoring-and-deployment.md#5-tài-liệu-api-tự-sinh). Hãy viết thêm mô tả cho những chỗ JSON không tự nói được: các `code` lỗi, đơn vị tiền, múi giờ.
 
 ### 8.5. Ngày giờ trong JSON
 

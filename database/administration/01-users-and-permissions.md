@@ -395,7 +395,7 @@ Công cụ không bảo vệ bạn. **Không nối chuỗi** mới bảo vệ b�
 
 ### 6.1. Mật khẩu người dùng: băm, không lưu nguyên
 
-Lưu bằng thuật toán băm **chậm có chủ ý** như BCrypt hoặc Argon2. `MD5`, `SHA-256` quá nhanh, thử được hàng tỷ mật khẩu mỗi giây. Chi tiết ở bài [bảo mật Spring](../../spring-boot/basics/10-security-and-jwt.md).
+Lưu bằng thuật toán băm **chậm có chủ ý** như BCrypt hoặc Argon2. `MD5`, `SHA-256` quá nhanh, thử được hàng tỷ mật khẩu mỗi giây. Chi tiết ở bài [bảo mật Spring](../../spring-boot/basics/16-security-and-jwt.md).
 
 ### 6.2. Mật khẩu database: không để trong code
 

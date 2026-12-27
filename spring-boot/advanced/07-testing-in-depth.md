@@ -1,6 +1,6 @@
 # Bài 7: Kiểm thử chuyên sâu (Testing in Depth)
 
-> **Spring Boot · Nâng cao · Bài 7/7**
+> **Spring Boot · Nâng cao · Bài 7/10**
 >
 > Bộ test hai trăm cái, chạy mười hai phút, thỉnh thoảng đỏ vô cớ. Cả nhóm bắt đầu bấm "chạy lại cho xanh". Tới lúc đó, bộ test không còn bảo vệ được ai. Bài này giữ cho nó **nhanh** và **đáng tin**.
 
@@ -40,9 +40,9 @@ mindmap
 > 3. Khi dạy mục 5, cho lớp xem test xanh trước, rồi chạy ứng dụng thật cho thấy tính năng hỏng.
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [Kiểm thử căn bản](../basics/09-testing.md), [Bên trong Spring Security](../security/01-security-internals.md), [Transaction](../data/08-transactions-in-depth.md).
+> **Kiến thức cần có trước:** [Kiểm thử căn bản](../basics/19-testing.md), [Bên trong Spring Security](../security/01-security-internals.md), [Transaction](../data/08-transactions-in-depth.md).
 >
-> **Cách chạy thử code:** tạo project `demo` như [bài 1 phần căn bản](../basics/01-overview.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần thêm các bộ test của từng phần: `spring-boot-starter-webmvc-test`, `spring-boot-starter-security-test`, `spring-boot-starter-data-jpa-test`.
+> **Cách chạy thử code:** tạo project `demo` như [bài 2 phần căn bản](../basics/02-project-setup.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần thêm các bộ test của từng phần: `spring-boot-starter-webmvc-test`, `spring-boot-starter-security-test`, `spring-boot-starter-data-jpa-test`.
 >
 > **Về kết quả trong bài:** mọi ví dụ đều được biên dịch và chạy thật bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Các dòng log khởi động của Spring được lược bớt cho dễ nhìn. Các test chạy bằng JUnit 6, phần trình bày kết quả được viết gọn lại.
 
@@ -670,7 +670,34 @@ Bốn nghi phạm: phụ thuộc **thứ tự** (test trước để lại dữ 
 
 ### 6.4. H2 hay database thật?
 
-H2 không hiểu hết cú pháp MySQL, và khóa dòng khác hẳn. Có truy vấn viết tay hay `JSON` thì dùng [Testcontainers](../basics/09-testing.md#8-testcontainers-database-thật-cho-test).
+H2 không hiểu hết cú pháp MySQL, và khóa dòng khác hẳn. Có truy vấn viết tay hay `JSON` thì dùng database thật.
+
+Muốn vậy mà không ai phải tự cài MySQL? **Testcontainers** dùng Docker bật một MySQL mới lúc bắt đầu test, xong thì xóa đi:
+
+```java
+@DataJpaTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)   // đừng thay bằng H2
+@Testcontainers
+class ProductRepositoryMySqlTest {
+
+    @Container
+    @ServiceConnection                       // tự nối spring.datasource.* vào container này
+    static MySQLContainer mysql = new MySQLContainer("mysql:8.4");
+
+    @Autowired ProductRepository products;
+
+    // ... các test như bình thường
+}
+```
+
+(Cần Docker đang chạy, và thêm `spring-boot-testcontainers` cùng module MySQL của Testcontainers vào `pom.xml` với `scope` là `test`. Đoạn này viết theo tài liệu, chưa chạy thử. Tên package của `MySQLContainer` khác nhau giữa các bản, để IntelliJ tự thêm `import`.)
+
+| | H2 | Testcontainers |
+| :--- | :--- | :--- |
+| Tốc độ | Rất nhanh | Thêm vài giây lúc bật |
+| Giống máy chủ thật | Gần giống | **Giống hệt** |
+| Cần Docker | Không | Có |
+| Nên dùng khi | Truy vấn đơn giản | Dự án thật |
 
 ### 6.5. `RestTestClient` là gì?
 
@@ -1074,5 +1101,5 @@ Viết test tái hiện lỗi, thấy nó đỏ, rồi mới sửa cho xanh.
 
 ---
 
-| [« Bài 6: GraphQL](./06-graphql.md) | [Về đầu trang](#bài-7-kiểm-thử-chuyên-sâu-testing-in-depth) | [Về lộ trình Spring Boot »](../basics/01-overview.md#lộ-trình-toàn-bộ-spring-boot) |
+| [« Bài 6: GraphQL](./06-graphql.md) | [Về đầu trang](#bài-7-kiểm-thử-chuyên-sâu-testing-in-depth) | [Bài 8: Cache, chạy nền và hẹn giờ »](./08-caching-async-and-scheduling.md) |
 | :--- | :---: | ---: |

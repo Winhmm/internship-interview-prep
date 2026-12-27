@@ -1,6 +1,6 @@
 # Bài 6: API theo ý người gọi với GraphQL (GraphQL)
 
-> **Spring Boot · Nâng cao · Bài 6/7**
+> **Spring Boot · Nâng cao · Bài 6/10**
 >
 > Màn hình điện thoại cần tên khóa học và ảnh. Trang web cần thêm giáo viên, đánh giá, lịch học. Với REST, bạn làm hai API, hoặc một API trả thừa đủ thứ. **GraphQL** đảo ngược: máy chủ công bố mình **có** gì, người gọi viết ra đúng thứ mình **cần**.
 
@@ -43,9 +43,9 @@ mindmap
 > 3. Đọc schema trước, đọc code sau. Schema là hợp đồng.
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [REST controller](../basics/04-rest-controller.md), [Lỗi N+1](../data/03-one-to-many.md), [Thiết kế API](../web/03-api-design-in-practice.md).
+> **Kiến thức cần có trước:** [REST controller](../basics/07-spring-mvc.md), [Lỗi N+1](../data/03-one-to-many.md), [Thiết kế API](../web/03-api-design-in-practice.md).
 >
-> **Cách chạy thử code:** tạo project `demo` như [bài 1 phần căn bản](../basics/01-overview.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-graphql` và `spring-boot-starter-webmvc`.
+> **Cách chạy thử code:** tạo project `demo` như [bài 2 phần căn bản](../basics/02-project-setup.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-graphql` và `spring-boot-starter-webmvc`.
 >
 > **Về kết quả trong bài:** mọi ví dụ đều được biên dịch và chạy thật bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Các dòng log khởi động của Spring được lược bớt cho dễ nhìn.
 

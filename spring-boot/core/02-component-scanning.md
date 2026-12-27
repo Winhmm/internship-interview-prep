@@ -45,7 +45,7 @@ mindmap
 > [!NOTE]
 > **Kiến thức cần có trước:** [Bài 1: Constructor Injection](./01-constructor-injection.md), [Package và Maven](../../java-core/basics/08-packages-and-maven.md).
 >
-> **Cách chạy thử code:** tạo project `demo` như [bài 1 phần căn bản](../basics/01-overview.md), chép từng file vào đúng package rồi chạy `DemoApplication`.
+> **Cách chạy thử code:** tạo project `demo` như [bài 2 phần căn bản](../basics/02-project-setup.md), chép từng file vào đúng package rồi chạy `DemoApplication`.
 >
 > **Về kết quả trong bài:** mọi ví dụ đều được biên dịch và chạy thật bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Các dòng log khởi động của Spring được lược bớt cho dễ nhìn.
 
@@ -485,7 +485,7 @@ OldCoach: false
 
 Trong dự án thật, bộ lọc khá hiếm. Muốn bật tắt bean theo hoàn cảnh, người ta dùng:
 
-- `@Profile("dev")`: chỉ có khi chạy ở môi trường `dev`. Xem [bài cấu hình và profile](../basics/08-configuration-and-profiles.md).
+- `@Profile("dev")`: chỉ có khi chạy ở môi trường `dev`. Xem [bài cấu hình và profile](../basics/05-auto-configuration.md).
 - `@ConditionalOnProperty`: chỉ có khi một dòng cấu hình bật lên. Xem [bài 10](./10-custom-starter.md).
 
 ---

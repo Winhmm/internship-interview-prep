@@ -44,7 +44,7 @@ mindmap
 > [!NOTE]
 > **Kiến thức cần có trước:** [JDBC trong Java Core](../../java-core/jdbc/01-connecting-and-querying.md), [GROUP BY](../../database/sql/04-sorting-and-grouping.md).
 >
-> **Cách chạy thử code:** tạo project `demo` như [bài 1 phần căn bản](../basics/01-overview.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Chỉ cần `spring-boot-starter-jdbc` và `mysql-connector-j`. Có starter JPA rồi thì khỏi thêm.
+> **Cách chạy thử code:** tạo project `demo` như [bài 2 phần căn bản](../basics/02-project-setup.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Chỉ cần `spring-boot-starter-jdbc` và `mysql-connector-j`. Có starter JPA rồi thì khỏi thêm.
 >
 > **Về kết quả trong bài:** mọi ví dụ đều được biên dịch và chạy thật bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Các dòng log khởi động của Spring được lược bớt cho dễ nhìn. Database là **MySQL 8**.
 

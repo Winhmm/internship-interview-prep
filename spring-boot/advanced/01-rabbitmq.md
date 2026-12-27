@@ -1,6 +1,6 @@
 # Bài 1: Hàng đợi tin nhắn với RabbitMQ (Message Queue)
 
-> **Spring Boot · Nâng cao · Bài 1/7**
+> **Spring Boot · Nâng cao · Bài 1/10**
 >
 > Khách bấm "Đặt hàng". Hệ thống phải lưu đơn, trừ kho, gửi email, báo cho kho đóng gói, cộng điểm. Làm hết rồi mới trả lời thì khách chờ mười giây, và máy chủ email chết là đơn hàng cũng chết theo. **Hàng đợi tin nhắn** tách những việc đó ra: ghi một mẩu giấy, để lên bàn, ai rảnh thì làm.
 
@@ -45,9 +45,9 @@ mindmap
 > 3. Tắt ứng dụng nhận tin, gửi mười tin, bật lại. Mười tin vẫn còn đó.
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [Chạy nền với `@Async`](../basics/12-caching-async-and-scheduling.md), [Producer và Consumer](../../java-core/multithreading/05-producer-consumer.md), [Transaction](../data/08-transactions-in-depth.md).
+> **Kiến thức cần có trước:** [Chạy nền với `@Async`](./08-caching-async-and-scheduling.md), [Producer và Consumer](../../java-core/multithreading/05-producer-consumer.md), [Transaction](../data/08-transactions-in-depth.md).
 >
-> **Cách chạy thử code:** tạo project `demo` như [bài 1 phần căn bản](../basics/01-overview.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-rabbitmq`. Chạy máy chủ bằng `docker run -d -p 5672:5672 -p 15672:15672 rabbitmq:4-management`.
+> **Cách chạy thử code:** tạo project `demo` như [bài 2 phần căn bản](../basics/02-project-setup.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-rabbitmq`. Chạy máy chủ bằng `docker run -d -p 5672:5672 -p 15672:15672 rabbitmq:4-management`.
 >
 > **Để ý tên starter.** Ở các bản Spring Boot cũ, nó tên `spring-boot-starter-amqp`. Từ dòng 4, RabbitMQ dùng `spring-boot-starter-rabbitmq`, còn `spring-boot-starter-amqp` dành cho giao thức AMQP 1.0 nói chung.
 >

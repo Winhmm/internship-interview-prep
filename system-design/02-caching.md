@@ -51,7 +51,7 @@ mindmap
 > [!NOTE]
 > **Kiến thức cần có trước:** `SELECT`, `UPDATE` ([bài SQL số 1](../database/sql/01-fundamentals.md), [số 2](../database/sql/02-data-manipulation.md)), và vài lệnh Redis `GET`, `SET`, `DEL`, `EXPIRE` ([bài Redis, mục 1](../database/nosql/02-redis.md#1-lệnh-đầu-tiên)).
 >
-> **Môi trường:** mọi kết quả trong bài đều chạy thật trên MySQL 8.0, Redis 7.0 và Nginx 1.24. Vài chương trình đo viết bằng Python cho ngắn. Không cần biết Python, chỉ cần đọc kết quả. Muốn viết cache bằng Java thì xem [cache trong Spring Boot](../spring-boot/basics/12-caching-async-and-scheduling.md) và [Redis trong Spring](../spring-boot/data/11-redis.md).
+> **Môi trường:** mọi kết quả trong bài đều chạy thật trên MySQL 8.0, Redis 7.0 và Nginx 1.24. Vài chương trình đo viết bằng Python cho ngắn. Không cần biết Python, chỉ cần đọc kết quả. Muốn viết cache bằng Java thì xem [cache trong Spring Boot](../spring-boot/advanced/08-caching-async-and-scheduling.md) và [Redis trong Spring](../spring-boot/data/11-redis.md).
 
 ---
 

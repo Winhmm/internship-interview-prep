@@ -42,9 +42,9 @@ mindmap
 > 3. Tự viết một starter nhỏ một lần là hết sợ. Nó chỉ gồm ba file.
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [Bài 8: Java Config](./08-java-config.md), [Cấu hình và profile](../basics/08-configuration-and-profiles.md).
+> **Kiến thức cần có trước:** [Bài 8: Java Config](./08-java-config.md), [Cấu hình và profile](../basics/05-auto-configuration.md).
 >
-> **Cách chạy thử code:** tạo project `demo` như [bài 1 phần căn bản](../basics/01-overview.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Để dễ thử, bài này đặt starter trong **cùng** project nhưng ở package `com.example.sms`, nằm ngoài vùng quét. Mục 4.5 nói cách tách thành thư viện riêng.
+> **Cách chạy thử code:** tạo project `demo` như [bài 2 phần căn bản](../basics/02-project-setup.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Để dễ thử, bài này đặt starter trong **cùng** project nhưng ở package `com.example.sms`, nằm ngoài vùng quét. Mục 4.5 nói cách tách thành thư viện riêng.
 >
 > **Về kết quả trong bài:** mọi ví dụ đều được biên dịch và chạy thật bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Các dòng log khởi động của Spring được lược bớt cho dễ nhìn.
 

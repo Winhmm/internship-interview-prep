@@ -2,7 +2,7 @@
 
 > **Spring Boot · Data · Bài 1/13**
 >
-> Ở [phần căn bản](../basics/06-spring-data-jpa.md), bạn gọi `repository.save()` và mọi thứ chạy. Nhưng có những chuyện khó hiểu: vì sao sửa object mà **không gọi `save`** vẫn được lưu? Vì sao gọi `findById` hai lần chỉ có **một** câu SQL? Câu trả lời nằm ở một vùng nhớ mà ít tài liệu nhập môn nhắc tới. Hiểu nó rồi, 11 bài còn lại nhẹ đi một nửa.
+> Ở [phần căn bản](../basics/10-spring-data-jpa.md), bạn gọi `repository.save()` và mọi thứ chạy. Nhưng có những chuyện khó hiểu: vì sao sửa object mà **không gọi `save`** vẫn được lưu? Vì sao gọi `findById` hai lần chỉ có **một** câu SQL? Câu trả lời nằm ở một vùng nhớ mà ít tài liệu nhập môn nhắc tới. Hiểu nó rồi, 11 bài còn lại nhẹ đi một nửa.
 
 **Sau bài này bạn sẽ nắm được:**
 
@@ -45,9 +45,9 @@ mindmap
 > 3. Với mỗi dòng code, tự hỏi: "object này đang ở trên bàn hay ở ngoài?"
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [Spring Data JPA căn bản](../basics/06-spring-data-jpa.md), [Transaction trong SQL](../../database/sql/08-transactions.md).
+> **Kiến thức cần có trước:** [Spring Data JPA căn bản](../basics/10-spring-data-jpa.md), [Transaction trong SQL](../../database/sql/08-transactions.md).
 >
-> **Cách chạy thử code:** tạo project `demo` như [bài 1 phần căn bản](../basics/01-overview.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần hai thư viện `spring-boot-starter-data-jpa` và `mysql-connector-j`, cùng một database trống tên `demo`.
+> **Cách chạy thử code:** tạo project `demo` như [bài 2 phần căn bản](../basics/02-project-setup.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần hai thư viện `spring-boot-starter-data-jpa` và `mysql-connector-j`, cùng một database trống tên `demo`.
 >
 > **Về kết quả trong bài:** mọi ví dụ đều được biên dịch và chạy thật bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Các dòng log khởi động của Spring được lược bớt cho dễ nhìn. Database là **MySQL 8**, Hibernate ORM 7.4. Phần tạo bảng lúc khởi động được lược bớt.
 
@@ -823,7 +823,7 @@ Với số lượng thật lớn, JDBC batch hoặc `LOAD DATA` nhanh hơn nhi�
 
 ### 7.3. Cache cấp một và cấp hai
 
-Cấp một sống trong một transaction, luôn bật. Cấp hai dùng chung cho cả ứng dụng, phải tự bật và chọn thư viện. Trong Spring Boot, phần lớn dự án không dùng cấp hai mà dùng `@Cacheable` ở lớp service, xem [bài cache](../basics/12-caching-async-and-scheduling.md).
+Cấp một sống trong một transaction, luôn bật. Cấp hai dùng chung cho cả ứng dụng, phải tự bật và chọn thư viện. Trong Spring Boot, phần lớn dự án không dùng cấp hai mà dùng `@Cacheable` ở lớp service, xem [bài cache](../advanced/08-caching-async-and-scheduling.md).
 
 ### 7.4. Vì sao không tự tạo `EntityManager`?
 

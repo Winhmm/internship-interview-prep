@@ -356,7 +356,7 @@ WHERE VARIABLE_NAME IN ('Threads_connected', 'Threads_running', 'Max_used_connec
 | Tỷ lệ trúng buffer pool | Dưới 95% | Thiếu RAM, hoặc có câu quét bảng lớn |
 | Lần sao lưu gần nhất | Quá 26 tiếng | Việc sao lưu đã hỏng mà không ai biết |
 
-`Threads_running` là con số nhạy nhất. Bình thường nó rất nhỏ, dù có hàng trăm kết nối đang mở. Công cụ hay dùng: `mysqld_exporter` + Prometheus + Grafana, đã gặp ở [bài giám sát Spring](../../spring-boot/basics/14-monitoring-and-deployment.md).
+`Threads_running` là con số nhạy nhất. Bình thường nó rất nhỏ, dù có hàng trăm kết nối đang mở. Công cụ hay dùng: `mysqld_exporter` + Prometheus + Grafana, đã gặp ở [bài giám sát Spring](../../spring-boot/advanced/10-monitoring-and-deployment.md).
 
 ---
 

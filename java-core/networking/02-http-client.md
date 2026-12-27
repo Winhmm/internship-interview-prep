@@ -46,7 +46,7 @@ mindmap
 > 3. Với mỗi lời gọi ra ngoài, tự hỏi ba câu: chờ tối đa bao lâu? hỏng thì làm gì? gọi hai lần có sao không?
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [Bài 1: Socket](./01-sockets.md), [HTTP và JSON](../../spring-boot/basics/02-http-and-json.md), [CompletableFuture](../multithreading/07-completable-future.md).
+> **Kiến thức cần có trước:** [Bài 1: Socket](./01-sockets.md), [HTTP và JSON](../../spring-boot/basics/06-http-and-rest.md), [CompletableFuture](../multithreading/07-completable-future.md).
 >
 > **Cách chạy thử code:** lưu lớp `FakeApi` ở mục 1 thành `FakeApi.java`, đặt cùng folder với `Main.java`. Mọi ví dụ gọi vào máy chủ thử này nên không cần internet, và đã được chạy thật bằng JDK 21. Ví dụ ở mục 2.3 và mục 7 cần thêm thư viện Jackson.
 
@@ -614,7 +614,7 @@ HTTP/1.1 mỗi kết nối phục vụ một yêu cầu tại một lúc. **HTTP
 
 ### 6.4. HttpURLConnection, RestTemplate, RestClient, WebClient, OpenFeign là gì?
 
-`HttpURLConnection` là lớp cũ của Java, khó dùng. Trong Spring: `RestTemplate` (cũ, vẫn gặp nhiều), **`RestClient`** (từ Spring Boot 3.2, nên dùng), `WebClient` (kiểu bất đồng bộ), và OpenFeign (chỉ viết interface). Bên dưới chúng có thể dùng chính `HttpClient` của Java. Xem [Spring Boot bài 13](../../spring-boot/basics/13-files-email-and-external-apis.md).
+`HttpURLConnection` là lớp cũ của Java, khó dùng. Trong Spring: `RestTemplate` (cũ, vẫn gặp nhiều), **`RestClient`** (từ Spring Boot 3.2, nên dùng), `WebClient` (kiểu bất đồng bộ), và OpenFeign (chỉ viết interface). Bên dưới chúng có thể dùng chính `HttpClient` của Java. Xem [bài gọi API ngoài trong Spring Boot](../../spring-boot/advanced/09-files-email-and-external-apis.md).
 
 ### 6.5. Tải file lớn về thì sao?
 

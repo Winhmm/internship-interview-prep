@@ -1,6 +1,6 @@
 # Bài 3: Xử lý dữ liệu hàng loạt (Spring Batch)
 
-> **Spring Boot · Nâng cao · Bài 3/7**
+> **Spring Boot · Nâng cao · Bài 3/10**
 >
 > Nhập một file 500 000 dòng điểm. Mỗi đêm tính học phí cho mọi học viên. Cuối tháng xuất hóa đơn. Những việc này chạy lâu, không có ai ngồi nhìn, và **hỏng giữa chừng** là ác mộng: đã làm tới đâu rồi, chạy lại có bị trùng không? Spring Batch sinh ra để trả lời hai câu đó.
 
@@ -43,9 +43,9 @@ mindmap
 > 3. Cố ý làm hỏng ở giữa rồi chạy lại. Đó là lý do tồn tại của thư viện này.
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [Transaction](../data/08-transactions-in-depth.md), [JdbcClient](../data/09-jdbc-client.md), [Tác vụ hẹn giờ](../basics/12-caching-async-and-scheduling.md).
+> **Kiến thức cần có trước:** [Transaction](../data/08-transactions-in-depth.md), [JdbcClient](../data/09-jdbc-client.md), [Tác vụ hẹn giờ](./08-caching-async-and-scheduling.md).
 >
-> **Cách chạy thử code:** tạo project `demo` như [bài 1 phần căn bản](../basics/01-overview.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-batch-jdbc` và driver MySQL. (Bản `spring-boot-starter-batch` không có `jdbc` chỉ nhớ tiến độ trong bộ nhớ, tắt là quên, không chạy tiếp được.)
+> **Cách chạy thử code:** tạo project `demo` như [bài 2 phần căn bản](../basics/02-project-setup.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-batch-jdbc` và driver MySQL. (Bản `spring-boot-starter-batch` không có `jdbc` chỉ nhớ tiến độ trong bộ nhớ, tắt là quên, không chạy tiếp được.)
 >
 > **Về kết quả trong bài:** mọi ví dụ đều được biên dịch và chạy thật bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Các dòng log khởi động của Spring được lược bớt cho dễ nhìn. Spring Batch 6.1.
 

@@ -1,6 +1,6 @@
 # Bài 2: Dòng sự kiện với Kafka (Event Streaming)
 
-> **Spring Boot · Nâng cao · Bài 2/7**
+> **Spring Boot · Nâng cao · Bài 2/10**
 >
 > RabbitMQ là hộp thư: đọc xong thì thư biến mất. **Kafka** là một cuốn nhật ký: ghi vào rồi thì nằm đó, ai cũng đọc được, đọc lại cũng được. Vì vậy nó hợp với lượng sự kiện khổng lồ và nhiều hệ thống cùng quan tâm một chuyện: lượt xem, vị trí xe, giao dịch.
 
@@ -45,7 +45,7 @@ mindmap
 > [!NOTE]
 > **Kiến thức cần có trước:** [Bài 1: RabbitMQ](./01-rabbitmq.md), [Đa luồng](../../java-core/multithreading/01-threads.md).
 >
-> **Cách chạy thử code:** tạo project `demo` như [bài 1 phần căn bản](../basics/01-overview.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-kafka`. Chạy máy chủ bằng `docker run -d -p 9092:9092 apache/kafka:4.4.0`.
+> **Cách chạy thử code:** tạo project `demo` như [bài 2 phần căn bản](../basics/02-project-setup.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-kafka`. Chạy máy chủ bằng `docker run -d -p 9092:9092 apache/kafka:4.4.0`.
 >
 > **Về kết quả trong bài:** mọi ví dụ đều được biên dịch và chạy thật bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Các dòng log khởi động của Spring được lược bớt cho dễ nhìn. Chạy với máy chủ Kafka 4 thật. Các lệnh `kafka-...sh` nằm trong thư mục `/opt/kafka/bin` của container.
 

@@ -1,76 +1,72 @@
-# Bài 3: Để Spring lắp ráp giúp bạn (IoC, DI and Beans)
+# Bài 3: IoC và Dependency Injection, trái tim của Spring
 
-> **Spring Boot · Căn bản · Bài 3/15**
+> **Spring Boot · Căn bản · Bài 3/20**
 >
-> Ở bài 1, bạn chưa từng viết `new HelloController()`, vậy mà nó vẫn chạy. Ai đã tạo ra nó? Câu trả lời là **trái tim của Spring**. Đây cũng là câu hỏi phỏng vấn gần như chắc chắn gặp. Bài này đi chậm: từ Java thuần, tới tự viết một "Spring tí hon" 20 dòng, rồi mới tới Spring thật.
+> Đây là bài quan trọng nhất của cả khóa. Mọi thứ sau này, từ controller, database tới bảo mật, đều đứng trên hai ý trong bài này: **IoC** và **DI**. Chúng nghe rất kêu nhưng thật ra đơn giản tới bất ngờ. Để chắc chắn bạn hiểu **bản chất**, ta sẽ không bắt đầu bằng định nghĩa. Ta bắt đầu từ một đoạn code bình thường, thấy nó đau ở đâu, tự chữa bằng tay, rồi **tự viết một "Spring" nhỏ trong 40 dòng**. Tới lúc đó, Spring thật không còn gì bí ẩn nữa.
 
 **Sau bài này bạn sẽ nắm được:**
 
-- [x] Chỉ ra vì sao `new` khắp nơi làm code khó sửa
-- [x] Giải thích DI, IoC, Bean bằng lời của chính bạn
-- [x] Dùng `@Component`, `@Service`, `@Bean` và inject qua constructor
-- [x] Tự sửa ba lỗi kinh điển: thiếu bean, thừa bean, phụ thuộc vòng tròn
-- [x] Biết vì sao không được để dữ liệu riêng của khách trong một bean
+- [x] Chỉ ra vì sao viết `new` bên trong class lại gây khổ về sau
+- [x] Giải thích Dependency Injection bằng một câu, và làm được bằng tay
+- [x] Tự viết một container biết tạo và nối object
+- [x] Hiểu Spring làm việc theo hai giai đoạn: đọc bản thiết kế, rồi mới xây
+- [x] Đọc được lỗi `required a bean of type ... that could not be found`
+- [x] Thêm chức năng tính phí giao hàng vào project `shop`
 
 **Bản đồ bài học:**
 
 ```mermaid
 mindmap
   root((IoC và DI))
-    Vấn đề
-      new khắp nơi
-      Khó thay
+    Nỗi đau
+      new trói chặt
+      Khó đổi
       Khó kiểm thử
-    Ý tưởng
-      Đưa từ ngoài vào
-      Container lắp ráp
-    Trong Spring
-      Component
-      Bean
-      Constructor
-    Rắc rối
-      Thiếu bean
-      Hai bean
-      Vòng tròn
-    Vòng đời
-      Singleton
-      Prototype
+    DI bằng tay
+      Đưa vào constructor
+      Một nơi lắp ráp
+    Container
+      Tự viết 40 dòng
+      Quét
+      Tạo
+      Nối
+    Spring thật
+      ApplicationContext
+      Bean definition
+    Shop
+      ShippingPolicy
+      Đọc lỗi thiếu bean
 ```
 
 > [!TIP]
 > **Cách học (và cách dạy) bài này hiệu quả:**
-> 1. Đừng bỏ qua mục 1 và 2 dù chưa có Spring. Hiểu được **nỗi khổ** thì mới thấy Spring đáng giá.
-> 2. Khi dạy, dùng ổ cắm điện: cái đèn không tự phát điện, nó chỉ có **phích cắm**. Ai cấp điện cũng được.
-> 3. Mỗi khi thấy chữ `new` trong một class, hãy hỏi: "class này có nên **tự tạo** thứ đó không, hay nên **được đưa cho**?"
+> 1. Đừng nhảy qua mục 4. Gõ lại bốn mươi dòng đó bằng tay. Sau khi gõ xong, phần lớn câu hỏi "vì sao Spring lại thế" sẽ tự có câu trả lời.
+> 2. Khi dạy, cho hai học viên đóng vai: một người "tự đi mua dụng cụ", một người "ngồi yên chờ quản lý phát". Đổi loại dụng cụ thì ai khổ hơn?
+> 3. Mỗi khi gặp chữ *inject*, hãy dịch thành "**đưa vào**". *Dependency Injection* là "đưa thứ mình cần vào". Hết.
 
 > [!NOTE]
-> **Kiến thức cần có trước:** `interface`, đa hình, constructor ([phần OOP, bài Interface](../../java-core/oop/08-interface.md)). Đã tạo được project ở [bài 1](./01-overview.md).
+> **Kiến thức cần có trước:** [Bài 2](./02-project-setup.md), [Interface](../../java-core/oop/08-interface.md), [Đa hình](../../java-core/oop/06-polymorphism.md). Mục 4 dùng một chút [reflection](../../java-core/annotations-and-reflection/02-reflection.md), có giải thích tại chỗ.
 >
-> **Cách thử code:** trong project `demo`, tạo package `com.example.lab` (**ngoài** package `com.example.demo`, để không lẫn với ứng dụng web), chép các class vào rồi chạy hàm `main` của class `Lab`.
->
-> **Về kết quả trong bài:** mọi kết quả đều chạy thật với đúng code trong bài, bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21.
+> **Về kết quả trong bài:** mọi lệnh và mọi kết quả đều chạy thật với đúng code trong bài, bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21, MySQL 8.
 
 ---
 
 ## Mục lục
 
-**[Trước khi bắt đầu: câu chuyện, từ mới, nên đọc gì trước](#trước-khi-bắt-đầu)**
+**[Trước khi bắt đầu: câu chuyện, từ mới, project đang ở đâu](#trước-khi-bắt-đầu)**
 
-1. [Rắc rối của chữ new](#1-rắc-rối-của-chữ-new)
-2. [DI bằng tay](#2-di-bằng-tay)
-3. [Tự viết một Spring tí hon](#3-tự-viết-một-spring-tí-hon)
-4. [Spring thật](#4-spring-thật)
-5. [Ba cách inject](#5-ba-cách-inject)
-6. [Các nhãn: @Component và anh em](#6-các-nhãn-component-và-anh-em)
-7. [Ba lỗi kinh điển](#7-ba-lỗi-kinh-điển)
-8. [Tạo bean bằng @Bean](#8-tạo-bean-bằng-bean)
-9. [Một bean, dùng chung cho tất cả](#9-một-bean-dùng-chung-cho-tất-cả)
-10. [Trong Spring Boot thì sao?](#10-trong-spring-boot-thì-sao)
-11. [Đoán kết quả](#11-đoán-kết-quả)
-12. [Lỗi thường gặp](#12-lỗi-thường-gặp)
-13. [Tóm tắt nhanh](#13-tóm-tắt-nhanh)
-14. [Bài tập thực hành](#14-bài-tập-thực-hành)
-15. [Câu hỏi ôn tập](#15-câu-hỏi-ôn-tập)
+1. [Nỗi đau: new nằm bên trong](#1-nỗi-đau-new-nằm-bên-trong)
+2. [Chữa bằng tay: Dependency Injection](#2-chữa-bằng-tay-dependency-injection)
+3. [IoC và container](#3-ioc-và-container)
+4. [Tự viết một container](#4-tự-viết-một-container)
+5. [Container thật của Spring](#5-container-thật-của-spring)
+6. [Thực hành: phí giao hàng cho shop](#6-thực-hành-phí-giao-hàng-cho-shop)
+7. [Ba cách tiêm, và vì sao chọn constructor](#7-ba-cách-tiêm-và-vì-sao-chọn-constructor)
+8. [Đoán kết quả](#8-đoán-kết-quả)
+9. [Lỗi thường gặp](#9-lỗi-thường-gặp)
+10. [Tóm tắt nhanh](#10-tóm-tắt-nhanh)
+11. [Bài tập thực hành](#11-bài-tập-thực-hành)
+12. [Câu hỏi ôn tập](#12-câu-hỏi-ôn-tập)
 
 ---
 
@@ -78,140 +74,81 @@ mindmap
 
 ### Câu chuyện mở đầu
 
-Quán của An thuê một đầu bếp rất giỏi nhưng có tật lạ: muốn nấu gì, anh **tự đi trồng**. Cần sữa thì nuôi bò, cần cà phê thì lên rẫy. Hôm An bảo đổi sang sữa yến mạch, anh phải bán con bò và học trồng yến mạch từ đầu.
+Cửa hàng của An thuê Bình làm thu ngân. Bình cần một cái máy tính tiền.
 
-An đổi quy định: đầu bếp chỉ việc **ghi ra cần gì**: "tôi cần sữa, tôi cần cà phê". Có một **quản lý kho** lo mua và đặt sẵn lên bàn. Hôm nào đổi loại sữa, An chỉ báo quản lý kho. Đầu bếp vẫn nấu y như cũ, không cần biết sữa từ đâu ra.
+**Cách một, Bình tự lo.** Sáng ra Bình chạy đi mua máy hiệu A. Bình phải biết tiệm nào bán, giá bao nhiêu, cắm điện thế nào. Tháng sau An muốn đổi sang máy hiệu B. An phải tới dặn Bình bỏ máy cũ, dặn Bình cách mua máy mới. Cửa hàng có năm thu ngân thì dặn năm lần.
 
-![Đầu bếp tự nuôi bò trồng cà phê, so với đầu bếp ghi giấy cần gì rồi quản lý kho mang tới](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/spring-boot/03-story.png)
+**Cách hai, An phát.** Bình chỉ nói lúc vào làm: *"em cần một cái máy tính tiền"*. An đặt máy lên quầy. Muốn đổi hiệu, An chỉ việc đặt máy khác. Bình không phải thay đổi gì, vì với Bình, máy nào cũng có nút "Tính tiền".
 
-Đầu bếp là **class của bạn**. Sữa và cà phê là **các object nó cần dùng**. Quản lý kho là **Spring**.
+![Cách một: Bình tự đi mua máy và dính chặt vào hiệu A. Cách hai: An là người phát, Bình chỉ nói mình cần gì](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/spring-boot/shop-03-story.png)
+
+- Cái máy là **dependency**: thứ Bình cần để làm việc.
+- An đưa máy cho Bình là **injection**: đưa vào.
+- Quyền quyết định dùng máy nào chuyển **từ Bình sang An**: đó là **đảo ngược quyền điều khiển**, IoC.
+
+Trong project của chúng ta, Bình là các class, còn An chính là Spring.
 
 ### Từ mới trong bài
 
+Chưa cần học thuộc. Khi đọc gặp từ lạ thì quay lại đây tra:
+
 | Từ | Nghĩa đơn giản | Giống như trong đời thường |
 | :--- | :--- | :--- |
-| **Dependency (phụ thuộc)** | Object mà class của bạn cần để làm việc | Sữa, cà phê |
-| **DI (Dependency Injection)** | Đưa phụ thuộc **từ ngoài vào**, thay vì tự tạo | Mang nguyên liệu tới tận bàn |
-| **IoC (Inversion of Control)** | Đảo quyền: không tự lo nữa, để người khác lo | Giao việc mua sắm cho quản lý kho |
-| **Container** | Phần của Spring chuyên tạo và lắp ráp object | Quản lý kho |
-| **Bean** | Object do Spring tạo và quản lý | Món đồ có trong sổ kho |
-| **Inject (tiêm)** | Hành động đưa phụ thuộc vào | Đặt hộp sữa lên bàn bếp |
+| **Dependency (phụ thuộc)** | Object mà một class cần để làm việc | Máy tính tiền của thu ngân |
+| **Inject (tiêm)** | Đưa dependency vào từ bên ngoài | Quản lý phát máy |
+| **DI** | Dependency Injection: class không tự tạo, mà được đưa cho | "Em cần cái máy", và được phát |
+| **IoC** | Inversion of Control: quyền tạo và nối object chuyển sang nơi khác | Quản lý quyết định, không phải thu ngân |
+| **Container** | Nơi tạo, nối và giữ các object | Người quản lý cùng cái kho của họ |
+| **Bean** | Object do container quản lý | Nhân viên có tên trong danh sách |
+| **ApplicationContext** | Tên class của container trong Spring | Văn phòng quản lý |
+
+### Project đang ở đâu?
+
+| | |
+| :--- | :--- |
+| **Trước bài này** | Có `/api/info` |
+| **Sau bài này** | Thêm `/api/shipping/fee`: tính phí giao hàng, miễn phí cho đơn từ 500.000 đồng |
 
 ### Nên đọc mục nào trước?
 
+Bài khá dài, **không cần đọc hết trong một lần**:
+
 | Lượt đọc | Các mục | Đọc xong bạn sẽ |
 | :--- | :--- | :--- |
-| **Lần đầu** | 1, 2, 4, 5, 6 | Hiểu DI, dùng được `@Component`, `@Service` và constructor |
-| **Lần hai** | 7, 8, 9, 10 | Tự sửa lỗi thiếu bean, thừa bean, dùng `@Bean`, tránh bẫy singleton |
-| **Khi ôn phỏng vấn** | 3 | Giải thích được bên trong container làm gì |
+| **Lần đầu** | 1, 2, 3, 6 | Hiểu DI là gì và dùng được trong project |
+| **Lần hai** | 4, 5, 7 | Hiểu container làm việc thế nào ở bên trong |
+| **Khi ôn phỏng vấn** | 8, 9, 10 | Đọc được lỗi thiếu bean, trả lời trọn vẹn câu "IoC là gì?" |
 
-Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Những mục có dòng *Phần nâng cao* thì lần đầu cứ lướt qua, chưa hiểu cũng không sao.
-
-Học xong, hãy tự làm [bài tập thực hành](#14-bài-tập-thực-hành) rồi mới trả lời câu hỏi ôn tập.
+Lượt nào cũng nên đọc **Tóm tắt nhanh** ở cuối bài và thử trả lời vài câu hỏi ôn tập. Học xong, hãy tự làm [bài tập thực hành](#11-bài-tập-thực-hành).
 
 ---
 
-## 1. Rắc rối của chữ new
+## 1. Nỗi đau: `new` nằm bên trong
 
-### 1.1. Đoạn code trông rất bình thường
+### 1.1. Đoạn code bình thường
 
-Cửa hàng gửi email cho khách sau khi đặt hàng:
+Shop cần tính tổng tiền của một đơn: tiền hàng cộng phí giao. Cách viết ai cũng nghĩ ra đầu tiên:
 
 ```java
-public class EmailSender {
-    public void send(String to, String text) {
-        System.out.println("[EMAIL] to " + to + ": " + text);
+class StandardShipping {
+    long fee(long subtotal) {
+        return subtotal >= 500_000 ? 0 : 30_000;          // đơn từ 500 nghìn thì miễn phí
     }
 }
-```
 
-```java
-public class OrderService {
-    private EmailSender sender = new EmailSender();      // tự tạo thứ mình cần
+class CheckoutService {
+    private final StandardShipping shipping = new StandardShipping();      // tự tạo thứ mình cần
 
-    public void placeOrder(String customer) {
-        System.out.println("Order saved for " + customer);
-        sender.send(customer, "Your order is confirmed");
+    long total(long subtotal) {
+        return subtotal + shipping.fee(subtotal);
     }
 }
-```
 
-**Kết quả:**
-
-```text
-Order saved for An
-[EMAIL] to An: Your order is confirmed
-```
-
-Chạy tốt. Rồi ba yêu cầu ập tới:
-
-1. **"Đổi sang gửi SMS."** Phải mở `OrderService` ra sửa, dù việc đặt hàng không đổi gì.
-2. **"Khách trong nước gửi SMS, khách nước ngoài gửi email."** Lại sửa `OrderService`.
-3. **"Viết test cho phần đặt hàng."** Mỗi lần chạy test là một email thật bay tới khách.
-
-### 1.2. Gốc của vấn đề
-
-![OrderService tự tạo EmailSender nên dính chặt vào nó, muốn đổi phải mở OrderService ra sửa](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/spring-boot/03-tight-coupling.png)
-
-`OrderService` đang làm **hai** việc: đặt hàng, và quyết định *dùng cái gì để gửi tin, tạo nó ra sao*. Chữ `new` đã hàn chết hai class vào nhau. Người ta gọi là **phụ thuộc chặt** (tight coupling).
-
----
-
-## 2. DI bằng tay
-
-### 2.1. Hai bước sửa
-
-**Bước 1:** nói ra mình cần **gì**, không nói cần **ai**. Tạo một interface:
-
-```java
-public interface MessageSender {
-    void send(String to, String text);
-}
-```
-
-```java
-public class EmailSender implements MessageSender {
-    public void send(String to, String text) {
-        System.out.println("[EMAIL] to " + to + ": " + text);
-    }
-}
-```
-
-```java
-public class SmsSender implements MessageSender {
-    public void send(String to, String text) {
-        System.out.println("[SMS] to " + to + ": " + text);
-    }
-}
-```
-
-**Bước 2:** không tự tạo nữa, mà **nhận qua constructor**:
-
-```java
-public class OrderService {
-    private final MessageSender sender;
-
-    public OrderService(MessageSender sender) {          // ai tạo tôi thì đưa cho tôi
-        this.sender = sender;
-    }
-
-    public void placeOrder(String customer) {
-        System.out.println("Order saved for " + customer);
-        sender.send(customer, "Your order is confirmed");
-    }
-}
-```
-
-Giờ người gọi quyết định dùng cái nào:
-
-```java
-public class Lab {
+public class Main {
     public static void main(String[] args) {
-        OrderService byEmail = new OrderService(new EmailSender());
-        byEmail.placeOrder("An");
-
-        OrderService bySms = new OrderService(new SmsSender());
-        bySms.placeOrder("Binh");
+        CheckoutService checkout = new CheckoutService();
+        System.out.println(checkout.total(200_000));
+        System.out.println(checkout.total(600_000));
     }
 }
 ```
@@ -219,37 +156,243 @@ public class Lab {
 **Kết quả:**
 
 ```text
-Order saved for An
-[EMAIL] to An: Your order is confirmed
-Order saved for Binh
-[SMS] to Binh: Your order is confirmed
+230000
+600000
 ```
 
-Đổi cách gửi mà **không sửa một chữ nào** trong `OrderService`. Đó chính là **Dependency Injection**: phụ thuộc được *đưa từ ngoài vào*.
+Chạy đúng, dễ đọc. Với một chương trình nhỏ thì **không có gì sai cả**. Vấn đề chỉ hiện ra khi có thay đổi.
 
-![OrderService chỉ biết interface MessageSender, cắm EmailSender hay SmsSender vào đều chạy](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/spring-boot/03-loose-coupling.png)
+### 1.2. Ba yêu cầu làm nó gãy
 
-> [!IMPORTANT]
-> **DI không phải là của riêng Spring.** Nó chỉ là một cách viết code: nhận thứ mình cần qua constructor. Spring chỉ giúp làm việc đó **tự động**.
+**Yêu cầu 1:** *"Tháng này khuyến mãi, miễn phí giao hàng cho mọi đơn."* Phải mở `CheckoutService` ra, sửa chữ `StandardShipping` thành `FreeShipping`. Nhưng `CheckoutService` lo chuyện tính tổng, sao lại phải sửa nó vì chuyện giao hàng? Và nếu có thêm `InvoiceService`, `CartService` cũng tự `new StandardShipping()`, bạn phải tìm sửa hết.
 
-### 2.2. Kiểm thử dễ hẳn
-
-Khi test, đưa vào một "người gửi giả", chỉ ghi nhớ chứ không gửi thật:
+**Yêu cầu 2:** *"Phí giao lấy từ hệ thống của công ty vận chuyển."* `StandardShipping` giờ cần địa chỉ máy chủ, mật khẩu:
 
 ```java
+private final StandardShipping shipping =
+        new StandardShipping("https://api.vanchuyen.example", "mat-khau", new HttpClient());
+```
+
+`CheckoutService` tự nhiên phải biết mật khẩu của công ty vận chuyển. Vô lý.
+
+**Yêu cầu 3:** *"Viết test cho `CheckoutService`."* Chạy test là gọi thật sang công ty vận chuyển. Mạng hỏng thì test đỏ, dù phép cộng của bạn hoàn toàn đúng. Không có cách nào nhét một bản giả vào, vì chữ `new` nằm **bên trong**.
+
+Cả ba đều từ một gốc:
+
+> **Một class tự `new` thứ nó cần thì dính chặt vào thứ đó.** Nó phải biết tạo thế nào, tạo cái nào, và không ai bên ngoài đổi được.
+
+---
+
+## 2. Chữa bằng tay: Dependency Injection
+
+### 2.1. Đưa vào thay vì tự tạo
+
+Hai thay đổi nhỏ:
+
+1. `CheckoutService` chỉ nói nó cần **cái gì đó tính được phí giao**: một interface.
+2. Nó nhận thứ đó qua **constructor**, không tự `new`.
+
+```java
+interface ShippingPolicy {                                  // "một cách tính phí giao hàng"
+    long fee(long subtotal);
+}
+
+class StandardShipping implements ShippingPolicy {
+    public long fee(long subtotal) {
+        return subtotal >= 500_000 ? 0 : 30_000;
+    }
+}
+
+class FreeShipping implements ShippingPolicy {
+    public long fee(long subtotal) {
+        return 0;
+    }
+}
+
+class CheckoutService {
+    private final ShippingPolicy shipping;                  // chỉ biết interface
+
+    CheckoutService(ShippingPolicy shipping) {              // ai tạo tôi thì đưa cho tôi
+        this.shipping = shipping;
+    }
+
+    long total(long subtotal) {
+        return subtotal + shipping.fee(subtotal);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        CheckoutService normal = new CheckoutService(new StandardShipping());
+        CheckoutService promotion = new CheckoutService(new FreeShipping());      // yêu cầu 1: không sửa CheckoutService
+        System.out.println(normal.total(200_000));
+        System.out.println(promotion.total(200_000));
+
+        CheckoutService underTest = new CheckoutService(subtotal -> 1);           // yêu cầu 3: bản giả, một dòng
+        System.out.println(underTest.total(100) == 101 ? "test passed" : "test failed");
+    }
+}
+```
+
+**Kết quả:**
+
+```text
+230000
+200000
+test passed
+```
+
+**Đó chính là Dependency Injection.** Không có Spring, không có annotation. Chỉ là: *đừng tự tạo thứ mình cần, hãy nhận nó qua constructor.*
+
+| Yêu cầu | Trước | Sau |
+| :--- | :--- | :--- |
+| Đổi cách tính phí | Sửa `CheckoutService` | Đưa object khác vào |
+| Phí giao cần mật khẩu | `CheckoutService` phải biết | Nó không biết, người tạo lo |
+| Viết test | Không nhét bản giả vào được | Đưa một lambda |
+
+### 2.2. Vậy ai viết `new`?
+
+Chữ `new` không biến mất. Nó **dồn về một chỗ**: hàm `main`. Với hai object thì nhẹ nhàng. Nhưng ứng dụng thật có vài trăm class, mỗi class cần vài thứ, và phải tạo **đúng thứ tự** (thứ được cần phải tạo trước):
+
+```java
+DataSource dataSource = new HikariDataSource(config);
+ProductRepository products = new ProductRepository(dataSource);
+OrderRepository orders = new OrderRepository(dataSource);
+ShippingPolicy shipping = new StandardShipping();
+MailSender mail = new MailSender(smtpConfig);
+CheckoutService checkout = new CheckoutService(shipping);
+OrderService orderService = new OrderService(orders, products, checkout, mail);
+OrderController orderController = new OrderController(orderService);
+// ... còn 200 dòng nữa
+```
+
+Đoạn này rất nhàm, và hoàn toàn **máy móc**. Nhìn constructor là biết cần gì. Việc nào máy móc thì để máy làm.
+
+---
+
+## 3. IoC và container
+
+Người ta viết một chương trình lo giúp đoạn lắp ráp đó. Nó được gọi là **IoC container**. Phân biệt ba chữ hay bị dùng lẫn:
+
+| Chữ | Là gì | Trả lời câu hỏi |
+| :--- | :--- | :--- |
+| **IoC** | Một **ý tưởng**: quyền tạo và nối object không còn nằm trong class nữa | Ai nắm quyền? |
+| **DI** | Một **cách làm** cụ thể để có IoC: đưa vào qua constructor, setter hoặc field | Làm bằng cách nào? |
+| **Container** | Một **chương trình** làm DI tự động | Ai làm? |
+
+![Trước: mỗi class tự tạo thứ nó cần. Sau: container đứng giữa, tạo mọi thứ và đưa vào từng class](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/spring-boot/shop-03-ioc.png)
+
+Chữ *đảo ngược* nghĩa là gì? Bình thường, `CheckoutService` **điều khiển**: nó quyết định dùng `StandardShipping`, lúc nào tạo. Giờ thì ngược lại, nó ngồi yên và **được** đưa cho. Quyền điều khiển đã đảo từ trong ra ngoài.
+
+---
+
+## 4. Tự viết một container
+
+Đây là mục đáng giá nhất bài. Một container cần biết làm ba việc:
+
+1. Biết class nào thuộc quyền quản lý của mình (nhìn **nhãn**).
+2. Muốn tạo một object thì xem **constructor** cần gì, tạo những thứ đó trước.
+3. **Nhớ** object đã tạo, lần sau đưa lại đúng cái đó.
+
+Để "xem constructor cần gì" lúc chương trình đang chạy, Java có sẵn **reflection**: khả năng hỏi một class *"mày có constructor nào, nhận tham số kiểu gì?"*.
+
+```java
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.reflect.Constructor;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
-public class TestLab {
-    static class FakeSender implements MessageSender {
-        List<String> sent = new ArrayList<>();
-        public void send(String to, String text) { sent.add(to); }
+@Retention(RetentionPolicy.RUNTIME)                                   // giữ nhãn lại tới lúc chạy để còn đọc
+@interface Component {
+}
+
+class MiniContainer {
+    private final List<Class<?>> managed = new ArrayList<>();         // những class tôi quản lý
+    private final Map<Class<?>, Object> beans = new LinkedHashMap<>();// những object đã tạo
+
+    MiniContainer(Class<?>... candidates) {
+        for (Class<?> c : candidates) {                               // giai đoạn 1: đọc nhãn, ghi tên
+            if (c.isAnnotationPresent(Component.class)) {
+                managed.add(c);
+            }
+        }
+        for (Class<?> c : managed) {                                  // giai đoạn 2: tạo
+            getBean(c);
+        }
     }
 
+    <T> T getBean(Class<T> wanted) {
+        Class<?> impl = managed.stream().filter(wanted::isAssignableFrom).findFirst()      // ai đáp ứng được kiểu này?
+                .orElseThrow(() -> new IllegalStateException("No bean of type " + wanted.getSimpleName()));
+        if (!beans.containsKey(impl)) {
+            beans.put(impl, create(impl));                            // chưa có thì tạo, rồi nhớ lại
+        }
+        return wanted.cast(beans.get(impl));
+    }
+
+    private Object create(Class<?> impl) {
+        try {
+            Constructor<?> constructor = impl.getDeclaredConstructors()[0];
+            Class<?>[] needs = constructor.getParameterTypes();       // constructor cần những gì?
+            Object[] args = new Object[needs.length];
+            for (int i = 0; i < needs.length; i++) {
+                args[i] = getBean(needs[i]);                          // đi lấy từng thứ, chưa có thì lại tạo
+            }
+            System.out.println("  create " + impl.getSimpleName() + " with " + args.length + " dependency");
+            return constructor.newInstance(args);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+}
+
+interface ShippingPolicy {
+    long fee(long subtotal);
+}
+
+@Component
+class StandardShipping implements ShippingPolicy {
+    public long fee(long subtotal) {
+        return subtotal >= 500_000 ? 0 : 30_000;
+    }
+}
+
+@Component
+class CheckoutService {
+    private final ShippingPolicy shipping;
+
+    CheckoutService(ShippingPolicy shipping) {
+        this.shipping = shipping;
+    }
+
+    long total(long subtotal) {
+        return subtotal + shipping.fee(subtotal);
+    }
+}
+
+@Component
+class OrderPage {
+    private final CheckoutService checkout;
+
+    OrderPage(CheckoutService checkout) {
+        this.checkout = checkout;
+    }
+
+    String show(long subtotal) {
+        return "Total: " + checkout.total(subtotal);
+    }
+}
+
+public class Main {
     public static void main(String[] args) {
-        FakeSender fake = new FakeSender();
-        new OrderService(fake).placeOrder("Chi");
-        System.out.println("sent to: " + fake.sent);
+        System.out.println("starting...");
+        MiniContainer box = new MiniContainer(OrderPage.class, CheckoutService.class, StandardShipping.class);
+        System.out.println("started");
+        System.out.println(box.getBean(OrderPage.class).show(200_000));
+        System.out.println("same object? " + (box.getBean(CheckoutService.class) == box.getBean(CheckoutService.class)));
     }
 }
 ```
@@ -257,786 +400,673 @@ public class TestLab {
 **Kết quả:**
 
 ```text
-Order saved for Chi
-sent to: [Chi]
+starting...
+  create StandardShipping with 0 dependency
+  create CheckoutService with 1 dependency
+  create OrderPage with 1 dependency
+started
+Total: 230000
+same object? true
 ```
 
-Không có email nào bay đi, mà vẫn kiểm tra được là đã gửi đúng người.
+**Hãy nhìn thật kỹ thứ tự.** Danh sách đưa vào là `OrderPage` trước, `StandardShipping` sau cùng. Vậy mà `StandardShipping` lại được tạo **đầu tiên**. Vì sao? Đi theo từng bước:
 
-### 2.3. Nhưng ai sẽ lắp ráp?
+| Bước | Container nghĩ gì |
+| :---: | :--- |
+| 1 | Tạo `OrderPage`. Constructor cần `CheckoutService`. Chưa có, đi tạo nó |
+| 2 | Tạo `CheckoutService`. Constructor cần `ShippingPolicy`. Ai là một `ShippingPolicy`? `StandardShipping`. Chưa có, đi tạo nó |
+| 3 | Tạo `StandardShipping`. Không cần gì cả. **Tạo xong đầu tiên** |
+| 4 | Quay lại bước 2, giờ có đủ rồi, tạo `CheckoutService` |
+| 5 | Quay lại bước 1, tạo `OrderPage` |
+| 6 | Tới lượt `CheckoutService` và `StandardShipping` trong danh sách: có rồi, bỏ qua |
 
-Ứng dụng thật có hàng trăm class. Muốn có một `OrderController` thì cần `OrderService`, muốn có `OrderService` thì cần `MessageSender` và `OrderRepository`, muốn có `OrderRepository` thì cần `DataSource`...
+Thứ tự lắp ráp mà ta phải tự nghĩ ở mục 2.2, giờ nó **tự suy ra** từ constructor. Bạn vừa viết ra phần lõi của Spring.
 
-```java
-new OrderController(new OrderService(new EmailSender(new MailConfig(...)), new OrderRepository(new DataSource(...))));
-```
-
-Viết tay thế này rất mệt và rất dễ sai. Cần một **quản lý kho**.
+> **Spring thật chỉ khác ở chỗ nào?** Nó tự quét package thay vì phải đưa danh sách, báo lỗi rõ ràng hơn, xử lý được nhiều trường hợp hơn (nhiều bean cùng kiểu, vòng đời, proxy). Nhưng **ý tưởng thì y hệt** bốn mươi dòng ở trên.
 
 ---
 
-## 3. Tự viết một Spring tí hon
+## 5. Container thật của Spring
 
-*Phần nâng cao, lần đầu học có thể bỏ qua.*
+### 5.1. Thay `MiniContainer` bằng Spring
 
-Container nghe bí ẩn, nhưng ý tưởng rất đơn giản: **muốn tạo một object thì nhìn constructor của nó xem cần gì, tạo những thứ đó trước, rồi đưa vào**. Khoảng 20 dòng Java là làm được:
+Giữ nguyên các class, chỉ đổi nhãn thành `@Component` của Spring và đổi cái hộp:
+
+```java
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.stereotype.Component;
+
+interface ShippingPolicy {
+    long fee(long subtotal);
+}
+
+@Component
+class StandardShipping implements ShippingPolicy {
+    StandardShipping() {
+        System.out.println("  create StandardShipping");
+    }
+
+    public long fee(long subtotal) {
+        return subtotal >= 500_000 ? 0 : 30_000;
+    }
+}
+
+@Component
+class CheckoutService {
+    private final ShippingPolicy shipping;
+
+    CheckoutService(ShippingPolicy shipping) {
+        System.out.println("  create CheckoutService with " + shipping.getClass().getSimpleName());
+        this.shipping = shipping;
+    }
+
+    long total(long subtotal) {
+        return subtotal + shipping.fee(subtotal);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("starting...");
+        var box = new AnnotationConfigApplicationContext(CheckoutService.class, StandardShipping.class);
+        System.out.println("started");
+        System.out.println(box.getBean(CheckoutService.class).total(200_000));
+        box.close();
+    }
+}
+```
+
+**Kết quả:**
+
+```text
+starting...
+  create StandardShipping
+  create CheckoutService with StandardShipping
+started
+230000
+```
+
+Giống hệt. Kiểu của `box` là một **`ApplicationContext`**, tên chính thức của cái hộp. Trong ứng dụng Spring Boot, bạn không tạo nó: `SpringApplication.run` tạo giúp, chính là giá trị nó trả về mà ta đã mở ra xem ở [bài 2](./02-project-setup.md#71-mở-hộp-ra-xem).
+
+### 5.2. Hai giai đoạn
+
+Giống `MiniContainer`, Spring làm việc theo **hai giai đoạn tách biệt**:
+
+```mermaid
+flowchart LR
+    subgraph P1["Giai đoạn 1: đọc bản thiết kế"]
+        A["Quét class có nhãn"] --> B["Ghi mỗi class thành một<br/>BeanDefinition<br/>(tên, class, cần gì)"]
+    end
+    subgraph P2["Giai đoạn 2: xây"]
+        C["Lấy từng bản thiết kế"] --> D["Tạo thứ nó cần trước"] --> E["Tạo bean, cất vào hộp"]
+    end
+    B --> C
+```
+
+**BeanDefinition** là tờ giấy ghi "sẽ có một bean tên này, thuộc class này, cần những thứ kia". Ở giai đoạn 1 **chưa có object nào** được tạo.
+
+Vì sao phải tách ra? Vì khi tạo bean đầu tiên, Spring phải **biết hết** mọi ứng viên rồi mới chọn đúng được. Và ở khoảng giữa hai giai đoạn, nó có cơ hội xem lại, sửa các bản thiết kế: tự cấu hình của Spring Boot (bài 5) chen vào chính chỗ này.
+
+### 5.3. Vì sao lỗi hiện ngay lúc khởi động?
+
+Mặc định Spring tạo **mọi** bean ngay lúc khởi động, không đợi ai cần. Thiếu một thứ gì là ứng dụng không lên. Nghe khó chịu, nhưng đó là điều tốt: thà hỏng lúc **bạn** đang ngồi trước máy, còn hơn hỏng lúc 2 giờ sáng khi khách bấm vào một trang ít người dùng.
+
+---
+
+## 6. Thực hành: phí giao hàng cho shop
+
+Giờ đưa vào project thật. Làm từng bước, chạy sau mỗi bước.
+
+### 6.1. Bước 1: interface
+
+Chuột phải vào package `com.example.shop`, **New**, **Java Class**, chọn loại **Interface**, gõ `shipping.ShippingPolicy`:
+
+**Tạo file** `src/main/java/com/example/shop/shipping/ShippingPolicy.java`:
+
+```java
+package com.example.shop.shipping;
+
+/** Một cách tính phí giao hàng. */
+public interface ShippingPolicy {
+
+    /**
+     * @param subtotal tiền hàng, tính bằng đồng
+     * @return phí giao, tính bằng đồng
+     */
+    long fee(long subtotal);
+}
+```
+
+**Vì sao dùng `long` cho tiền, không dùng `double`?** `double` không giữ được chính xác số lẻ: `0.1 + 0.2` ra `0.30000000000000004`. Tiền Việt Nam không có số lẻ, nên một số nguyên tính bằng đồng là vừa gọn vừa đúng. Với tiền có số lẻ như đô la, người ta dùng `BigDecimal` ([bài về số](../../java-core/basics/03-numbers-and-big-decimal.md)).
+
+### 6.2. Bước 2: một cách tính cụ thể
+
+**Tạo file** `src/main/java/com/example/shop/shipping/StandardShippingPolicy.java`:
+
+```java
+package com.example.shop.shipping;
+
+import org.springframework.stereotype.Component;
+
+@Component                                              // "Spring ơi, quản lý class này giúp"
+public class StandardShippingPolicy implements ShippingPolicy {
+
+    private static final long FEE = 30_000;
+    private static final long FREE_FROM = 500_000;
+
+    @Override
+    public long fee(long subtotal) {
+        return subtotal >= FREE_FROM ? 0 : FEE;
+    }
+}
+```
+
+`@Component` là nhãn cơ bản nhất, nghĩa là "hãy tạo và giữ một object của class này". `@RestController` ở bài trước thật ra cũng là một `@Component` có thêm ý nghĩa "nhận request".
+
+### 6.3. Bước 3: controller xin thứ nó cần
+
+**Tạo file** `src/main/java/com/example/shop/shipping/ShippingController.java`:
+
+```java
+package com.example.shop.shipping;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class ShippingController {
+
+    private final ShippingPolicy shippingPolicy;                    // (1)
+
+    public ShippingController(ShippingPolicy shippingPolicy) {      // (2)
+        this.shippingPolicy = shippingPolicy;
+    }
+
+    record Quote(long subtotal, long fee, long total) {
+    }
+
+    @GetMapping("/api/shipping/fee")
+    public Quote fee(@RequestParam long subtotal) {                 // (3)
+        long fee = shippingPolicy.fee(subtotal);
+        return new Quote(subtotal, fee, subtotal + fee);
+    }
+}
+```
+
+| Số | Giải thích |
+| :---: | :--- |
+| 1 | Kiểu là **interface**. Controller không biết có class nào tên `StandardShippingPolicy`. `final` để chắc chắn không ai đổi nó sau khi tạo |
+| 2 | Lời nhắn cho Spring: "muốn tạo tôi thì phải đưa một `ShippingPolicy`". Chỉ có **một** constructor nên không cần thêm nhãn gì |
+| 3 | `@RequestParam` lấy phần sau dấu `?` trên địa chỉ, tự đổi từ chữ sang số |
+
+### 6.4. Bước 4: chạy thử
+
+```http
+GET http://localhost:8080/api/shipping/fee?subtotal=200000
+```
+
+**Trả về `200 OK`:**
+
+```json
+{"subtotal": 200000, "fee": 30000, "total": 230000}
+```
+
+```http
+GET http://localhost:8080/api/shipping/fee?subtotal=600000
+```
+
+**Trả về `200 OK`:**
+
+```json
+{"subtotal": 600000, "fee": 0, "total": 600000}
+```
+
+Tìm trong ba class trên: có chữ `new StandardShippingPolicy()` nào không? Không. Vậy mà nó chạy. Bạn đã biết vì sao: Spring đọc constructor của `ShippingController`, thấy cần một `ShippingPolicy`, tìm trong danh sách, thấy `StandardShippingPolicy` đáp ứng được, tạo nó trước, rồi đưa vào.
+
+### 6.5. Bước 5: nhìn tận mắt thứ tự
+
+Thêm tạm một dòng in ra vào mỗi constructor:
+
+Thêm vào `StandardShippingPolicy.java`, ngay sau dòng `private static final long FREE_FROM = 500_000;`:
+
+```java
+    public StandardShippingPolicy() {
+        System.out.println(">>> tạo StandardShippingPolicy");
+    }
+```
+
+Trong `ShippingController.java`, thay:
+
+```java
+        this.shippingPolicy = shippingPolicy;
+```
+
+thành:
+
+```java
+        this.shippingPolicy = shippingPolicy;
+        System.out.println(">>> tạo ShippingController, nhận được " + shippingPolicy);
+```
+
+Chạy lại, đọc log:
+
+```text
+INFO  o.s.boot.tomcat.TomcatWebServer : Tomcat initialized with port 8080 (http)
+>>> tạo StandardShippingPolicy
+>>> tạo ShippingController, nhận được com.example.shop.shipping.StandardShippingPolicy@5a2d131d
+INFO  o.s.boot.tomcat.TomcatWebServer : Tomcat started on port 8080 (http) with context path '/'
+INFO  com.example.shop.ShopApplication : Started ShopApplication in 2.21 seconds (process running for 2.455)
+```
+
+Ba điều thấy được bằng mắt:
+
+1. `ShippingController` được tạo **sau** thứ nó cần. (Xét theo bảng chữ cái thì `ShippingController` được quét thấy trước.)
+2. Cả hai được tạo **trước** khi Tomcat mở cửa. Khách đầu tiên tới thì mọi thứ đã sẵn sàng.
+3. Gọi API bao nhiêu lần đi nữa, hai dòng này cũng **không in thêm**. Mỗi class chỉ có một object, dùng cho mọi khách.
+
+Xem xong thì xóa hai dòng in đó đi (`git restore .` nếu bạn đã commit sau bước 4).
+
+### 6.6. Bước 6: cố tình làm hỏng
+
+Xóa nhãn `@Component` trên `StandardShippingPolicy` rồi chạy lại. **Đoán trước** chuyện gì xảy ra.
+
+Trong `StandardShippingPolicy.java`, thay:
+
+```java
+@Component                                              // "Spring ơi, quản lý class này giúp"
+```
+
+thành:
+
+```java
+
+```
+
+```text
+APPLICATION FAILED TO START
+Description:
+Parameter 0 of constructor in com.example.shop.shipping.ShippingController required a bean of type 'com.example.shop.shipping.ShippingPolicy' that could not be found.
+Action:
+Consider defining a bean of type 'com.example.shop.shipping.ShippingPolicy' in your configuration.
+```
+
+Dịch ra: *"Tham số thứ 0 của constructor `ShippingController` cần một bean kiểu `ShippingPolicy`, mà tôi tìm không thấy."* Rồi gợi ý: *"hãy khai báo một bean kiểu đó"*.
+
+Đây là lỗi bạn sẽ gặp **nhiều nhất** khi học Spring. Bốn nguyên nhân, kiểm tra theo thứ tự:
+
+1. Quên `@Component` (hoặc `@Service`, `@Repository`) trên class cài đặt.
+2. Class nằm ngoài package `com.example.shop`.
+3. Có interface nhưng chưa viết class nào cài đặt.
+4. Class đó thuộc thư viện, mà thư viện chưa được thêm vào hoặc chưa cấu hình.
+
+Trả nhãn lại. (`Ctrl + Z`.)
+
+### 6.7. Bước 7: lợi ích thấy ngay, test không cần Spring
+
+`ShippingController` giờ là một class Java bình thường, nên thử nó không cần khởi động gì cả:
+
+```java
+ShippingController controller = new ShippingController(subtotal -> 1_000);     // phí giả
+System.out.println(controller.fee(5_000).total());                             // 6000
+```
+
+Đó là lý do người ta nói **DI làm code dễ kiểm thử**. Bài 19 sẽ viết test đàng hoàng theo cách này.
+
+### 6.8. Lưu lại
+
+```text
+src/main/java/com/example/shop/
+├── info/
+│   └── InfoController.java
+├── shipping/
+│   ├── ShippingController.java      # mới, GET /api/shipping/fee
+│   ├── ShippingPolicy.java          # mới, interface: một cách tính phí
+│   └── StandardShippingPolicy.java  # mới, 30.000, miễn phí từ 500.000
+└── ShopApplication.java
+```
+
+```bash
+git add .
+git commit -m "Bài 3: phí giao hàng, dependency injection"
+```
+
+---
+
+## 7. Ba cách tiêm, và vì sao chọn constructor
+
+Spring đưa dependency vào được bằng ba lối:
+
+```java
+// 1. Qua constructor: NÊN DÙNG
+public ShippingController(ShippingPolicy shippingPolicy) {
+    this.shippingPolicy = shippingPolicy;
+}
+
+// 2. Qua setter: dùng cho thứ có cũng được, không có cũng được
+@Autowired
+public void setShippingPolicy(ShippingPolicy shippingPolicy) {
+    this.shippingPolicy = shippingPolicy;
+}
+
+// 3. Thẳng vào field: gặp rất nhiều trong code cũ, nên tránh
+@Autowired
+private ShippingPolicy shippingPolicy;
+```
+
+`@Autowired` nghĩa là "chỗ này cần Spring đưa vào". Với constructor duy nhất thì khỏi ghi.
+
+| | Constructor | Setter | Field |
+| :--- | :---: | :---: | :---: |
+| Dùng được `final` | Có | Không | Không |
+| Tạo xong là đủ đồ, không bao giờ `null` | Có | Không | Không |
+| `new` bằng tay trong test | Dễ | Được | Phải dùng reflection |
+| Nhìn vào biết ngay class cần gì | Có | Khó | Khó |
+| Class cần quá nhiều thứ thì lộ ra | Có, constructor dài ngoằng | Không | Không, nên dễ phình to |
+
+Dòng cuối là lợi ích ít người để ý: constructor có tám tham số là tiếng chuông báo **class này ôm quá nhiều việc**, nên tách ra.
+
+> Đào sâu hơn: [Constructor injection](../core/01-constructor-injection.md), [Setter và field injection](../core/03-setter-and-field-injection.md).
+
+---
+
+## 8. Đoán kết quả
+
+### 8.1. Tự `new` thì sao?
+
+```java
+@RestController
+public class TestController {
+
+    @GetMapping("/test")
+    public long test() {
+        ShippingController c = new ShippingController(null);
+        return c.fee(100).total();
+    }
+}
+```
+
+<details>
+<summary><b>Xem đáp án</b></summary>
+
+Lỗi `NullPointerException`, khách nhận mã 500. Object do **bạn** `new` ra thì Spring không hề biết, nên không ai đưa gì vào. Chỉ những object do container tạo mới được nối dây. Muốn dùng `ShippingController` (hay bất kỳ bean nào) thì **xin qua constructor**, đừng `new`.
+
+</details>
+
+### 8.2. Mấy object?
+
+Mười class khác nhau đều xin `ShippingPolicy` qua constructor. Có bao nhiêu object `StandardShippingPolicy` được tạo?
+
+<details>
+<summary><b>Xem đáp án</b></summary>
+
+**Một.** Container tạo một lần, nhớ lại, rồi đưa đúng cái đó cho cả mười class. Giống `beans.containsKey(impl)` trong `MiniContainer`. Kiểu "mỗi class một object dùng chung" này gọi là *singleton*, mặc định của Spring. Bài 4 sẽ nói về cái bẫy đi kèm.
+
+</details>
+
+### 8.3. Hai người cùng đáp ứng
+
+Thêm class `FreeShippingPolicy implements ShippingPolicy`, cũng gắn `@Component`. Giờ có **hai** ứng viên. Spring chọn ai?
+
+<details>
+<summary><b>Xem đáp án</b></summary>
+
+Không chọn ai cả. Ứng dụng **không khởi động**, báo tìm thấy hai bean trong khi chỉ cần một. Spring không đoán bừa, vì đoán sai chuyện tiền bạc thì hậu quả lớn. Cách chỉ định là nội dung chính của bài 4.
+
+</details>
+
+---
+
+## 9. Lỗi thường gặp
+
+| Triệu chứng | Nguyên nhân | Cách sửa |
+| :--- | :--- | :--- |
+| `required a bean of type '...' that could not be found` | Thiếu nhãn, sai package, hoặc chưa có class cài đặt | Bốn nguyên nhân ở mục 6.6 |
+| `required a single bean, but 2 were found` | Có nhiều class cùng cài đặt interface | Bài 4 |
+| `NullPointerException` ở dependency | Bạn tự `new` class đó | Xin qua constructor |
+| `NullPointerException` ngay trong constructor khi dùng `@Autowired` trên field | Field được đưa vào **sau khi** constructor chạy xong | Chuyển sang constructor injection |
+| Đặt `@Component` lên interface | Interface không tạo object được | Đặt lên class cài đặt |
+| Class có hai constructor, Spring báo không tìm thấy constructor mặc định | Nó không biết dùng cái nào | Chỉ để một, hoặc gắn `@Autowired` lên cái cần dùng |
+
+---
+
+## 10. Tóm tắt nhanh
+
+> [!NOTE]
+> - Class tự `new` thứ nó cần thì **dính chặt**: khó đổi, khó cấu hình, khó test.
+> - **Dependency Injection:** nhận thứ mình cần từ bên ngoài, thường qua constructor.
+> - **IoC:** quyền tạo và nối object chuyển từ class sang nơi khác.
+> - **Container** làm việc đó tự động: đọc nhãn, xem constructor, tạo thứ được cần trước, nhớ lại.
+> - Spring làm theo **hai giai đoạn**: đọc hết bản thiết kế (BeanDefinition), rồi mới tạo bean.
+> - Mọi bean được tạo **lúc khởi động**, nên thiếu gì là biết ngay.
+> - Dùng **constructor injection** với field `final`.
+> - Chỉ object do Spring tạo mới được tiêm. Đừng tự `new` một bean.
+
+**Trả lời phỏng vấn trong 30 giây:** *"IoC là nguyên tắc đảo ngược quyền điều khiển: class không tự tạo thứ nó phụ thuộc mà giao cho bên ngoài. DI là cách hiện thực nguyên tắc đó, đưa phụ thuộc vào qua constructor, setter hoặc field. Trong Spring, ApplicationContext là container: nó quét các class có annotation, tạo bean definition, rồi tạo bean theo đúng thứ tự phụ thuộc. Lợi ích là các class chỉ phụ thuộc vào interface nên dễ thay thế và dễ kiểm thử. Em dùng constructor injection vì field để final được và nhìn vào biết ngay class cần gì."*
+
+---
+
+## 11. Bài tập thực hành
+
+> [!TIP]
+> **Cách luyện:** tự làm trước rồi mới mở gợi ý. Cách của bạn khác lời giải mà chạy đúng thì vẫn đúng.
+
+### 11.1. Dễ: Bỏ chữ `new`
+
+Đoạn code sau có hai chỗ trói chặt. Sửa lại theo DI bằng tay, chưa cần Spring:
+
+```java
+class WelcomeService {
+    private final EmailSender sender = new EmailSender("smtp.example.com");
+
+    void welcome(String customer) {
+        String time = java.time.LocalTime.now().getHour() < 12 ? "Chào buổi sáng " : "Chào ";
+        sender.send(time + customer);
+    }
+}
+```
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Chỗ thứ nhất dễ thấy. Chỗ thứ hai kín hơn: `LocalTime.now()` cũng là một thứ lấy từ bên ngoài, khiến không thể test "buổi sáng" vào buổi chiều.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+```java
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalTime;
+import java.time.ZoneId;
+
+interface MessageSender {
+    void send(String text);
+}
+
+class WelcomeService {
+    private final MessageSender sender;
+    private final Clock clock;                                     // cái đồng hồ cũng được đưa vào
+
+    WelcomeService(MessageSender sender, Clock clock) {
+        this.sender = sender;
+        this.clock = clock;
+    }
+
+    void welcome(String customer) {
+        String greeting = LocalTime.now(clock).getHour() < 12 ? "Chào buổi sáng " : "Chào ";
+        sender.send(greeting + customer);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        ZoneId vn = ZoneId.of("Asia/Ho_Chi_Minh");
+        Clock eightAm = Clock.fixed(Instant.parse("2026-12-28T01:00:00Z"), vn);      // 8 giờ sáng ở Việt Nam
+        Clock threePm = Clock.fixed(Instant.parse("2026-12-28T08:00:00Z"), vn);
+        new WelcomeService(System.out::println, eightAm).welcome("An");
+        new WelcomeService(System.out::println, threePm).welcome("Bình");
+    }
+}
+```
+
+**Kết quả:**
+
+```text
+Chào buổi sáng An
+Chào Bình
+```
+
+`Clock` là class có sẵn của Java cho đúng mục đích này. Project `shop` cũng sẽ có một bean `Clock` ở bài 4.
+
+</details>
+
+### 11.2. Vừa: Phí theo quận
+
+Thêm vào project một `DistrictSurcharge` (`@Component`) có phương thức `long surcharge(String district)`: quận `"Can Gio"` cộng 20.000, còn lại 0. Cho `/api/shipping/fee` nhận thêm tham số `district` (không bắt buộc) và cộng vào phí. Vẽ ra giấy: controller giờ cần mấy thứ?
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Constructor nhận **hai** tham số, Spring đưa cả hai. Tham số không bắt buộc: `@RequestParam(defaultValue = "")`.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
+
+**Tạo file** `src/main/java/com/example/shop/shipping/DistrictSurcharge.java`:
+
+```java
+package com.example.shop.shipping;
+
+import org.springframework.stereotype.Component;
+
+@Component
+public class DistrictSurcharge {
+
+    public long surcharge(String district) {
+        return district.equalsIgnoreCase("Can Gio") ? 20_000 : 0;
+    }
+}
+```
+
+**Sửa file** `src/main/java/com/example/shop/shipping/ShippingController.java`, nội dung đầy đủ:
+
+```java
+package com.example.shop.shipping;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class ShippingController {
+
+    private final ShippingPolicy shippingPolicy;
+    private final DistrictSurcharge districtSurcharge;
+
+    public ShippingController(ShippingPolicy shippingPolicy, DistrictSurcharge districtSurcharge) {
+        this.shippingPolicy = shippingPolicy;
+        this.districtSurcharge = districtSurcharge;
+    }
+
+    record Quote(long subtotal, long fee, long total) {
+    }
+
+    @GetMapping("/api/shipping/fee")
+    public Quote fee(@RequestParam long subtotal, @RequestParam(defaultValue = "") String district) {
+        long fee = shippingPolicy.fee(subtotal) + districtSurcharge.surcharge(district);
+        return new Quote(subtotal, fee, subtotal + fee);
+    }
+}
+```
+
+```http
+GET http://localhost:8080/api/shipping/fee?subtotal=200000&district=Can Gio
+```
+
+**Trả về `200 OK`:**
+
+```json
+{"subtotal": 200000, "fee": 50000, "total": 250000}
+```
+
+(Trên thanh địa chỉ, trình duyệt tự đổi dấu cách thành `%20`.) Bạn chỉ khai báo thêm một tham số ở constructor. Không có dòng nào phải sửa ở chỗ "lắp ráp", vì chỗ đó là Spring lo. Thử xong thì `git restore .` và xóa file mới, vì các bài sau không dùng tới.
+
+</details>
+
+### 11.3. Khó: Bắt vòng lặp
+
+Trong `MiniContainer`, nếu `A` cần `B` mà `B` lại cần `A` thì sao? Sửa container để nó báo lỗi rõ ràng, ghi cả đường đi, thay vì chạy tới khi tràn bộ nhớ.
+
+<details>
+<summary><b>Gợi ý</b></summary>
+
+Giữ một danh sách những class **đang được tạo dở**. Sắp tạo một class mà thấy nó đã nằm trong danh sách đó thì là vòng lặp.
+
+</details>
+
+<details>
+<summary><b>Lời giải</b></summary>
 
 ```java
 import java.lang.reflect.Constructor;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 
-public class MiniContainer {
-    private final Map<Class<?>, Object> beans = new HashMap<>();          // sổ kho
-    private final Class<?>[] known;                                       // các class được quản lý
+class MiniContainer {
+    private final Map<Class<?>, Object> beans = new HashMap<>();
+    private final Set<Class<?>> creating = new LinkedHashSet<>();          // đang tạo dở, giữ thứ tự
 
-    public MiniContainer(Class<?>... known) { this.known = known; }
-
-    public <T> T get(Class<T> wanted) throws Exception {
-        for (Class<?> type : known) {
-            if (!wanted.isAssignableFrom(type)) continue;                 // tìm class phù hợp
-            if (!beans.containsKey(type)) {                               // chưa có trong kho thì tạo
-                Constructor<?> constructor = type.getConstructors()[0];
-                Object[] args = new Object[constructor.getParameterCount()];
-                for (int i = 0; i < args.length; i++)
-                    args[i] = get(constructor.getParameterTypes()[i]);    // cần gì thì đi lấy cái đó trước
-                System.out.println("creating " + type.getSimpleName());
-                beans.put(type, constructor.newInstance(args));
+    <T> T getBean(Class<T> type) {
+        if (!beans.containsKey(type)) {
+            if (!creating.add(type)) {                                     // đã có trong danh sách: quay vòng
+                StringBuilder path = new StringBuilder();
+                creating.forEach(c -> path.append(c.getSimpleName()).append(" -> "));
+                throw new IllegalStateException("Circular dependency: " + path + type.getSimpleName());
             }
-            return wanted.cast(beans.get(type));
+            beans.put(type, create(type));
+            creating.remove(type);
         }
-        throw new IllegalStateException("No bean of type " + wanted.getSimpleName());
+        return type.cast(beans.get(type));
     }
 
-    public static void main(String[] args) throws Exception {
-        MiniContainer container = new MiniContainer(OrderService.class, EmailSender.class);
-        container.get(OrderService.class).placeOrder("An");
-        System.out.println(container.get(OrderService.class) == container.get(OrderService.class));
-    }
-}
-```
-
-**Kết quả:**
-
-```text
-creating EmailSender
-creating OrderService
-Order saved for An
-[EMAIL] to An: Your order is confirmed
-true
-```
-
-![Container nhìn constructor của OrderService thấy cần MessageSender, tạo EmailSender trước rồi mới tạo OrderService](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/spring-boot/03-container.png)
-
-Đọc kết quả:
-
-- Bạn chỉ xin `OrderService`, container **tự biết** phải tạo `EmailSender` trước.
-- Dòng `true`: xin hai lần vẫn là **cùng một** object. Container giữ lại trong kho để dùng chung.
-
-Spring thật cũng làm đúng hai việc này, cộng thêm rất nhiều tiện ích.
-
----
-
-## 4. Spring thật
-
-### 4.1. Dán nhãn
-
-Cùng các class ở mục 2, giờ chỉ cần dán nhãn `@Component` để Spring biết mà quản lý:
-
-```java
-package com.example.lab;
-
-public interface MessageSender {
-    void send(String to, String text);
-}
-```
-
-```java
-package com.example.lab;
-
-import org.springframework.stereotype.Component;
-
-@Component
-public class EmailSender implements MessageSender {
-    public void send(String to, String text) {
-        System.out.println("[EMAIL] to " + to + ": " + text);
-    }
-}
-```
-
-```java
-package com.example.lab;
-
-import org.springframework.stereotype.Component;
-
-@Component
-public class OrderService {
-    private final MessageSender sender;
-
-    public OrderService(MessageSender sender) {
-        this.sender = sender;
-    }
-
-    public void placeOrder(String customer) {
-        System.out.println("Order saved for " + customer);
-        sender.send(customer, "Your order is confirmed");
-    }
-}
-```
-
-Để ý ba điều:
-
-- Interface `MessageSender` **không** dán nhãn. Spring chỉ tạo được object từ class thật.
-- Không có chữ `new` nào trong `OrderService`. Nó chỉ nói "tôi cần một `MessageSender`" qua constructor.
-- Không có dòng nào nói "đưa `EmailSender` cho `OrderService`". Spring tự ghép: nhìn kiểu của tham số, tìm bean nào cài đặt kiểu đó.
-
-### 4.2. Mở kho ra lấy
-
-```java
-package com.example.lab;
-
-import org.springframework.context.annotation.AnnotationConfigApplicationContext;
-
-public class Lab {
-    public static void main(String[] args) {
-        // mở container, quét package com.example.lab để tìm các class có nhãn
-        AnnotationConfigApplicationContext context =
-                new AnnotationConfigApplicationContext("com.example.lab");
-
-        OrderService service = context.getBean(OrderService.class);
-        service.placeOrder("An");
-
-        context.close();
-    }
-}
-```
-
-**Kết quả:**
-
-```text
-Order saved for An
-[EMAIL] to An: Your order is confirmed
-```
-
-Không có `new OrderService`, không có `new EmailSender`. Spring đã:
-
-```mermaid
-flowchart LR
-    A["Quét package"] --> B["Thấy EmailSender<br/>và OrderService<br/>có @Component"]
-    B --> C["Nhìn constructor:<br/>OrderService cần<br/>một MessageSender"]
-    C --> D["Tạo EmailSender"]
-    D --> E["Tạo OrderService,<br/>đưa EmailSender vào"]
-```
-
-- `ApplicationContext` là tên của **container** trong Spring.
-- Mỗi object trong đó gọi là một **bean**.
-- Bạn không điều khiển việc tạo object nữa, mà **giao quyền** đó cho Spring. Đảo ngược quyền điều khiển như vậy gọi là **IoC**.
-
-> **Phân biệt cho khỏi nhầm:** **IoC** là ý tưởng "để người khác lo". **DI** là cách làm cụ thể: đưa phụ thuộc vào qua constructor. **Container** là người thực hiện.
-
----
-
-## 5. Ba cách inject
-
-| Cách | Trông thế nào | Nên dùng? |
-| :--- | :--- | :--- |
-| **Constructor** | Nhận qua constructor | **Luôn ưu tiên** |
-| Setter | `@Autowired` trên phương thức `setX` | Khi phụ thuộc là tùy chọn |
-| Field | `@Autowired` thẳng trên thuộc tính | **Tránh**, dù rất hay gặp trên mạng |
-
-`@Autowired` nghĩa là "Spring, đưa cái này cho tôi". Class chỉ có **một** constructor thì **không cần** viết nó.
-
-**Vì sao field injection ngắn gọn mà lại nên tránh?**
-
-```java
-@Component
-public class OrderService {
-    @Autowired
-    private MessageSender sender;       // ngắn, nhưng...
-}
-```
-
-Thử tạo object này bằng tay, như khi viết test:
-
-```java
-new OrderService().placeOrder("An");
-```
-
-**Kết quả:**
-
-```text
-Exception in thread "main" java.lang.NullPointerException: Cannot invoke "com.example.lab.MessageSender.send(String, String)" because "this.sender" is null
-```
-
-Java vẫn cho tạo một object **thiếu bộ phận**, và nó nổ lúc đang chạy. Với constructor thì `new OrderService()` còn **không biên dịch được**. Constructor còn cho phép dùng `final`, và một constructor dài 8 tham số sẽ tự tố cáo rằng class đang ôm quá nhiều việc.
-
----
-
-## 6. Các nhãn: @Component và anh em
-
-| Nhãn | Dán lên class | Vai trò |
-| :--- | :--- | :--- |
-| `@Component` | Bất kỳ | Nhãn chung |
-| `@Controller`, `@RestController` | Nhận yêu cầu từ web | Tiếp tân |
-| `@Service` | Xử lý nghiệp vụ | Đầu bếp |
-| `@Repository` | Đọc, ghi database | Thủ kho |
-| `@Configuration` | Chứa cấu hình | Bản vẽ của quán |
-
-![Controller gọi Service, Service gọi Repository, mỗi lớp một việc](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/spring-boot/03-layers.png)
-
-Bốn nhãn dưới thực chất cũng là `@Component`, chỉ thêm ý nghĩa cho người đọc (và `@Repository`, `@RestController` có thêm vài tiện ích). Dùng đúng nhãn thì nhìn vào là biết class làm gì.
-
-**Cái gì nên là bean?** Class **làm việc**: service, repository, controller, bộ gửi email. **Cái gì không nên?** Class **chứa dữ liệu**: `Book`, `Order`, `User`. Mỗi cuốn sách là một object riêng, cứ `new Book(...)` như bình thường.
-
----
-
-## 7. Ba lỗi kinh điển
-
-### 7.1. Thiếu bean
-
-Xóa nhãn `@Component` của `EmailSender` rồi chạy lại:
-
-**Kết quả:**
-
-```text
-UnsatisfiedDependencyException: Error creating bean with name 'orderService' ...: Unsatisfied dependency
-expressed through constructor parameter 0: No qualifying bean of type 'com.example.lab.MessageSender' available: ...
-```
-
-(Dấu `...` là phần được lược bớt. Thông báo gốc rất dài, chỗ cần đọc nằm ở **cuối câu**.)
-
-*Không có bean nào thuộc kiểu `MessageSender`.* Trong Spring Boot, khung `APPLICATION FAILED TO START` ghi dễ hiểu hơn, dạng: *"Parameter 0 of constructor in ...OrderService required a bean of type '...MessageSender' that could not be found."*
-
-**Kiểm tra theo thứ tự:** có quên dán nhãn không, class có nằm trong package được quét không ([bài 1, mục 7.2](./01-overview.md#72-bẫy-package)), có lỡ dán nhãn lên interface thay vì class không.
-
-### 7.2. Thừa bean
-
-Dán `@Component` cho **cả hai** `EmailSender` và `SmsSender`:
-
-**Kết quả:**
-
-```text
-UnsatisfiedDependencyException: Error creating bean with name 'orderService' ...: No qualifying bean of type
-'com.example.lab.MessageSender' available: expected single matching bean but found 2: emailSender,smsSender
-```
-
-*Cần một mà tìm thấy hai: `emailSender`, `smsSender`.* Spring không đoán bừa, nó hỏi lại bạn. Hai cách trả lời:
-
-**Cách 1: `@Primary`**, chọn một cái làm mặc định cho cả ứng dụng.
-
-```java
-@Component
-@Primary
-public class EmailSender implements MessageSender { ... }
-```
-
-**Cách 2: `@Qualifier`**, chỉ đích danh ở nơi cần dùng.
-
-```java
-public OrderService(@Qualifier("smsSender") MessageSender sender) {
-    this.sender = sender;
-}
-```
-
-Tên bean mặc định là tên class với **chữ cái đầu viết thường**: `SmsSender` thành `smsSender`. Chạy với cách 2:
-
-**Kết quả:**
-
-```text
-Order saved for An
-[SMS] to An: Your order is confirmed
-```
-
-**Cần dùng cả hai?** Xin một danh sách, Spring đưa tất cả:
-
-```java
-public OrderService(List<MessageSender> senders) { ... }
-```
-
-**Kết quả:**
-
-```text
-[EMAIL] to An: Your order is confirmed
-[SMS] to An: Your order is confirmed
-```
-
-### 7.3. Vòng tròn
-
-`OrderService` cần `PaymentService`, mà `PaymentService` lại cần `OrderService`:
-
-**Kết quả:**
-
-```text
-UnsatisfiedDependencyException: Error creating bean with name 'orderService' ...: Error creating bean with name
-'paymentService' ...: Error creating bean with name 'orderService': Requested bean is currently in creation:
-Is there an unresolvable circular reference or an asynchronous initialization dependency?
-```
-
-![OrderService chờ PaymentService, PaymentService chờ OrderService, không ai được tạo trước](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/spring-boot/03-circular.png)
-
-Muốn tạo A phải có B, muốn tạo B phải có A. Không ai được tạo trước. Đây là dấu hiệu **thiết kế có vấn đề**: thường hai class đang ôm lẫn việc của nhau. Hãy tách phần chung ra một class thứ ba, để cả hai cùng dùng class đó.
-
-> Trên mạng hay mách bật `spring.main.allow-circular-references=true` hoặc thêm `@Lazy`. Cách đó chỉ giấu bệnh đi, đừng dùng khi mới học.
-
----
-
-## 8. Tạo bean bằng @Bean
-
-Muốn một class **không phải của bạn** thành bean, ví dụ class trong thư viện? Bạn không mở nó ra để dán nhãn được. Khi đó viết một phương thức có `@Bean` trong class cấu hình:
-
-```java
-package com.example.lab;
-
-import java.time.format.DateTimeFormatter;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-
-@Configuration
-public class AppConfig {
-
-    @Bean
-    public DateTimeFormatter dateFormat() {              // tên bean là "dateFormat"
-        return DateTimeFormatter.ofPattern("dd/MM/yyyy");
-    }
-}
-```
-
-```java
-package com.example.lab;
-
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import org.springframework.stereotype.Component;
-
-@Component
-public class Receipt {
-    private final DateTimeFormatter dateFormat;
-
-    public Receipt(DateTimeFormatter dateFormat) {
-        this.dateFormat = dateFormat;
-    }
-
-    public String print(LocalDate day) {
-        return "Receipt date: " + dateFormat.format(day);
-    }
-}
-```
-
-`DateTimeFormatter` là class có sẵn của Java, bạn không thể mở nó ra để dán `@Component`. Nhờ `@Bean`, Spring vẫn đưa được nó vào constructor của `Receipt`. Gọi `print(LocalDate.of(2026, 11, 20))` trên bean `Receipt`:
-
-**Kết quả:**
-
-```text
-Receipt date: 20/11/2026
-```
-
-> [!NOTE]
-> Object tạo bằng `@Bean` cũng dùng chung cho cả ứng dụng, nên hãy chọn loại **an toàn khi nhiều người dùng cùng lúc**. `DateTimeFormatter` an toàn. `SimpleDateFormat` và `NumberFormat` thì **không**, đừng biến chúng thành bean dùng chung. Vì sao dùng chung lại nguy hiểm, mục 9 sẽ nói kỹ.
-
-| | `@Component` | `@Bean` |
-| :--- | :--- | :--- |
-| Dán lên | Class | Phương thức trong class `@Configuration` |
-| Dùng cho | Class **của bạn** | Class của **thư viện**, hoặc khi việc tạo cần nhiều bước |
-| Ai viết `new` | Spring | Bạn, bên trong phương thức |
-
----
-
-## 9. Một bean, dùng chung cho tất cả
-
-### 9.1. Singleton
-
-Mặc định, mỗi bean chỉ có **một object duy nhất**, dùng chung cho cả ứng dụng. Kiểu này gọi là **singleton**. Hợp lý thôi: một ngàn khách cũng chỉ cần một `OrderService`.
-
-Nhưng dùng chung thì có một cái bẫy. Class này lưu tên khách vào thuộc tính:
-
-```java
-package com.example.lab;
-
-import org.springframework.stereotype.Component;
-
-@Component
-public class CartService {
-    private String customer;                 // SAI: dữ liệu riêng của từng khách
-
-    public void login(String customer) {
-        this.customer = customer;
-    }
-
-    public String checkout() {
-        return "Bill for " + customer;
-    }
-}
-```
-
-```java
-package com.example.lab;
-
-import org.springframework.context.annotation.AnnotationConfigApplicationContext;
-
-public class Lab {
-    public static void main(String[] args) {
-        AnnotationConfigApplicationContext context =
-                new AnnotationConfigApplicationContext("com.example.lab");
-        CartService forAn = context.getBean(CartService.class);
-        CartService forBinh = context.getBean(CartService.class);
-
-        forAn.login("An");
-        forBinh.login("Binh");
-        System.out.println("An sees: " + forAn.checkout());
-        System.out.println("Same object? " + (forAn == forBinh));
-    }
-}
-```
-
-**Kết quả:**
-
-```text
-An sees: Bill for Binh
-Same object? true
-```
-
-![An và Bình cùng dùng một CartService, Bình đăng nhập sau ghi đè tên nên An thấy hóa đơn của Bình](https://raw.githubusercontent.com/Winhmm/internship-interview-prep/assets/spring-boot/03-singleton-trap.png)
-
-An thấy hóa đơn của Bình! Trên máy bạn, chạy một mình thì không bao giờ thấy lỗi này. Lên máy chủ thật, hai người vào cùng lúc là lộ thông tin.
-
-> [!CAUTION]
-> **Quy tắc:** bean không được giữ dữ liệu riêng của từng yêu cầu trong thuộc tính. Dữ liệu đó truyền qua **tham số**, hoặc lưu trong **database**. Thuộc tính của bean chỉ nên là các bean khác và cấu hình, tất cả để `final`.
-
-### 9.2. Các phạm vi khác
-
-| Phạm vi | Bao nhiêu object | Khai báo |
-| :--- | :--- | :--- |
-| `singleton` | Một cho cả ứng dụng | Mặc định |
-| `prototype` | Mỗi lần xin là một cái mới | `@Scope("prototype")` |
-| `request` | Mỗi yêu cầu web một cái | `@RequestScope` |
-| `session` | Mỗi phiên đăng nhập một cái | `@SessionScope` |
-
-Người mới gần như chỉ dùng `singleton`.
-
----
-
-## 10. Trong Spring Boot thì sao?
-
-Trong ứng dụng Spring Boot, bạn **không** phải tự mở `ApplicationContext`, cũng gần như không bao giờ gọi `getBean`. `SpringApplication.run` đã mở container và quét package giúp bạn. Bạn chỉ dán nhãn và khai báo constructor:
-
-```java
-@Service
-public class GreetingService {
-    public String greet(String name) {
-        return "Chào " + name + "!";
-    }
-}
-```
-
-```java
-@RestController
-public class GreetingController {
-    private final GreetingService greetingService;
-
-    public GreetingController(GreetingService greetingService) {
-        this.greetingService = greetingService;
-    }
-
-    @GetMapping("/greet")
-    public String greet(@RequestParam String name) {
-        return greetingService.greet(name);
-    }
-}
-```
-
-Controller chỉ nhận yêu cầu, service lo phần xử lý, và Spring nối hai bên lại.
-
-**Muốn chạy thử một đoạn code lúc khởi động** mà không cần mở trình duyệt? Khai báo một bean kiểu `CommandLineRunner`, Spring Boot tự gọi nó khi đã sẵn sàng:
-
-```java
-@Bean
-CommandLineRunner demo(GreetingService greetingService) {
-    return args -> System.out.println(greetingService.greet("An"));
-}
-```
-
-(Đặt trong `DemoApplication`. Tham số của phương thức `@Bean` cũng được Spring tự đưa vào.)
-
-> **Lombok:** nhiều project dùng `@RequiredArgsConstructor` để khỏi viết constructor. Nó tự sinh constructor cho mọi thuộc tính `final`. Vẫn là constructor injection, chỉ là viết ngắn hơn.
-
----
-
-## 11. Đoán kết quả
-
-### 11.1. Tạo bao nhiêu object?
-
-Có ba class đều dán `@Service`: `A`, `B`, `C`. Cả `A` và `B` đều nhận `C` qua constructor. Spring tạo mấy object `C`?
-
-<details>
-<summary><b>Xem đáp án</b></summary>
-
-**Một.** Bean mặc định là singleton, `A` và `B` dùng chung một `C`.
-
-</details>
-
-### 11.2. Có chạy không?
-
-```java
-@Service
-public class ReportService {
-    private final OrderService orderService = new OrderService(new EmailSender());
-}
-```
-
-`OrderService` và `EmailSender` đều đã là bean. Đoạn này chạy được không, và có gì không ổn?
-
-<details>
-<summary><b>Xem đáp án</b></summary>
-
-Chạy được, nhưng object tạo bằng `new` **không phải bean**. Spring không quản lý nó: nó là một object riêng, khác cái mọi nơi khác đang dùng, và nếu bên trong có `@Autowired` hay `@Value` thì các thuộc tính đó sẽ là `null`. Hãy nhận `OrderService` qua constructor.
-
-</details>
-
-### 11.3. Ai được chọn?
-
-`EmailSender` có `@Primary`. `OrderService` nhận `@Qualifier("smsSender") MessageSender sender`. Tin nhắn đi bằng đường nào?
-
-<details>
-<summary><b>Xem đáp án</b></summary>
-
-**Kết quả:**
-
-```text
-Order saved for An
-[SMS] to An: Your order is confirmed
-```
-
-SMS. `@Primary` chỉ là mặc định khi không ai nói gì. `@Qualifier` là chỉ đích danh nên thắng.
-
-</details>
-
----
-
-## 12. Lỗi thường gặp
-
-| # | Lỗi | Nguyên nhân / Cách đúng |
-| :---: | :--- | :--- |
-| 1 | `required a bean of type ... that could not be found` | Quên nhãn, sai package, hoặc thiếu dependency trong `pom.xml` |
-| 2 | `expected single matching bean but found 2` | Dùng `@Primary` hoặc `@Qualifier` |
-| 3 | Vòng tròn phụ thuộc | Tách phần chung ra class thứ ba |
-| 4 | `NullPointerException` ở thuộc tính `@Autowired` | Object được tạo bằng `new`, hoặc quên nhãn trên class. Nhận qua constructor |
-| 5 | Dán `@Component` lên interface | Dán lên **class cài đặt** nó |
-| 6 | Dán `@Service` lên class dữ liệu như `Book` | Class dữ liệu không phải bean, cứ `new` |
-| 7 | Lưu dữ liệu của khách vào thuộc tính của bean | Truyền qua tham số, hoặc lưu database |
-| 8 | Dùng `@Autowired` trên field vì thấy ngắn | Dùng constructor với `final` |
-| 9 | Constructor nhận 8, 9 thứ | Class đang ôm quá nhiều việc, hãy tách ra |
-
----
-
-## 13. Tóm tắt nhanh
-
-> [!NOTE]
-> - Tự `new` thứ mình cần làm hai class **dính chặt**: khó thay, khó kiểm thử.
-> - **DI:** nhận phụ thuộc từ ngoài, qua **constructor**, khai báo bằng **interface**.
-> - **IoC:** giao quyền tạo và lắp ráp object cho **container** (`ApplicationContext`).
-> - **Bean** là object do Spring quản lý, tạo bằng `@Component` và anh em, hoặc phương thức `@Bean`.
-> - Class **làm việc** thì là bean, class **chứa dữ liệu** thì không.
-> - Thiếu bean: xem nhãn và package. Thừa bean: `@Primary`, `@Qualifier`. Vòng tròn: thiết kế lại.
-> - Bean mặc định là **singleton**, không được giữ dữ liệu riêng của từng khách.
-
-**Trả lời phỏng vấn trong 30 giây:** *"IoC là đảo ngược quyền điều khiển: thay vì class tự tạo các object nó cần, em giao việc đó cho container của Spring. DI là cách thực hiện, Spring đưa phụ thuộc vào qua constructor. Nhờ vậy các class chỉ phụ thuộc vào interface, dễ thay thế và dễ viết test với đối tượng giả. Object do Spring quản lý gọi là bean, mặc định là singleton nên em không lưu trạng thái riêng của người dùng trong đó. Em ưu tiên constructor injection vì dùng được final và không tạo ra object thiếu phụ thuộc."*
-
-**Học sâu hơn chủ đề này:** [Constructor Injection](../core/01-constructor-injection.md), [Component Scanning](../core/02-component-scanning.md), [Qualifier và Primary](../core/04-qualifier-and-primary.md), [Bean Scopes](../core/06-bean-scopes.md), [Bean Lifecycle](../core/07-bean-lifecycle.md), [Java Config](../core/08-java-config.md).
-
----
-
-## 14. Bài tập thực hành
-
-> [!TIP]
-> **Cách luyện:** làm trong package `com.example.lab` riêng cho từng bài (`lab1`, `lab2`...), để các bean không lẫn vào nhau.
-
-### 14.1. Dễ: Chữa bệnh dính chặt
-
-Sửa đoạn sau để đổi được cách tính giảm giá mà không phải mở `CheckoutService`. Chưa cần dùng Spring.
-
-```java
-public class CheckoutService {
-    private StudentDiscount discount = new StudentDiscount();
-
-    public int total(int price) {
-        return discount.apply(price);
-    }
-}
-```
-
-<details>
-<summary><b>Gợi ý</b></summary>
-
-Hai bước như mục 2: rút ra một interface, rồi nhận qua constructor.
-
-</details>
-
-<details>
-<summary><b>Lời giải</b></summary>
-
-```java
-interface Discount {
-    int apply(int price);
-}
-
-class StudentDiscount implements Discount {
-    public int apply(int price) { return price * 90 / 100; }
-}
-
-class NoDiscount implements Discount {
-    public int apply(int price) { return price; }
-}
-
-class CheckoutService {
-    private final Discount discount;
-
-    CheckoutService(Discount discount) { this.discount = discount; }
-
-    int total(int price) { return discount.apply(price); }
-}
-
-public class Lab {
-    public static void main(String[] args) {
-        System.out.println(new CheckoutService(new StudentDiscount()).total(100000));
-        System.out.println(new CheckoutService(new NoDiscount()).total(100000));
-    }
-}
-```
-
-**Kết quả:**
-
-```text
-90000
-100000
-```
-
-Thêm kiểu giảm giá ngày lễ? Viết thêm một class, không sửa class nào cả.
-
-</details>
-
-### 14.2. Vừa: Giao cho Spring
-
-Dùng lại bài trên với Spring: có hai kiểu giảm giá đều là bean, `StudentDiscount` là mặc định. Lấy `CheckoutService` ra từ container và tính tổng cho giá 100000.
-
-<details>
-<summary><b>Gợi ý</b></summary>
-
-Hai bean cùng kiểu `Discount` thì Spring sẽ hỏi lại. Nhãn nào để chọn cái mặc định?
-
-</details>
-
-<details>
-<summary><b>Lời giải</b></summary>
-
-```java
-package com.example.lab2;
-
-import org.springframework.context.annotation.AnnotationConfigApplicationContext;
-import org.springframework.context.annotation.Primary;
-import org.springframework.stereotype.Component;
-import org.springframework.stereotype.Service;
-
-interface Discount {
-    int apply(int price);
-}
-
-@Component
-@Primary
-class StudentDiscount implements Discount {
-    public int apply(int price) { return price * 90 / 100; }
-}
-
-@Component
-class NoDiscount implements Discount {
-    public int apply(int price) { return price; }
-}
-
-@Service
-class CheckoutService {
-    private final Discount discount;
-
-    CheckoutService(Discount discount) { this.discount = discount; }
-
-    int total(int price) { return discount.apply(price); }
-}
-
-public class Lab {
-    public static void main(String[] args) {
-        AnnotationConfigApplicationContext context =
-                new AnnotationConfigApplicationContext("com.example.lab2");
-        System.out.println(context.getBean(CheckoutService.class).total(100000));
-    }
-}
-```
-
-**Kết quả:**
-
-```text
-90000
-```
-
-(Để gọn, các class nằm chung một file. Trong project thật, mỗi class một file.)
-
-</details>
-
-### 14.3. Khó: Chọn theo yêu cầu của khách
-
-Khách tự chọn nhận tin qua `"email"` hoặc `"sms"`, lúc chương trình đang chạy mới biết. Viết `NotifyService` có phương thức `notify(String channel, String to)`. Yêu cầu: **không** dùng `if` hay `switch`, và thêm kênh Zalo sau này thì **không phải sửa** `NotifyService`.
-
-<details>
-<summary><b>Gợi ý</b></summary>
-
-Spring đưa được cả một `Map<String, MessageSender>`, với khóa là **tên bean**. Tên bean tự đặt được: `@Component("email")`.
-
-</details>
-
-<details>
-<summary><b>Lời giải</b></summary>
-
-```java
-package com.example.lab3;
-
-import java.util.Map;
-import org.springframework.context.annotation.AnnotationConfigApplicationContext;
-import org.springframework.stereotype.Component;
-import org.springframework.stereotype.Service;
-
-interface MessageSender {
-    void send(String to);
-}
-
-@Component("email")
-class EmailSender implements MessageSender {
-    public void send(String to) { System.out.println("[EMAIL] " + to); }
-}
-
-@Component("sms")
-class SmsSender implements MessageSender {
-    public void send(String to) { System.out.println("[SMS] " + to); }
-}
-
-@Service
-class NotifyService {
-    private final Map<String, MessageSender> senders;      // {"email": ..., "sms": ...}
-
-    NotifyService(Map<String, MessageSender> senders) { this.senders = senders; }
-
-    void notify(String channel, String to) {
-        MessageSender sender = senders.get(channel);
-        if (sender == null) {
-            throw new IllegalArgumentException("Unknown channel " + channel + ", use " + senders.keySet());
+    private Object create(Class<?> type) {
+        try {
+            Constructor<?> constructor = type.getDeclaredConstructors()[0];
+            Object[] args = new Object[constructor.getParameterCount()];
+            for (int i = 0; i < args.length; i++) {
+                args[i] = getBean(constructor.getParameterTypes()[i]);
+            }
+            return constructor.newInstance(args);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
         }
-        sender.send(to);
     }
 }
 
-public class Lab {
+class OrderService {
+    OrderService(CustomerService customers) {
+    }
+}
+
+class CustomerService {
+    CustomerService(OrderService orders) {
+    }
+}
+
+public class Main {
     public static void main(String[] args) {
-        NotifyService service = new AnnotationConfigApplicationContext("com.example.lab3")
-                .getBean(NotifyService.class);
-        service.notify("sms", "An");
-        service.notify("email", "Binh");
-        service.notify("zalo", "Chi");
+        try {
+            new MiniContainer().getBean(OrderService.class);
+        } catch (IllegalStateException e) {
+            System.out.println(e.getMessage());
+        }
     }
 }
 ```
@@ -1044,242 +1074,238 @@ public class Lab {
 **Kết quả:**
 
 ```text
-[SMS] An
-[EMAIL] Binh
-Exception in thread "main" java.lang.IllegalArgumentException: Unknown channel zalo, use [email, sms]
+Circular dependency: OrderService -> CustomerService -> OrderService
 ```
 
-Chữ `if` duy nhất ở đây là để báo lỗi khi gõ sai kênh, không phải để chọn kênh. Thêm Zalo chỉ cần viết `@Component("zalo") class ZaloSender`. `Map` tự có thêm phần tử mới.
-
-Cách làm này là một mẫu thiết kế nổi tiếng tên **Strategy**, và Spring khiến nó gần như miễn phí.
+Spring thật cũng giữ một danh sách "đang tạo dở" như vậy, và cũng báo lỗi kèm hình vẽ vòng lặp. Cách gỡ sẽ có ở bài 4.
 
 </details>
 
 ---
 
-## 15. Câu hỏi ôn tập
+## 12. Câu hỏi ôn tập
 
-### Vấn đề và ý tưởng
+### Nỗi đau
 
 <details>
-<summary><b>Câu 1:</b> Dependency (phụ thuộc) của một class là gì?</summary>
+<summary><b>Câu 1:</b> Dependency là gì?</summary>
 
-Là object khác mà class đó cần để làm việc của mình. Ví dụ `OrderService` cần `EmailSender` để báo cho khách. Nhìn vào các tham số của constructor là thấy hết.
+Là object mà một class cần để làm được việc của nó, ví dụ `CheckoutService` cần một cách tính phí giao.
 
 </details>
 
 <details>
-<summary><b>Câu 2:</b> Vì sao tự <code>new</code> phụ thuộc bên trong class là không tốt?</summary>
+<summary><b>Câu 2:</b> Vì sao tự <code>new</code> dependency bên trong class là không tốt?</summary>
 
-Hai class dính chặt vào nhau: muốn thay phải sửa code, và khó viết test.
-
-</details>
-
-<details>
-<summary><b>Câu 3:</b> Dependency Injection là gì?</summary>
-
-Là đưa phụ thuộc từ bên ngoài vào, thường qua constructor, thay vì để class tự tạo.
+Class đó dính chặt vào một cách cài đặt, phải biết cách tạo, và bên ngoài không thay được, nên khó đổi và khó test.
 
 </details>
 
 <details>
-<summary><b>Câu 4:</b> DI có phải chỉ dùng được khi có Spring không?</summary>
+<summary><b>Câu 3:</b> Vì sao nên khai báo kiểu là interface?</summary>
 
-Không. Nó là một cách viết code, Java thuần cũng làm được. Spring làm giúp phần lắp ráp.
-
-</details>
-
-<details>
-<summary><b>Câu 5:</b> Vì sao nên nhận vào một interface thay vì một class cụ thể?</summary>
-
-Để thay được bằng bất kỳ class nào cài đặt interface đó mà không sửa code.
+Class chỉ biết "làm được gì", không biết "ai làm", nên thay cách cài đặt mà không phải sửa nó.
 
 </details>
 
 <details>
-<summary><b>Câu 6:</b> DI giúp viết test dễ hơn thế nào?</summary>
+<summary><b>Câu 4:</b> Chữ <code>new</code> có biến mất khi dùng DI không?</summary>
 
-Có thể đưa vào một object giả, không gửi email thật hay đụng tới database thật.
-
-</details>
-
-### IoC và bean
-
-<details>
-<summary><b>Câu 7:</b> IoC là gì?</summary>
-
-Là đảo ngược quyền điều khiển: class không tự tạo và lắp ráp object nữa mà giao cho container.
+Không, nó được dồn về một chỗ: hàm `main` nếu làm bằng tay, hoặc container nếu dùng Spring.
 
 </details>
 
-<details>
-<summary><b>Câu 8:</b> IoC và DI liên quan với nhau thế nào?</summary>
+### IoC và DI
 
-IoC là ý tưởng, DI là cách phổ biến để thực hiện ý tưởng đó.
+<details>
+<summary><b>Câu 5:</b> Dependency Injection là gì, nói một câu?</summary>
+
+Class không tự tạo thứ nó cần mà được đưa vào từ bên ngoài.
 
 </details>
 
 <details>
-<summary><b>Câu 9:</b> Container của Spring tên là gì?</summary>
+<summary><b>Câu 6:</b> Không có Spring thì làm DI được không?</summary>
 
-`ApplicationContext`. Nó giống một nhà kho kiêm người lắp ráp: tạo mọi bean lúc khởi động, rồi đưa cho ai cần.
-
-</details>
-
-<details>
-<summary><b>Câu 10:</b> Bean là gì?</summary>
-
-Là object do Spring tạo ra và quản lý. Object bạn tự `new` thì không phải bean, dù class của nó có dán nhãn đi nữa.
+Được. Chỉ cần nhận dependency qua constructor và tạo chúng ở hàm `main`.
 
 </details>
 
 <details>
-<summary><b>Câu 11:</b> Container biết một class cần những gì bằng cách nào?</summary>
+<summary><b>Câu 7:</b> IoC khác DI thế nào?</summary>
 
-Nhìn vào tham số của constructor (hoặc chỗ có `@Autowired`).
-
-</details>
-
-<details>
-<summary><b>Câu 12:</b> Class dữ liệu như <code>Book</code> có nên là bean không?</summary>
-
-Không. Mỗi cuốn sách là một object riêng, cứ tạo bằng `new`.
-
-</details>
-
-### Dán nhãn và inject
-
-<details>
-<summary><b>Câu 13:</b> Kể các nhãn dùng để biến class thành bean.</summary>
-
-`@Component`, `@Service`, `@Repository`, `@Controller`, `@RestController`, `@Configuration`.
+IoC là ý tưởng chuyển quyền tạo và nối object ra bên ngoài. DI là cách làm cụ thể để đạt điều đó.
 
 </details>
 
 <details>
-<summary><b>Câu 14:</b> <code>@Service</code> khác <code>@Component</code> ở điểm nào?</summary>
+<summary><b>Câu 8:</b> "Đảo ngược" trong IoC là đảo cái gì?</summary>
 
-Về cơ bản giống nhau. `@Service` nói rõ đây là lớp xử lý nghiệp vụ.
-
-</details>
-
-<details>
-<summary><b>Câu 15:</b> Kể ba cách inject. Nên ưu tiên cách nào?</summary>
-
-Constructor, setter và field. Ưu tiên constructor. Với constructor thì thuộc tính để được `final`, thiếu phụ thuộc là biết ngay lúc khởi động, và viết test chỉ cần `new`.
+Đảo quyền quyết định: trước đây class tự chọn và tự tạo, giờ nó ngồi yên và được đưa cho.
 
 </details>
 
 <details>
-<summary><b>Câu 16:</b> Vì sao nên tránh <code>@Autowired</code> trên field?</summary>
+<summary><b>Câu 9:</b> IoC container là gì?</summary>
 
-Không dùng được `final`, tạo được object thiếu phụ thuộc, và khó viết test.
+Là chương trình tự tạo, nối và giữ các object. Trong Spring nó là `ApplicationContext`.
+
+</details>
+
+### Bên trong container
+
+<details>
+<summary><b>Câu 10:</b> Container tự viết trong bài làm ba việc gì?</summary>
+
+Biết class nào mình quản lý nhờ nhãn, xem constructor để tạo thứ được cần trước, và nhớ object đã tạo để dùng lại.
 
 </details>
 
 <details>
-<summary><b>Câu 17:</b> Class chỉ có một constructor thì có cần <code>@Autowired</code> không?</summary>
+<summary><b>Câu 11:</b> Container biết constructor cần gì bằng cách nào?</summary>
 
-Không cần. Có từ hai constructor trở lên thì phải dán nhãn lên cái muốn Spring dùng.
-
-</details>
-
-<details>
-<summary><b>Câu 18:</b> Khi nào dùng <code>@Bean</code> thay vì <code>@Component</code>?</summary>
-
-Khi class thuộc thư viện nên không dán nhãn được, hoặc khi việc tạo object cần nhiều bước.
+Dùng reflection để hỏi class về constructor và kiểu các tham số lúc chương trình đang chạy.
 
 </details>
 
 <details>
-<summary><b>Câu 19:</b> Tên mặc định của bean từ class <code>SmsSender</code> là gì?</summary>
+<summary><b>Câu 12:</b> Vì sao thứ tự tạo bean không theo thứ tự quét thấy?</summary>
 
-`smsSender`. Tức là tên class với chữ cái đầu viết thường. Đặt tên khác thì ghi `@Component("sms")`, tên này dùng được với `@Qualifier`.
-
-</details>
-
-### Rắc rối
-
-<details>
-<summary><b>Câu 20:</b> <code>required a bean of type ... could not be found</code> thì kiểm tra gì?</summary>
-
-Class đã có nhãn chưa, có nằm trong package được quét không, có dán nhầm lên interface không.
+Vì bean nào cần thứ khác thì thứ đó phải được tạo trước. Thứ tự được suy ra từ constructor.
 
 </details>
 
 <details>
-<summary><b>Câu 21:</b> Hai bean cùng một interface, inject một cái thì chuyện gì xảy ra?</summary>
+<summary><b>Câu 13:</b> BeanDefinition là gì?</summary>
 
-Spring báo lỗi tìm thấy nhiều bean, vì không biết chọn cái nào.
-
-</details>
-
-<details>
-<summary><b>Câu 22:</b> <code>@Primary</code> và <code>@Qualifier</code> khác nhau thế nào?</summary>
-
-`@Primary` đặt cái mặc định. `@Qualifier` chỉ đích danh ở nơi dùng, và được ưu tiên hơn.
+Bản mô tả một bean: tên, class, cần những gì. Nó có trước khi object thật được tạo.
 
 </details>
 
 <details>
-<summary><b>Câu 23:</b> Muốn nhận tất cả bean cùng kiểu thì làm thế nào?</summary>
+<summary><b>Câu 14:</b> Hai giai đoạn làm việc của Spring là gì?</summary>
 
-Inject `List<Kiểu>`, hoặc `Map<String, Kiểu>` với khóa là tên bean.
-
-</details>
-
-<details>
-<summary><b>Câu 24:</b> Phụ thuộc vòng tròn là gì, nên xử lý ra sao?</summary>
-
-A cần B và B cần A nên không ai được tạo trước. Nên thiết kế lại, tách phần chung ra class thứ ba.
+Giai đoạn một đọc hết các bản thiết kế, giai đoạn hai mới tạo và nối các bean.
 
 </details>
 
 <details>
-<summary><b>Câu 25:</b> Tạo object bằng <code>new</code> thì <code>@Autowired</code> bên trong có hoạt động không?</summary>
+<summary><b>Câu 15:</b> Vì sao phải đọc hết bản thiết kế rồi mới tạo?</summary>
 
-Không. Object đó không do Spring quản lý nên các thuộc tính sẽ là `null`.
-
-</details>
-
-### Phạm vi và Spring Boot
-
-<details>
-<summary><b>Câu 26:</b> Phạm vi mặc định của bean là gì?</summary>
-
-Singleton: một object dùng chung cho cả ứng dụng. Xin ở mười chỗ thì cả mười chỗ cầm chung một object. Vì vậy không được để dữ liệu riêng của từng khách trong đó.
+Để biết đủ mọi ứng viên mà chọn đúng, và để phần tự cấu hình có cơ hội thêm bớt trước khi tạo.
 
 </details>
 
 <details>
-<summary><b>Câu 27:</b> Vì sao không được lưu tên khách hàng vào thuộc tính của một service?</summary>
+<summary><b>Câu 16:</b> Các bean được tạo lúc nào?</summary>
 
-Mọi khách dùng chung một object, người sau ghi đè lên dữ liệu của người trước.
-
-</details>
-
-<details>
-<summary><b>Câu 28:</b> Phạm vi <code>prototype</code> nghĩa là gì?</summary>
-
-Mỗi lần xin là nhận một object mới. Hiếm khi cần. Lưu ý: đưa bean `prototype` vào một bean singleton thì nó chỉ được tạo một lần, lúc singleton ra đời.
+Mặc định là lúc khởi động, trước khi Tomcat mở cửa nhận khách.
 
 </details>
 
 <details>
-<summary><b>Câu 29:</b> Trong Spring Boot, ai mở container và quét package?</summary>
+<summary><b>Câu 17:</b> Tạo mọi bean lúc khởi động có lợi gì?</summary>
 
-`SpringApplication.run`, dựa vào `@SpringBootApplication`. Dòng này nằm trong hàm `main`. Nó trả về chính cái `ApplicationContext`, nên có thể in ra danh sách bean để xem.
+Thiếu hay sai cấu hình là biết ngay lúc bật, không đợi tới khi khách bấm vào mới hỏng.
+
+</details>
+
+### Dùng trong project
+
+<details>
+<summary><b>Câu 18:</b> <code>@Component</code> có nghĩa gì?</summary>
+
+Dặn Spring tạo và quản lý một object của class này.
 
 </details>
 
 <details>
-<summary><b>Câu 30:</b> <code>CommandLineRunner</code> dùng để làm gì?</summary>
+<summary><b>Câu 19:</b> <code>@RestController</code> có phải là <code>@Component</code> không?</summary>
 
-Chạy một đoạn code ngay sau khi ứng dụng khởi động xong. Hay dùng để thêm dữ liệu mẫu hoặc in thử kết quả. Ném lỗi trong đó thì ứng dụng dừng luôn.
+Có, nó là một `@Component` thêm ý nghĩa nhận request và trả dữ liệu.
+
+</details>
+
+<details>
+<summary><b>Câu 20:</b> Vì sao <code>ShippingController</code> nhận được <code>StandardShippingPolicy</code> dù chỉ khai báo <code>ShippingPolicy</code>?</summary>
+
+Vì trong container chỉ có một bean thuộc kiểu `ShippingPolicy`, chính là nó.
+
+</details>
+
+<details>
+<summary><b>Câu 21:</b> Mười class cùng xin một bean thì có mấy object?</summary>
+
+Một. Mặc định Spring dùng chung một object cho cả ứng dụng.
+
+</details>
+
+<details>
+<summary><b>Câu 22:</b> Lỗi <code>required a bean of type ... could not be found</code> thường do đâu?</summary>
+
+Quên nhãn trên class, class nằm ngoài package gốc, chưa viết class cài đặt, hoặc thiếu thư viện hay cấu hình.
+
+</details>
+
+<details>
+<summary><b>Câu 23:</b> Có hai bean cùng cài đặt một interface thì sao?</summary>
+
+Spring báo lỗi lúc khởi động vì không biết chọn cái nào, phải chỉ định rõ.
+
+</details>
+
+<details>
+<summary><b>Câu 24:</b> Vì sao object tự <code>new</code> lại không được tiêm gì?</summary>
+
+Container chỉ lo cho object do nó tạo ra, không biết tới object của người khác.
+
+</details>
+
+<details>
+<summary><b>Câu 25:</b> Vì sao trong project tiền được lưu bằng <code>long</code>?</summary>
+
+Tiền Việt Nam không có số lẻ, số nguyên thì chính xác tuyệt đối. `double` làm tròn sai số lẻ.
+
+</details>
+
+### Cách tiêm
+
+<details>
+<summary><b>Câu 26:</b> Kể ba cách tiêm.</summary>
+
+Qua constructor, qua setter, và thẳng vào field bằng `@Autowired`.
+
+</details>
+
+<details>
+<summary><b>Câu 27:</b> Vì sao nên dùng constructor injection?</summary>
+
+Field để `final` được, tạo xong là đủ đồ, dễ `new` trong test, và nhìn vào biết class cần gì.
+
+</details>
+
+<details>
+<summary><b>Câu 28:</b> Khi nào phải viết <code>@Autowired</code> trên constructor?</summary>
+
+Khi class có nhiều constructor và cần chỉ rõ cái nào. Chỉ có một thì không cần.
+
+</details>
+
+<details>
+<summary><b>Câu 29:</b> Constructor có quá nhiều tham số nói lên điều gì?</summary>
+
+Class đang ôm quá nhiều việc, nên tách ra.
+
+</details>
+
+<details>
+<summary><b>Câu 30:</b> Vì sao DI làm code dễ kiểm thử?</summary>
+
+Có thể đưa vào một bản giả, thử riêng phần logic mà không cần database, mạng hay cả Spring.
 
 </details>
 
 ---
 
-| [« Bài 2: HTTP, REST và JSON](./02-http-and-json.md) | [Về đầu trang](#bài-3-để-spring-lắp-ráp-giúp-bạn-ioc-di-and-beans) | [Bài 4: Viết REST API đầu tiên »](./04-rest-controller.md) |
+| [« Bài 2: Tạo project](./02-project-setup.md) | [Về đầu trang](#bài-3-ioc-và-dependency-injection-trái-tim-của-spring) | [Bài 4: Bean từ A tới Z »](./04-beans.md) |
 | :--- | :---: | ---: |

@@ -39,9 +39,9 @@ mindmap
 > 3. Vẽ trục thời gian: 0 phút, 15 phút, 30 ngày. Đặt từng sự kiện lên đó.
 
 > [!NOTE]
-> **Kiến thức cần có trước:** [JWT](../basics/10-security-and-jwt.md#5-jwt-tự-tay-làm-một-cái), [Bài 1](./01-security-internals.md), [Bài 2: session và cookie](./02-form-login-and-sessions.md).
+> **Kiến thức cần có trước:** [JWT](../basics/16-security-and-jwt.md#4-jwt-vòng-tay-tự-kể-chuyện), [Bài 1](./01-security-internals.md), [Bài 2: session và cookie](./02-form-login-and-sessions.md).
 >
-> **Cách chạy thử code:** tạo project `demo` như [bài 1 phần căn bản](../basics/01-overview.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-webmvc`, `spring-boot-starter-security-oauth2-resource-server`, JPA và MySQL. Mục 5 cần thêm Redis.
+> **Cách chạy thử code:** tạo project `demo` như [bài 2 phần căn bản](../basics/02-project-setup.md), chép từng file vào đúng package rồi chạy `DemoApplication`. Cần `spring-boot-starter-webmvc`, `spring-boot-starter-security-oauth2-resource-server`, JPA và MySQL. Mục 5 cần thêm Redis.
 >
 > **Về kết quả trong bài:** mọi ví dụ đều được biên dịch và chạy thật bằng **Spring Boot 4.2.1** (Spring Framework 7.1), JDK 21. Các dòng log khởi động của Spring được lược bớt cho dễ nhìn.
 
