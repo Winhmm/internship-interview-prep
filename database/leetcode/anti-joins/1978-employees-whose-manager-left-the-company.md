@@ -1,6 +1,6 @@
 # 1978. Employees Whose Manager Left the Company
 
-> **Mức độ:** Easy · **Kiến thức:** `NOT IN`, hoặc `LEFT JOIN` · **Ôn lại:** [LEFT JOIN](../../sql/05-joins.md) · [Đề gốc trên LeetCode](https://leetcode.com/problems/employees-whose-manager-left-the-company/)
+> **Mức độ:** Easy · **Kiến thức:** `NOT IN`, `NOT EXISTS`, hoặc `LEFT JOIN` · **Ôn lại:** [LEFT JOIN](../../sql/05-joins.md) · [Đề gốc trên LeetCode](https://leetcode.com/problems/employees-whose-manager-left-the-company/)
 
 ## 1. Đề bài
 
@@ -106,8 +106,52 @@ Người có `manager_id` là `NULL`: `NULL NOT IN (...)` ra `NULL`, không ph�
 
 Tình trạng này xảy ra vì bảng **không có khóa ngoại**. Có `FOREIGN KEY (manager_id) REFERENCES Employees (employee_id)` thì MySQL sẽ không cho xóa quản lý khi còn nhân viên.
 
+### Cách 2: dùng `NOT EXISTS`
+
+```sql
+SELECT e.employee_id
+FROM Employees AS e
+WHERE e.salary < 30000
+  AND e.manager_id IS NOT NULL
+  AND NOT EXISTS (
+      SELECT 1
+      FROM Employees AS m
+      WHERE m.employee_id = e.manager_id
+  )
+ORDER BY e.employee_id;
+```
+
+Cùng một bảng được dùng hai lần với hai vai: `e` là **nhân viên** đang xét, `m` là **quản lý** cần tìm.
+
+| Đoạn | Làm gì |
+| :--- | :--- |
+| `e.manager_id IS NOT NULL` | Chỉ xét người **có** quản lý |
+| `WHERE m.employee_id = e.manager_id` | Tìm dòng của người quản lý trong bảng |
+| `NOT EXISTS (...)` | Giữ nhân viên lại khi **không tìm thấy** dòng nào |
+| `SELECT 1` | Chỉ cần biết có dòng hay không, nên chọn gì cũng được |
+
+Đọc thành lời: "Lấy những người lương dưới 30.000, có quản lý, mà trong bảng không tồn tại dòng nào của người quản lý đó."
+
+Với mỗi nhân viên còn lại sau điều kiện lương, truy vấn con trả lời một câu hỏi:
+
+| Nhân viên | Truy vấn con tìm | Tìm thấy? | `NOT EXISTS` | Giữ lại? |
+| :--- | :--- | :---: | :---: | :---: |
+| Khoa | `m.employee_id = 11` | Có (Lan) | Sai | Không |
+| Lan | `m.employee_id = 6` | Không | Đúng | Có |
+
+**Vì sao cách này cần thêm `IS NOT NULL`?** Hai cách xử lý `NULL` khác nhau. Giả sử có thêm Vy, lương 20.000, `manager_id` là `NULL`:
+
+| Cách | Điều gì xảy ra với Vy | Kết quả |
+| :--- | :--- | :--- |
+| `NOT IN` | `NULL NOT IN (...)` ra `NULL`, không phải đúng | Tự bị loại |
+| `NOT EXISTS`, quên `IS NOT NULL` | Không dòng nào khớp với `NULL`, nên `NOT EXISTS` đúng | Bị lấy nhầm |
+
+Ví dụ của đề không có ai như Vy, nên quên `IS NOT NULL` thì chạy thử **vẫn ra đúng**. Đừng để điều đó đánh lừa.
+
 ### Lỗi hay gặp
 
 **1. Quên điều kiện lương**, hoặc viết `<= 30000`.
 
 **2. Lấy người không có quản lý:** `manager_id IS NULL`. Đó là sếp lớn, không phải người có quản lý đã nghỉ.
+
+**3. Viết `NOT EXISTS` mà không đặt tên cho bảng bên ngoài.** Trong truy vấn con, `WHERE m.employee_id = manager_id` sẽ hiểu `manager_id` là cột của **chính `m`**, không phải của nhân viên đang xét. Câu lệnh không báo lỗi nhưng ra sai: với dữ liệu ví dụ, nó in cả 1 và 11. Luôn viết rõ `e.manager_id`.
